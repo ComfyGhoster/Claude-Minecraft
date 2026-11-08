@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Baiklah... hari baru lagi. Lihat apa yang disiapkan tempat ini untukku.",
+  "comfysthoughts.thought.join_world.2": "Oke. Tarik napas dalam-dalam. Ayo bangun sesuatu yang bagus.",
+  "comfysthoughts.thought.join_world.3": "Senang bisa kembali. Sepi. Terlalu sepi? Ah, nggak.",
+  "comfysthoughts.thought.join_world.4": "Astaga, sial, mulai lagi.",
+  "comfysthoughts.thought.join_world.5": "Oke, dunia. Baik-baik ya sama aku hari ini.",
+  "comfysthoughts.thought.join_world.6": "Nah. Beliung, roti, ide-ide buruk. Siap berangkat.",
+  "comfysthoughts.thought.join_world.7": "Penasaran apa yang bakal kurusak duluan kali ini.",
+  "comfysthoughts.thought.join_world.8": "Oke, pura-pura saja aku punya rencana.",
+
+  "comfysthoughts.thought.night.1": "Matahari terbenam. Aku harus cari tempat berlindung.",
+  "comfysthoughts.thought.night.2": "Mulai gelap. Aku nggak suka arah ini.",
+  "comfysthoughts.thought.night.3": "Sudah malam? Aku bahkan belum menyelesaikan apa-apa.",
+
+  "comfysthoughts.thought.dawn.1": "Matahari terbit. Kita selamat melewati malam.",
+  "comfysthoughts.thought.dawn.2": "Akhirnya ada cahaya. Tapi aku benar-benar butuh tidur.",
+  "comfysthoughts.thought.dawn.3": "Satu malam lagi terlewati. Lumayan.",
+
+  "comfysthoughts.thought.low_health.1": "Sakit banget. Aku harus pergi dari sini.",
+  "comfysthoughts.thought.low_health.2": "Ini buruk... ini benar-benar buruk.",
+  "comfysthoughts.thought.low_health.3": "Oke, jangan mati. Jangan mati.",
+  "comfysthoughts.thought.low_health.4": "Aku nggak sanggup kena pukul lagi.",
+
+  "comfysthoughts.thought.hungry.1": "Perutku keroncongan. Aku harus makan sesuatu.",
+  "comfysthoughts.thought.hungry.2": "Aku kelaparan. Makanannya di mana?",
+  "comfysthoughts.thought.hungry.3": "Harusnya aku bawa lebih banyak roti.",
+
+  "comfysthoughts.thought.fall_survived.1": "Aduh... harusnya aku nggak lompat tadi.",
+  "comfysthoughts.thought.fall_survived.2": "Catatan untuk diri sendiri: gravitasi itu nyata.",
+  "comfysthoughts.thought.fall_critical.1": "Bodoh banget. Untung masih hidup.",
+
+  "comfysthoughts.thought.creeper.1": "Tadi itu suara desisan? Aduh, jangan.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Dia tepat di belakangku, kan?",
+  "comfysthoughts.thought.creeper.3": "Jangan, jangan, jangan. Mundur pelan-pelan.",
+
+  "comfysthoughts.thought.deep_cave.1": "Dalam banget di sini. Aku bisa merasakan beratnya dunia di atasku.",
+  "comfysthoughts.thought.deep_cave.2": "Di bawah sini, kesunyiannya makin keras.",
+  "comfysthoughts.thought.deep_cave.3": "Deepslate. Nah, sekarang baru maju.",
+
+  "comfysthoughts.thought.dark.1": "Aku nggak bisa lihat apa-apa. Aku butuh obor.",
+  "comfysthoughts.thought.dark.2": "Terlalu gelap. Sesuatu bisa saja ada tepat di sebelahku.",
+  "comfysthoughts.thought.dark.3": "Cahaya. Aku butuh cahaya.",
+
+  "comfysthoughts.thought.nether.1": "Jadi ini Nether. Semua di sini ingin membunuhku.",
+  "comfysthoughts.thought.nether.2": "Panas, dan tempat ini bau penyesalan.",
+  "comfysthoughts.thought.nether.3": "Tetap dekat portal. Tetap dekat.",
+
+  "comfysthoughts.thought.end.1": "The End... Kosong banget. Tapi aku merasa diawasi.",
+  "comfysthoughts.thought.end.2": "Semuanya sunyi banget di sini. Aku nggak suka.",
+  "comfysthoughts.thought.end.3": "Oke. Sudah nggak bisa mundur lagi.",
+
+  "comfysthoughts.thought.rain.1": "Hujan... Aku agak suka.",
+  "comfysthoughts.thought.rain.2": "Hujan. Setidaknya nyaman.",
+  "comfysthoughts.thought.rain.3": "Dengar hujan itu. Tenang.",
+
+  "comfysthoughts.thought.diamond.1": "Berlian! Akhirnya beruntung juga!",
+  "comfysthoughts.thought.diamond.2": "Itu... berlian? Memang iya!",
+  "comfysthoughts.thought.diamond.3": "Berkilau. Sekarang punyaku.",
+
+  "comfysthoughts.thought.respawn.1": "Tadi nggak berjalan lancar. Coba lagi.",
+  "comfysthoughts.thought.respawn.2": "Oke. Aku baik-baik saja. Benar-benar baik-baik saja.",
+  "comfysthoughts.thought.respawn.3": "Barang-barangku di mana? Oh, iya...",
+
+  "comfysthoughts.thought.inventory_full.1": "Kantongku penuh. Aku nggak bisa bawa lagi.",
+  "comfysthoughts.thought.inventory_full.2": "Aku harus buang beberapa barang.",
+  "comfysthoughts.thought.inventory_full.3": "Kebanyakan sampah. Aku harus merapikan.",
+
+  "comfysthoughts.thought.tool_low.1": "Alatku hampir rusak.",
+  "comfysthoughts.thought.tool_low.2": "Ini nggak bakal bertahan lama lagi.",
+  "comfysthoughts.thought.tool_low.3": "Aku harus memperbaiki ini sebelum hancur.",
+
+  "comfysthoughts.thought.tool_broken.1": "Sial.",
+  "comfysthoughts.thought.tool_broken.2": "Ayolah...",
+  "comfysthoughts.thought.tool_broken.3": "Jangan sekarang.",
+  "comfysthoughts.thought.tool_broken.4": "Yang benar saja?",
+  "comfysthoughts.thought.tool_broken.5": "Serius?",
+  "comfysthoughts.thought.tool_broken.6": "Pasti kamu bercanda.",
+
+  "comfysthoughts.thought.dark_relief.1": "Nah, itu yang kumau!",
+  "comfysthoughts.thought.dark_relief.2": "Tepat sekali! Kamu paham.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, makasih!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, jauh lebih baik.",
+  "comfysthoughts.thought.dark_relief.5": "Nah, begitu. Terima kasih!",
+
+  "comfysthoughts.thought.combat.1": "Rasakan ini!",
+  "comfysthoughts.thought.combat.2": "Makan ini!",
+  "comfysthoughts.thought.combat.3": "Mundur!",
+  "comfysthoughts.thought.combat.4": "Sini maju!",
+  "comfysthoughts.thought.combat.5": "Nih, ambil!",
+  "comfysthoughts.thought.combat.6": "Tidak hari ini!",
+  "comfysthoughts.thought.combat.7": "Jangan mendekat!",
+  "comfysthoughts.thought.combat.8": "Coba saja.",
+
+  "comfysthoughts.thought.kill.1": "Dan tetap di bawah sana.",
+  "comfysthoughts.thought.kill.2": "Selesai.",
+  "comfysthoughts.thought.kill.3": "Berikutnya."
+}

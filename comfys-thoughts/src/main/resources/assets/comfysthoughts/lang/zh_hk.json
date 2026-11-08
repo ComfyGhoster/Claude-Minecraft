@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "好啦……又係新嘅一日。睇下呢個地方有咩等緊我。",
+  "comfysthoughts.thought.join_world.2": "好。深呼吸。起啲靚嘢啦。",
+  "comfysthoughts.thought.join_world.3": "返嚟真好。好靜。太靜？唔會啩。",
+  "comfysthoughts.thought.join_world.4": "喂，慘喇，又嚟喇。",
+  "comfysthoughts.thought.join_world.5": "好喇，世界。今日對我好啲。",
+  "comfysthoughts.thought.join_world.6": "得。鎬、麵包、爛主意。準備好喇。",
+  "comfysthoughts.thought.join_world.7": "唔知今次我會最先搞爛咩。",
+  "comfysthoughts.thought.join_world.8": "好啦，就扮我有個計劃啦。",
+
+  "comfysthoughts.thought.night.1": "太陽落山喇。我要搵個地方避下。",
+  "comfysthoughts.thought.night.2": "天黑喇。我唔鍾意咁嘅發展。",
+  "comfysthoughts.thought.night.3": "咁快就晚黑？我咩都未做完喎。",
+
+  "comfysthoughts.thought.dawn.1": "日出喇。我哋捱過咗一晚。",
+  "comfysthoughts.thought.dawn.2": "終於有光喇。不過我真係好想瞓一陣。",
+  "comfysthoughts.thought.dawn.3": "又捱過咗一晚。唔錯喎。",
+
+  "comfysthoughts.thought.low_health.1": "好痛。我要離開呢度。",
+  "comfysthoughts.thought.low_health.2": "唔妙喇……真係唔妙。",
+  "comfysthoughts.thought.low_health.3": "好，唔好死。千祈唔好死。",
+  "comfysthoughts.thought.low_health.4": "我再捱多一下就頂唔順喇。",
+
+  "comfysthoughts.thought.hungry.1": "肚餓到咕咕叫喇。我要食啲嘢。",
+  "comfysthoughts.thought.hungry.2": "我餓死喇。食物喺邊度？",
+  "comfysthoughts.thought.hungry.3": "早知帶多啲麵包。",
+
+  "comfysthoughts.thought.fall_survived.1": "哎吔……我真係唔應該跳。",
+  "comfysthoughts.thought.fall_survived.2": "提醒自己：地心吸力係真嘅。",
+  "comfysthoughts.thought.fall_critical.1": "太蠢喇。仲生勾勾真係好彩。",
+
+  "comfysthoughts.thought.creeper.1": "啱啱係咝咝聲嗎？唔係喎。",
+  "comfysthoughts.thought.creeper.2": "苦力怕。佢就喺我後面，係咪？",
+  "comfysthoughts.thought.creeper.3": "唔，唔，唔。慢慢後退。",
+
+  "comfysthoughts.thought.deep_cave.1": "呢度好深。我感覺到成個世界壓住我頭頂。",
+  "comfysthoughts.thought.deep_cave.2": "喺呢度下面，寧靜愈嚟愈大聲。",
+  "comfysthoughts.thought.deep_cave.3": "深板岩。而家先有啲眉目。",
+
+  "comfysthoughts.thought.dark.1": "乜都睇唔到。我需要支火把。",
+  "comfysthoughts.thought.dark.2": "太黑喇。可能有嘢就喺我隔籬。",
+  "comfysthoughts.thought.dark.3": "光。我需要光。",
+
+  "comfysthoughts.thought.nether.1": "原來呢度就係地獄。呢度所有嘢都想攞我命。",
+  "comfysthoughts.thought.nether.2": "好熱，而且呢個地方有後悔嘅味道。",
+  "comfysthoughts.thought.nether.3": "留喺傳送門附近。企近啲。",
+
+  "comfysthoughts.thought.end.1": "終界……好空曠。但係我仲係覺得有人望住我。",
+  "comfysthoughts.thought.end.2": "呢度乜都好靜。我唔鍾意。",
+  "comfysthoughts.thought.end.3": "好。而家冇得回頭喇。",
+
+  "comfysthoughts.thought.rain.1": "落雨……我都幾鍾意。",
+  "comfysthoughts.thought.rain.2": "落緊雨。至少都幾舒服。",
+  "comfysthoughts.thought.rain.3": "聽下啲雨聲。好寧靜。",
+
+  "comfysthoughts.thought.diamond.1": "鑽石！終於行運喇！",
+  "comfysthoughts.thought.diamond.2": "嗰個係……鑽石？真係喎！",
+  "comfysthoughts.thought.diamond.3": "閃閃生輝。而家係我嘅喇。",
+
+  "comfysthoughts.thought.respawn.1": "唔係幾順利。再嚟過啦。",
+  "comfysthoughts.thought.respawn.2": "好。我冇事。我完全冇事。",
+  "comfysthoughts.thought.respawn.3": "我啲嘢呢？哦，係喎……",
+
+  "comfysthoughts.thought.inventory_full.1": "袋滿晒喇。再攞唔到更多。",
+  "comfysthoughts.thought.inventory_full.2": "我要掉啲嘢。",
+  "comfysthoughts.thought.inventory_full.3": "垃圾太多。應該整理下。",
+
+  "comfysthoughts.thought.tool_low.1": "我件工具就嚟壞喇。",
+  "comfysthoughts.thought.tool_low.2": "呢件嘢撐唔耐喇。",
+  "comfysthoughts.thought.tool_low.3": "要喺佢散之前修理下。",
+
+  "comfysthoughts.thought.tool_broken.1": "頂。",
+  "comfysthoughts.thought.tool_broken.2": "唔好啦……",
+  "comfysthoughts.thought.tool_broken.3": "唔係而家啊。",
+  "comfysthoughts.thought.tool_broken.4": "真㗎?",
+  "comfysthoughts.thought.tool_broken.5": "唔係嘛?",
+  "comfysthoughts.thought.tool_broken.6": "你玩我㗎嘛。",
+
+  "comfysthoughts.thought.dark_relief.1": "就係咁！",
+  "comfysthoughts.thought.dark_relief.2": "冇錯！你明㗎。",
+  "comfysthoughts.thought.dark_relief.3": "哦，多謝！",
+  "comfysthoughts.thought.dark_relief.4": "啊，好多喇。",
+  "comfysthoughts.thought.dark_relief.5": "好喇，多謝你！",
+
+  "comfysthoughts.thought.combat.1": "食我一招！",
+  "comfysthoughts.thought.combat.2": "食嘢啦！",
+  "comfysthoughts.thought.combat.3": "退後！",
+  "comfysthoughts.thought.combat.4": "放馬過嚟！",
+  "comfysthoughts.thought.combat.5": "再嚟過！",
+  "comfysthoughts.thought.combat.6": "今日唔得！",
+  "comfysthoughts.thought.combat.7": "唔好埋嚟！",
+  "comfysthoughts.thought.combat.8": "試下啦。",
+
+  "comfysthoughts.thought.kill.1": "俾我瞓低。",
+  "comfysthoughts.thought.kill.2": "搞掂。",
+  "comfysthoughts.thought.kill.3": "下一個。"
+}

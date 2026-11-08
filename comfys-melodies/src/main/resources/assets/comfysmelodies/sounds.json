@@ -1,0 +1,66 @@
+{
+  "music.day_morning_over_the_meadow": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/day_morning_over_the_meadow",
+        "stream": true
+      }
+    ]
+  },
+  "music.day_the_wandering_road": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/day_the_wandering_road",
+        "stream": true
+      }
+    ]
+  },
+  "music.night_lanterns_in_the_dark": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/night_lanterns_in_the_dark",
+        "stream": true
+      }
+    ]
+  },
+  "music.night_moonlit_hollow": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/night_moonlit_hollow",
+        "stream": true
+      }
+    ]
+  },
+  "music.cave_echoes_below": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/cave_echoes_below",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat_ambush_at_the_ford": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/combat_ambush_at_the_ford",
+        "stream": true
+      }
+    ]
+  },
+  "music.combat_steel_and_embers": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/combat_steel_and_embers",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss_the_crowned_beast": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/boss_the_crowned_beast",
+        "stream": true
+      }
+    ]
+  }
+}

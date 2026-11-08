@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Reg so... nog 'n dag. Kom ons kyk wat hierdie plek vir my het.",
+  "comfysthoughts.thought.join_world.2": "Goed. Diep asem. Kom ons bou iets moois.",
+  "comfysthoughts.thought.join_world.3": "Lekker om terug te wees. Dis stil. Te stil? Nee wat.",
+  "comfysthoughts.thought.join_world.4": "O fok, hier gaan ons weer.",
+  "comfysthoughts.thought.join_world.5": "Goed, wêreld. Wees vandag mooi met my.",
+  "comfysthoughts.thought.join_world.6": "Reg. Pik, brood, slegte idees. Ons is gereed.",
+  "comfysthoughts.thought.join_world.7": "Ek wonder wat ek hierdie keer eerste gaan breek.",
+  "comfysthoughts.thought.join_world.8": "Goed, kom ons maak asof ek 'n plan het.",
+
+  "comfysthoughts.thought.night.1": "Die son gaan onder. Ek moet skuiling soek.",
+  "comfysthoughts.thought.night.2": "Dit word donker. Ek hou nie van waar dit heen gaan nie.",
+  "comfysthoughts.thought.night.3": "Nag al? Ek het nog niks klaargemaak nie.",
+
+  "comfysthoughts.thought.dawn.1": "Sonopkoms. Ons het die nag oorleef.",
+  "comfysthoughts.thought.dawn.2": "Uiteindelik, 'n bietjie lig. Ek kan egter regtig 'n bietjie slaap gebruik.",
+  "comfysthoughts.thought.dawn.3": "Nog 'n nag oorleef. Nie sleg nie.",
+
+  "comfysthoughts.thought.low_health.1": "Ek is seer. Ek moet hier wegkom.",
+  "comfysthoughts.thought.low_health.2": "Dis sleg... dis regtig sleg.",
+  "comfysthoughts.thought.low_health.3": "Goed, moenie doodgaan nie. Moenie doodgaan nie.",
+  "comfysthoughts.thought.low_health.4": "Ek kan nie nog 'n hou vat nie.",
+
+  "comfysthoughts.thought.hungry.1": "My maag knor. Ek moet iets eet.",
+  "comfysthoughts.thought.hungry.2": "Ek is uitgehongerd. Waar's die kos?",
+  "comfysthoughts.thought.hungry.3": "Ek moes meer brood saamgebring het.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... ek moes regtig nie gespring het nie.",
+  "comfysthoughts.thought.fall_survived.2": "Nota aan myself: swaartekrag is werklik.",
+  "comfysthoughts.thought.fall_critical.1": "Dit was dom. Ek's gelukkig om nog te leef.",
+
+  "comfysthoughts.thought.creeper.1": "Was dit 'n gesis? O nee.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Dit is reg agter my, nie waar nie?",
+  "comfysthoughts.thought.creeper.3": "Nee, nee, nee. Trek stadig terug.",
+
+  "comfysthoughts.thought.deep_cave.1": "Dis so diep hier onder. Ek voel die gewig van die wêreld bokant my.",
+  "comfysthoughts.thought.deep_cave.2": "Hier onder raak die stilte harder.",
+  "comfysthoughts.thought.deep_cave.3": "Diepskaliesteen. Nou kom ons êrens.",
+
+  "comfysthoughts.thought.dark.1": "Ek sien niks nie. Ek het 'n fakkel nodig.",
+  "comfysthoughts.thought.dark.2": "Dis te donker. Iets kan reg langs my wees.",
+  "comfysthoughts.thought.dark.3": "Lig. Ek het lig nodig.",
+
+  "comfysthoughts.thought.nether.1": "So dis die Nether. Alles hier wil my dood hê.",
+  "comfysthoughts.thought.nether.2": "Dis warm, en hierdie plek ruik na spyt.",
+  "comfysthoughts.thought.nether.3": "Bly naby die portaal. Bly naby.",
+
+  "comfysthoughts.thought.end.1": "Die End... Dis so leeg. En tog voel dit asof ek dopgehou word.",
+  "comfysthoughts.thought.end.2": "Alles is so stil hier. Ek hou nie daarvan nie.",
+  "comfysthoughts.thought.end.3": "Goed. Daar's nou geen pad terug nie.",
+
+  "comfysthoughts.thought.rain.1": "Reën... Ek hou eintlik daarvan.",
+  "comfysthoughts.thought.rain.2": "Dit reën. Ten minste is dit gesellig.",
+  "comfysthoughts.thought.rain.3": "Luister na daardie reën. Vredevol.",
+
+  "comfysthoughts.thought.diamond.1": "Diamante! Uiteindelik, 'n bietjie geluk!",
+  "comfysthoughts.thought.diamond.2": "Is dit... diamant? Dis dit!",
+  "comfysthoughts.thought.diamond.3": "Blink. Myne nou.",
+
+  "comfysthoughts.thought.respawn.1": "Dit het nie goed gegaan nie. Kom ons probeer weer.",
+  "comfysthoughts.thought.respawn.2": "Goed. Ek's reg. Ek's heeltemal reg.",
+  "comfysthoughts.thought.respawn.3": "Waar's my goed? O ja...",
+
+  "comfysthoughts.thought.inventory_full.1": "My sakke is vol. Ek kan nie meer dra nie.",
+  "comfysthoughts.thought.inventory_full.2": "Ek moet van die goed laat val.",
+  "comfysthoughts.thought.inventory_full.3": "Te veel gemors. Ek moet organiseer.",
+
+  "comfysthoughts.thought.tool_low.1": "My gereedskap is amper stukkend.",
+  "comfysthoughts.thought.tool_low.2": "Dit sal nie lank hou nie.",
+  "comfysthoughts.thought.tool_low.3": "Ek moet dit regmaak voordat dit uitmekaar val.",
+
+  "comfysthoughts.thought.tool_broken.1": "Verdomp.",
+  "comfysthoughts.thought.tool_broken.2": "Kom nou...",
+  "comfysthoughts.thought.tool_broken.3": "Nie nou nie.",
+  "comfysthoughts.thought.tool_broken.4": "Regtig?",
+  "comfysthoughts.thought.tool_broken.5": "Ernstig?",
+  "comfysthoughts.thought.tool_broken.6": "Jy moet seker grap.",
+
+  "comfysthoughts.thought.dark_relief.1": "Dis wat ek bedoel!",
+  "comfysthoughts.thought.dark_relief.2": "Presies! Jy kry dit.",
+  "comfysthoughts.thought.dark_relief.3": "O, dankie!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, baie beter.",
+  "comfysthoughts.thought.dark_relief.5": "Daar gaan ons. Dankie!",
+
+  "comfysthoughts.thought.combat.1": "Vat dit!",
+  "comfysthoughts.thought.combat.2": "Eet dit!",
+  "comfysthoughts.thought.combat.3": "Trek terug!",
+  "comfysthoughts.thought.combat.4": "Kom maar aan!",
+  "comfysthoughts.thought.combat.5": "Kry dit!",
+  "comfysthoughts.thought.combat.6": "Nie vandag nie!",
+  "comfysthoughts.thought.combat.7": "Bly weg!",
+  "comfysthoughts.thought.combat.8": "Probeer my.",
+
+  "comfysthoughts.thought.kill.1": "En bly af.",
+  "comfysthoughts.thought.kill.2": "Dis dit.",
+  "comfysthoughts.thought.kill.3": "Volgende."
+}

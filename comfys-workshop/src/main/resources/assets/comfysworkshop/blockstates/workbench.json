@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "facing=south,u=0,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d0_h0"
+    },
+    "facing=south,u=1,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d0_h0"
+    },
+    "facing=south,u=2,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d0_h0"
+    },
+    "facing=south,u=3,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d0_h0"
+    },
+    "facing=south,u=0,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h0"
+    },
+    "facing=south,u=1,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h0"
+    },
+    "facing=south,u=2,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h0"
+    },
+    "facing=south,u=3,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h0"
+    },
+    "facing=south,u=0,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=1,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=2,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=3,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=0,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h1"
+    },
+    "facing=south,u=1,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h1"
+    },
+    "facing=south,u=2,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h1"
+    },
+    "facing=south,u=3,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h1"
+    },
+    "facing=south,u=0,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=1,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=2,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=3,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty"
+    },
+    "facing=south,u=0,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h2"
+    },
+    "facing=south,u=1,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h2"
+    },
+    "facing=south,u=2,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h2"
+    },
+    "facing=south,u=3,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h2"
+    },
+    "facing=west,u=0,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d0_h0",
+      "y": 90
+    },
+    "facing=west,u=1,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d0_h0",
+      "y": 90
+    },
+    "facing=west,u=2,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d0_h0",
+      "y": 90
+    },
+    "facing=west,u=3,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d0_h0",
+      "y": 90
+    },
+    "facing=west,u=0,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h0",
+      "y": 90
+    },
+    "facing=west,u=1,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h0",
+      "y": 90
+    },
+    "facing=west,u=2,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h0",
+      "y": 90
+    },
+    "facing=west,u=3,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h0",
+      "y": 90
+    },
+    "facing=west,u=0,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=1,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=2,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=3,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=0,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h1",
+      "y": 90
+    },
+    "facing=west,u=1,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h1",
+      "y": 90
+    },
+    "facing=west,u=2,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h1",
+      "y": 90
+    },
+    "facing=west,u=3,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h1",
+      "y": 90
+    },
+    "facing=west,u=0,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=1,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=2,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=3,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 90
+    },
+    "facing=west,u=0,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h2",
+      "y": 90
+    },
+    "facing=west,u=1,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h2",
+      "y": 90
+    },
+    "facing=west,u=2,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h2",
+      "y": 90
+    },
+    "facing=west,u=3,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h2",
+      "y": 90
+    },
+    "facing=north,u=0,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d0_h0",
+      "y": 180
+    },
+    "facing=north,u=1,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d0_h0",
+      "y": 180
+    },
+    "facing=north,u=2,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d0_h0",
+      "y": 180
+    },
+    "facing=north,u=3,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d0_h0",
+      "y": 180
+    },
+    "facing=north,u=0,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h0",
+      "y": 180
+    },
+    "facing=north,u=1,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h0",
+      "y": 180
+    },
+    "facing=north,u=2,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h0",
+      "y": 180
+    },
+    "facing=north,u=3,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h0",
+      "y": 180
+    },
+    "facing=north,u=0,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=1,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=2,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=3,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=0,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h1",
+      "y": 180
+    },
+    "facing=north,u=1,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h1",
+      "y": 180
+    },
+    "facing=north,u=2,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h1",
+      "y": 180
+    },
+    "facing=north,u=3,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h1",
+      "y": 180
+    },
+    "facing=north,u=0,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=1,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=2,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=3,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 180
+    },
+    "facing=north,u=0,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h2",
+      "y": 180
+    },
+    "facing=north,u=1,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h2",
+      "y": 180
+    },
+    "facing=north,u=2,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h2",
+      "y": 180
+    },
+    "facing=north,u=3,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h2",
+      "y": 180
+    },
+    "facing=east,u=0,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d0_h0",
+      "y": 270
+    },
+    "facing=east,u=1,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d0_h0",
+      "y": 270
+    },
+    "facing=east,u=2,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d0_h0",
+      "y": 270
+    },
+    "facing=east,u=3,d=0,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d0_h0",
+      "y": 270
+    },
+    "facing=east,u=0,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h0",
+      "y": 270
+    },
+    "facing=east,u=1,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h0",
+      "y": 270
+    },
+    "facing=east,u=2,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h0",
+      "y": 270
+    },
+    "facing=east,u=3,d=1,h=0": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h0",
+      "y": 270
+    },
+    "facing=east,u=0,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=1,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=2,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=3,d=0,h=1": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=0,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h1",
+      "y": 270
+    },
+    "facing=east,u=1,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h1",
+      "y": 270
+    },
+    "facing=east,u=2,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h1",
+      "y": 270
+    },
+    "facing=east,u=3,d=1,h=1": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h1",
+      "y": 270
+    },
+    "facing=east,u=0,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=1,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=2,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=3,d=0,h=2": {
+      "model": "comfysworkshop:block/workbench_empty",
+      "y": 270
+    },
+    "facing=east,u=0,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u0_d1_h2",
+      "y": 270
+    },
+    "facing=east,u=1,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u1_d1_h2",
+      "y": 270
+    },
+    "facing=east,u=2,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u2_d1_h2",
+      "y": 270
+    },
+    "facing=east,u=3,d=1,h=2": {
+      "model": "comfysworkshop:block/workbench_u3_d1_h2",
+      "y": 270
+    }
+  }
+}

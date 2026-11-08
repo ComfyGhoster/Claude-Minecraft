@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Age... alius dies. Videamus quid hic locus mihi praebeat.",
+  "comfysthoughts.thought.join_world.2": "Bene. Altum spiritum traho. Aliquid pulchrum aedificemus.",
+  "comfysthoughts.thought.join_world.3": "Bene est redisse. Omnia quieta sunt. Nimis quieta? Minime.",
+  "comfysthoughts.thought.join_world.4": "Eheu, merda, iterum incipimus.",
+  "comfysthoughts.thought.join_world.5": "Age, mundus. Hodie mihi benignus sis.",
+  "comfysthoughts.thought.join_world.6": "Recte. Dolabra, panis, consilia mala. Paratus sum.",
+  "comfysthoughts.thought.join_world.7": "Miror quid primum hoc tempore frangam.",
+  "comfysthoughts.thought.join_world.8": "Age, simulemus nos consilium habere.",
+
+  "comfysthoughts.thought.night.1": "Sol occidit. Refugium quaerere debeo.",
+  "comfysthoughts.thought.night.2": "Tenebrescit. Hoc mihi non placet.",
+  "comfysthoughts.thought.night.3": "Iamne nox est? Nihil adhuc perfeci.",
+
+  "comfysthoughts.thought.dawn.1": "Oritur sol. Noctem superavimus.",
+  "comfysthoughts.thought.dawn.2": "Tandem lux. Somno tamen vehementer egeo.",
+  "comfysthoughts.thought.dawn.3": "Alia nox superata est. Non male.",
+
+  "comfysthoughts.thought.low_health.1": "Vulneratus sum. Hinc effugere debeo.",
+  "comfysthoughts.thought.low_health.2": "Malum est... vere malum.",
+  "comfysthoughts.thought.low_health.3": "Bene, noli mori. Noli mori.",
+  "comfysthoughts.thought.low_health.4": "Alium ictum ferre non possum.",
+
+  "comfysthoughts.thought.hungry.1": "Venter meus murmurat. Aliquid edere debeo.",
+  "comfysthoughts.thought.hungry.2": "Fame pereo. Ubi est cibus?",
+  "comfysthoughts.thought.hungry.3": "Plus panis mecum portare debui.",
+
+  "comfysthoughts.thought.fall_survived.1": "Heu... non debui salire.",
+  "comfysthoughts.thought.fall_survived.2": "Memento: gravitas vera est.",
+  "comfysthoughts.thought.fall_critical.1": "Stultum fuit. Felix sum quod vivo.",
+
+  "comfysthoughts.thought.creeper.1": "Num sibilus erat? Eheu.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Post me stat, nonne?",
+  "comfysthoughts.thought.creeper.3": "Non, non, non. Lente recede.",
+
+  "comfysthoughts.thought.deep_cave.1": "Hic tam alte sumus. Pondus mundi supra me sentio.",
+  "comfysthoughts.thought.deep_cave.2": "Hic infra silentium fit clarius.",
+  "comfysthoughts.thought.deep_cave.3": "Schistum profundum. Nunc aliquo pervenimus.",
+
+  "comfysthoughts.thought.dark.1": "Nihil video. Fax mihi opus est.",
+  "comfysthoughts.thought.dark.2": "Nimis obscurum est. Aliquid iuxta me esse potest.",
+  "comfysthoughts.thought.dark.3": "Lux. Luce egeo.",
+
+  "comfysthoughts.thought.nether.1": "Hoc igitur est Nether. Omnia hic me necare volunt.",
+  "comfysthoughts.thought.nether.2": "Aestuat, et hic locus paenitentiam olet.",
+  "comfysthoughts.thought.nether.3": "Prope portam mane. Prope mane.",
+
+  "comfysthoughts.thought.end.1": "End... Tam vacuum est. Et tamen me spectari sentio.",
+  "comfysthoughts.thought.end.2": "Omnia hic tam tacita sunt. Non placet.",
+  "comfysthoughts.thought.end.3": "Bene. Nunc redire non licet.",
+
+  "comfysthoughts.thought.rain.1": "Pluvia... Mihi aliquantum placet.",
+  "comfysthoughts.thought.rain.2": "Pluit. Saltem commodum est.",
+  "comfysthoughts.thought.rain.3": "Audi illam pluviam. Placida est.",
+
+  "comfysthoughts.thought.diamond.1": "Adamantes! Tandem fortuna bona!",
+  "comfysthoughts.thought.diamond.2": "Estne hic... adamas? Est vero!",
+  "comfysthoughts.thought.diamond.3": "Nitet. Meus nunc est.",
+
+  "comfysthoughts.thought.respawn.1": "Hoc non bene cessit. Iterum temptemus.",
+  "comfysthoughts.thought.respawn.2": "Bene. Valeo. Prorsus valeo.",
+  "comfysthoughts.thought.respawn.3": "Ubi sunt res meae? Ah, ita...",
+
+  "comfysthoughts.thought.inventory_full.1": "Sinus mei pleni sunt. Plus portare non possum.",
+  "comfysthoughts.thought.inventory_full.2": "Aliquid abicere debeo.",
+  "comfysthoughts.thought.inventory_full.3": "Nimis multae res inutiles. Ordinare debeo.",
+  "comfysthoughts.thought.tool_low.1": "Instrumentum meum mox frangetur.",
+  "comfysthoughts.thought.tool_low.2": "Hoc diu non durabit.",
+  "comfysthoughts.thought.tool_low.3": "Hoc reficere debeo antequam dissolvatur.",
+
+  "comfysthoughts.thought.tool_broken.1": "Eheu.",
+  "comfysthoughts.thought.tool_broken.2": "Age vero...",
+  "comfysthoughts.thought.tool_broken.3": "Non nunc.",
+  "comfysthoughts.thought.tool_broken.4": "Itane vero?",
+  "comfysthoughts.thought.tool_broken.5": "Serione?",
+  "comfysthoughts.thought.tool_broken.6": "Iocari te oportet.",
+
+  "comfysthoughts.thought.dark_relief.1": "Hoc est quod dicebam!",
+  "comfysthoughts.thought.dark_relief.2": "Ita vero! Intellexisti.",
+  "comfysthoughts.thought.dark_relief.3": "O, gratias!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, multo melius.",
+  "comfysthoughts.thought.dark_relief.5": "Ecce. Gratias tibi!",
+
+  "comfysthoughts.thought.combat.1": "Cape hoc!",
+  "comfysthoughts.thought.combat.2": "Hoc ede!",
+  "comfysthoughts.thought.combat.3": "Recede!",
+  "comfysthoughts.thought.combat.4": "Veni contra me!",
+  "comfysthoughts.thought.combat.5": "Habe!",
+  "comfysthoughts.thought.combat.6": "Non hodie!",
+  "comfysthoughts.thought.combat.7": "Abstine!",
+  "comfysthoughts.thought.combat.8": "Tempta me.",
+
+  "comfysthoughts.thought.kill.1": "Et iace ibi.",
+  "comfysthoughts.thought.kill.2": "Hoc est.",
+  "comfysthoughts.thought.kill.3": "Proximus."
+}

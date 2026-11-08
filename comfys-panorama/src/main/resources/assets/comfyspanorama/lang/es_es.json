@@ -1,0 +1,19 @@
+{
+  "key.categories.comfyspanorama": "Comfy's Panorama",
+  "key.comfyspanorama.toggle": "Activar/desactivar modo panorámico",
+
+  "comfyspanorama.configuration.title": "Comfy's Panorama",
+  "comfyspanorama.configuration.section.comfyspanorama.client.toml": "Ajustes de Comfy's Panorama",
+  "comfyspanorama.configuration.section.comfyspanorama.client.toml.title": "Ajustes de Comfy's Panorama",
+
+  "comfyspanorama.configuration.barsEnabled": "Franjas negras",
+  "comfyspanorama.configuration.barsEnabled.tooltip": "Muestra las franjas negras arriba y abajo. Desactívalas para quedarte solo con el campo de visión más amplio.",
+  "comfyspanorama.configuration.barHeightPercent": "Alto de las franjas (%)",
+  "comfyspanorama.configuration.barHeightPercent.tooltip": "Alto de cada franja como porcentaje de la altura de la pantalla.",
+  "comfyspanorama.configuration.barOpacityPercent": "Opacidad de las franjas (%)",
+  "comfyspanorama.configuration.barOpacityPercent.tooltip": "100 = negro puro (ideal para pantallas AMOLED). Con valores menores las franjas se vuelven translúcidas.",
+  "comfyspanorama.configuration.extraFov": "FOV extra (grados)",
+  "comfyspanorama.configuration.extraFov.tooltip": "Grados que se suman a tu campo de visión normal mientras el modo está activo.",
+  "comfyspanorama.configuration.transitionSeconds": "Transición (segundos)",
+  "comfyspanorama.configuration.transitionSeconds.tooltip": "Lo que tardan en deslizarse las franjas y ampliarse la vista al entrar o salir del modo. 0 = instantáneo."
+}

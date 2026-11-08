@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Pekâlâ... bir gün daha. Bakalım burası bana ne hazırlamış.",
+  "comfysthoughts.thought.join_world.2": "Tamam. Derin bir nefes. Güzel bir şey inşa edelim.",
+  "comfysthoughts.thought.join_world.3": "Döndüğüme sevindim. Sessiz. Fazla mı sessiz? Yok canım.",
+  "comfysthoughts.thought.join_world.4": "Ah, siktir, yine başlıyoruz.",
+  "comfysthoughts.thought.join_world.5": "Tamam dünya. Bugün bana iyi davran.",
+  "comfysthoughts.thought.join_world.6": "Güzel. Kazma, ekmek, kötü fikirler. Hazırız.",
+  "comfysthoughts.thought.join_world.7": "Merak ediyorum, bu sefer önce neyi bozacağım.",
+  "comfysthoughts.thought.join_world.8": "Pekâlâ, bir planım varmış gibi yapalım.",
+
+  "comfysthoughts.thought.night.1": "Güneş batıyor. Bir barınak bulmalıyım.",
+  "comfysthoughts.thought.night.2": "Hava kararıyor. Bu işin nereye gittiğini sevmedim.",
+  "comfysthoughts.thought.night.3": "Gece mi oldu? Daha hiçbir şeyi bitirmedim ki.",
+
+  "comfysthoughts.thought.dawn.1": "Gün doğuyor. Geceyi atlattık.",
+  "comfysthoughts.thought.dawn.2": "Sonunda biraz ışık. Yine de biraz uykuya ihtiyacım var.",
+  "comfysthoughts.thought.dawn.3": "Bir gece daha atlatıldı. Fena değil.",
+
+  "comfysthoughts.thought.low_health.1": "Canım yanıyor. Buradan çıkmam lazım.",
+  "comfysthoughts.thought.low_health.2": "Bu kötü... gerçekten kötü.",
+  "comfysthoughts.thought.low_health.3": "Tamam, ölme. Ölme.",
+  "comfysthoughts.thought.low_health.4": "Bir darbe daha kaldıramam.",
+
+  "comfysthoughts.thought.hungry.1": "Karnım guruldiyor. Bir şeyler yemem lazım.",
+  "comfysthoughts.thought.hungry.2": "Açlıktan ölüyorum. Yemek nerede?",
+  "comfysthoughts.thought.hungry.3": "Yanıma daha fazla ekmek almalıydım.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ah... atlamamalıydım.",
+  "comfysthoughts.thought.fall_survived.2": "Kendime not: yer çekimi gerçek.",
+  "comfysthoughts.thought.fall_critical.1": "Çok aptalcaydı. Hayatta olduğum için şanslıyım.",
+
+  "comfysthoughts.thought.creeper.1": "O bir tıslama mıydı? Ah hayır.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Hemen arkamda, değil mi?",
+  "comfysthoughts.thought.creeper.3": "Hayır, hayır, hayır. Yavaşça geri çekil.",
+
+  "comfysthoughts.thought.deep_cave.1": "Burası çok derin. Dünyanın ağırlığını üstümde hissediyorum.",
+  "comfysthoughts.thought.deep_cave.2": "Burada, sessizlik daha da yükseliyor.",
+  "comfysthoughts.thought.deep_cave.3": "Derin kayraktaşı. Şimdi bir yerlere geliyoruz.",
+
+  "comfysthoughts.thought.dark.1": "Hiçbir şey göremiyorum. Bir meşaleye ihtiyacım var.",
+  "comfysthoughts.thought.dark.2": "Çok karanlık. Hemen yanımda bir şey olabilir.",
+  "comfysthoughts.thought.dark.3": "Işık. Işığa ihtiyacım var.",
+
+  "comfysthoughts.thought.nether.1": "Demek burası Nether. Buradaki her şey beni öldürmek istiyor.",
+  "comfysthoughts.thought.nether.2": "Çok sıcak ve burası pişmanlık kokuyor.",
+  "comfysthoughts.thought.nether.3": "Portala yakın dur. Yakın dur.",
+
+  "comfysthoughts.thought.end.1": "End... Çok boş. Ama yine de izleniyormuşum gibi hissediyorum.",
+  "comfysthoughts.thought.end.2": "Burada her şey çok sessiz. Hoşuma gitmiyor.",
+  "comfysthoughts.thought.end.3": "Tamam. Artık geri dönüş yok.",
+
+  "comfysthoughts.thought.rain.1": "Yağmur... biraz seviyorum aslında.",
+  "comfysthoughts.thought.rain.2": "Yağmur yağıyor. En azından rahat.",
+  "comfysthoughts.thought.rain.3": "Şu yağmuru dinle. Huzurlu.",
+
+  "comfysthoughts.thought.diamond.1": "Elmaslar! Sonunda biraz şans!",
+  "comfysthoughts.thought.diamond.2": "Bu... elmas mı? Evet, öyle!",
+  "comfysthoughts.thought.diamond.3": "Parlak. Artık benim.",
+
+  "comfysthoughts.thought.respawn.1": "Bu iyi gitmedi. Tekrar deneyelim.",
+  "comfysthoughts.thought.respawn.2": "Tamam. İyiyim. Gayet iyiyim.",
+  "comfysthoughts.thought.respawn.3": "Eşyalarım nerede? Ah, doğru...",
+
+  "comfysthoughts.thought.inventory_full.1": "Ceplerim dolu. Daha fazla taşıyamam.",
+  "comfysthoughts.thought.inventory_full.2": "Bazı şeyleri bırakmam lazım.",
+  "comfysthoughts.thought.inventory_full.3": "Çok fazla çöp var. Düzenlemeliyim.",
+
+  "comfysthoughts.thought.tool_low.1": "Aletim kırılmak üzere.",
+  "comfysthoughts.thought.tool_low.2": "Bu çok daha dayanmaz.",
+  "comfysthoughts.thought.tool_low.3": "Dağılmadan önce bunu tamir etmeliyim.",
+
+  "comfysthoughts.thought.tool_broken.1": "Lanet olsun.",
+  "comfysthoughts.thought.tool_broken.2": "Hadi ama...",
+  "comfysthoughts.thought.tool_broken.3": "Şimdi olmaz.",
+  "comfysthoughts.thought.tool_broken.4": "Gerçekten mi?",
+  "comfysthoughts.thought.tool_broken.5": "Cidden mi?",
+  "comfysthoughts.thought.tool_broken.6": "Dalga geçiyor olmalısın.",
+
+  "comfysthoughts.thought.dark_relief.1": "İşte bunu diyorum!",
+  "comfysthoughts.thought.dark_relief.2": "Aynen! Anladın.",
+  "comfysthoughts.thought.dark_relief.3": "Ah, teşekkürler!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, çok daha iyi.",
+  "comfysthoughts.thought.dark_relief.5": "İşte böyle. Teşekkürler!",
+
+  "comfysthoughts.thought.combat.1": "Al bunu!",
+  "comfysthoughts.thought.combat.2": "Ye bunu!",
+  "comfysthoughts.thought.combat.3": "Geri çekil!",
+  "comfysthoughts.thought.combat.4": "Gel bakalım!",
+  "comfysthoughts.thought.combat.5": "Bunu da al!",
+  "comfysthoughts.thought.combat.6": "Bugün olmaz!",
+  "comfysthoughts.thought.combat.7": "Yaklaşma!",
+  "comfysthoughts.thought.combat.8": "Dene bakalım.",
+
+  "comfysthoughts.thought.kill.1": "Ve yerinde kal.",
+  "comfysthoughts.thought.kill.2": "Hepsi bu.",
+  "comfysthoughts.thought.kill.3": "Sıradaki."
+}

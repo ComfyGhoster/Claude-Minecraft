@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Okay... endnu en dag. Lad os se, hvad stedet her har til mig.",
+  "comfysthoughts.thought.join_world.2": "Okay. Dyb indånding. Lad os bygge noget flot.",
+  "comfysthoughts.thought.join_world.3": "Godt at være tilbage. Det er stille. For stille? Nej.",
+  "comfysthoughts.thought.join_world.4": "Åh fuck, nu går det løs igen.",
+  "comfysthoughts.thought.join_world.5": "Okay, verden. Vær sød ved mig i dag.",
+  "comfysthoughts.thought.join_world.6": "Så. Hakke, brød, dårlige idéer. Vi er klar.",
+  "comfysthoughts.thought.join_world.7": "Jeg undrer mig over, hvad jeg ødelægger først denne gang.",
+  "comfysthoughts.thought.join_world.8": "Okay, lad os lade som om, jeg har en plan.",
+
+  "comfysthoughts.thought.night.1": "Solen går ned. Jeg burde finde ly.",
+  "comfysthoughts.thought.night.2": "Det bliver mørkt. Jeg kan ikke lide, hvor det her bærer hen.",
+  "comfysthoughts.thought.night.3": "Nat allerede? Jeg har ikke engang færdiggjort noget.",
+
+  "comfysthoughts.thought.dawn.1": "Solopgang. Vi overlevede natten.",
+  "comfysthoughts.thought.dawn.2": "Endelig lidt lys. Jeg kunne dog virkelig bruge noget søvn.",
+  "comfysthoughts.thought.dawn.3": "Endnu en nat overlevet. Ikke dårligt.",
+
+  "comfysthoughts.thought.low_health.1": "Jeg er såret. Jeg må væk herfra.",
+  "comfysthoughts.thought.low_health.2": "Det er skidt... virkelig skidt.",
+  "comfysthoughts.thought.low_health.3": "Okay, du må ikke dø. Du må ikke dø.",
+  "comfysthoughts.thought.low_health.4": "Jeg kan ikke klare endnu et slag.",
+
+  "comfysthoughts.thought.hungry.1": "Min mave knurrer. Jeg må have noget at spise.",
+  "comfysthoughts.thought.hungry.2": "Jeg sulter. Hvor er maden?",
+  "comfysthoughts.thought.hungry.3": "Jeg skulle have taget mere brød med.",
+
+  "comfysthoughts.thought.fall_survived.1": "Av... jeg skulle virkelig ikke have sprunget.",
+  "comfysthoughts.thought.fall_survived.2": "Note til mig selv: tyngdekraften er ægte.",
+  "comfysthoughts.thought.fall_critical.1": "Det var dumt. Jeg er heldig at være i live.",
+
+  "comfysthoughts.thought.creeper.1": "Var det en hvislen? Åh nej.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Den står lige bag mig, ikke?",
+  "comfysthoughts.thought.creeper.3": "Nej, nej, nej. Bak langsomt væk.",
+
+  "comfysthoughts.thought.deep_cave.1": "Det er så dybt hernede. Jeg kan mærke verdens vægt over mig.",
+  "comfysthoughts.thought.deep_cave.2": "Hernede bliver stilheden højere.",
+  "comfysthoughts.thought.deep_cave.3": "Dybskifer. Nu kommer vi et sted hen.",
+
+  "comfysthoughts.thought.dark.1": "Jeg kan ikke se en dyt. Jeg har brug for en fakkel.",
+  "comfysthoughts.thought.dark.2": "Det er for mørkt. Noget kunne stå lige ved siden af mig.",
+  "comfysthoughts.thought.dark.3": "Lys. Jeg har brug for lys.",
+
+  "comfysthoughts.thought.nether.1": "Så det her er Nether. Alt her vil have mig dræbt.",
+  "comfysthoughts.thought.nether.2": "Det er varmt, og stedet lugter af fortrydelse.",
+  "comfysthoughts.thought.nether.3": "Bliv tæt på portalen. Bliv tæt på.",
+
+  "comfysthoughts.thought.end.1": "End... Her er så tomt. Og alligevel føler jeg mig iagttaget.",
+  "comfysthoughts.thought.end.2": "Alt er så stille her. Jeg kan ikke lide det.",
+  "comfysthoughts.thought.end.3": "Okay. Ingen vej tilbage nu.",
+
+  "comfysthoughts.thought.rain.1": "Regn... Jeg kan faktisk godt lide det.",
+  "comfysthoughts.thought.rain.2": "Det regner. Det er i hvert fald hyggeligt.",
+  "comfysthoughts.thought.rain.3": "Hør den regn. Fredfyldt.",
+
+  "comfysthoughts.thought.diamond.1": "Diamanter! Endelig lidt held!",
+  "comfysthoughts.thought.diamond.2": "Er det... diamant? Det er det!",
+  "comfysthoughts.thought.diamond.3": "Skinnende. Min nu.",
+
+  "comfysthoughts.thought.respawn.1": "Det gik ikke godt. Lad os prøve igen.",
+  "comfysthoughts.thought.respawn.2": "Okay. Jeg har det fint. Helt fint.",
+  "comfysthoughts.thought.respawn.3": "Hvor er mine ting? Nå ja...",
+
+  "comfysthoughts.thought.inventory_full.1": "Mine lommer er fyldt. Jeg kan ikke bære mere.",
+  "comfysthoughts.thought.inventory_full.2": "Jeg må smide noget væk.",
+  "comfysthoughts.thought.inventory_full.3": "For meget rod. Jeg burde organisere.",
+
+  "comfysthoughts.thought.tool_low.1": "Mit værktøj er ved at gå i stykker.",
+  "comfysthoughts.thought.tool_low.2": "Det holder ikke ret meget længere.",
+  "comfysthoughts.thought.tool_low.3": "Jeg burde reparere det, før det falder fra hinanden.",
+
+  "comfysthoughts.thought.tool_broken.1": "Pokkers.",
+  "comfysthoughts.thought.tool_broken.2": "Kom nu...",
+  "comfysthoughts.thought.tool_broken.3": "Ikke nu.",
+  "comfysthoughts.thought.tool_broken.4": "Virkelig?",
+  "comfysthoughts.thought.tool_broken.5": "Seriøst?",
+  "comfysthoughts.thought.tool_broken.6": "Det må være løgn.",
+
+  "comfysthoughts.thought.dark_relief.1": "Det er det, jeg snakker om!",
+  "comfysthoughts.thought.dark_relief.2": "Præcis! Du fik det.",
+  "comfysthoughts.thought.dark_relief.3": "Åh, tak!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, meget bedre.",
+  "comfysthoughts.thought.dark_relief.5": "Sådan. Tak!",
+
+  "comfysthoughts.thought.combat.1": "Tag den her!",
+  "comfysthoughts.thought.combat.2": "Spis den!",
+  "comfysthoughts.thought.combat.3": "Træk dig!",
+  "comfysthoughts.thought.combat.4": "Kom an!",
+  "comfysthoughts.thought.combat.5": "Se så!",
+  "comfysthoughts.thought.combat.6": "Ikke i dag!",
+  "comfysthoughts.thought.combat.7": "Hold dig væk!",
+  "comfysthoughts.thought.combat.8": "Prøv mig.",
+
+  "comfysthoughts.thought.kill.1": "Og bliv liggende.",
+  "comfysthoughts.thought.kill.2": "Så er det klaret.",
+  "comfysthoughts.thought.kill.3": "Næste."
+}

@@ -1,0 +1,19 @@
+{
+  "subtitles.comfysvoice.voice.attack": "플레이어가 소리친다",
+  "subtitles.comfysvoice.voice.jump": "플레이어가 점프한다",
+  "subtitles.comfysvoice.voice.jump_high": "플레이어가 높이 점프한다",
+  "subtitles.comfysvoice.voice.pant": "플레이어가 숨을 헐떡인다",
+  "subtitles.comfysvoice.voice.recover": "플레이어가 숨을 고른다",
+  "subtitles.comfysvoice.voice.hurt": "플레이어가 고통에 신음한다",
+  "subtitles.comfysvoice.voice.hurt_heavy": "플레이어가 고통에 비명을 지른다",
+  "subtitles.comfysvoice.voice.fall": "플레이어가 세게 착지한다",
+  "subtitles.comfysvoice.voice.death": "플레이어가 죽는다",
+  "subtitles.comfysvoice.voice.drown": "플레이어가 숨이 막힌다",
+  "subtitles.comfysvoice.voice.gasp": "플레이어가 숨을 들이쉰다",
+  "subtitles.comfysvoice.voice.eat": "플레이어가 중얼거린다",
+  "subtitles.comfysvoice.voice.yawn": "플레이어가 하품한다",
+  "subtitles.comfysvoice.voice.cold": "플레이어가 추위에 떤다",
+  "subtitles.comfysvoice.voice.burn": "플레이어가 불탄다",
+  "subtitles.comfysvoice.voice.hunger": "플레이어가 배고파서 웅얼거린다",
+  "subtitles.comfysvoice.voice.throw_potion": "플레이어가 물약을 던진다"
+}

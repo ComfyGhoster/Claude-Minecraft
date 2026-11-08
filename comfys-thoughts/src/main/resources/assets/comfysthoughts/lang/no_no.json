@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Greit... enda en dag. La oss se hva dette stedet har til meg.",
+  "comfysthoughts.thought.join_world.2": "Okei. Dype pust. La oss bygge noe fint.",
+  "comfysthoughts.thought.join_world.3": "Godt å være tilbake. Det er stille. For stille? Nei da.",
+  "comfysthoughts.thought.join_world.4": "Å, faen, nå går det løs igjen.",
+  "comfysthoughts.thought.join_world.5": "Okei, verden. Vær snill med meg i dag.",
+  "comfysthoughts.thought.join_world.6": "Greit. Hakke, brød, dårlige ideer. Da er jeg klar.",
+  "comfysthoughts.thought.join_world.7": "Spennende å se hva jeg ødelegger først denne gangen.",
+  "comfysthoughts.thought.join_world.8": "Greit, la oss late som om jeg har en plan.",
+
+  "comfysthoughts.thought.night.1": "Sola går ned. Jeg bør finne ly.",
+  "comfysthoughts.thought.night.2": "Det blir mørkt. Jeg liker ikke hvor dette bærer.",
+  "comfysthoughts.thought.night.3": "Natt allerede? Jeg har ikke fullført noe engang.",
+
+  "comfysthoughts.thought.dawn.1": "Soloppgang. Vi kom oss gjennom natten.",
+  "comfysthoughts.thought.dawn.2": "Endelig litt lys. Jeg kunne likevel trengt litt søvn.",
+  "comfysthoughts.thought.dawn.3": "En natt til overlevd. Ikke verst.",
+
+  "comfysthoughts.thought.low_health.1": "Jeg er skadd. Jeg må vekk herfra.",
+  "comfysthoughts.thought.low_health.2": "Dette er ille... virkelig ille.",
+  "comfysthoughts.thought.low_health.3": "Okei, ikke dø. Ikke dø.",
+  "comfysthoughts.thought.low_health.4": "Jeg tåler ikke et slag til.",
+
+  "comfysthoughts.thought.hungry.1": "Magen min rumler. Jeg må få i meg noe.",
+  "comfysthoughts.thought.hungry.2": "Jeg sulter. Hvor er maten?",
+  "comfysthoughts.thought.hungry.3": "Jeg burde tatt med meg mer brød.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... jeg skulle ikke ha hoppet.",
+  "comfysthoughts.thought.fall_survived.2": "Husk: tyngdekraften er ekte.",
+  "comfysthoughts.thought.fall_critical.1": "Det var dumt. Jeg er heldig som er i live.",
+
+  "comfysthoughts.thought.creeper.1": "Var det en hvesing? Å nei.",
+  "comfysthoughts.thought.creeper.2": "En creeper. Den står rett bak meg, ikke sant?",
+  "comfysthoughts.thought.creeper.3": "Nei, nei, nei. Rygg sakte bakover.",
+
+  "comfysthoughts.thought.deep_cave.1": "Det er så dypt her nede. Jeg kjenner vekten av verden over meg.",
+  "comfysthoughts.thought.deep_cave.2": "Her nede blir stillheten høyere.",
+  "comfysthoughts.thought.deep_cave.3": "Dypskifer. Nå begynner det å bli noe.",
+
+  "comfysthoughts.thought.dark.1": "Jeg ser ingenting. Jeg trenger en fakkel.",
+  "comfysthoughts.thought.dark.2": "Det er for mørkt. Noe kan stå rett ved siden av meg.",
+  "comfysthoughts.thought.dark.3": "Lys. Jeg trenger lys.",
+
+  "comfysthoughts.thought.nether.1": "Så dette er Nether. Alt her vil drepe meg.",
+  "comfysthoughts.thought.nether.2": "Det er varmt, og dette stedet lukter anger.",
+  "comfysthoughts.thought.nether.3": "Hold deg nær portalen. Hold deg nær.",
+
+  "comfysthoughts.thought.end.1": "End... Det er så tomt. Og likevel føler jeg at noen ser på meg.",
+  "comfysthoughts.thought.end.2": "Alt er så stille her. Jeg liker det ikke.",
+  "comfysthoughts.thought.end.3": "Okei. Ingen vei tilbake nå.",
+
+  "comfysthoughts.thought.rain.1": "Regn... Jeg liker det faktisk.",
+  "comfysthoughts.thought.rain.2": "Det regner. Men det er i det minste lunt.",
+  "comfysthoughts.thought.rain.3": "Hør på det regnet. Fredfullt.",
+
+  "comfysthoughts.thought.diamond.1": "Diamanter! Endelig litt flaks!",
+  "comfysthoughts.thought.diamond.2": "Er det... diamant? Det er det jo!",
+  "comfysthoughts.thought.diamond.3": "Skinnende. Min nå.",
+
+  "comfysthoughts.thought.respawn.1": "Det gikk ikke bra. Prøv igjen.",
+  "comfysthoughts.thought.respawn.2": "Okei. Jeg har det fint. Helt fint.",
+  "comfysthoughts.thought.respawn.3": "Hvor er tingene mine? Å ja...",
+
+  "comfysthoughts.thought.inventory_full.1": "Lommene mine er fulle. Jeg kan ikke bære mer.",
+  "comfysthoughts.thought.inventory_full.2": "Jeg må droppe noen ting.",
+  "comfysthoughts.thought.inventory_full.3": "For mye rot. Jeg burde rydde.",
+
+  "comfysthoughts.thought.tool_low.1": "Verktøyet mitt er snart ødelagt.",
+  "comfysthoughts.thought.tool_low.2": "Dette holder ikke lenge til.",
+  "comfysthoughts.thought.tool_low.3": "Jeg burde reparere dette før det faller fra hverandre.",
+
+  "comfysthoughts.thought.tool_broken.1": "Faen.",
+  "comfysthoughts.thought.tool_broken.2": "Kom igjen...",
+  "comfysthoughts.thought.tool_broken.3": "Ikke nå.",
+  "comfysthoughts.thought.tool_broken.4": "Seriøst?",
+  "comfysthoughts.thought.tool_broken.5": "Er du seriøs?",
+  "comfysthoughts.thought.tool_broken.6": "Du tuller.",
+  "comfysthoughts.thought.dark_relief.1": "Det var det jeg snakket om!",
+  "comfysthoughts.thought.dark_relief.2": "Akkurat! Du skjønner det.",
+  "comfysthoughts.thought.dark_relief.3": "Å, takk!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, mye bedre.",
+  "comfysthoughts.thought.dark_relief.5": "Sånn ja. Takk!",
+
+  "comfysthoughts.thought.combat.1": "Ta den!",
+  "comfysthoughts.thought.combat.2": "Spis dette!",
+  "comfysthoughts.thought.combat.3": "Gå vekk!",
+  "comfysthoughts.thought.combat.4": "Kom igjen da!",
+  "comfysthoughts.thought.combat.5": "Få litt!",
+  "comfysthoughts.thought.combat.6": "Ikke i dag!",
+  "comfysthoughts.thought.combat.7": "Hold avstand!",
+  "comfysthoughts.thought.combat.8": "Prøv meg.",
+
+  "comfysthoughts.thought.kill.1": "Og bli liggende.",
+  "comfysthoughts.thought.kill.2": "Sånn, ferdig.",
+  "comfysthoughts.thought.kill.3": "Neste."
+}

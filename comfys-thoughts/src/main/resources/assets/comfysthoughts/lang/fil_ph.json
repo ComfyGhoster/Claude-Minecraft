@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Sige... isa na namang araw. Tingnan natin kung ano ang meron para sa akin dito.",
+  "comfysthoughts.thought.join_world.2": "Okay. Huminga nang malalim. Gumawa tayo ng magandang bagay.",
+  "comfysthoughts.thought.join_world.3": "Masarap bumalik. Tahimik. Sobrang tahimik ba? Hindi naman.",
+  "comfysthoughts.thought.join_world.4": "Naku, shit, heto na naman tayo.",
+  "comfysthoughts.thought.join_world.5": "Okay, mundo. Maging mabait ka sa akin ngayon.",
+  "comfysthoughts.thought.join_world.6": "Tama. Piko, tinapay, masasamang ideya. Handa na ako.",
+  "comfysthoughts.thought.join_world.7": "Ano kaya ang unang masisira ko ngayon.",
+  "comfysthoughts.thought.join_world.8": "Sige, magkunwari tayong may plano ako.",
+
+  "comfysthoughts.thought.night.1": "Lumulubog na ang araw. Dapat maghanap ako ng masisilungan.",
+  "comfysthoughts.thought.night.2": "Dumidilim na. Ayoko ang takbo nito.",
+  "comfysthoughts.thought.night.3": "Gabi na agad? Wala pa nga akong natatapos.",
+
+  "comfysthoughts.thought.dawn.1": "Sumisikat na ang araw. Nakaraos tayo sa gabi.",
+  "comfysthoughts.thought.dawn.2": "Sa wakas, may liwanag na. Pero kailangan ko talagang matulog.",
+  "comfysthoughts.thought.dawn.3": "Isa na namang gabing nalampasan. Hindi masama.",
+
+  "comfysthoughts.thought.low_health.1": "Masakit na. Kailangan kong makaalis dito.",
+  "comfysthoughts.thought.low_health.2": "Masama ito... talagang masama.",
+  "comfysthoughts.thought.low_health.3": "Okay, huwag kang mamatay. Huwag kang mamatay.",
+  "comfysthoughts.thought.low_health.4": "Hindi ko na kaya ang isa pang tama.",
+
+  "comfysthoughts.thought.hungry.1": "Kumakalam na ang sikmura ko. Kailangan kong kumain.",
+  "comfysthoughts.thought.hungry.2": "Gutom na gutom na ako. Nasaan ang pagkain?",
+  "comfysthoughts.thought.hungry.3": "Dapat nagdala pa ako ng mas maraming tinapay.",
+
+  "comfysthoughts.thought.fall_survived.1": "Aray... hindi dapat ako tumalon.",
+  "comfysthoughts.thought.fall_survived.2": "Paalala sa sarili: totoo ang gravity.",
+  "comfysthoughts.thought.fall_critical.1": "Ang tanga niyon. Swerte lang na buhay pa ako.",
+
+  "comfysthoughts.thought.creeper.1": "Sitsit ba iyon? Naku po.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Nasa likod ko lang siya, 'di ba?",
+  "comfysthoughts.thought.creeper.3": "Hindi, hindi, hindi. Dahan-dahang umatras.",
+
+  "comfysthoughts.thought.deep_cave.1": "Ang lalim dito. Ramdam ko ang bigat ng mundo sa ibabaw ko.",
+  "comfysthoughts.thought.deep_cave.2": "Dito sa ibaba, mas lumalakas ang katahimikan.",
+  "comfysthoughts.thought.deep_cave.3": "Deepslate. Ayan, may usad na tayo.",
+
+  "comfysthoughts.thought.dark.1": "Wala akong makita. Kailangan ko ng sulo.",
+  "comfysthoughts.thought.dark.2": "Masyadong madilim. May kung ano baka nasa tabi ko lang.",
+  "comfysthoughts.thought.dark.3": "Liwanag. Kailangan ko ng liwanag.",
+
+  "comfysthoughts.thought.nether.1": "Ito pala ang Nether. Lahat dito gustong pumatay sa akin.",
+  "comfysthoughts.thought.nether.2": "Mainit, at amoy pagsisisi ang lugar na ito.",
+  "comfysthoughts.thought.nether.3": "Manatili ka malapit sa portal. Malapit lang.",
+
+  "comfysthoughts.thought.end.1": "Ang End... Ang lawak ng kawalan. Pero pakiramdam ko may nakatingin sa akin.",
+  "comfysthoughts.thought.end.2": "Napakatahimik ng lahat dito. Ayoko nito.",
+  "comfysthoughts.thought.end.3": "Okay. Wala nang atrasan.",
+
+  "comfysthoughts.thought.rain.1": "Ulan... Gusto ko ito, medyo.",
+  "comfysthoughts.thought.rain.2": "Umuulan. Kahit papaano, komportable.",
+  "comfysthoughts.thought.rain.3": "Pakinggan mo ang ulan. Mapayapa.",
+
+  "comfysthoughts.thought.diamond.1": "Mga diamante! Sa wakas, swerte!",
+  "comfysthoughts.thought.diamond.2": "Diamante ba iyon? Oo nga!",
+  "comfysthoughts.thought.diamond.3": "Makinang. Akin na ito.",
+
+  "comfysthoughts.thought.respawn.1": "Hindi maganda ang kinalabasan. Subukan ulit natin.",
+  "comfysthoughts.thought.respawn.2": "Okay. Ayos lang ako. Ayos na ayos ako.",
+  "comfysthoughts.thought.respawn.3": "Nasaan ang mga gamit ko? Ah, oo nga...",
+
+  "comfysthoughts.thought.inventory_full.1": "Puno na ang bulsa ko. Hindi na ako makabuhat pa.",
+  "comfysthoughts.thought.inventory_full.2": "Kailangan kong magtapon ng ilang gamit.",
+  "comfysthoughts.thought.inventory_full.3": "Sobrang daming kalat. Dapat mag-ayos ako.",
+
+  "comfysthoughts.thought.tool_low.1": "Malapit nang masira ang gamit ko.",
+  "comfysthoughts.thought.tool_low.2": "Hindi na ito magtatagal.",
+  "comfysthoughts.thought.tool_low.3": "Dapat ko itong ayusin bago ito tuluyang masira.",
+
+  "comfysthoughts.thought.tool_broken.1": "Lintik.",
+  "comfysthoughts.thought.tool_broken.2": "Sige na naman...",
+  "comfysthoughts.thought.tool_broken.3": "Huwag ngayon.",
+  "comfysthoughts.thought.tool_broken.4": "Talaga?",
+  "comfysthoughts.thought.tool_broken.5": "Seryoso?",
+  "comfysthoughts.thought.tool_broken.6": "Nagbibiro ka ba?",
+
+  "comfysthoughts.thought.dark_relief.1": "Iyan ang gusto ko!",
+  "comfysthoughts.thought.dark_relief.2": "Tama! Nakuha mo.",
+  "comfysthoughts.thought.dark_relief.3": "Naku, salamat!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, mas maganda na.",
+  "comfysthoughts.thought.dark_relief.5": "Ayan na. Salamat!",
+
+  "comfysthoughts.thought.combat.1": "Heto na!",
+  "comfysthoughts.thought.combat.2": "Kainin mo 'to!",
+  "comfysthoughts.thought.combat.3": "Umatras ka!",
+  "comfysthoughts.thought.combat.4": "Lapit lang!",
+  "comfysthoughts.thought.combat.5": "Tikman mo 'to!",
+  "comfysthoughts.thought.combat.6": "Hindi ngayon!",
+  "comfysthoughts.thought.combat.7": "Huwag kang lumapit!",
+  "comfysthoughts.thought.combat.8": "Subukan mo ako.",
+
+  "comfysthoughts.thought.kill.1": "At diyan ka na lang.",
+  "comfysthoughts.thought.kill.2": "Tapos na.",
+  "comfysthoughts.thought.kill.3": "Susunod."
+}

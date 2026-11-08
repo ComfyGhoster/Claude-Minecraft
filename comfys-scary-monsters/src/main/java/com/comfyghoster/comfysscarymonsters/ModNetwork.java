@@ -1,0 +1,37 @@
+package com.comfyghoster.comfysscarymonsters;
+
+import com.comfyghoster.comfysscarymonsters.attack.GrabManager;
+import com.comfyghoster.comfysscarymonsters.client.GrabClient;
+import com.comfyghoster.comfysscarymonsters.client.MobAnimClient;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+// Mensajes entre servidor y clientes. Cliente y servidor tienen que llevar la misma "versión" de mensajes
+public final class ModNetwork {
+    private ModNetwork() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        // Versión 3: la 1 solo tenía el rugido; la 2, sin el arco a la espalda
+        PayloadRegistrar registrar = event.registrar("3");
+        // Servidor -> clientes: un mob empieza una animación (rugir, abalanzarse, agarrar, tambalearse).
+        // Los manejadores del cliente van dentro de lambdas para que esas clases solo se carguen en el cliente
+        registrar.playToClient(MobAnimPayload.TYPE, MobAnimPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> MobAnimClient.onAnim(payload)));
+        // Servidor -> el jugador agarrado: estado del agarre y progreso de la barra
+        registrar.playToClient(GrabStatePayload.TYPE, GrabStatePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> GrabClient.onGrabState(payload)));
+        // Servidor -> clientes: un esqueleto se echa el arco a la espalda o lo vuelve a sacar
+        registrar.playToClient(BowStatePayload.TYPE, BowStatePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfysscarymonsters.client.BowClient.onBowState(payload)));
+        // Cliente -> servidor: pulsaciones de saltar para soltarse
+        registrar.playToServer(EscapePayload.TYPE, EscapePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        GrabManager.onEscapePresses(player, payload.presses());
+                    }
+                }));
+    }
+}

@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Ceart go leor... lá eile. Feicfimid cad atá i ndán dom anseo.",
+  "comfysthoughts.thought.join_world.2": "Ceart go leor. Anáil dhomhain. Tógaimis rud deas.",
+  "comfysthoughts.thought.join_world.3": "Go breá a bheith ar ais. Tá sé ciúin. Rófhiúin? Ní hea.",
+  "comfysthoughts.thought.join_world.4": "Ó, a dhiabhail, seo linn arís.",
+  "comfysthoughts.thought.join_world.5": "Ceart go leor, a dhomhain. Bí go deas liom inniu.",
+  "comfysthoughts.thought.join_world.6": "Maith go leor. Piocóid, arán, drochsmaointe. Táimid réidh.",
+  "comfysthoughts.thought.join_world.7": "N'fheadar cad a bhrisfidh mé ar dtús an uair seo.",
+  "comfysthoughts.thought.join_world.8": "Ceart go leor, ligimis orainn go bhfuil plean agam.",
+
+  "comfysthoughts.thought.night.1": "Tá an ghrian ag dul faoi. Ba chóir dom foscadh a aimsiú.",
+  "comfysthoughts.thought.night.2": "Tá sé ag éirí dorcha. Ní maith liom an chuma atá air seo.",
+  "comfysthoughts.thought.night.3": "An oíche cheana féin? Níor chríochnaigh mé rud ar bith fós.",
+
+  "comfysthoughts.thought.dawn.1": "Éirí gréine. Tháinig muid slán tríd an oíche.",
+  "comfysthoughts.thought.dawn.2": "Solas, faoi dheireadh. Thaitneodh néal codlata liom, áfach.",
+  "comfysthoughts.thought.dawn.3": "Oíche eile curtha díom. Níl sé go holc.",
+
+  "comfysthoughts.thought.low_health.1": "Tá mé gortaithe. Caithfidh mé éalú as seo.",
+  "comfysthoughts.thought.low_health.2": "Tá sé sin dona... an-dona.",
+  "comfysthoughts.thought.low_health.3": "Ceart go leor, ná bás a fháil. Ná bás a fháil.",
+  "comfysthoughts.thought.low_health.4": "Ní féidir liom buille eile a ghlacadh.",
+
+  "comfysthoughts.thought.hungry.1": "Tá mo bholg ag geonaíl. Caithfidh mé rud éigin a ithe.",
+  "comfysthoughts.thought.hungry.2": "Tá ocras an domhain orm. Cá bhfuil an bia?",
+  "comfysthoughts.thought.hungry.3": "Ba chóir dom níos mó aráin a thabhairt liom.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ow... níor chóir dom léim a dhéanamh.",
+  "comfysthoughts.thought.fall_survived.2": "Nóta dom féin: tá domhantarraingt ann.",
+  "comfysthoughts.thought.fall_critical.1": "Bhí sé sin amaideach. Tá an t-ádh orm a bheith beo.",
+
+  "comfysthoughts.thought.creeper.1": "An siosarnach a bhí ansin? Ó, ní hea.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Tá sé díreach taobh thiar díom, nach bhfuil?",
+  "comfysthoughts.thought.creeper.3": "Ní hea, ní hea, ní hea. Siar go mall.",
+
+  "comfysthoughts.thought.deep_cave.1": "Tá sé chomh domhain anseo thíos. Airím meáchan an domhain os mo chionn.",
+  "comfysthoughts.thought.deep_cave.2": "Thíos anseo, éiríonn an ciúnas níos airde.",
+  "comfysthoughts.thought.deep_cave.3": "Slinn dhomhain. Anois tá muid ag déanamh dul chun cinn.",
+
+  "comfysthoughts.thought.dark.1": "Ní fheicim tada. Teastaíonn tóirse uaim.",
+  "comfysthoughts.thought.dark.2": "Tá sé rodhorcha. D'fhéadfadh rud éigin a bheith lem thaobh.",
+  "comfysthoughts.thought.dark.3": "Solas. Teastaíonn solas uaim.",
+
+  "comfysthoughts.thought.nether.1": "Mar sin is é seo an Nether. Teastaíonn ó gach rud anseo mé a mharú.",
+  "comfysthoughts.thought.nether.2": "Tá sé te, agus tá boladh an aiféala ón áit seo.",
+  "comfysthoughts.thought.nether.3": "Fan gar don tairseach. Fan gar.",
+
+  "comfysthoughts.thought.end.1": "An End... Tá sé chomh folamh. Ach mothaím go bhfuil duine ag féachaint orm.",
+  "comfysthoughts.thought.end.2": "Tá gach rud chomh ciúin anseo. Ní maith liom é.",
+  "comfysthoughts.thought.end.3": "Ceart go leor. Níl cúlú ar bith ann anois.",
+
+  "comfysthoughts.thought.rain.1": "Báisteach... Is maith liom í, go fírinneach.",
+  "comfysthoughts.thought.rain.2": "Tá sé ag cur báistí. Ar a laghad tá sé compordach.",
+  "comfysthoughts.thought.rain.3": "Éist leis an mbáisteach sin. Síochánta.",
+
+  "comfysthoughts.thought.diamond.1": "Diamant! Faoi dheireadh, beagán ádh!",
+  "comfysthoughts.thought.diamond.2": "An é sin... diamant? Is ea!",
+  "comfysthoughts.thought.diamond.3": "Lonrach. Liomsa anois é.",
+
+  "comfysthoughts.thought.respawn.1": "Níor éirigh go maith leis sin. Bainimis triail eile as.",
+  "comfysthoughts.thought.respawn.2": "Ceart go leor. Táim go maith. Táim go hiomlán go maith.",
+  "comfysthoughts.thought.respawn.3": "Cá bhfuil mo chuid rudaí? Ó, sea...",
+
+  "comfysthoughts.thought.inventory_full.1": "Tá mo phócaí lán. Ní féidir liom a thuilleadh a iompar.",
+  "comfysthoughts.thought.inventory_full.2": "Caithfidh mé roinnt rudaí a chaitheamh uaim.",
+  "comfysthoughts.thought.inventory_full.3": "An iomarca truflais. Ba chóir dom ord a chur air.",
+
+  "comfysthoughts.thought.tool_low.1": "Tá m'uirlis ar bhrath briseadh.",
+  "comfysthoughts.thought.tool_low.2": "Ní mhairfidh sé seo i bhfad eile.",
+  "comfysthoughts.thought.tool_low.3": "Ba chóir dom é seo a dheisiú sula dtitfidh sé as a chéile.",
+
+  "comfysthoughts.thought.tool_broken.1": "Mallacht.",
+  "comfysthoughts.thought.tool_broken.2": "Ah, tar ort...",
+  "comfysthoughts.thought.tool_broken.3": "Ní anois.",
+  "comfysthoughts.thought.tool_broken.4": "An bhfuil tú dáiríre?",
+  "comfysthoughts.thought.tool_broken.5": "Dáiríre?",
+  "comfysthoughts.thought.tool_broken.6": "Caithfidh go bhfuil tú ag magadh.",
+
+  "comfysthoughts.thought.dark_relief.1": "Sin an rud a bhí uaim!",
+  "comfysthoughts.thought.dark_relief.2": "Go díreach! Thuig tú é.",
+  "comfysthoughts.thought.dark_relief.3": "Ó, go raibh maith agat!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, i bhfad níos fearr.",
+  "comfysthoughts.thought.dark_relief.5": "Sin é. Go raibh maith agat!",
+
+  "comfysthoughts.thought.combat.1": "Seo duit!",
+  "comfysthoughts.thought.combat.2": "Ith é sin!",
+  "comfysthoughts.thought.combat.3": "Siar leat!",
+  "comfysthoughts.thought.combat.4": "Tar chugam!",
+  "comfysthoughts.thought.combat.5": "Faigh é sin!",
+  "comfysthoughts.thought.combat.6": "Ní inniu!",
+  "comfysthoughts.thought.combat.7": "Fan siar!",
+  "comfysthoughts.thought.combat.8": "Bain triail asam.",
+
+  "comfysthoughts.thought.kill.1": "Agus fan thíos.",
+  "comfysthoughts.thought.kill.2": "Sin é sin.",
+  "comfysthoughts.thought.kill.3": "An chéad cheann eile."
+}

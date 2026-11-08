@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "好吧……又是新的一天。看看这地方给我准备了什么。",
+  "comfysthoughts.thought.join_world.2": "好。深呼吸。来建点好看的东西吧。",
+  "comfysthoughts.thought.join_world.3": "回来真好。好安静。太安静了？算了吧。",
+  "comfysthoughts.thought.join_world.4": "哦，该死，又来了。",
+  "comfysthoughts.thought.join_world.5": "好了，世界。今天对我好一点。",
+  "comfysthoughts.thought.join_world.6": "行。镐子、面包、馊主意。准备就绪。",
+  "comfysthoughts.thought.join_world.7": "不知道这次我会先弄坏什么。",
+  "comfysthoughts.thought.join_world.8": "好吧，就假装我有个计划吧。",
+
+  "comfysthoughts.thought.night.1": "太阳要落山了。我得找个地方躲一躲。",
+  "comfysthoughts.thought.night.2": "天要黑了。我不喜欢这个走向。",
+  "comfysthoughts.thought.night.3": "已经晚上了？我什么都还没做完呢。",
+
+  "comfysthoughts.thought.dawn.1": "日出了。我们熬过了这一夜。",
+  "comfysthoughts.thought.dawn.2": "终于有光了。不过我真的很想睡一会儿。",
+  "comfysthoughts.thought.dawn.3": "又熬过了一晚。还不赖。",
+
+  "comfysthoughts.thought.low_health.1": "好痛。我得离开这里。",
+  "comfysthoughts.thought.low_health.2": "糟了……真的糟了。",
+  "comfysthoughts.thought.low_health.3": "好，别死。千万别死。",
+  "comfysthoughts.thought.low_health.4": "我再挨一下就撑不住了。",
+
+  "comfysthoughts.thought.hungry.1": "肚子在叫了。我得吃点东西。",
+  "comfysthoughts.thought.hungry.2": "我快饿死了。吃的在哪儿？",
+  "comfysthoughts.thought.hungry.3": "早知道多带点面包了。",
+
+  "comfysthoughts.thought.fall_survived.1": "哎哟……我真不该跳的。",
+  "comfysthoughts.thought.fall_survived.2": "给自己提个醒：重力是真的存在的。",
+  "comfysthoughts.thought.fall_critical.1": "太蠢了。还活着真是走运。",
+
+  "comfysthoughts.thought.creeper.1": "刚才是嘶嘶声吗？哦不。",
+  "comfysthoughts.thought.creeper.2": "苦力怕。它就在我身后，对吧？",
+  "comfysthoughts.thought.creeper.3": "不，不，不。慢慢后退。",
+
+  "comfysthoughts.thought.deep_cave.1": "这里好深。我能感觉到整个世界压在头顶。",
+  "comfysthoughts.thought.deep_cave.2": "在这下面，寂静变得越来越响。",
+  "comfysthoughts.thought.deep_cave.3": "深板岩。这下有点眉目了。",
+
+  "comfysthoughts.thought.dark.1": "什么都看不见。我需要一支火把。",
+  "comfysthoughts.thought.dark.2": "太黑了。说不定有东西就在我旁边。",
+  "comfysthoughts.thought.dark.3": "光。我需要光。",
+
+  "comfysthoughts.thought.nether.1": "这就是下界啊。这里的一切都想要我的命。",
+  "comfysthoughts.thought.nether.2": "好热，而且这地方闻起来像后悔的味道。",
+  "comfysthoughts.thought.nether.3": "待在传送门附近。靠近点。",
+
+  "comfysthoughts.thought.end.1": "末地……好空旷。可我还是觉得有人在盯着我。",
+  "comfysthoughts.thought.end.2": "这里一切都好安静。我不喜欢。",
+  "comfysthoughts.thought.end.3": "好。现在没有回头路了。",
+
+  "comfysthoughts.thought.rain.1": "下雨了……我还挺喜欢的。",
+  "comfysthoughts.thought.rain.2": "在下雨。至少很惬意。",
+  "comfysthoughts.thought.rain.3": "听这雨声。真宁静。",
+
+  "comfysthoughts.thought.diamond.1": "钻石！总算走运了！",
+  "comfysthoughts.thought.diamond.2": "那是……钻石？真的是！",
+  "comfysthoughts.thought.diamond.3": "闪闪发光。现在是我的了。",
+
+  "comfysthoughts.thought.respawn.1": "不太顺利。再来一次吧。",
+  "comfysthoughts.thought.respawn.2": "好。我没事。我完全没事。",
+  "comfysthoughts.thought.respawn.3": "我的东西呢？哦，对……",
+
+  "comfysthoughts.thought.inventory_full.1": "口袋满了。拿不下更多了。",
+  "comfysthoughts.thought.inventory_full.2": "我得扔掉一些东西。",
+  "comfysthoughts.thought.inventory_full.3": "垃圾太多了。该整理一下了。",
+
+  "comfysthoughts.thought.tool_low.1": "我的工具快坏了。",
+  "comfysthoughts.thought.tool_low.2": "这东西撑不了多久了。",
+  "comfysthoughts.thought.tool_low.3": "得在它散架前修一修。",
+
+  "comfysthoughts.thought.tool_broken.1": "该死。",
+  "comfysthoughts.thought.tool_broken.2": "拜托……",
+  "comfysthoughts.thought.tool_broken.3": "偏偏这时候。",
+  "comfysthoughts.thought.tool_broken.4": "真的假的?",
+  "comfysthoughts.thought.tool_broken.5": "不是吧?",
+  "comfysthoughts.thought.tool_broken.6": "你在逗我吧。",
+
+  "comfysthoughts.thought.dark_relief.1": "这才对嘛！",
+  "comfysthoughts.thought.dark_relief.2": "没错！你懂的。",
+  "comfysthoughts.thought.dark_relief.3": "哦，谢谢！",
+  "comfysthoughts.thought.dark_relief.4": "啊，好多了。",
+  "comfysthoughts.thought.dark_relief.5": "好了，谢谢你！",
+
+  "comfysthoughts.thought.combat.1": "接招！",
+  "comfysthoughts.thought.combat.2": "吃我一击！",
+  "comfysthoughts.thought.combat.3": "退后！",
+  "comfysthoughts.thought.combat.4": "放马过来！",
+  "comfysthoughts.thought.combat.5": "再来点！",
+  "comfysthoughts.thought.combat.6": "今天不行！",
+  "comfysthoughts.thought.combat.7": "别过来！",
+  "comfysthoughts.thought.combat.8": "来试试。",
+
+  "comfysthoughts.thought.kill.1": "给我趴下。",
+  "comfysthoughts.thought.kill.2": "搞定。",
+  "comfysthoughts.thought.kill.3": "下一个。"
+}

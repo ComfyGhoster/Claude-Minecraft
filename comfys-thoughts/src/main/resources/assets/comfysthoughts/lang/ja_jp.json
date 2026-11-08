@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "よし...また新しい一日だ。ここが何を用意してるか見てみよう。",
+  "comfysthoughts.thought.join_world.2": "オーケー。深呼吸。何かいいものを作ろう。",
+  "comfysthoughts.thought.join_world.3": "戻ってこれてよかった。静かだな。静かすぎる？いや、気のせいか。",
+  "comfysthoughts.thought.join_world.4": "うわ、最悪、また始まった。",
+  "comfysthoughts.thought.join_world.5": "なあ、ワールド。今日は優しくしてくれよ。",
+  "comfysthoughts.thought.join_world.6": "よし。ツルハシ、パン、ろくでもない案。準備万端だ。",
+  "comfysthoughts.thought.join_world.7": "今回は最初に何を壊すんだろうな。",
+  "comfysthoughts.thought.join_world.8": "よし、計画があるフリをしよう。",
+
+  "comfysthoughts.thought.night.1": "日が沈んでいく。避難場所を探さないと。",
+  "comfysthoughts.thought.night.2": "暗くなってきた。嫌な予感がする。",
+  "comfysthoughts.thought.night.3": "もう夜？まだ何も終わってないのに。",
+
+  "comfysthoughts.thought.dawn.1": "日の出だ。夜を乗り切ったぞ。",
+  "comfysthoughts.thought.dawn.2": "やっと明るくなった。でも、ちょっと寝たいな。",
+  "comfysthoughts.thought.dawn.3": "また夜を生き延びた。悪くないな。",
+
+  "comfysthoughts.thought.low_health.1": "かなりきつい。ここから逃げないと。",
+  "comfysthoughts.thought.low_health.2": "まずい...これは本当にまずい。",
+  "comfysthoughts.thought.low_health.3": "いいか、死ぬな。死ぬなよ。",
+  "comfysthoughts.thought.low_health.4": "もう一撃は耐えられない。",
+
+  "comfysthoughts.thought.hungry.1": "お腹が鳴ってる。何か食べないと。",
+  "comfysthoughts.thought.hungry.2": "腹ペコだ。食べ物はどこだ？",
+  "comfysthoughts.thought.hungry.3": "もっとパンを持ってくればよかった。",
+
+  "comfysthoughts.thought.fall_survived.1": "いてて...飛び降りるんじゃなかった。",
+  "comfysthoughts.thought.fall_survived.2": "メモ：重力は本物だ。",
+  "comfysthoughts.thought.fall_critical.1": "バカだったな。生きてるだけでも運がいい。",
+
+  "comfysthoughts.thought.creeper.1": "今の、シューって音？うわ、まさか。",
+  "comfysthoughts.thought.creeper.2": "クリーパーだ。すぐ後ろにいるんだろ？",
+  "comfysthoughts.thought.creeper.3": "ダメダメダメ。ゆっくり下がろう。",
+
+  "comfysthoughts.thought.deep_cave.1": "ずいぶん深いところまで来たな。頭上に世界の重みを感じる。",
+  "comfysthoughts.thought.deep_cave.2": "ここまで深いと、静けさが耳に響く。",
+  "comfysthoughts.thought.deep_cave.3": "深層岩か。いよいよ本番だな。",
+
+  "comfysthoughts.thought.dark.1": "何も見えない。松明が必要だ。",
+  "comfysthoughts.thought.dark.2": "暗すぎる。すぐ隣に何かいるかもしれない。",
+  "comfysthoughts.thought.dark.3": "光だ。光が欲しい。",
+
+  "comfysthoughts.thought.nether.1": "ここがネザーか。ここのものは全部俺を殺す気だな。",
+  "comfysthoughts.thought.nether.2": "暑いし、ここは後悔の匂いがする。",
+  "comfysthoughts.thought.nether.3": "ポータルの近くにいよう。近くに。",
+
+  "comfysthoughts.thought.end.1": "エンド...何もない場所だ。なのに誰かに見られてる気がする。",
+  "comfysthoughts.thought.end.2": "ここは静かすぎる。好きじゃないな。",
+  "comfysthoughts.thought.end.3": "よし。もう引き返せないぞ。",
+
+  "comfysthoughts.thought.rain.1": "雨か...実は嫌いじゃない。",
+  "comfysthoughts.thought.rain.2": "雨が降ってる。まあ、居心地はいいけど。",
+  "comfysthoughts.thought.rain.3": "この雨の音、落ち着くな。",
+
+  "comfysthoughts.thought.diamond.1": "ダイヤモンドだ！やっとツキが回ってきた！",
+  "comfysthoughts.thought.diamond.2": "これは...ダイヤ？そうだ、ダイヤだ！",
+  "comfysthoughts.thought.diamond.3": "ピカピカだ。俺のものだ。",
+
+  "comfysthoughts.thought.respawn.1": "うまくいかなかったな。もう一回やろう。",
+  "comfysthoughts.thought.respawn.2": "オーケー。俺は大丈夫。まったく問題ない。",
+  "comfysthoughts.thought.respawn.3": "俺の持ち物は？ああ、そうか...",
+
+  "comfysthoughts.thought.inventory_full.1": "ポケットがいっぱいだ。これ以上持てない。",
+  "comfysthoughts.thought.inventory_full.2": "いくつか捨てないと。",
+  "comfysthoughts.thought.inventory_full.3": "ガラクタが多すぎる。整理しないとな。",
+  "comfysthoughts.thought.tool_low.1": "道具がもうすぐ壊れそうだ。",
+  "comfysthoughts.thought.tool_low.2": "これ、もうあまり持たないな。",
+  "comfysthoughts.thought.tool_low.3": "バラバラになる前に直さないと。",
+
+  "comfysthoughts.thought.tool_broken.1": "くそっ。",
+  "comfysthoughts.thought.tool_broken.2": "おいおい…",
+  "comfysthoughts.thought.tool_broken.3": "今はやめてくれ。",
+  "comfysthoughts.thought.tool_broken.4": "マジで?",
+  "comfysthoughts.thought.tool_broken.5": "嘘だろ?",
+  "comfysthoughts.thought.tool_broken.6": "冗談だろ。",
+
+  "comfysthoughts.thought.dark_relief.1": "そうそう、これだよ!",
+  "comfysthoughts.thought.dark_relief.2": "その通り!わかってるね。",
+  "comfysthoughts.thought.dark_relief.3": "お、ありがとう!",
+  "comfysthoughts.thought.dark_relief.4": "ああ、ずっといい。",
+  "comfysthoughts.thought.dark_relief.5": "よし、これでいい。ありがとう!",
+
+  "comfysthoughts.thought.combat.1": "くらえ!",
+  "comfysthoughts.thought.combat.2": "これでも食らえ!",
+  "comfysthoughts.thought.combat.3": "下がれ!",
+  "comfysthoughts.thought.combat.4": "かかってこい!",
+  "comfysthoughts.thought.combat.5": "どうだ!",
+  "comfysthoughts.thought.combat.6": "今日は無理だな!",
+  "comfysthoughts.thought.combat.7": "近寄るな!",
+  "comfysthoughts.thought.combat.8": "やれるもんならな。",
+
+  "comfysthoughts.thought.kill.1": "そのまま寝てろ。",
+  "comfysthoughts.thought.kill.2": "これで終わりだ。",
+  "comfysthoughts.thought.kill.3": "次。"
+}

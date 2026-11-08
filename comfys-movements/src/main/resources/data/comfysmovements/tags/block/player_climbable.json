@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    { "id": "#c:fences", "required": false },
+    { "id": "#c:fence_gates", "required": false },
+    "minecraft:bamboo",
+    "minecraft:chain",
+    "minecraft:iron_bars",
+    "minecraft:lightning_rod",
+    "minecraft:end_rod"
+  ]
+}

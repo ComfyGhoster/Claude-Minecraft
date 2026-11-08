@@ -1,0 +1,68 @@
+{
+  "tracks": [
+    {
+      "id": "day_morning_over_the_meadow",
+      "sound": "comfysmelodies:music.day_morning_over_the_meadow",
+      "title": "Morning Over the Meadow",
+      "situations": [
+        "day"
+      ]
+    },
+    {
+      "id": "day_the_wandering_road",
+      "sound": "comfysmelodies:music.day_the_wandering_road",
+      "title": "The Wandering Road",
+      "situations": [
+        "day"
+      ]
+    },
+    {
+      "id": "night_lanterns_in_the_dark",
+      "sound": "comfysmelodies:music.night_lanterns_in_the_dark",
+      "title": "Lanterns in the Dark",
+      "situations": [
+        "night"
+      ]
+    },
+    {
+      "id": "night_moonlit_hollow",
+      "sound": "comfysmelodies:music.night_moonlit_hollow",
+      "title": "Moonlit Hollow",
+      "situations": [
+        "night"
+      ]
+    },
+    {
+      "id": "cave_echoes_below",
+      "sound": "comfysmelodies:music.cave_echoes_below",
+      "title": "Echoes Below",
+      "situations": [
+        "cave"
+      ]
+    },
+    {
+      "id": "combat_ambush_at_the_ford",
+      "sound": "comfysmelodies:music.combat_ambush_at_the_ford",
+      "title": "Ambush at the Ford",
+      "situations": [
+        "combat"
+      ]
+    },
+    {
+      "id": "combat_steel_and_embers",
+      "sound": "comfysmelodies:music.combat_steel_and_embers",
+      "title": "Steel and Embers",
+      "situations": [
+        "combat"
+      ]
+    },
+    {
+      "id": "boss_the_crowned_beast",
+      "sound": "comfysmelodies:music.boss_the_crowned_beast",
+      "title": "The Crowned Beast",
+      "situations": [
+        "boss"
+      ]
+    }
+  ]
+}

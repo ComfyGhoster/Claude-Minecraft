@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "No niin... taas uusi päivä. Katsotaan, mitä tämä paikka tarjoaa.",
+  "comfysthoughts.thought.join_world.2": "Okei. Syvään henkeen. Rakennetaan jotain kivaa.",
+  "comfysthoughts.thought.join_world.3": "Hyvä olla takaisin. On hiljaista. Liian hiljaista? Ei.",
+  "comfysthoughts.thought.join_world.4": "Voi paska, taas mennään.",
+  "comfysthoughts.thought.join_world.5": "Okei, maailma. Ole tänään kiltti minulle.",
+  "comfysthoughts.thought.join_world.6": "Selvä. Hakku, leipää, huonoja ideoita. Valmista.",
+  "comfysthoughts.thought.join_world.7": "Kiinnostaa, mitä rikon ensimmäisenä tällä kertaa.",
+  "comfysthoughts.thought.join_world.8": "No niin, esitetään, että minulla on suunnitelma.",
+
+  "comfysthoughts.thought.night.1": "Aurinko laskee. Minun pitäisi löytää suoja.",
+  "comfysthoughts.thought.night.2": "Alkaa hämärtää. En pidä siitä, mihin tämä on menossa.",
+  "comfysthoughts.thought.night.3": "Onko jo yö? En ole saanut vielä mitään valmiiksi.",
+
+  "comfysthoughts.thought.dawn.1": "Aurinko nousee. Selvisimme yöstä.",
+  "comfysthoughts.thought.dawn.2": "Vihdoin valoa. Nukkua kyllä todella tarvitsisin.",
+  "comfysthoughts.thought.dawn.3": "Taas yksi yö selvitty. Ei hassumpaa.",
+
+  "comfysthoughts.thought.low_health.1": "Sattuu. Minun on päästävä pois täältä.",
+  "comfysthoughts.thought.low_health.2": "Tämä on huono... tämä on todella huono.",
+  "comfysthoughts.thought.low_health.3": "Okei, älä kuole. Älä kuole.",
+  "comfysthoughts.thought.low_health.4": "En kestä enää yhtään iskua.",
+
+  "comfysthoughts.thought.hungry.1": "Vatsa kurnii. Pitää syödä jotain.",
+  "comfysthoughts.thought.hungry.2": "Minulla on kauhea nälkä. Missä ruoka on?",
+  "comfysthoughts.thought.hungry.3": "Olisi pitänyt ottaa enemmän leipää mukaan.",
+
+  "comfysthoughts.thought.fall_survived.1": "Auts... ei olisi kannattanut hypätä.",
+  "comfysthoughts.thought.fall_survived.2": "Muistiinpano itselleni: painovoima on totta.",
+  "comfysthoughts.thought.fall_critical.1": "Se oli tyhmää. Olen onnekas, kun olen hengissä.",
+
+  "comfysthoughts.thought.creeper.1": "Kuulinko sihinää? Voi ei.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Se on aivan takanani, eikö olekin?",
+  "comfysthoughts.thought.creeper.3": "Ei, ei, ei. Hitaasti taaksepäin.",
+
+  "comfysthoughts.thought.deep_cave.1": "Täällä on niin syvällä. Tunnen maailman painon päälläni.",
+  "comfysthoughts.thought.deep_cave.2": "Täällä alhaalla hiljaisuus voimistuu.",
+  "comfysthoughts.thought.deep_cave.3": "Syväliuske. Nyt alkaa tapahtua.",
+
+  "comfysthoughts.thought.dark.1": "En näe mitään. Tarvitsen soihdun.",
+  "comfysthoughts.thought.dark.2": "On liian pimeää. Jotain voisi olla aivan vieressäni.",
+  "comfysthoughts.thought.dark.3": "Valoa. Tarvitsen valoa.",
+
+  "comfysthoughts.thought.nether.1": "Tämä siis on Nether. Täällä kaikki haluaa tappaa minut.",
+  "comfysthoughts.thought.nether.2": "On kuuma, ja tämä paikka haisee katumukselta.",
+  "comfysthoughts.thought.nether.3": "Pysy lähellä portaalia. Pysy lähellä.",
+
+  "comfysthoughts.thought.end.1": "End... Täällä on niin tyhjää. Silti tuntuu kuin minua tarkkailtaisiin.",
+  "comfysthoughts.thought.end.2": "Täällä on kaikki niin hiljaista. En tykkää siitä.",
+  "comfysthoughts.thought.end.3": "Okei. Takaisin ei ole enää tietä.",
+
+  "comfysthoughts.thought.rain.1": "Sadetta... Tykkään siitä jotenkin.",
+  "comfysthoughts.thought.rain.2": "Sataa. Ainakin on viihtyisää.",
+  "comfysthoughts.thought.rain.3": "Kuuntele tuota sadetta. Rauhallista.",
+
+  "comfysthoughts.thought.diamond.1": "Timantteja! Vihdoin onnea!",
+  "comfysthoughts.thought.diamond.2": "Onko tuo... timanttia? On!",
+  "comfysthoughts.thought.diamond.3": "Kiiltävä. Nyt minun.",
+
+  "comfysthoughts.thought.respawn.1": "Se ei mennyt hyvin. Yritetään uudestaan.",
+  "comfysthoughts.thought.respawn.2": "Okei. Olen kunnossa. Aivan täysin kunnossa.",
+  "comfysthoughts.thought.respawn.3": "Missä tavarani ovat? Ai niin...",
+
+  "comfysthoughts.thought.inventory_full.1": "Taskut ovat täynnä. En jaksa kantaa enempää.",
+  "comfysthoughts.thought.inventory_full.2": "Minun pitää pudottaa joitain tavaroita.",
+  "comfysthoughts.thought.inventory_full.3": "Liikaa roinaa. Pitäisi järjestellä.",
+
+  "comfysthoughts.thought.tool_low.1": "Työkaluni menee kohta rikki.",
+  "comfysthoughts.thought.tool_low.2": "Tämä ei kestä enää kauaa.",
+  "comfysthoughts.thought.tool_low.3": "Minun pitäisi korjata tämä, ennen kuin se hajoaa.",
+
+  "comfysthoughts.thought.tool_broken.1": "Hitto.",
+  "comfysthoughts.thought.tool_broken.2": "Älä nyt...",
+  "comfysthoughts.thought.tool_broken.3": "Ei nyt.",
+  "comfysthoughts.thought.tool_broken.4": "Oikeasti?",
+  "comfysthoughts.thought.tool_broken.5": "Tosissasi?",
+  "comfysthoughts.thought.tool_broken.6": "Nyt kyllä vitsailet.",
+
+  "comfysthoughts.thought.dark_relief.1": "Juuri tätä tarkoitan!",
+  "comfysthoughts.thought.dark_relief.2": "Aivan! Tajusit.",
+  "comfysthoughts.thought.dark_relief.3": "Oi, kiitos!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, paljon parempi.",
+  "comfysthoughts.thought.dark_relief.5": "Siinä se. Kiitos!",
+
+  "comfysthoughts.thought.combat.1": "Ota tämä!",
+  "comfysthoughts.thought.combat.2": "Syö tämä!",
+  "comfysthoughts.thought.combat.3": "Pysy loitolla!",
+  "comfysthoughts.thought.combat.4": "Tule tänne!",
+  "comfysthoughts.thought.combat.5": "Saat mitä tilasit!",
+  "comfysthoughts.thought.combat.6": "Ei tänään!",
+  "comfysthoughts.thought.combat.7": "Taakse!",
+  "comfysthoughts.thought.combat.8": "Yritä vaan.",
+
+  "comfysthoughts.thought.kill.1": "Ja pysy maassa.",
+  "comfysthoughts.thought.kill.2": "Sillä selvä.",
+  "comfysthoughts.thought.kill.3": "Seuraava."
+}

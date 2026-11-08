@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Dobro... još jedan dan. Da vidimo šta ovo mjesto ima za mene.",
+  "comfysthoughts.thought.join_world.2": "Okej. Dubok udah. Idemo izgraditi nešto lijepo.",
+  "comfysthoughts.thought.join_world.3": "Lijepo je biti ponovo ovdje. Tiho je. Previše tiho? Ma ne.",
+  "comfysthoughts.thought.join_world.4": "Jebote, evo nas opet.",
+  "comfysthoughts.thought.join_world.5": "Dobro, svijete. Budi danas fin prema meni.",
+  "comfysthoughts.thought.join_world.6": "Tako. Budak, hljeb, loše ideje. Spreman sam.",
+  "comfysthoughts.thought.join_world.7": "Zanima me šta ću ovaj put prvo slomiti.",
+  "comfysthoughts.thought.join_world.8": "Dobro, pravimo se da imam plan.",
+
+  "comfysthoughts.thought.night.1": "Sunce zalazi. Trebao bih naći sklonište.",
+  "comfysthoughts.thought.night.2": "Smrkava se. Ne sviđa mi se kuda ovo ide.",
+  "comfysthoughts.thought.night.3": "Već noć? Nisam još ništa završio.",
+
+  "comfysthoughts.thought.dawn.1": "Izlazak sunca. Preživjeli smo noć.",
+  "comfysthoughts.thought.dawn.2": "Napokon malo svjetla. Ipak, stvarno bi mi dobro došao san.",
+  "comfysthoughts.thought.dawn.3": "Još jedna preživljena noć. Nije loše.",
+
+  "comfysthoughts.thought.low_health.1": "Povrijeđen sam. Moram otići odavde.",
+  "comfysthoughts.thought.low_health.2": "Ovo je loše... stvarno loše.",
+  "comfysthoughts.thought.low_health.3": "Okej, nemoj umrijeti. Nemoj umrijeti.",
+  "comfysthoughts.thought.low_health.4": "Ne mogu izdržati još jedan udarac.",
+
+  "comfysthoughts.thought.hungry.1": "Krči mi stomak. Moram nešto pojesti.",
+  "comfysthoughts.thought.hungry.2": "Umirem od gladi. Gdje je hrana?",
+  "comfysthoughts.thought.hungry.3": "Trebao sam ponijeti više hljeba.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... stvarno nisam trebao skočiti.",
+  "comfysthoughts.thought.fall_survived.2": "Bilješka za sebe: gravitacija je stvarna.",
+  "comfysthoughts.thought.fall_critical.1": "To je bilo glupo. Sretan sam što sam živ.",
+
+  "comfysthoughts.thought.creeper.1": "Je li to bilo siktanje? Oh, ne.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Odmah je iza mene, zar ne?",
+  "comfysthoughts.thought.creeper.3": "Ne, ne, ne. Polako se povuci.",
+
+  "comfysthoughts.thought.deep_cave.1": "Ovdje je tako duboko. Osjećam težinu svijeta iznad sebe.",
+  "comfysthoughts.thought.deep_cave.2": "Ovdje dolje tišina postaje glasnija.",
+  "comfysthoughts.thought.deep_cave.3": "Dubinski škriljac. Sad se već negdje stiže.",
+
+  "comfysthoughts.thought.dark.1": "Ništa ne vidim. Treba mi baklja.",
+  "comfysthoughts.thought.dark.2": "Previše je mračno. Nešto bi moglo biti odmah pored mene.",
+  "comfysthoughts.thought.dark.3": "Svjetlo. Treba mi svjetlo.",
+
+  "comfysthoughts.thought.nether.1": "Dakle, ovo je Nether. Sve ovdje želi da me ubije.",
+  "comfysthoughts.thought.nether.2": "Vruće je, a ovo mjesto miriše na žaljenje.",
+  "comfysthoughts.thought.nether.3": "Ostani blizu portala. Ostani blizu.",
+
+  "comfysthoughts.thought.end.1": "End... Tako je prazno. A ipak osjećam da me neko gleda.",
+  "comfysthoughts.thought.end.2": "Sve je ovdje tako tiho. Ne sviđa mi se.",
+  "comfysthoughts.thought.end.3": "Okej. Nema više povratka.",
+
+  "comfysthoughts.thought.rain.1": "Kiša... Nekako mi se sviđa.",
+  "comfysthoughts.thought.rain.2": "Pada kiša. Barem je ušuškano.",
+  "comfysthoughts.thought.rain.3": "Slušaj tu kišu. Mirno.",
+
+  "comfysthoughts.thought.diamond.1": "Dijamanti! Napokon malo sreće!",
+  "comfysthoughts.thought.diamond.2": "Je li to... dijamant? Jeste!",
+  "comfysthoughts.thought.diamond.3": "Sjajno. Sad je moje.",
+
+  "comfysthoughts.thought.respawn.1": "To nije dobro prošlo. Pokušajmo ponovo.",
+  "comfysthoughts.thought.respawn.2": "Okej. Dobro sam. Potpuno sam dobro.",
+  "comfysthoughts.thought.respawn.3": "Gdje su moje stvari? Ah, tačno...",
+
+  "comfysthoughts.thought.inventory_full.1": "Džepovi su mi puni. Ne mogu nositi više.",
+  "comfysthoughts.thought.inventory_full.2": "Moram odbaciti nešto stvari.",
+  "comfysthoughts.thought.inventory_full.3": "Previše krša. Trebao bih se organizirati.",
+
+  "comfysthoughts.thought.tool_low.1": "Moj alat će se uskoro slomiti.",
+  "comfysthoughts.thought.tool_low.2": "Ovo neće dugo izdržati.",
+  "comfysthoughts.thought.tool_low.3": "Trebao bih ovo popraviti prije nego se raspadne.",
+
+  "comfysthoughts.thought.tool_broken.1": "Dovraga.",
+  "comfysthoughts.thought.tool_broken.2": "Hajde...",
+  "comfysthoughts.thought.tool_broken.3": "Ne sada.",
+  "comfysthoughts.thought.tool_broken.4": "Stvarno?",
+  "comfysthoughts.thought.tool_broken.5": "Ozbiljno?",
+  "comfysthoughts.thought.tool_broken.6": "Valjda se šališ.",
+
+  "comfysthoughts.thought.dark_relief.1": "Upravo to mislim!",
+  "comfysthoughts.thought.dark_relief.2": "Tačno! Shvatio si.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, hvala!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, mnogo bolje.",
+  "comfysthoughts.thought.dark_relief.5": "Eto tako. Hvala!",
+
+  "comfysthoughts.thought.combat.1": "Evo ti!",
+  "comfysthoughts.thought.combat.2": "Jedi ovo!",
+  "comfysthoughts.thought.combat.3": "Odmakni se!",
+  "comfysthoughts.thought.combat.4": "Hajde, dođi!",
+  "comfysthoughts.thought.combat.5": "Primi ovo!",
+  "comfysthoughts.thought.combat.6": "Ne danas!",
+  "comfysthoughts.thought.combat.7": "Ostani iza!",
+  "comfysthoughts.thought.combat.8": "Probaj.",
+
+  "comfysthoughts.thought.kill.1": "I ostani dolje.",
+  "comfysthoughts.thought.kill.2": "To je to.",
+  "comfysthoughts.thought.kill.3": "Sljedeći."
+}

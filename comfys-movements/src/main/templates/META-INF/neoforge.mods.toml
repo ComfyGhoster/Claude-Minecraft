@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+A full movement system: dashes, Mario 64 style long jumps and dives, double jump and, coming soon, dodge rolls,
+wall running and climbing. Part of the Comfy's series.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno solo, en el cliente: al terminar de
+# colocar las piezas del jugador, comparte la pose de nuestras animaciones con EMF Compat (ver client/EmfCompat)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Librería de animaciones del jugador (la misma que usa Emotecraft)
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"

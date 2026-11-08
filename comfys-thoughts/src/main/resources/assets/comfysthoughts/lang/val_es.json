@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Molt bé... un altre dia. A vore què té preparat per a mi este lloc.",
+  "comfysthoughts.thought.join_world.2": "Vinga. Respire fondo. Anem a construir alguna cosa bonica.",
+  "comfysthoughts.thought.join_world.3": "Quina alegria tornar. Tot està tranquil. Massa tranquil? Nah.",
+  "comfysthoughts.thought.join_world.4": "Ostres, ja tornem-hi.",
+  "comfysthoughts.thought.join_world.5": "Bé, món. Porta't bé amb mi hui.",
+  "comfysthoughts.thought.join_world.6": "Bé. Pic, pa i males idees. Estic preparat.",
+  "comfysthoughts.thought.join_world.7": "A vore què és el primer que trenque esta vegada.",
+  "comfysthoughts.thought.join_world.8": "Molt bé, fem com si tinguera un pla.",
+
+  "comfysthoughts.thought.night.1": "El sol s'està pondent. Hauria de buscar refugi.",
+  "comfysthoughts.thought.night.2": "Es fa de nit. No m'agrada gens com es posa açò.",
+  "comfysthoughts.thought.night.3": "Ja és de nit? Si encara no he acabat res.",
+
+  "comfysthoughts.thought.dawn.1": "Ix el sol. Hem sobreviscut a la nit.",
+  "comfysthoughts.thought.dawn.2": "Per fi una mica de llum. Encara que m'aniria genial dormir una estona.",
+  "comfysthoughts.thought.dawn.3": "Una altra nit superada. Gens roín.",
+
+  "comfysthoughts.thought.low_health.1": "Estic ferit. He d'eixir d'ací.",
+  "comfysthoughts.thought.low_health.2": "Açò està mal... molt mal.",
+  "comfysthoughts.thought.low_health.3": "Vinga, no et moris. No et moris.",
+  "comfysthoughts.thought.low_health.4": "No aguante un altre colp.",
+
+  "comfysthoughts.thought.hungry.1": "Em rondinen les tripes. Necessite menjar alguna cosa.",
+  "comfysthoughts.thought.hungry.2": "Em mor de fam. On està el menjar?",
+  "comfysthoughts.thought.hungry.3": "Hauria d'haver portat més pa.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ai... no hauria d'haver botat.",
+  "comfysthoughts.thought.fall_survived.2": "Nota mental: la gravetat existix.",
+  "comfysthoughts.thought.fall_critical.1": "Quina estupidesa. Sort que continue viu.",
+
+  "comfysthoughts.thought.creeper.1": "Això ha segut un xiulet? Oh, no.",
+  "comfysthoughts.thought.creeper.2": "Un creeper. El tinc just darrere, oi?",
+  "comfysthoughts.thought.creeper.3": "No, no, no. Retrocedeix a poc a poc.",
+
+  "comfysthoughts.thought.deep_cave.1": "Estem molt avall. Sent el pes del món damunt de mi.",
+  "comfysthoughts.thought.deep_cave.2": "Ací baix, el silenci se sent més fort.",
+  "comfysthoughts.thought.deep_cave.3": "Pissarra profunda. Ara sí que anem bé.",
+
+  "comfysthoughts.thought.dark.1": "No hi veig res. Necessite una torxa.",
+  "comfysthoughts.thought.dark.2": "Està massa fosc. Podria haver-hi alguna cosa just al meu costat.",
+  "comfysthoughts.thought.dark.3": "Llum. Necessite llum.",
+
+  "comfysthoughts.thought.nether.1": "Així que açò és el Nether. Tot ací vol matar-me.",
+  "comfysthoughts.thought.nether.2": "Fa calor, i este lloc fa olor de penediment.",
+  "comfysthoughts.thought.nether.3": "Queda't prop del portal. Queda't prop.",
+
+  "comfysthoughts.thought.end.1": "L'End... Està tan buit. I així i tot sent que m'observen.",
+  "comfysthoughts.thought.end.2": "Tot està tan en silenci ací. No m'agrada.",
+  "comfysthoughts.thought.end.3": "Bé. Ja no hi ha volta enrere.",
+
+  "comfysthoughts.thought.rain.1": "Pluja... M'agrada, la veritat.",
+  "comfysthoughts.thought.rain.2": "Està plovent. Almenys s'està bé.",
+  "comfysthoughts.thought.rain.3": "Escolta eixa pluja. Quina pau.",
+
+  "comfysthoughts.thought.diamond.1": "Diamants! Per fi una mica de sort!",
+  "comfysthoughts.thought.diamond.2": "Allò és... diamant? Sí que ho és!",
+  "comfysthoughts.thought.diamond.3": "Brillant. Ara és meu.",
+
+  "comfysthoughts.thought.respawn.1": "No ha eixit bé. Provem-ho un altre cop.",
+  "comfysthoughts.thought.respawn.2": "Vinga. Estic bé. Estic perfectament.",
+  "comfysthoughts.thought.respawn.3": "On estan les meues coses? Ah, clar...",
+
+  "comfysthoughts.thought.inventory_full.1": "Tinc les butxaques plenes. No puc portar-ne més.",
+  "comfysthoughts.thought.inventory_full.2": "He de deixar algunes coses.",
+  "comfysthoughts.thought.inventory_full.3": "Massa andròmines. Hauria d'organitzar-me.",
+
+  "comfysthoughts.thought.tool_low.1": "L'eina està a punt de trencar-se.",
+  "comfysthoughts.thought.tool_low.2": "Açò no aguantarà molt més.",
+  "comfysthoughts.thought.tool_low.3": "Hauria de reparar-ho abans que es desfaça.",
+
+  "comfysthoughts.thought.tool_broken.1": "Collons.",
+  "comfysthoughts.thought.tool_broken.2": "Vinga ja...",
+  "comfysthoughts.thought.tool_broken.3": "Ara no.",
+  "comfysthoughts.thought.tool_broken.4": "De veres?",
+  "comfysthoughts.thought.tool_broken.5": "Seriosament?",
+  "comfysthoughts.thought.tool_broken.6": "Em deus estar prenent el pèl.",
+
+  "comfysthoughts.thought.dark_relief.1": "Això és el que dic jo!",
+  "comfysthoughts.thought.dark_relief.2": "Exacte! Ho has pillat.",
+  "comfysthoughts.thought.dark_relief.3": "Ai, gràcies!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, molt millor.",
+  "comfysthoughts.thought.dark_relief.5": "Ja està. Gràcies!",
+
+  "comfysthoughts.thought.combat.1": "Pren això!",
+  "comfysthoughts.thought.combat.2": "Menja't això!",
+  "comfysthoughts.thought.combat.3": "Arrere!",
+  "comfysthoughts.thought.combat.4": "Vine cap ací!",
+  "comfysthoughts.thought.combat.5": "Pren!",
+  "comfysthoughts.thought.combat.6": "Hui no!",
+  "comfysthoughts.thought.combat.7": "Queda't arrere!",
+  "comfysthoughts.thought.combat.8": "Prova-ho.",
+
+  "comfysthoughts.thought.kill.1": "I queda't en terra.",
+  "comfysthoughts.thought.kill.2": "Ja està.",
+  "comfysthoughts.thought.kill.3": "El següent."
+}

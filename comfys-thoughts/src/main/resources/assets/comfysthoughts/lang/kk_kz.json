@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Жарайды... тағы бір күн. Көрейік, бұл жер маған не дайындады екен.",
+  "comfysthoughts.thought.join_world.2": "Жақсы. Терең дем аламын. Әдемі бірдеңе салайық.",
+  "comfysthoughts.thought.join_world.3": "Қайтып оралғаныма қуаныштымын. Тып-тыныш. Тым тыныш па? Жоқ, қайдам.",
+  "comfysthoughts.thought.join_world.4": "Ой, шайтан, қайтадан басталды.",
+  "comfysthoughts.thought.join_world.5": "Жарайды, әлем. Бүгін маған мейірімді бол.",
+  "comfysthoughts.thought.join_world.6": "Дұрыс. Кірке, нан және жаман идеялар. Дайынмын.",
+  "comfysthoughts.thought.join_world.7": "Бұл жолы алдымен нені сындырармын екен.",
+  "comfysthoughts.thought.join_world.8": "Жарайды, жоспарым бар сияқты көрінейік.",
+
+  "comfysthoughts.thought.night.1": "Күн батып барады. Паналайтын жер табуым керек.",
+  "comfysthoughts.thought.night.2": "Қараңғы түсіп барады. Мына жағдай ұнамай тұр.",
+  "comfysthoughts.thought.night.3": "Түн болып қалды ма? Мен ештеңені бітірмедім ғой.",
+
+  "comfysthoughts.thought.dawn.1": "Таң атты. Түннен аман өттік.",
+  "comfysthoughts.thought.dawn.2": "Ақыры жарық болды. Бірақ маған аздап ұйықтау керек еді.",
+  "comfysthoughts.thought.dawn.3": "Тағы бір түннен аман шықтым. Жаман емес.",
+
+  "comfysthoughts.thought.low_health.1": "Жағдайым нашар. Мұнан кетуім керек.",
+  "comfysthoughts.thought.low_health.2": "Жаман... өте жаман.",
+  "comfysthoughts.thought.low_health.3": "Жарайды, өлме. Өлме.",
+  "comfysthoughts.thought.low_health.4": "Тағы бір соққыға шыдамаймын.",
+
+  "comfysthoughts.thought.hungry.1": "Ішім қоржыңдап тұр. Бірдеңе жеуім керек.",
+  "comfysthoughts.thought.hungry.2": "Аштан өлейін деп тұрмын. Тамақ қайда?",
+  "comfysthoughts.thought.hungry.3": "Нанды көбірек алуым керек еді.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ай... секірмеуім керек еді.",
+  "comfysthoughts.thought.fall_survived.2": "Есте сақтау керек: ауырлық күші шынымен бар.",
+  "comfysthoughts.thought.fall_critical.1": "Ақымақтық болды. Тірі қалғаныма шүкір.",
+
+  "comfysthoughts.thought.creeper.1": "Бұл ысқырық па еді? Ой, жоқ.",
+  "comfysthoughts.thought.creeper.2": "Крипер. Дәл артымда тұр, солай ма?",
+  "comfysthoughts.thought.creeper.3": "Жоқ, жоқ, жоқ. Баяу кейін шегін.",
+
+  "comfysthoughts.thought.deep_cave.1": "Мұнда өте терең екен. Үстімдегі әлемнің салмағын сеземін.",
+  "comfysthoughts.thought.deep_cave.2": "Мұнда тыныштық күшейе түседі.",
+  "comfysthoughts.thought.deep_cave.3": "Терең тақта тас. Міне, енді жөн болды.",
+
+  "comfysthoughts.thought.dark.1": "Ештеңе көрмеймін. Алау керек.",
+  "comfysthoughts.thought.dark.2": "Тым қараңғы. Дәл қасымда бірдеңе болуы мүмкін.",
+  "comfysthoughts.thought.dark.3": "Жарық. Маған жарық керек.",
+
+  "comfysthoughts.thought.nether.1": "Демек, бұл Нетер екен. Мұндағының бәрі мені өлтіргісі келеді.",
+  "comfysthoughts.thought.nether.2": "Ыстық, және бұл жерден өкініштің иісі шығады.",
+  "comfysthoughts.thought.nether.3": "Порталға жақын бол. Жақын бол.",
+
+  "comfysthoughts.thought.end.1": "Энд... Қандай бос. Бірақ біреу қарап тұрғандай сезінемін.",
+  "comfysthoughts.thought.end.2": "Мұнда бәрі тым тыныш. Маған ұнамайды.",
+  "comfysthoughts.thought.end.3": "Жарайды. Енді кері жол жоқ.",
+
+  "comfysthoughts.thought.rain.1": "Жаңбыр... Маған ұнайды, шынымды айтсам.",
+  "comfysthoughts.thought.rain.2": "Жаңбыр жауып тұр. Кем дегенде жайлы.",
+  "comfysthoughts.thought.rain.3": "Жаңбырдың дыбысын тыңда. Тыныштық.",
+
+  "comfysthoughts.thought.diamond.1": "Алмаз! Ақыры жолым болды!",
+  "comfysthoughts.thought.diamond.2": "Бұл... алмаз ба? Иә, алмаз!",
+  "comfysthoughts.thought.diamond.3": "Жарқырайды. Енді менікі.",
+
+  "comfysthoughts.thought.respawn.1": "Бұл жақсы болмады. Қайта байқайық.",
+  "comfysthoughts.thought.respawn.2": "Жарайды. Мен жақсымын. Мүлдем жақсымын.",
+  "comfysthoughts.thought.respawn.3": "Заттарым қайда? Ә, иә...",
+
+  "comfysthoughts.thought.inventory_full.1": "Қалталарым толы. Артық көтере алмаймын.",
+  "comfysthoughts.thought.inventory_full.2": "Кейбір заттарды тастауым керек.",
+  "comfysthoughts.thought.inventory_full.3": "Қоқыс тым көп. Реттеуім керек.",
+  "comfysthoughts.thought.tool_low.1": "Құралым сынып қалайын деп тұр.",
+  "comfysthoughts.thought.tool_low.2": "Бұл ұзаққа шыдамайды.",
+  "comfysthoughts.thought.tool_low.3": "Быт-шыт болмай тұрып жөндеуім керек.",
+
+  "comfysthoughts.thought.tool_broken.1": "Қап.",
+  "comfysthoughts.thought.tool_broken.2": "Ал енді...",
+  "comfysthoughts.thought.tool_broken.3": "Қазір емес қой.",
+  "comfysthoughts.thought.tool_broken.4": "Шынымен бе?",
+  "comfysthoughts.thought.tool_broken.5": "Рас па?",
+  "comfysthoughts.thought.tool_broken.6": "Әзіл шығар.",
+
+  "comfysthoughts.thought.dark_relief.1": "Мен дәл осыны айтып едім!",
+  "comfysthoughts.thought.dark_relief.2": "Дәл солай! Түсіндің.",
+  "comfysthoughts.thought.dark_relief.3": "О, рахмет!",
+  "comfysthoughts.thought.dark_relief.4": "Аһ, әлдеқайда жақсы.",
+  "comfysthoughts.thought.dark_relief.5": "Міне, болды. Рахмет!",
+
+  "comfysthoughts.thought.combat.1": "Мә, ал!",
+  "comfysthoughts.thought.combat.2": "Мә, жұт!",
+  "comfysthoughts.thought.combat.3": "Кері тұр!",
+  "comfysthoughts.thought.combat.4": "Кел, жақында!",
+  "comfysthoughts.thought.combat.5": "Ал мынаны!",
+  "comfysthoughts.thought.combat.6": "Бүгін болмайды!",
+  "comfysthoughts.thought.combat.7": "Жақындама!",
+  "comfysthoughts.thought.combat.8": "Көрейік.",
+
+  "comfysthoughts.thought.kill.1": "Енді жата бер.",
+  "comfysthoughts.thought.kill.2": "Міне, бітті.",
+  "comfysthoughts.thought.kill.3": "Келесі."
+}

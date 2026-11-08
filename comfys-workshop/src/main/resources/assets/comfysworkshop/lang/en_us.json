@@ -1,0 +1,17 @@
+{
+  "block.comfysworkshop.workbench": "Workshop Workbench",
+  "container.comfysworkshop.workbench": "Recipes",
+  "message.comfysworkshop.vanilla_table_disabled": "This crafting table is not enough: build a Workshop Workbench",
+  "gui.comfysworkshop.search": "Search...",
+  "gui.comfysworkshop.craft": "Craft",
+  "gui.comfysworkshop.shift_all": "Shift + click: craft as many as possible",
+  "gui.comfysworkshop.inspect_hint": "F: inspect",
+  "gui.comfysworkshop.inspect_exit": "Drag to rotate  -  F / Esc: back",
+  "gui.comfysworkshop.nothing": "You do not have the materials to craft anything yet. Gather some and come back.",
+  "gui.comfysworkshop.no_match": "Nothing matches your search.",
+  "gui.comfysworkshop.tab.all": "Everything",
+  "gui.comfysworkshop.tab.building": "Building",
+  "gui.comfysworkshop.tab.equipment": "Equipment",
+  "gui.comfysworkshop.tab.redstone": "Redstone",
+  "gui.comfysworkshop.tab.misc": "Miscellaneous"
+}

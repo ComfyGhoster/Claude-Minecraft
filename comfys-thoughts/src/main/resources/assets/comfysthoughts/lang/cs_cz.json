@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Tak jo... další den. Uvidíme, co pro mě tohle místo má.",
+  "comfysthoughts.thought.join_world.2": "Dobře. Zhluboka se nadechnout. Postavme něco hezkého.",
+  "comfysthoughts.thought.join_world.3": "Dobré být zpátky. Je tu ticho. Moc ticho? Ale ne.",
+  "comfysthoughts.thought.join_world.4": "Ježíši, jdeme na to znovu.",
+  "comfysthoughts.thought.join_world.5": "Tak jo, světe. Buď na mě dneska hodný.",
+  "comfysthoughts.thought.join_world.6": "Jasně. Krumpáč, chleba, špatné nápady. Můžeme vyrazit.",
+  "comfysthoughts.thought.join_world.7": "Zajímalo by mě, co tentokrát rozbiju jako první.",
+  "comfysthoughts.thought.join_world.8": "Tak jo, tvařme se, že mám plán.",
+
+  "comfysthoughts.thought.night.1": "Slunce zapadá. Měl bych najít úkryt.",
+  "comfysthoughts.thought.night.2": "Stmívá se. Nelíbí se mi, kam to směřuje.",
+  "comfysthoughts.thought.night.3": "Už je noc? Ještě jsem nic nedodělal.",
+
+  "comfysthoughts.thought.dawn.1": "Úsvit. Přežili jsme noc.",
+  "comfysthoughts.thought.dawn.2": "Konečně trocha světla. Ale spánek by se mi vážně hodil.",
+  "comfysthoughts.thought.dawn.3": "Další přežitá noc. Není to špatné.",
+
+  "comfysthoughts.thought.low_health.1": "Jsem zraněný. Musím odsud pryč.",
+  "comfysthoughts.thought.low_health.2": "To je zlé... opravdu zlé.",
+  "comfysthoughts.thought.low_health.3": "Dobře, neumírej. Neumírej.",
+  "comfysthoughts.thought.low_health.4": "Další ránu už nevydržím.",
+
+  "comfysthoughts.thought.hungry.1": "Kručí mi v břiše. Musím něco sníst.",
+  "comfysthoughts.thought.hungry.2": "Umírám hlady. Kde je jídlo?",
+  "comfysthoughts.thought.hungry.3": "Měl jsem vzít víc chleba.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... fakt jsem neměl skákat.",
+  "comfysthoughts.thought.fall_survived.2": "Poznámka pro sebe: gravitace existuje.",
+  "comfysthoughts.thought.fall_critical.1": "To byla hloupost. Mám štěstí, že žiju.",
+
+  "comfysthoughts.thought.creeper.1": "To bylo syčení? Ale ne.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Je přímo za mnou, že jo?",
+  "comfysthoughts.thought.creeper.3": "Ne, ne, ne. Pomalu couvej.",
+
+  "comfysthoughts.thought.deep_cave.1": "Je to tu tak hluboko. Cítím tíhu světa nad sebou.",
+  "comfysthoughts.thought.deep_cave.2": "Tady dole je ticho hlasitější.",
+  "comfysthoughts.thought.deep_cave.3": "Hlubinná břidlice. Teď to začíná dávat smysl.",
+
+  "comfysthoughts.thought.dark.1": "Nic nevidím. Potřebuju pochodeň.",
+  "comfysthoughts.thought.dark.2": "Je tu moc tma. Něco může být hned vedle mě.",
+  "comfysthoughts.thought.dark.3": "Světlo. Potřebuju světlo.",
+
+  "comfysthoughts.thought.nether.1": "Takže tohle je Nether. Všechno tu chce, abych zemřel.",
+  "comfysthoughts.thought.nether.2": "Je tu horko a to místo páchne lítostí.",
+  "comfysthoughts.thought.nether.3": "Drž se blízko portálu. Drž se blízko.",
+
+  "comfysthoughts.thought.end.1": "End... Je tu tak prázdno. A přesto mám pocit, že mě někdo sleduje.",
+  "comfysthoughts.thought.end.2": "Všechno je tu tak tiché. Nelíbí se mi to.",
+  "comfysthoughts.thought.end.3": "Dobře. Cesta zpět už není.",
+
+  "comfysthoughts.thought.rain.1": "Déšť... Vlastně se mi líbí.",
+  "comfysthoughts.thought.rain.2": "Prší. Aspoň je tu útulno.",
+  "comfysthoughts.thought.rain.3": "Poslouchej ten déšť. Klid.",
+
+  "comfysthoughts.thought.diamond.1": "Diamanty! Konečně trocha štěstí!",
+  "comfysthoughts.thought.diamond.2": "Je to... diamant? Je!",
+  "comfysthoughts.thought.diamond.3": "Třpytí se. Teď je můj.",
+
+  "comfysthoughts.thought.respawn.1": "Moc se to nepovedlo. Zkusme to znovu.",
+  "comfysthoughts.thought.respawn.2": "Dobře. Jsem v pohodě. Úplně v pohodě.",
+  "comfysthoughts.thought.respawn.3": "Kde mám věci? Aha, jasně...",
+
+  "comfysthoughts.thought.inventory_full.1": "Mám plné kapsy. Nemůžu nést víc.",
+  "comfysthoughts.thought.inventory_full.2": "Musím něco vyhodit.",
+  "comfysthoughts.thought.inventory_full.3": "Moc krámů. Měl bych si udělat pořádek.",
+
+  "comfysthoughts.thought.tool_low.1": "Můj nástroj se chystá rozbít.",
+  "comfysthoughts.thought.tool_low.2": "Tohle už dlouho nevydrží.",
+  "comfysthoughts.thought.tool_low.3": "Měl bych to opravit, než se to rozpadne.",
+
+  "comfysthoughts.thought.tool_broken.1": "Sakra.",
+  "comfysthoughts.thought.tool_broken.2": "No tak...",
+  "comfysthoughts.thought.tool_broken.3": "Teď ne.",
+  "comfysthoughts.thought.tool_broken.4": "Vážně?",
+  "comfysthoughts.thought.tool_broken.5": "To myslíš vážně?",
+  "comfysthoughts.thought.tool_broken.6": "To si snad děláš legraci.",
+
+  "comfysthoughts.thought.dark_relief.1": "Přesně o tom mluvím!",
+  "comfysthoughts.thought.dark_relief.2": "Přesně! Pochopil jsi to.",
+  "comfysthoughts.thought.dark_relief.3": "Ó, díky!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, to je mnohem lepší.",
+  "comfysthoughts.thought.dark_relief.5": "No vidíš. Díky!",
+
+  "comfysthoughts.thought.combat.1": "Na!",
+  "comfysthoughts.thought.combat.2": "Spolkni to!",
+  "comfysthoughts.thought.combat.3": "Ustup!",
+  "comfysthoughts.thought.combat.4": "Pojď na mě!",
+  "comfysthoughts.thought.combat.5": "Tu máš!",
+  "comfysthoughts.thought.combat.6": "Dneska ne!",
+  "comfysthoughts.thought.combat.7": "Drž se zpátky!",
+  "comfysthoughts.thought.combat.8": "Zkus to.",
+
+  "comfysthoughts.thought.kill.1": "A zůstaň ležet.",
+  "comfysthoughts.thought.kill.2": "A je to.",
+  "comfysthoughts.thought.kill.3": "Další."
+}

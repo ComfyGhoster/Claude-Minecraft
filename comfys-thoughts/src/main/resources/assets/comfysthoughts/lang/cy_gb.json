@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Iawn... diwrnod arall. Gawn weld beth sydd gan y lle hwn i mi.",
+  "comfysthoughts.thought.join_world.2": "Iawn. Anadl ddofn. Gadewch i ni adeiladu rhywbeth neis.",
+  "comfysthoughts.thought.join_world.3": "Braf bod yn ôl. Mae'n dawel. Rhy dawel? Na.",
+  "comfysthoughts.thought.join_world.4": "O damia, dyma ni eto.",
+  "comfysthoughts.thought.join_world.5": "Iawn, fyd. Bydd yn garedig wrtha i heddiw.",
+  "comfysthoughts.thought.join_world.6": "Reit. Matog, bara, syniadau drwg. Rydyn ni'n barod.",
+  "comfysthoughts.thought.join_world.7": "Tybed beth fydda i'n ei dorri gyntaf y tro hwn.",
+  "comfysthoughts.thought.join_world.8": "Iawn, gadewch i ni esgus bod gen i gynllun.",
+
+  "comfysthoughts.thought.night.1": "Mae'r haul yn machlud. Dylwn i ddod o hyd i loches.",
+  "comfysthoughts.thought.night.2": "Mae'n tywyllu. Dw i ddim yn hoffi i ble mae hyn yn mynd.",
+  "comfysthoughts.thought.night.3": "Nos yn barod? Dw i heb orffen dim eto.",
+
+  "comfysthoughts.thought.dawn.1": "Gwawr. Rydyn ni wedi goroesi'r nos.",
+  "comfysthoughts.thought.dawn.2": "O'r diwedd, ychydig o olau. Byddai cwsg yn dda i mi, serch hynny.",
+  "comfysthoughts.thought.dawn.3": "Noson arall wedi goroesi. Ddim yn ddrwg.",
+
+  "comfysthoughts.thought.low_health.1": "Dw i wedi brifo. Mae angen i mi fynd o'ma.",
+  "comfysthoughts.thought.low_health.2": "Mae hynny'n ddrwg... yn ddrwg iawn.",
+  "comfysthoughts.thought.low_health.3": "Iawn, paid marw. Paid marw.",
+  "comfysthoughts.thought.low_health.4": "Alla i ddim cymryd ergyd arall.",
+
+  "comfysthoughts.thought.hungry.1": "Mae fy stumog yn grwgnach. Mae angen i mi fwyta rhywbeth.",
+  "comfysthoughts.thought.hungry.2": "Dw i'n llwgu. Ble mae'r bwyd?",
+  "comfysthoughts.thought.hungry.3": "Dylwn i fod wedi dod â mwy o fara.",
+
+  "comfysthoughts.thought.fall_survived.1": "Aw... ddylwn i ddim fod wedi neidio.",
+  "comfysthoughts.thought.fall_survived.2": "Nodyn i fi fy hun: mae disgyrchiant yn real.",
+  "comfysthoughts.thought.fall_critical.1": "Roedd hynny'n wirion. Dw i'n lwcus i fod yn fyw.",
+
+  "comfysthoughts.thought.creeper.1": "Ai hisian oedd hwnna? O na.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Mae e reit y tu ôl i mi, on'd yw e?",
+  "comfysthoughts.thought.creeper.3": "Na, na, na. Camu'n ôl yn araf.",
+
+  "comfysthoughts.thought.deep_cave.1": "Mae mor ddwfn i lawr fan hyn. Dw i'n teimlo pwysau'r byd uwch fy mhen.",
+  "comfysthoughts.thought.deep_cave.2": "I lawr fan hyn, mae'r tawelwch yn mynd yn uwch.",
+  "comfysthoughts.thought.deep_cave.3": "Llechfaen ddofn. Nawr rydyn ni'n cyrraedd rhywle.",
+
+  "comfysthoughts.thought.dark.1": "Alla i ddim gweld dim byd. Mae angen ffagl arna i.",
+  "comfysthoughts.thought.dark.2": "Mae'n rhy dywyll. Gallai rhywbeth fod reit wrth fy ymyl.",
+  "comfysthoughts.thought.dark.3": "Golau. Mae angen golau arna i.",
+
+  "comfysthoughts.thought.nether.1": "Felly dyma'r Nether. Mae popeth fan hyn eisiau fy lladd i.",
+  "comfysthoughts.thought.nether.2": "Mae'n boeth, ac mae'r lle hwn yn arogli o edifeirwch.",
+  "comfysthoughts.thought.nether.3": "Aros yn agos at y porth. Aros yn agos.",
+
+  "comfysthoughts.thought.end.1": "Yr End... Mae mor wag. Ac eto dw i'n teimlo bod rhywun yn gwylio.",
+  "comfysthoughts.thought.end.2": "Mae popeth mor dawel fan hyn. Dw i ddim yn ei hoffi.",
+  "comfysthoughts.thought.end.3": "Iawn. Dim troi'n ôl nawr.",
+
+  "comfysthoughts.thought.rain.1": "Glaw... Dw i'n eitha hoffi fe.",
+  "comfysthoughts.thought.rain.2": "Mae'n bwrw glaw. O leiaf mae'n glyd.",
+  "comfysthoughts.thought.rain.3": "Gwranda ar y glaw yna. Heddychlon.",
+
+  "comfysthoughts.thought.diamond.1": "Diemwntau! O'r diwedd, tipyn o lwc!",
+  "comfysthoughts.thought.diamond.2": "Ai diemwnt yw hwnna? Ie wir!",
+  "comfysthoughts.thought.diamond.3": "Sgleiniog. Fy un i nawr.",
+
+  "comfysthoughts.thought.respawn.1": "Aeth hynny ddim yn dda. Gadewch i ni drio eto.",
+  "comfysthoughts.thought.respawn.2": "Iawn. Dw i'n iawn. Dw i'n hollol iawn.",
+  "comfysthoughts.thought.respawn.3": "Ble mae fy mhethau i? O, ie...",
+
+  "comfysthoughts.thought.inventory_full.1": "Mae fy mhocedi'n llawn. Alla i ddim cario mwy.",
+  "comfysthoughts.thought.inventory_full.2": "Mae angen i mi ollwng rhai pethau.",
+  "comfysthoughts.thought.inventory_full.3": "Gormod o sbwriel. Dylwn i drefnu.",
+
+  "comfysthoughts.thought.tool_low.1": "Mae fy offeryn ar fin torri.",
+  "comfysthoughts.thought.tool_low.2": "Fydd hwn ddim yn para'n hir iawn.",
+  "comfysthoughts.thought.tool_low.3": "Dylwn i drwsio hwn cyn iddo chwalu.",
+
+  "comfysthoughts.thought.tool_broken.1": "Damia.",
+  "comfysthoughts.thought.tool_broken.2": "Tyrd yn dy flaen...",
+  "comfysthoughts.thought.tool_broken.3": "Nid nawr.",
+  "comfysthoughts.thought.tool_broken.4": "Wir?",
+  "comfysthoughts.thought.tool_broken.5": "O ddifrif?",
+  "comfysthoughts.thought.tool_broken.6": "Ti'n tynnu fy nghoes.",
+
+  "comfysthoughts.thought.dark_relief.1": "Dyna beth rwy'n sôn amdano!",
+  "comfysthoughts.thought.dark_relief.2": "Yn union! Rwyt ti wedi deall.",
+  "comfysthoughts.thought.dark_relief.3": "O, diolch!",
+  "comfysthoughts.thought.dark_relief.4": "A, llawer gwell.",
+  "comfysthoughts.thought.dark_relief.5": "Dyna ni. Diolch!",
+
+  "comfysthoughts.thought.combat.1": "Cymer hwn!",
+  "comfysthoughts.thought.combat.2": "Bwyta hwn!",
+  "comfysthoughts.thought.combat.3": "Cadw draw!",
+  "comfysthoughts.thought.combat.4": "Tyrd amdana i!",
+  "comfysthoughts.thought.combat.5": "Cymer hynna!",
+  "comfysthoughts.thought.combat.6": "Dim heddiw!",
+  "comfysthoughts.thought.combat.7": "Aros yn ôl!",
+  "comfysthoughts.thought.combat.8": "Rho gynnig arni.",
+
+  "comfysthoughts.thought.kill.1": "A aros i lawr.",
+  "comfysthoughts.thought.kill.2": "Dyna ni.",
+  "comfysthoughts.thought.kill.3": "Nesaf."
+}

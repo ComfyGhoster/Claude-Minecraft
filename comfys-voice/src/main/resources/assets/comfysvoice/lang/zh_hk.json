@@ -1,0 +1,19 @@
+{
+  "subtitles.comfysvoice.voice.attack": "玩家大喊",
+  "subtitles.comfysvoice.voice.jump": "玩家跳躍",
+  "subtitles.comfysvoice.voice.jump_high": "玩家高高跳起",
+  "subtitles.comfysvoice.voice.pant": "玩家喘氣",
+  "subtitles.comfysvoice.voice.recover": "玩家喘口氣",
+  "subtitles.comfysvoice.voice.hurt": "玩家痛苦呻吟",
+  "subtitles.comfysvoice.voice.hurt_heavy": "玩家痛苦慘叫",
+  "subtitles.comfysvoice.voice.fall": "玩家重重落地",
+  "subtitles.comfysvoice.voice.death": "玩家死亡",
+  "subtitles.comfysvoice.voice.drown": "玩家嗆水",
+  "subtitles.comfysvoice.voice.gasp": "玩家大口吸氣",
+  "subtitles.comfysvoice.voice.eat": "玩家喃喃自語",
+  "subtitles.comfysvoice.voice.yawn": "玩家打哈欠",
+  "subtitles.comfysvoice.voice.cold": "玩家冷得發抖",
+  "subtitles.comfysvoice.voice.burn": "玩家著火",
+  "subtitles.comfysvoice.voice.hunger": "玩家餓得嘟囔",
+  "subtitles.comfysvoice.voice.throw_potion": "玩家投擲藥水"
+}

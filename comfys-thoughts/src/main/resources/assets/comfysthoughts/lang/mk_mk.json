@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Добро... уште еден ден. Да видиме што ми се спрема на ова место.",
+  "comfysthoughts.thought.join_world.2": "Океј. Длабок здив. Ајде да изградиме нешто убаво.",
+  "comfysthoughts.thought.join_world.3": "Убаво е што се вратив. Тивко е. Премногу тивко? Не, нема.",
+  "comfysthoughts.thought.join_world.4": "Ех, срање, па пак од почеток.",
+  "comfysthoughts.thought.join_world.5": "Добро, свету. Биди љубезен со мене денес.",
+  "comfysthoughts.thought.join_world.6": "Така. Чекан, леб и лоши идеи. Подготвен сум.",
+  "comfysthoughts.thought.join_world.7": "Се прашувам што прво ќе скршам овојпат.",
+  "comfysthoughts.thought.join_world.8": "Добро, да се преправаме дека имам план.",
+
+  "comfysthoughts.thought.night.1": "Сонцето заоѓа. Треба да најдам засолниште.",
+  "comfysthoughts.thought.night.2": "Се стемнува. Не ми се допаѓа каде оди ова.",
+  "comfysthoughts.thought.night.3": "Веќе ноќ? Ништо уште не сум завршил.",
+
+  "comfysthoughts.thought.dawn.1": "Изгрев. Ја преживеавме ноќта.",
+  "comfysthoughts.thought.dawn.2": "Конечно малку светлина. Иако навистина би ми прилегнал сон.",
+  "comfysthoughts.thought.dawn.3": "Уште една преживеана ноќ. Не е лошо.",
+
+  "comfysthoughts.thought.low_health.1": "Лошо сум. Морам да се тргнам од тука.",
+  "comfysthoughts.thought.low_health.2": "Ова е лошо... навистина лошо.",
+  "comfysthoughts.thought.low_health.3": "Добро, не умирај. Не умирај.",
+  "comfysthoughts.thought.low_health.4": "Не можам да издржам уште еден удар.",
+
+  "comfysthoughts.thought.hungry.1": "Ми крчи стомакот. Морам нешто да јадам.",
+  "comfysthoughts.thought.hungry.2": "Умирам од глад. Каде е храната?",
+  "comfysthoughts.thought.hungry.3": "Требаше да понесам повеќе леб.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ау... не требаше да скокам.",
+  "comfysthoughts.thought.fall_survived.2": "Белешка за себе: гравитацијата е вистинска.",
+  "comfysthoughts.thought.fall_critical.1": "Глупо беше. Среќен сум што сум жив.",
+
+  "comfysthoughts.thought.creeper.1": "Дали тоа беше шиштење? Ох, не.",
+  "comfysthoughts.thought.creeper.2": "Крипер. Токму зад мене е, нели?",
+  "comfysthoughts.thought.creeper.3": "Не, не, не. Полека се повлекувам.",
+
+  "comfysthoughts.thought.deep_cave.1": "Толку е длабоко тука. Ја чувствувам тежината на светот над мене.",
+  "comfysthoughts.thought.deep_cave.2": "Тука долу тишината станува погласна.",
+  "comfysthoughts.thought.deep_cave.3": "Длабински шкрилец. Сега веќе напредуваме.",
+
+  "comfysthoughts.thought.dark.1": "Ништо не гледам. Ми треба факла.",
+  "comfysthoughts.thought.dark.2": "Премногу е темно. Нешто може да биде веднаш до мене.",
+  "comfysthoughts.thought.dark.3": "Светлина. Ми треба светлина.",
+
+  "comfysthoughts.thought.nether.1": "Значи, ова е Нетер. Сè тука сака да ме убие.",
+  "comfysthoughts.thought.nether.2": "Жешко е, а ова место мириса на каење.",
+  "comfysthoughts.thought.nether.3": "Држи се близу до порталот. Близу.",
+
+  "comfysthoughts.thought.end.1": "Крајот... Толку е празно. А сепак чувствувам дека некој ме гледа.",
+  "comfysthoughts.thought.end.2": "Сè е толку тивко тука. Не ми се допаѓа.",
+  "comfysthoughts.thought.end.3": "Океј. Нема враќање назад.",
+
+  "comfysthoughts.thought.rain.1": "Дожд... Некако ми се допаѓа.",
+  "comfysthoughts.thought.rain.2": "Врне дожд. Барем е угодно.",
+  "comfysthoughts.thought.rain.3": "Слушај го тој дожд. Мирно е.",
+
+  "comfysthoughts.thought.diamond.1": "Дијаманти! Конечно малку среќа!",
+  "comfysthoughts.thought.diamond.2": "Дали е ова... дијамант? Навистина е!",
+  "comfysthoughts.thought.diamond.3": "Сјае. Мое е сега.",
+
+  "comfysthoughts.thought.respawn.1": "Не помина добро. Да пробаме пак.",
+  "comfysthoughts.thought.respawn.2": "Океј. Добро сум. Сосема сум добро.",
+  "comfysthoughts.thought.respawn.3": "Каде се моите работи? А, да...",
+
+  "comfysthoughts.thought.inventory_full.1": "Џебовите ми се полни. Не можам да носам повеќе.",
+  "comfysthoughts.thought.inventory_full.2": "Морам да фрлам нешто.",
+  "comfysthoughts.thought.inventory_full.3": "Премногу ѓубре. Треба да се средам.",
+  "comfysthoughts.thought.tool_low.1": "Алатката ми е пред да се скрши.",
+  "comfysthoughts.thought.tool_low.2": "Ова нема да издржи многу повеќе.",
+  "comfysthoughts.thought.tool_low.3": "Треба да го поправам пред да се распадне.",
+
+  "comfysthoughts.thought.tool_broken.1": "По ѓаволите.",
+  "comfysthoughts.thought.tool_broken.2": "Ајде бе...",
+  "comfysthoughts.thought.tool_broken.3": "Не сега.",
+  "comfysthoughts.thought.tool_broken.4": "Навистина?",
+  "comfysthoughts.thought.tool_broken.5": "Сериозно?",
+  "comfysthoughts.thought.tool_broken.6": "Мора да се шегуваш.",
+
+  "comfysthoughts.thought.dark_relief.1": "Тоа е тоа што го зборувам!",
+  "comfysthoughts.thought.dark_relief.2": "Токму така! Го разбра.",
+  "comfysthoughts.thought.dark_relief.3": "О, фала!",
+  "comfysthoughts.thought.dark_relief.4": "Ах, многу подобро.",
+  "comfysthoughts.thought.dark_relief.5": "Така. Фала!",
+
+  "comfysthoughts.thought.combat.1": "Земи го ова!",
+  "comfysthoughts.thought.combat.2": "Јади го ова!",
+  "comfysthoughts.thought.combat.3": "Назад!",
+  "comfysthoughts.thought.combat.4": "Ајде, дојди!",
+  "comfysthoughts.thought.combat.5": "Земи!",
+  "comfysthoughts.thought.combat.6": "Не денес!",
+  "comfysthoughts.thought.combat.7": "Не се приближувај!",
+  "comfysthoughts.thought.combat.8": "Пробај.",
+
+  "comfysthoughts.thought.kill.1": "И остани долу.",
+  "comfysthoughts.thought.kill.2": "Тоа е тоа.",
+  "comfysthoughts.thought.kill.3": "Следен."
+}

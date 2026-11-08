@@ -1,0 +1,26 @@
+{
+  "comfyscritters.configuration.title": "Comfy's Critters",
+  "comfyscritters.configuration.section.comfyscritters.common.toml": "Ajustes de Comfy's Critters",
+  "comfyscritters.configuration.section.comfyscritters.common.toml.title": "Ajustes de Comfy's Critters",
+
+  "comfyscritters.configuration.animals": "Animales",
+  "comfyscritters.configuration.animals.tooltip": "Ids de los animales que tendrán los comportamientos (por ejemplo minecraft:horse o minecraft:cat). Solo funcionan mobs con la IA clásica de goals.",
+  "comfyscritters.configuration.hopEnabled": "Saltitos de alegría",
+  "comfyscritters.configuration.hopEnabled.tooltip": "De vez en cuando un animal da varios saltos seguidos mientras camina.",
+  "comfyscritters.configuration.hopAverageSeconds": "Saltitos: segundos entre cada uno",
+  "comfyscritters.configuration.hopAverageSeconds.tooltip": "De media, segundos entre saltitos del mismo animal. Menos = más a menudo.",
+  "comfyscritters.configuration.zoomiesEnabled": "Zoomies",
+  "comfyscritters.configuration.zoomiesEnabled.tooltip": "De vez en cuando un animal sale corriendo en direcciones al azar durante unos segundos.",
+  "comfyscritters.configuration.zoomiesAverageSeconds": "Zoomies: segundos entre cada uno",
+  "comfyscritters.configuration.zoomiesAverageSeconds.tooltip": "De media, segundos entre zoomies del mismo animal.",
+  "comfyscritters.configuration.huddleEnabled": "Dormir en grupo",
+  "comfyscritters.configuration.huddleEnabled.tooltip": "De noche, los animales de la misma especie se juntan y descansan con la cabeza agachada.",
+  "comfyscritters.configuration.huddleAverageSeconds": "Dormir en grupo: segundos entre cada vez",
+  "comfyscritters.configuration.huddleAverageSeconds.tooltip": "De media, segundos (de noche) hasta que un animal va a juntarse con los suyos.",
+  "comfyscritters.configuration.curiosityEnabled": "Curiosidad",
+  "comfyscritters.configuration.curiosityEnabled.tooltip": "A veces un animal se acerca a un jugador cercano y lo mira un rato.",
+  "comfyscritters.configuration.curiosityAverageSeconds": "Curiosidad: segundos entre cada vez",
+  "comfyscritters.configuration.curiosityAverageSeconds.tooltip": "De media, segundos hasta que un animal cercano siente curiosidad por el jugador.",
+  "comfyscritters.configuration.curiosityRadius": "Curiosidad: distancia (bloques)",
+  "comfyscritters.configuration.curiosityRadius.tooltip": "Distancia a la que un animal puede notar al jugador. Si corres, se asustan."
+}

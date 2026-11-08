@@ -1,0 +1,19 @@
+{
+  "key.categories.comfyspanorama": "Comfy's Panorama",
+  "key.comfyspanorama.toggle": "Toggle panorama mode",
+
+  "comfyspanorama.configuration.title": "Comfy's Panorama",
+  "comfyspanorama.configuration.section.comfyspanorama.client.toml": "Comfy's Panorama settings",
+  "comfyspanorama.configuration.section.comfyspanorama.client.toml.title": "Comfy's Panorama settings",
+
+  "comfyspanorama.configuration.barsEnabled": "Black bars",
+  "comfyspanorama.configuration.barsEnabled.tooltip": "Show the black bars at the top and bottom. Turn them off to keep only the wider field of view.",
+  "comfyspanorama.configuration.barHeightPercent": "Bar height (%)",
+  "comfyspanorama.configuration.barHeightPercent.tooltip": "Height of each bar as a percentage of the screen height.",
+  "comfyspanorama.configuration.barOpacityPercent": "Bar opacity (%)",
+  "comfyspanorama.configuration.barOpacityPercent.tooltip": "100 = pure black (perfect for AMOLED screens). Lower values make the bars see-through.",
+  "comfyspanorama.configuration.extraFov": "Extra FOV (degrees)",
+  "comfyspanorama.configuration.extraFov.tooltip": "Degrees added to your normal field of view while the mode is on.",
+  "comfyspanorama.configuration.transitionSeconds": "Transition (seconds)",
+  "comfyspanorama.configuration.transitionSeconds.tooltip": "How long the slide and zoom-out take when entering or leaving the mode. 0 = instant."
+}

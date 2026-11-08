@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Jæja... enn einn dagurinn. Sjáum hvað þessi staður hefur upp á að bjóða.",
+  "comfysthoughts.thought.join_world.2": "Allt í lagi. Djúpt andvarp. Byggjum eitthvað fallegt.",
+  "comfysthoughts.thought.join_world.3": "Gott að vera kominn aftur. Allt er hljótt. Of hljótt? Nei.",
+  "comfysthoughts.thought.join_world.4": "Ó, skítur, aftur af stað.",
+  "comfysthoughts.thought.join_world.5": "Jæja, heimur. Vertu góður við mig í dag.",
+  "comfysthoughts.thought.join_world.6": "Rétt. Haka, brauð og slæmar hugmyndir. Ég er tilbúinn.",
+  "comfysthoughts.thought.join_world.7": "Ég velti fyrir mér hvað ég brýt fyrst að þessu sinni.",
+  "comfysthoughts.thought.join_world.8": "Jæja, þykjumst hafa plan.",
+
+  "comfysthoughts.thought.night.1": "Sólin er að setjast. Ég ætti að finna skjól.",
+  "comfysthoughts.thought.night.2": "Það er að dimma. Mér líst ekki á þetta.",
+  "comfysthoughts.thought.night.3": "Nótt nú þegar? Ég er ekki einu sinni búinn að klára neitt.",
+
+  "comfysthoughts.thought.dawn.1": "Sólarupprás. Við lifðum nóttina af.",
+  "comfysthoughts.thought.dawn.2": "Loksins smá birta. Ég þyrfti samt vel á svefni að halda.",
+  "comfysthoughts.thought.dawn.3": "Enn ein nóttin að baki. Ekki slæmt.",
+
+  "comfysthoughts.thought.low_health.1": "Ég er illa farinn. Ég verð að komast burt héðan.",
+  "comfysthoughts.thought.low_health.2": "Þetta er slæmt... virkilega slæmt.",
+  "comfysthoughts.thought.low_health.3": "Allt í lagi, ekki deyja. Ekki deyja.",
+  "comfysthoughts.thought.low_health.4": "Ég þoli ekki annað högg.",
+
+  "comfysthoughts.thought.hungry.1": "Það urrar í maganum á mér. Ég verð að fá mér eitthvað að borða.",
+  "comfysthoughts.thought.hungry.2": "Ég er að deyja úr hungri. Hvar er maturinn?",
+  "comfysthoughts.thought.hungry.3": "Ég hefði átt að taka meira brauð með.",
+
+  "comfysthoughts.thought.fall_survived.1": "Æi... ég hefði ekki átt að stökkva.",
+  "comfysthoughts.thought.fall_survived.2": "Minnispunktur: þyngdaraflið er raunverulegt.",
+  "comfysthoughts.thought.fall_critical.1": "Þetta var heimskulegt. Ég má þakka fyrir að vera á lífi.",
+
+  "comfysthoughts.thought.creeper.1": "Var þetta hvæs? Ó nei.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Hann er rétt fyrir aftan mig, er það ekki?",
+  "comfysthoughts.thought.creeper.3": "Nei, nei, nei. Bakka hægt í burtu.",
+
+  "comfysthoughts.thought.deep_cave.1": "Það er svo djúpt hérna niðri. Ég finn þunga heimsins fyrir ofan mig.",
+  "comfysthoughts.thought.deep_cave.2": "Hérna niðri verður þögnin háværari.",
+  "comfysthoughts.thought.deep_cave.3": "Djúpberg. Nú förum við að komast eitthvað.",
+
+  "comfysthoughts.thought.dark.1": "Ég sé ekki neitt. Ég þarf kyndil.",
+  "comfysthoughts.thought.dark.2": "Það er of dimmt. Eitthvað gæti verið alveg við hliðina á mér.",
+  "comfysthoughts.thought.dark.3": "Ljós. Ég þarf ljós.",
+
+  "comfysthoughts.thought.nether.1": "Svo þetta er Neðrið. Allt hérna vill drepa mig.",
+  "comfysthoughts.thought.nether.2": "Það er heitt og þessi staður lyktar af eftirsjá.",
+  "comfysthoughts.thought.nether.3": "Vertu nálægt gáttinni. Vertu nálægt.",
+
+  "comfysthoughts.thought.end.1": "Endirinn... Hann er svo tómur. Og samt finnst mér einhver fylgjast með mér.",
+  "comfysthoughts.thought.end.2": "Allt er svo hljótt hérna. Mér líkar það ekki.",
+  "comfysthoughts.thought.end.3": "Allt í lagi. Það er engin leið til baka núna.",
+
+  "comfysthoughts.thought.rain.1": "Rigning... Mér finnst hún eiginlega notaleg.",
+  "comfysthoughts.thought.rain.2": "Það rignir. Að minnsta kosti er kósí.",
+  "comfysthoughts.thought.rain.3": "Hlustaðu á regnið. Friðsælt.",
+
+  "comfysthoughts.thought.diamond.1": "Demantar! Loksins smá heppni!",
+  "comfysthoughts.thought.diamond.2": "Er þetta... demantur? Það er það!",
+  "comfysthoughts.thought.diamond.3": "Glansandi. Mitt núna.",
+
+  "comfysthoughts.thought.respawn.1": "Þetta fór ekki vel. Prófum aftur.",
+  "comfysthoughts.thought.respawn.2": "Allt í lagi. Ég er í lagi. Alveg í fínu lagi.",
+  "comfysthoughts.thought.respawn.3": "Hvar er dótið mitt? Ó, já...",
+
+  "comfysthoughts.thought.inventory_full.1": "Vasarnir eru fullir. Ég get ekki borið meira.",
+  "comfysthoughts.thought.inventory_full.2": "Ég þarf að henda einhverju.",
+  "comfysthoughts.thought.inventory_full.3": "Allt of mikið drasl. Ég ætti að taka til.",
+  "comfysthoughts.thought.tool_low.1": "Verkfærið mitt er að fara að brotna.",
+  "comfysthoughts.thought.tool_low.2": "Þetta endist ekki mikið lengur.",
+  "comfysthoughts.thought.tool_low.3": "Ég ætti að gera við þetta áður en það hrynur í sundur.",
+
+  "comfysthoughts.thought.tool_broken.1": "Fjandinn.",
+  "comfysthoughts.thought.tool_broken.2": "Æi, komdu nú...",
+  "comfysthoughts.thought.tool_broken.3": "Ekki núna.",
+  "comfysthoughts.thought.tool_broken.4": "Í alvöru?",
+  "comfysthoughts.thought.tool_broken.5": "Í fullri alvöru?",
+  "comfysthoughts.thought.tool_broken.6": "Þú hlýtur að vera að grínast.",
+
+  "comfysthoughts.thought.dark_relief.1": "Þetta er það sem ég er að tala um!",
+  "comfysthoughts.thought.dark_relief.2": "Einmitt! Þú náðir því.",
+  "comfysthoughts.thought.dark_relief.3": "Ó, takk!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, miklu betra.",
+  "comfysthoughts.thought.dark_relief.5": "Þarna förum við. Takk fyrir!",
+
+  "comfysthoughts.thought.combat.1": "Taktu við þessu!",
+  "comfysthoughts.thought.combat.2": "Fáðu þetta!",
+  "comfysthoughts.thought.combat.3": "Farðu burt!",
+  "comfysthoughts.thought.combat.4": "Komdu þá!",
+  "comfysthoughts.thought.combat.5": "Hérna!",
+  "comfysthoughts.thought.combat.6": "Ekki í dag!",
+  "comfysthoughts.thought.combat.7": "Haltu þig fjarri!",
+  "comfysthoughts.thought.combat.8": "Reyndu bara.",
+
+  "comfysthoughts.thought.kill.1": "Og vertu þar.",
+  "comfysthoughts.thought.kill.2": "Þar með búið.",
+  "comfysthoughts.thought.kill.3": "Næsti."
+}

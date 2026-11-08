@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Bon... encore une journée. Voyons ce que cet endroit me réserve.",
+  "comfysthoughts.thought.join_world.2": "Bon. Grande inspiration. Construisons quelque chose de sympa.",
+  "comfysthoughts.thought.join_world.3": "Ça fait du bien d'être de retour. C'est calme. Trop calme ? Mais non.",
+  "comfysthoughts.thought.join_world.4": "Oh merde, c'est reparti.",
+  "comfysthoughts.thought.join_world.5": "Allez, le monde. Sois gentil avec moi aujourd'hui.",
+  "comfysthoughts.thought.join_world.6": "Bien. Pioche, pain, mauvaises idées. On est prêt.",
+  "comfysthoughts.thought.join_world.7": "Je me demande ce que je vais casser en premier cette fois.",
+  "comfysthoughts.thought.join_world.8": "Bon, faisons comme si j'avais un plan.",
+
+  "comfysthoughts.thought.night.1": "Le soleil se couche. Je devrais trouver un abri.",
+  "comfysthoughts.thought.night.2": "Il commence à faire sombre. Je le sens mal.",
+  "comfysthoughts.thought.night.3": "Déjà la nuit ? Je n'ai encore rien fini.",
+
+  "comfysthoughts.thought.dawn.1": "Le lever du soleil. On a survécu à la nuit.",
+  "comfysthoughts.thought.dawn.2": "Enfin de la lumière. Un peu de sommeil ne serait pas de refus, ceci dit.",
+  "comfysthoughts.thought.dawn.3": "Une nuit de plus survécue. Pas mal.",
+
+  "comfysthoughts.thought.low_health.1": "J'ai mal. Il faut que je sorte d'ici.",
+  "comfysthoughts.thought.low_health.2": "C'est mauvais... vraiment mauvais.",
+  "comfysthoughts.thought.low_health.3": "Bon, ne meurs pas. Ne meurs pas.",
+  "comfysthoughts.thought.low_health.4": "Je ne peux pas encaisser un autre coup.",
+
+  "comfysthoughts.thought.hungry.1": "Mon ventre gargouille. Il faut que je mange quelque chose.",
+  "comfysthoughts.thought.hungry.2": "Je meurs de faim. Où est la nourriture ?",
+  "comfysthoughts.thought.hungry.3": "J'aurais dû emporter plus de pain.",
+
+  "comfysthoughts.thought.fall_survived.1": "Aïe... je n'aurais vraiment pas dû sauter.",
+  "comfysthoughts.thought.fall_survived.2": "Note à moi-même : la gravité, ça existe.",
+  "comfysthoughts.thought.fall_critical.1": "C'était stupide. J'ai de la chance d'être en vie.",
+
+  "comfysthoughts.thought.creeper.1": "C'était un sifflement ? Oh non.",
+  "comfysthoughts.thought.creeper.2": "Un creeper. Il est juste derrière moi, n'est-ce pas ?",
+  "comfysthoughts.thought.creeper.3": "Non, non, non. Recule doucement.",
+
+  "comfysthoughts.thought.deep_cave.1": "C'est tellement profond ici. Je sens le poids du monde au-dessus de moi.",
+  "comfysthoughts.thought.deep_cave.2": "Ici en bas, le silence devient plus fort.",
+  "comfysthoughts.thought.deep_cave.3": "De l'ardoise des abîmes. Maintenant, ça devient intéressant.",
+
+  "comfysthoughts.thought.dark.1": "Je n'y vois rien. Il me faut une torche.",
+  "comfysthoughts.thought.dark.2": "Il fait trop sombre. Quelque chose pourrait être juste à côté de moi.",
+  "comfysthoughts.thought.dark.3": "De la lumière. Il me faut de la lumière.",
+
+  "comfysthoughts.thought.nether.1": "Alors c'est ça, le Nether. Tout ici veut ma mort.",
+  "comfysthoughts.thought.nether.2": "Il fait chaud, et cet endroit sent le regret.",
+  "comfysthoughts.thought.nether.3": "Reste près du portail. Reste près.",
+
+  "comfysthoughts.thought.end.1": "L'End... C'est tellement vide. Et pourtant, j'ai l'impression d'être observé.",
+  "comfysthoughts.thought.end.2": "Tout est si silencieux ici. Je n'aime pas ça.",
+  "comfysthoughts.thought.end.3": "Bon. Plus de retour en arrière possible.",
+
+  "comfysthoughts.thought.rain.1": "La pluie... J'aime plutôt bien ça.",
+  "comfysthoughts.thought.rain.2": "Il pleut. Au moins, on est bien au chaud.",
+  "comfysthoughts.thought.rain.3": "Écoute cette pluie. Quelle paix.",
+
+  "comfysthoughts.thought.diamond.1": "Des diamants ! Enfin un peu de chance !",
+  "comfysthoughts.thought.diamond.2": "C'est... du diamant ? Oui, c'en est !",
+  "comfysthoughts.thought.diamond.3": "Brillant. À moi maintenant.",
+
+  "comfysthoughts.thought.respawn.1": "Ça ne s'est pas bien passé. Réessayons.",
+  "comfysthoughts.thought.respawn.2": "Bon. Je vais bien. Je vais très bien.",
+  "comfysthoughts.thought.respawn.3": "Où sont mes affaires ? Ah, oui...",
+
+  "comfysthoughts.thought.inventory_full.1": "J'ai les poches pleines. Je ne peux plus rien porter.",
+  "comfysthoughts.thought.inventory_full.2": "Il faut que je jette des trucs.",
+  "comfysthoughts.thought.inventory_full.3": "Trop de bazar. Je devrais m'organiser.",
+
+  "comfysthoughts.thought.tool_low.1": "Mon outil est sur le point de casser.",
+  "comfysthoughts.thought.tool_low.2": "Ça ne tiendra plus très longtemps.",
+  "comfysthoughts.thought.tool_low.3": "Je devrais réparer ça avant que ça tombe en morceaux.",
+
+  "comfysthoughts.thought.tool_broken.1": "Zut.",
+  "comfysthoughts.thought.tool_broken.2": "Allez...",
+  "comfysthoughts.thought.tool_broken.3": "Pas maintenant.",
+  "comfysthoughts.thought.tool_broken.4": "Sérieux ?",
+  "comfysthoughts.thought.tool_broken.5": "Franchement ?",
+  "comfysthoughts.thought.tool_broken.6": "Tu te fous de moi.",
+
+  "comfysthoughts.thought.dark_relief.1": "C'est exactement ce que je voulais !",
+  "comfysthoughts.thought.dark_relief.2": "Exactement ! Tu as compris.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, merci !",
+  "comfysthoughts.thought.dark_relief.4": "Ah, c'est beaucoup mieux.",
+  "comfysthoughts.thought.dark_relief.5": "Voilà. Merci !",
+
+  "comfysthoughts.thought.combat.1": "Prends ça !",
+  "comfysthoughts.thought.combat.2": "Mange ça !",
+  "comfysthoughts.thought.combat.3": "Dégage !",
+  "comfysthoughts.thought.combat.4": "Viens-y !",
+  "comfysthoughts.thought.combat.5": "Tiens, régale-toi !",
+  "comfysthoughts.thought.combat.6": "Pas aujourd'hui !",
+  "comfysthoughts.thought.combat.7": "Reste en arrière !",
+  "comfysthoughts.thought.combat.8": "Essaie un peu.",
+
+  "comfysthoughts.thought.kill.1": "Et reste au sol.",
+  "comfysthoughts.thought.kill.2": "Voilà, c'est réglé.",
+  "comfysthoughts.thought.kill.3": "Au suivant."
+}

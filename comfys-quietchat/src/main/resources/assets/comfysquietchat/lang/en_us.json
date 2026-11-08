@@ -1,0 +1,10 @@
+{
+  "comfysquietchat.configuration.title": "Comfy's Quiet Chat",
+  "comfysquietchat.configuration.section.comfysquietchat.client.toml": "Comfy's Quiet Chat Settings",
+  "comfysquietchat.configuration.section.comfysquietchat.client.toml.title": "Comfy's Quiet Chat Settings",
+
+  "comfysquietchat.configuration.hideVanillaChat": "Hide vanilla chat",
+  "comfysquietchat.configuration.hideVanillaChat.tooltip": "Hides the Minecraft chat messages that pop up at the bottom-left (like \"Respawn point set\"). Your chat mod, like E33Chat, keeps working.",
+  "comfysquietchat.configuration.showWhileTyping": "Show while typing",
+  "comfysquietchat.configuration.showWhileTyping.tooltip": "Shows the vanilla chat while its typing screen is open. Only matters if you turn your chat mod off."
+}

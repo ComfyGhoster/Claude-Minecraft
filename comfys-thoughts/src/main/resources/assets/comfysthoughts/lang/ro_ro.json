@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Bine... încă o zi. Să vedem ce are locul ăsta pentru mine.",
+  "comfysthoughts.thought.join_world.2": "Okay. Respir adânc. Hai să construim ceva frumos.",
+  "comfysthoughts.thought.join_world.3": "Mă bucur că sunt înapoi. E liniște. Prea multă liniște? Nah.",
+  "comfysthoughts.thought.join_world.4": "Oh, rahat, de la capăt.",
+  "comfysthoughts.thought.join_world.5": "Okay, lume. Fii blândă cu mine azi.",
+  "comfysthoughts.thought.join_world.6": "Bine. Târnăcop, pâine, idei proaste. Sunt gata.",
+  "comfysthoughts.thought.join_world.7": "Mă întreb ce o să stric primul de data asta.",
+  "comfysthoughts.thought.join_world.8": "Bine, hai să ne prefacem că am un plan.",
+
+  "comfysthoughts.thought.night.1": "Soarele apune. Ar trebui să găsesc un adăpost.",
+  "comfysthoughts.thought.night.2": "Se întunecă. Nu-mi place încotro merge asta.",
+  "comfysthoughts.thought.night.3": "Deja noapte? Nici n-am terminat nimic.",
+
+  "comfysthoughts.thought.dawn.1": "A răsărit soarele. Am supraviețuit nopții.",
+  "comfysthoughts.thought.dawn.2": "În sfârșit, puțină lumină. Deși mi-ar prinde bine niște somn.",
+  "comfysthoughts.thought.dawn.3": "Încă o noapte supraviețuită. Nu-i rău.",
+
+  "comfysthoughts.thought.low_health.1": "Sunt rănit. Trebuie să plec de aici.",
+  "comfysthoughts.thought.low_health.2": "E rău... chiar rău.",
+  "comfysthoughts.thought.low_health.3": "Okay, nu muri. Nu muri.",
+  "comfysthoughts.thought.low_health.4": "Nu mai pot răbda o lovitură.",
+
+  "comfysthoughts.thought.hungry.1": "Mi-e foame, îmi chiorăie stomacul. Trebuie să mănânc ceva.",
+  "comfysthoughts.thought.hungry.2": "Mor de foame. Unde e mâncarea?",
+  "comfysthoughts.thought.hungry.3": "Ar fi trebuit să iau mai multă pâine.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... n-ar fi trebuit să sar.",
+  "comfysthoughts.thought.fall_survived.2": "Notă pentru mine: gravitația există.",
+  "comfysthoughts.thought.fall_critical.1": "Ce prostie. Am noroc că sunt în viață.",
+
+  "comfysthoughts.thought.creeper.1": "Ăla a fost un sâsâit? O, nu.",
+  "comfysthoughts.thought.creeper.2": "Un creeper. E chiar în spatele meu, nu-i așa?",
+  "comfysthoughts.thought.creeper.3": "Nu, nu, nu. Înapoi, încet.",
+
+  "comfysthoughts.thought.deep_cave.1": "E așa de adânc aici. Simt greutatea lumii deasupra mea.",
+  "comfysthoughts.thought.deep_cave.2": "Aici jos, liniștea se aude tot mai tare.",
+  "comfysthoughts.thought.deep_cave.3": "Ardezie adâncă. Acum da, mergem bine.",
+
+  "comfysthoughts.thought.dark.1": "Nu văd nimic. Am nevoie de o torță.",
+  "comfysthoughts.thought.dark.2": "E prea întuneric. Ceva ar putea fi chiar lângă mine.",
+  "comfysthoughts.thought.dark.3": "Lumină. Am nevoie de lumină.",
+
+  "comfysthoughts.thought.nether.1": "Deci ăsta e Nether-ul. Tot ce e aici vrea să mă omoare.",
+  "comfysthoughts.thought.nether.2": "E cald, iar locul ăsta miroase a regret.",
+  "comfysthoughts.thought.nether.3": "Rămâi aproape de portal. Aproape.",
+
+  "comfysthoughts.thought.end.1": "End-ul... E atât de gol. Și totuși simt că sunt privit.",
+  "comfysthoughts.thought.end.2": "Totul e atât de liniștit aici. Nu-mi place.",
+  "comfysthoughts.thought.end.3": "Okay. Nu mai există cale de întoarcere.",
+
+  "comfysthoughts.thought.rain.1": "Ploaie... Îmi place, de fapt.",
+  "comfysthoughts.thought.rain.2": "Plouă. Măcar e plăcut și cald.",
+  "comfysthoughts.thought.rain.3": "Ascultă ploaia asta. Liniștitor.",
+
+  "comfysthoughts.thought.diamond.1": "Diamante! În sfârșit, un pic de noroc!",
+  "comfysthoughts.thought.diamond.2": "Să fie... diamant? Chiar e!",
+  "comfysthoughts.thought.diamond.3": "Lucește. Al meu acum.",
+
+  "comfysthoughts.thought.respawn.1": "Nu a mers bine. Hai să încercăm din nou.",
+  "comfysthoughts.thought.respawn.2": "Okay. Sunt bine. Sunt perfect bine.",
+  "comfysthoughts.thought.respawn.3": "Unde sunt lucrurile mele? A, da...",
+
+  "comfysthoughts.thought.inventory_full.1": "Am buzunarele pline. Nu mai pot căra nimic.",
+  "comfysthoughts.thought.inventory_full.2": "Trebuie să las jos câteva lucruri.",
+  "comfysthoughts.thought.inventory_full.3": "Prea multe nimicuri. Ar trebui să fac ordine.",
+
+  "comfysthoughts.thought.tool_low.1": "Unealta mea e pe cale să se strice.",
+  "comfysthoughts.thought.tool_low.2": "Asta nu mai ține mult.",
+  "comfysthoughts.thought.tool_low.3": "Ar trebui să repar asta înainte să se facă bucăți.",
+
+  "comfysthoughts.thought.tool_broken.1": "Naiba.",
+  "comfysthoughts.thought.tool_broken.2": "Haide...",
+  "comfysthoughts.thought.tool_broken.3": "Nu acum.",
+  "comfysthoughts.thought.tool_broken.4": "Serios?",
+  "comfysthoughts.thought.tool_broken.5": "Pe bune?",
+  "comfysthoughts.thought.tool_broken.6": "Glumești, nu?",
+  "comfysthoughts.thought.dark_relief.1": "Despre asta vorbeam!",
+  "comfysthoughts.thought.dark_relief.2": "Exact! Ai priceput.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, mulțumesc!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, mult mai bine.",
+  "comfysthoughts.thought.dark_relief.5": "Iată. Mulțumesc!",
+
+  "comfysthoughts.thought.combat.1": "Na, ia!",
+  "comfysthoughts.thought.combat.2": "Mănâncă asta!",
+  "comfysthoughts.thought.combat.3": "Înapoi!",
+  "comfysthoughts.thought.combat.4": "Hai la mine!",
+  "comfysthoughts.thought.combat.5": "Mai vrei?",
+  "comfysthoughts.thought.combat.6": "Nu azi!",
+  "comfysthoughts.thought.combat.7": "Stai departe!",
+  "comfysthoughts.thought.combat.8": "Încearcă-mă.",
+
+  "comfysthoughts.thought.kill.1": "Și rămâi jos.",
+  "comfysthoughts.thought.kill.2": "Asta e.",
+  "comfysthoughts.thought.kill.3": "Următorul."
+}

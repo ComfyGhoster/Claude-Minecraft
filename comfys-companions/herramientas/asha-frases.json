@@ -1,0 +1,313 @@
+{
+  "_nota": "Fuente única de las frases de Asha. 'carpeta' = carpeta de los mp3 (dentro de ...\\Downloads\\Comfy's Companions\\Asha). 'overlap' = puede sonar a la vez que otras voces (si no, espera en la cola). 'pendiente' = aún sin audio (solo subtítulo). Lo usa generar-asha.ps1 para crear AshaLine.java, los idiomas, sounds.json y durations.json",
+  "lineas": [
+    { "id": "sit_start", "carpeta": "Descansar", "nota": "se sienta a descansar", "frases": [
+      { "en": "Hey, I want to rest.", "es": "Oye, quiero descansar." },
+      { "en": "Mind if we take a break? My legs are killing me.", "es": "¿Te importa si hacemos una pausa? Me matan las piernas." },
+      { "en": "Phew... I need to sit down for a second.", "es": "Uf... necesito sentarme un segundo." } ] },
+    { "id": "sit_abandoned", "carpeta": "Abandonada al sentarse", "nota": "te fuiste mientras descansaba", "frases": [
+      { "en": "That's so mean!", "es": "¡Qué malo!" },
+      { "en": "Hey! Wait for me!", "es": "¡Oye! ¡Espérame!" } ] },
+    { "id": "ore_coal", "carpeta": "Menas\\Carbón", "frases": [
+      { "en": "Hey, there's coal here!", "es": "Oye, ¡aquí hay carbón!" },
+      { "en": "Look! Is that coal?", "es": "¡Mira! ¿Eso es carbón?" } ] },
+    { "id": "ore_iron", "carpeta": "Menas\\Hierro", "frases": [
+      { "en": "Hey, there's iron here!", "es": "Oye, ¡aquí hay hierro!" },
+      { "en": "Over there, I think I see iron!", "es": "¡Allí, creo que veo hierro!" } ] },
+    { "id": "ore_copper", "carpeta": "Menas\\Cobre", "frases": [
+      { "en": "Hey, there's copper here!", "es": "Oye, ¡aquí hay cobre!" },
+      { "en": "Ooh, copper!", "es": "¡Oh, cobre!" } ] },
+    { "id": "ore_gold", "carpeta": "Menas\\Oro", "frases": [
+      { "en": "Hey, there's gold here!", "es": "Oye, ¡aquí hay oro!" },
+      { "en": "Gold, over there!", "es": "¡Oro, allí!" } ] },
+    { "id": "ore_redstone", "carpeta": "Menas\\Redstone", "frases": [
+      { "en": "Hey, there's redstone here!", "es": "Oye, ¡aquí hay redstone!" },
+      { "en": "Redstone, right there!", "es": "¡Redstone, justo ahí!" } ] },
+    { "id": "ore_lapis", "carpeta": "Menas\\Lapizlazuli", "frases": [
+      { "en": "Hey, there's lapis lazuli here!", "es": "Oye, ¡aquí hay lapislázuli!" },
+      { "en": "Lapis, don't you want it?", "es": "Lapislázuli, ¿no lo quieres?" } ] },
+    { "id": "ore_diamond", "carpeta": "Menas\\Diamante", "frases": [
+      { "en": "Hey, there's diamond here!", "es": "Oye, ¡aquí hay diamante!" },
+      { "en": "Is that... diamond?! No way!", "es": "¿Eso es... un diamante?! ¡No puede ser!" } ] },
+    { "id": "ore_emerald", "carpeta": "Menas\\Esmeralda", "frases": [
+      { "en": "Hey, there's emerald here!", "es": "Oye, ¡aquí hay esmeralda!" },
+      { "en": "Emerald! Can you see it?", "es": "¡Esmeralda! ¿La ves?" } ] },
+    { "id": "ore_debris", "carpeta": "Menas\\Restos antiguos", "frases": [
+      { "en": "Hey, there's ancient debris here!", "es": "Oye, ¡aquí hay restos antiguos!" },
+      { "en": "Ancient debris... that's rare!", "es": "Restos antiguos... ¡qué raro!" } ] },
+    { "id": "give_torch", "carpeta": "Antorcha\\Pedir Antorcha", "nota": "pide una antorcha (oscuridad)", "frases": [
+      { "en": "Hey, give me a torch.", "es": "Oye, dame una antorcha." },
+      { "en": "Hey, it's getting a bit dark, don't you think? Want me to light things up? Give me a torch.", "es": "Oye, se está poniendo un poco oscuro, ¿no crees? ¿Quieres que ilumine un poco? Dame una antorcha." },
+      { "en": "I can barely see anything... got a torch for me?", "es": "Casi no veo nada... ¿tienes una antorcha para mí?" },
+      { "en": "Psst... toss me a torch, I'll light the way.", "es": "Psst... tírame una antorcha, yo iluminaré el camino." } ] },
+    { "id": "torch_thanks", "carpeta": "Antorcha\\Antorcha Gracias", "nota": "le diste la antorcha", "frases": [
+      { "en": "Oh, perfect, thanks!", "es": "¡Oh, perfecto, gracias!" },
+      { "en": "Now we're talking. Thanks!", "es": "Ahora sí. ¡Gracias!" },
+      { "en": "Much better, I can see now.", "es": "Mucho mejor, ya veo." } ] },
+    { "id": "torch_ignored", "carpeta": "Antorcha\\Antorcha Insiste", "nota": "insiste: no le diste la antorcha", "frases": [
+      { "en": "Hello? About that torch...", "es": "¿Hola? Sobre esa antorcha..." },
+      { "en": "Still dark over here...", "es": "Sigue oscuro por aquí..." } ] },
+    { "id": "torch_sulk", "carpeta": "Antorcha\\Antorcha rendida", "nota": "se rinde con la antorcha", "frases": [
+      { "en": "Fine, I'll just walk into walls then.", "es": "Bien, entonces me chocaré con las paredes." } ] },
+    { "id": "is_that_you", "carpeta": "Encontrada", "nota": "te acercas a ella estando perdida", "frases": [
+      { "en": "Hey, is that you?", "es": "Oye, ¿eres tú?" },
+      { "en": "Finally! I thought I was alone out here.", "es": "¡Por fin! Pensé que estaba sola aquí." },
+      { "en": "Is that... you? Oh, thank goodness!", "es": "¿Eres... tú? ¡Oh, menos mal!" } ] },
+    { "id": "found_thanks", "carpeta": "Encontrada", "nota": "la encuentras (clic derecho)", "frases": [
+      { "en": "I'm so glad you found me!", "es": "¡Me alegra tanto que me hayas encontrado!" },
+      { "en": "I knew you'd come!", "es": "¡Sabía que vendrías!" },
+      { "en": "Please don't leave me again.", "es": "Por favor, no me dejes otra vez." } ] },
+    { "id": "lost_alone", "carpeta": "Perdida sola", "nota": "perdida y sola", "frases": [
+      { "en": "Hello? Is anyone there?", "es": "¿Hola? ¿Hay alguien ahí?" },
+      { "en": "Where am I...?", "es": "¿Dónde estoy...?" },
+      { "en": "I hope they find me.", "es": "Espero que me encuentren." } ] },
+    { "id": "death", "carpeta": "Muerte", "overlap": true, "frases": [
+      { "en": "Oh no...", "es": "Oh no..." },
+      { "en": "Not like this...", "es": "Así no..." } ] },
+    { "id": "wood_offer", "carpeta": "Ofrecer madera", "nota": "te va a tirar la madera", "frases": [
+      { "en": "Hey, some wood?", "es": "Oye, ¿un poco de madera?" },
+      { "en": "Look what I chopped! Want some wood?", "es": "¡Mira lo que corté! ¿Quieres madera?" },
+      { "en": "Here, I got you some logs.", "es": "Toma, te conseguí unos troncos." } ] },
+    { "id": "wood_start", "carpeta": "Talar, empezar", "frases": [
+      { "en": "I'll get some wood.", "es": "Voy a conseguir madera." },
+      { "en": "Let me cut this tree down.", "es": "Déjame cortar este árbol." },
+      { "en": "Leave this one to me.", "es": "Este déjamelo a mí." } ] },
+    { "id": "wood_taken", "carpeta": "Madera recogida", "frases": [
+      { "en": "Hope that's enough!", "es": "¡Espero que sea suficiente!" },
+      { "en": "You're welcome!", "es": "¡De nada!" } ] },
+    { "id": "wood_kept", "ambiente": true, "carpeta": "Madera guardada", "frases": [
+      { "en": "I'll keep this wood for now.", "es": "Me quedo con esta madera por ahora." },
+      { "en": "Just in case we need it later.", "es": "Por si la necesitamos luego." } ] },
+    { "id": "hay_help", "carpeta": "Paja ayudar", "frases": [
+      { "en": "I'll help you with that hay!", "es": "¡Te ayudo con esa paja!" },
+      { "en": "Two pairs of hands are better than one.", "es": "Dos pares de manos son mejor que uno." },
+      { "en": "Let me give you a hand.", "es": "Déjame echarte una mano." } ] },
+    { "id": "hay_done", "ambiente": true, "carpeta": "Paja terminar", "frases": [
+      { "en": "That's a lot of hay.", "es": "Es mucha paja." },
+      { "en": "Done! Easy.", "es": "¡Listo! Fácil." } ] },
+    { "id": "ore_followup", "carpeta": "Mena rota", "nota": "rompes la mena que te señaló", "frases": [
+      { "en": "Nice one!", "es": "¡Bien hecho!" },
+      { "en": "Good find, right?", "es": "Buen hallazgo, ¿verdad?" },
+      { "en": "Told you!", "es": "¡Te lo dije!" } ] },
+    { "id": "ore_diamond_followup", "carpeta": "Diamante roto", "frases": [
+      { "en": "We're rich!", "es": "¡Somos ricos!" },
+      { "en": "I can't believe it, diamond!", "es": "¡No me lo puedo creer, diamante!" } ] },
+    { "id": "hurt", "carpeta": "Herida", "overlap": true, "nota": "la hieren", "frases": [
+      { "en": "Ouch!", "es": "¡Ay!" },
+      { "en": "Hey, that hurt!", "es": "¡Eh, eso dolió!" },
+      { "en": "Argh!", "es": "¡Argh!" },
+      { "en": "Watch it!", "es": "¡Cuidado!" },
+      { "en": "Ow, careful!", "es": "¡Ay, cuidado!" },
+      { "en": "Hey, I felt that!", "es": "¡Eh, eso lo sentí!" },
+      { "en": "Ugh... that stings.", "es": "Ugh... eso escuece." } ] },
+    { "id": "hurt_low", "carpeta": "Herida grave", "overlap": true, "nota": "la hieren y le queda poca vida", "frases": [
+      { "en": "I can't take much more!", "es": "¡No aguanto mucho más!" },
+      { "en": "I need help here!", "es": "¡Necesito ayuda aquí!" },
+      { "en": "Please, I'm in trouble!", "es": "¡Por favor, estoy en problemas!" } ] },
+    { "id": "food_ask", "carpeta": "Pedir comida", "nota": "débil, te pide comida", "frases": [
+      { "en": "Hey, I'm hurt. Do you have any food?", "es": "Oye, estoy herida. ¿Tienes algo de comer?" },
+      { "en": "I need something to eat... can you spare some food?", "es": "Necesito algo de comer... ¿puedes darme algo?" },
+      { "en": "I'm not feeling well. Got anything I can eat?", "es": "No me siento bien. ¿Tienes algo que pueda comer?" },
+      { "en": "I'm running on empty... any snacks?", "es": "Estoy sin fuerzas... ¿algún bocadillo?" },
+      { "en": "Do you happen to have something I can eat?", "es": "¿Por casualidad tienes algo que pueda comer?" } ] },
+    { "id": "food_hunt", "carpeta": "Cazar comida", "frases": [
+      { "en": "I'll go find something to eat.", "es": "Voy a buscar algo de comer." },
+      { "en": "I'm starving... let me hunt something.", "es": "Me muero de hambre... déjame cazar algo." },
+      { "en": "Hold on, I'll go catch something.", "es": "Espera, voy a cazar algo." } ] },
+    { "id": "weak", "carpeta": "Debil", "frases": [
+      { "en": "I'm too weak to fight!", "es": "¡Estoy muy débil para pelear!" },
+      { "en": "Stay close, I can't fight like this!", "es": "¡Quédate cerca, no puedo pelear así!" },
+      { "en": "I can barely stand, stay close!", "es": "¡Apenas me sostengo, quédate cerca!" } ] },
+    { "id": "fall_danger", "carpeta": "Caida peligrosa", "pendiente": true, "nota": "te tiras a un hueco y ella no aguantaría la caída", "frases": [
+      { "en": "That looks dangerous.", "es": "Eso se ve peligroso." },
+      { "en": "Call me if you need me.", "es": "Llámame si me necesitas." },
+      { "en": "That's too high for me! Call me when you're down there.", "es": "¡Es muy alto para mí! Llámame cuando estés abajo." } ] },
+    { "id": "gear_food", "carpeta": "Comida en la bolsa", "pendiente": true, "nota": "le pones comida en su bolsa desde su inventario", "frases": [
+      { "en": "Oh, food! Thanks, I'll save it for later.", "es": "¡Oh, comida! Gracias, la guardo para luego." },
+      { "en": "Snacks? You're the best.", "es": "¿Provisiones? Eres lo mejor." },
+      { "en": "Thanks! I'll eat when I need it.", "es": "¡Gracias! Comeré cuando lo necesite." },
+      { "en": "Mmm, this will come in handy.", "es": "Mmm, esto me vendrá bien." },
+      { "en": "You really do look out for me, huh?", "es": "Siempre te preocupas por mí, ¿eh?" },
+      { "en": "Nice, my bag was feeling a bit empty.", "es": "Qué bien, mi bolsa estaba algo vacía." },
+      { "en": "I'll take good care of it. Thanks!", "es": "Lo cuidaré bien. ¡Gracias!" } ] },
+    { "id": "gear_weapon", "carpeta": "Arma nueva", "pendiente": true, "nota": "le cambias el arma de la mano principal", "frases": [
+      { "en": "A new weapon? Let's see how it feels.", "es": "¿Un arma nueva? A ver cómo se siente." },
+      { "en": "Nice! This feels good in my hand.", "es": "¡Bien! Se siente bien en la mano." },
+      { "en": "Ooh, I like this one.", "es": "Ooh, esta me gusta." },
+      { "en": "Thanks! Now the monsters should be worried.", "es": "¡Gracias! Ahora los monstruos deberían preocuparse." },
+      { "en": "Hmm, a bit different, but I'll make it work.", "es": "Hmm, algo distinta, pero me las arreglaré." },
+      { "en": "Ready for a fight whenever you are.", "es": "Lista para pelear cuando tú quieras." },
+      { "en": "I'll try not to break it. No promises!", "es": "Intentaré no romperla. ¡Sin prometer nada!" } ] },
+    { "id": "gear_armor", "carpeta": "Armadura nueva", "pendiente": true, "nota": "le cambias una pieza de armadura", "frases": [
+      { "en": "Ooh, new armor! How do I look?", "es": "¡Oh, armadura nueva! ¿Cómo me veo?" },
+      { "en": "That fits perfectly. Thanks!", "es": "Me queda perfecta. ¡Gracias!" },
+      { "en": "Feeling safer already.", "es": "Ya me siento más segura." },
+      { "en": "Nice, it's a little heavy, but I like it.", "es": "Qué bien, pesa un poco, pero me gusta." },
+      { "en": "Now I feel like a real adventurer.", "es": "Ahora me siento una verdadera aventurera." },
+      { "en": "Thanks for looking out for me.", "es": "Gracias por cuidarme." },
+      { "en": "Let's see anything hit me now!", "es": "¡Que intenten golpearme ahora!" } ] },
+    { "id": "pick_weak", "carpeta": "Pico insuficiente", "pendiente": true, "nota": "avisó de una mena pero su pico no puede romperla", "frases": [
+      { "en": "I can't break this with the pickaxe I have.", "es": "No puedo romper esto con el pico que tengo." },
+      { "en": "My pickaxe isn't strong enough for this one.", "es": "Mi pico no es lo bastante fuerte para esta." },
+      { "en": "I need a better pickaxe to mine that.", "es": "Necesito un pico mejor para picar eso." },
+      { "en": "That's too tough for my pickaxe. You'll have to do it.", "es": "Es demasiado dura para mi pico. Tendrás que hacerlo tú." } ] },
+    { "id": "food_thanks", "carpeta": "Gracias  por la comida", "frases": [
+      { "en": "Thanks, that helps a lot!", "es": "¡Gracias, eso ayuda mucho!" },
+      { "en": "Much better, thank you!", "es": "¡Mucho mejor, gracias!" },
+      { "en": "Ahh, that's better. Thank you.", "es": "Ahh, así está mejor. Gracias." },
+      { "en": "Yum! Thanks, I needed that.", "es": "¡Rico! Gracias, lo necesitaba." } ] },
+    { "id": "rest_weak", "carpeta": "Descanso por debilidad", "pendiente": true, "nota": "débil y sin comida: descansa", "frases": [
+      { "en": "I can't keep going like this... I need to rest.", "es": "No puedo seguir así... necesito descansar." },
+      { "en": "Sorry, I have to sit down for a while.", "es": "Perdona, tengo que sentarme un rato." },
+      { "en": "I'm going to rest a bit. I'll be fine.", "es": "Voy a descansar un poco. Estaré bien." } ] },
+    { "id": "food_reject", "carpeta": "Comida mala", "frases": [
+      { "en": "Ew, no thanks.", "es": "Puaj, no gracias." },
+      { "en": "Are you trying to poison me?", "es": "¿Intentas envenenarme?" },
+      { "en": "I'm not eating that!", "es": "¡No pienso comer eso!" } ] },
+    { "id": "eat_self", "ambiente": true, "carpeta": "Come sola", "frases": [
+      { "en": "Time for a snack.", "es": "Hora de un bocadillo." },
+      { "en": "Mmm, that hit the spot.", "es": "Mmm, justo lo que necesitaba." },
+      { "en": "I needed that.", "es": "Lo necesitaba." } ] },
+    { "id": "combat_start", "carpeta": "Combate empezar", "overlap": true, "frases": [
+      { "en": "I've got this one!", "es": "¡Este es mío!" },
+      { "en": "Behind me!", "es": "¡Detrás de mí!" },
+      { "en": "Not on my watch!", "es": "¡Ni en mi guardia!" },
+      { "en": "Here they come!", "es": "¡Ahí vienen!" } ] },
+    { "id": "defend_owner", "carpeta": "Defenderte", "overlap": true, "frases": [
+      { "en": "Leave them to me!", "es": "¡Déjamelos a mí!" },
+      { "en": "Don't touch them!", "es": "¡No lo toques!" },
+      { "en": "Back off!", "es": "¡Atrás!" } ] },
+    { "id": "kill_cheer", "ambiente": true, "carpeta": "Enemigo vencido", "frases": [
+      { "en": "Got it!", "es": "¡Listo!" },
+      { "en": "One less.", "es": "Uno menos." },
+      { "en": "Easy.", "es": "Fácil." } ] },
+    { "id": "creeper_warn", "carpeta": "Creeper", "overlap": true, "frases": [
+      { "en": "Creeper! Get back!", "es": "¡Creeper! ¡Atrás!" },
+      { "en": "Careful, I hear hissing!", "es": "¡Cuidado, oigo un siseo!" },
+      { "en": "Creeper, watch out!", "es": "¡Creeper, cuidado!" } ] },
+    { "id": "owner_hurt", "carpeta": "Jugador herido", "frases": [
+      { "en": "Hey, you're hurt. Be careful, okay?", "es": "Oye, estás herido. Ten cuidado, ¿vale?" },
+      { "en": "You don't look so good...", "es": "No tienes buena pinta..." },
+      { "en": "Are you alright?", "es": "¿Estás bien?" } ] },
+    { "id": "owner_better", "carpeta": "Jugador curado", "frases": [
+      { "en": "Glad you're feeling better.", "es": "Me alegra que estés mejor." },
+      { "en": "Good, you scared me for a second.", "es": "Bien, me asustaste por un momento." } ] },
+    { "id": "owner_hungry", "carpeta": "Jugador hambre", "frases": [
+      { "en": "You should eat something, you look pale.", "es": "Deberías comer algo, estás pálido." },
+      { "en": "Hey, you hungry?", "es": "Oye, ¿tienes hambre?" },
+      { "en": "When did you last eat?", "es": "¿Cuándo comiste por última vez?" } ] },
+    { "id": "owner_eating", "carpeta": "Jugador comiendo", "frases": [
+      { "en": "Good, eat up!", "es": "¡Bien, come!" },
+      { "en": "That's better, right?", "es": "Así está mejor, ¿verdad?" } ] },
+    { "id": "owner_hit", "carpeta": "Golpeada", "frases": [
+      { "en": "Hey! Why did you hit me?", "es": "¡Eh! ¿Por qué me pegaste?" },
+      { "en": "Ow! That was you!", "es": "¡Ay! ¡Fuiste tú!" },
+      { "en": "Was that on purpose?", "es": "¿Fue a propósito?" } ] },
+    { "id": "owner_hit_again", "carpeta": "Golpeada otra vez", "frases": [
+      { "en": "Stop it, that's not funny!", "es": "¡Para, no tiene gracia!" },
+      { "en": "Seriously, stop!", "es": "¡En serio, para!" },
+      { "en": "I'm starting to get mad...", "es": "Me estoy empezando a enfadar..." } ] },
+    { "id": "forgive", "carpeta": "Perdón", "frases": [
+      { "en": "Hmph. I forgive you.", "es": "Hmph. Te perdono." },
+      { "en": "Okay, fine. You're forgiven.", "es": "Vale, bueno. Estás perdonado." },
+      { "en": "Don't do that again, okay?", "es": "No lo vuelvas a hacer, ¿vale?" } ] },
+    { "id": "call_reply", "carpeta": "Responde come on", "nota": "responde a tu G", "frases": [
+      { "en": "Coming!", "es": "¡Voy!" },
+      { "en": "I'm here!", "es": "¡Aquí estoy!" },
+      { "en": "On my way!", "es": "¡En camino!" },
+      { "en": "Right behind you!", "es": "¡Justo detrás de ti!" } ] },
+    { "id": "call_reply_urgent", "carpeta": "Responde come on urgente", "pendiente": true, "nota": "responde a tu G cuando estás en peligro", "frases": [
+      { "en": "Hold on, I'm coming!", "es": "¡Aguanta, ya voy!" },
+      { "en": "I'm right here, I've got you!", "es": "¡Estoy aquí, te tengo!" },
+      { "en": "Stay alive, I'm on my way!", "es": "¡Aguanta con vida, voy para allá!" } ] },
+    { "id": "call_spam", "carpeta": "Come on repetido", "frases": [
+      { "en": "Okay, okay, I'm here!", "es": "¡Vale, vale, ya estoy aquí!" },
+      { "en": "You don't have to shout!", "es": "¡No hace falta que grites!" },
+      { "en": "I'm coming, I'm coming!", "es": "¡Ya voy, ya voy!" } ] },
+    { "id": "away_reply", "carpeta": "Responde go away", "nota": "responde a tu B", "frases": [
+      { "en": "Fine, I'll give you some space.", "es": "Bien, te daré algo de espacio." },
+      { "en": "Okay, call me if you need me.", "es": "Vale, llámame si me necesitas." },
+      { "en": "Alright, see you later.", "es": "De acuerdo, hasta luego." } ] },
+    { "id": "away_reply_urgent", "carpeta": "Responde go away urgente", "pendiente": true, "nota": "responde a tu B cuando estás en peligro", "frases": [
+      { "en": "Okay, okay, I'm running!", "es": "¡Vale, vale, corro!" },
+      { "en": "Stay safe, I'll stay back!", "es": "¡Cuídate, me quedo atrás!" },
+      { "en": "Understood, I'm out of here!", "es": "¡Entendido, me largo!" } ] },
+    { "id": "away_spam", "carpeta": "Go away repetido", "frases": [
+      { "en": "Alright, alright, I'm going!", "es": "¡Vale, vale, ya me voy!" },
+      { "en": "Rude...", "es": "Qué grosero..." } ] },
+    { "id": "return_hello", "carpeta": "Regresa", "frases": [
+      { "en": "Miss me?", "es": "¿Me extrañaste?" },
+      { "en": "I'm back!", "es": "¡Ya volví!" },
+      { "en": "Did you call?", "es": "¿Me llamaste?" } ] },
+    { "id": "food_give", "carpeta": "Dar comida", "pendiente": true, "nota": "te da comida de su bolsa", "frases": [
+      { "en": "Here, take this.", "es": "Toma, para ti." },
+      { "en": "Eat something, you need it.", "es": "Come algo, lo necesitas." },
+      { "en": "Here. Don't argue, just eat.", "es": "Toma. No discutas, solo come." } ] },
+    { "id": "rest_idle", "ambiente": true, "carpeta": "Descanso charla", "frases": [
+      { "en": "Nice view from here.", "es": "Buena vista desde aquí." },
+      { "en": "It's so peaceful...", "es": "Qué tranquilo es todo..." },
+      { "en": "You should sit too.", "es": "Tú también deberías sentarte." } ] },
+    { "id": "rest_end", "carpeta": "Levantarse", "frases": [
+      { "en": "Okay, I'm ready. Let's go!", "es": "Vale, estoy lista. ¡Vamos!" },
+      { "en": "Much better.", "es": "Mucho mejor." },
+      { "en": "Alright, where to?", "es": "Bien, ¿a dónde vamos?" } ] },
+    { "id": "sit_together", "carpeta": "Sentarse contigo", "frases": [
+      { "en": "Oh, you're sitting too? Nice.", "es": "Oh, ¿tú también te sientas? Qué bien." },
+      { "en": "Mind if I join?", "es": "¿Te importa si me uno?" },
+      { "en": "Cozy.", "es": "Acogedor." } ] },
+    { "id": "dive_start", "ambiente": true, "carpeta": "Nadar empezar", "frases": [
+      { "en": "The water's nice!", "es": "¡El agua está buena!" },
+      { "en": "Wait up!", "es": "¡Espera!" } ] },
+    { "id": "drowning", "carpeta": "Ahogandose", "overlap": true, "frases": [
+      { "en": "I can't breathe!", "es": "¡No puedo respirar!" },
+      { "en": "I need air!", "es": "¡Necesito aire!" } ] },
+    { "id": "breath", "carpeta": "Respirar", "overlap": true, "frases": [
+      { "en": "Phew, air!", "es": "¡Uf, aire!" },
+      { "en": "That was close!", "es": "¡Estuvo cerca!" } ] },
+    { "id": "mimic", "ambiente": true, "carpeta": "Imitar saltos", "frases": [
+      { "en": "Hehe, what are we doing?", "es": "Jeje, ¿qué estamos haciendo?" },
+      { "en": "Jumping contest? You're on!", "es": "¿Concurso de saltos? ¡Acepto!" },
+      { "en": "Wheee!", "es": "¡Yujuuu!" } ] },
+    { "id": "stray_leave", "ambiente": true, "carpeta": "Irse a explorar", "frases": [
+      { "en": "I'm going to look around, I'll be right back.", "es": "Voy a echar un vistazo, vuelvo enseguida." },
+      { "en": "Be right back, I want to check something.", "es": "Vuelvo enseguida, quiero comprobar algo." } ] },
+    { "id": "stray_return", "ambiente": true, "carpeta": "Volver de explorar", "frases": [
+      { "en": "Found nothing, boring.", "es": "No encontré nada, aburrido." },
+      { "en": "I'm back!", "es": "¡Ya volví!" },
+      { "en": "Did you miss me?", "es": "¿Me extrañaste?" } ] },
+    { "id": "join_world", "carpeta": "Bienvenida", "frases": [
+      { "en": "Hey, you're back!", "es": "¡Oye, volviste!" },
+      { "en": "Ready for another adventure?", "es": "¿Listos para otra aventura?" },
+      { "en": "Good to see you!", "es": "¡Qué bueno verte!" },
+      { "en": "Let's go!", "es": "¡Vamos!" } ] },
+    { "id": "night", "ambiente": true, "carpeta": "Anochecer", "frases": [
+      { "en": "It's getting dark, we should be careful.", "es": "Está oscureciendo, deberíamos tener cuidado." },
+      { "en": "Night is coming...", "es": "La noche se acerca..." },
+      { "en": "Stay close, okay?", "es": "Quédate cerca, ¿vale?" } ] },
+    { "id": "dawn", "ambiente": true, "carpeta": "Amanecer", "frases": [
+      { "en": "Sunrise! Finally.", "es": "¡Amanece! Por fin." },
+      { "en": "Morning already?", "es": "¿Ya es de mañana?" },
+      { "en": "Another day.", "es": "Otro día." } ] },
+    { "id": "rain", "ambiente": true, "carpeta": "Lluvia", "frases": [
+      { "en": "Ugh, it's raining.", "es": "Ugh, está lloviendo." },
+      { "en": "I love the sound of rain.", "es": "Me encanta el sonido de la lluvia." },
+      { "en": "At least it's not a storm.", "es": "Al menos no es una tormenta." } ] },
+    { "id": "nether", "ambiente": true, "carpeta": "Nether", "frases": [
+      { "en": "This place gives me the chills.", "es": "Este lugar me da escalofríos." },
+      { "en": "Let's not stay long here.", "es": "No nos quedemos mucho aquí." } ] },
+    { "id": "deep_cave", "ambiente": true, "carpeta": "Cueva profunda", "frases": [
+      { "en": "It's so deep down here...", "es": "Qué profundo es esto..." },
+      { "en": "Don't let me fall behind.", "es": "No dejes que me quede atrás." } ] },
+    { "id": "idle", "ambiente": true, "carpeta": "Charla suelta", "frases": [
+      { "en": "So... what are we building?", "es": "Entonces... ¿qué estamos construyendo?" },
+      { "en": "I wonder what's over that hill.", "es": "Me pregunto qué habrá tras esa colina." },
+      { "en": "I like traveling with you.", "es": "Me gusta viajar contigo." },
+      { "en": "Do you think there are more of us out there?", "es": "¿Crees que hay más como nosotras por ahí?" },
+      { "en": "Is it just me, or is it quiet today?", "es": "¿Soy yo, o hoy está todo muy tranquilo?" },
+      { "en": "We should take a break at some point.", "es": "Deberíamos descansar en algún momento." } ] },
+    { "id": "item_found", "ambiente": true, "carpeta": "Hallazgo", "frases": [
+      { "en": "Ooh, shiny!", "es": "¡Oh, qué brillante!" },
+      { "en": "Look what I found!", "es": "¡Mira lo que encontré!" },
+      { "en": "Is this useful?", "es": "¿Esto sirve de algo?" } ] }
+  ]
+}

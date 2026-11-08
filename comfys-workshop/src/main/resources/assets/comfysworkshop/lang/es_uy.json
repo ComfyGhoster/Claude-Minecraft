@@ -1,0 +1,17 @@
+{
+  "block.comfysworkshop.workbench": "Mesa de trabajo del taller",
+  "container.comfysworkshop.workbench": "Recetas",
+  "message.comfysworkshop.vanilla_table_disabled": "Esta mesa de trabajo no basta: construye una Mesa de trabajo del taller",
+  "gui.comfysworkshop.search": "Buscar...",
+  "gui.comfysworkshop.craft": "Fabricar",
+  "gui.comfysworkshop.shift_all": "Shift + clic: fabricar todo lo posible",
+  "gui.comfysworkshop.inspect_hint": "F: inspeccionar",
+  "gui.comfysworkshop.inspect_exit": "Arrastra para girar  -  F / Esc: volver",
+  "gui.comfysworkshop.nothing": "Aún no tienes materiales para fabricar nada. Reúne algunos y vuelve.",
+  "gui.comfysworkshop.no_match": "Nada coincide con tu búsqueda.",
+  "gui.comfysworkshop.tab.all": "Todo",
+  "gui.comfysworkshop.tab.building": "Construcción",
+  "gui.comfysworkshop.tab.equipment": "Equipo",
+  "gui.comfysworkshop.tab.redstone": "Redstone",
+  "gui.comfysworkshop.tab.misc": "Varios"
+}

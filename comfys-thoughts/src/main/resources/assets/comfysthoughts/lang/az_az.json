@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Yaxşı... daha bir gün. Görək bu yer mənə nə hazırlayıb.",
+  "comfysthoughts.thought.join_world.2": "Tamam. Dərindən nəfəs. Gəlin gözəl bir şey tikək.",
+  "comfysthoughts.thought.join_world.3": "Geri qayıtmaq yaxşıdır. Sakitdir. Həddindən artıq sakit? Yox, əşi.",
+  "comfysthoughts.thought.join_world.4": "Ay lənət, yenə başlayırıq.",
+  "comfysthoughts.thought.join_world.5": "Yaxşı, dünya. Bu gün mənimlə mülayim ol.",
+  "comfysthoughts.thought.join_world.6": "Hə. Külüng, çörək, pis fikirlər. Hazırıq.",
+  "comfysthoughts.thought.join_world.7": "Görəsən bu dəfə ilk nəyi sındıracağam.",
+  "comfysthoughts.thought.join_world.8": "Yaxşı, tutaq ki, planım var.",
+
+  "comfysthoughts.thought.night.1": "Günəş batır. Sığınacaq tapmalıyam.",
+  "comfysthoughts.thought.night.2": "Hava qaralır. Bunun hara gedib çıxacağı xoşuma gəlmir.",
+  "comfysthoughts.thought.night.3": "Artıq gecədir? Hələ heç nəyi tamamlamamışam.",
+
+  "comfysthoughts.thought.dawn.1": "Gün doğur. Gecəni sağ çıxdıq.",
+  "comfysthoughts.thought.dawn.2": "Nəhayət, bir az işıq. Amma yuxuya həqiqətən ehtiyacım var.",
+  "comfysthoughts.thought.dawn.3": "Bir gecə də sağ çıxdım. Pis deyil.",
+
+  "comfysthoughts.thought.low_health.1": "Yaralıyam. Buradan çıxmalıyam.",
+  "comfysthoughts.thought.low_health.2": "Bu pisdir... həqiqətən pisdir.",
+  "comfysthoughts.thought.low_health.3": "Tamam, ölmə. Ölmə.",
+  "comfysthoughts.thought.low_health.4": "Daha bir zərbəyə dözə bilmərəm.",
+
+  "comfysthoughts.thought.hungry.1": "Qarnım guruldayır. Nəsə yeməliyəm.",
+  "comfysthoughts.thought.hungry.2": "Acından ölürəm. Yemək haradadır?",
+  "comfysthoughts.thought.hungry.3": "Daha çox çörək götürməliydim.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ay... həqiqətən tullanmamalı idim.",
+  "comfysthoughts.thought.fall_survived.2": "Özümə qeyd: cazibə qüvvəsi həqiqətən var.",
+  "comfysthoughts.thought.fall_critical.1": "Bu axmaqlıq idi. Sağ qalmağım şansdır.",
+
+  "comfysthoughts.thought.creeper.1": "Bu fısıltı idi? Ah, yox.",
+  "comfysthoughts.thought.creeper.2": "Kriper. Düz arxamdadır, elə deyil?",
+  "comfysthoughts.thought.creeper.3": "Yox, yox, yox. Yavaş-yavaş geri çəkil.",
+
+  "comfysthoughts.thought.deep_cave.1": "Burada çox dərindir. Üstümdəki dünyanın ağırlığını hiss edirəm.",
+  "comfysthoughts.thought.deep_cave.2": "Burada, aşağıda sükut daha da gur səslənir.",
+  "comfysthoughts.thought.deep_cave.3": "Dərin şist. İndi yaxşı gedirik.",
+
+  "comfysthoughts.thought.dark.1": "Heç nə görmürəm. Məşəl lazımdır.",
+  "comfysthoughts.thought.dark.2": "Çox qaranlıqdır. Nəsə düz yanımda ola bilər.",
+  "comfysthoughts.thought.dark.3": "İşıq. Mənə işıq lazımdır.",
+
+  "comfysthoughts.thought.nether.1": "Demək, bura Nezerdir. Buradakı hər şey məni öldürmək istəyir.",
+  "comfysthoughts.thought.nether.2": "Hava isti, bu yer isə peşmançılıq qoxuyur.",
+  "comfysthoughts.thought.nether.3": "Portalın yaxınlığında qal. Yaxın qal.",
+
+  "comfysthoughts.thought.end.1": "End... Çox boşdur. Amma yenə də izlənildiyimi hiss edirəm.",
+  "comfysthoughts.thought.end.2": "Burada hər şey çox sakitdir. Xoşuma gəlmir.",
+  "comfysthoughts.thought.end.3": "Tamam. Artıq geri dönüş yoxdur.",
+
+  "comfysthoughts.thought.rain.1": "Yağış... Xoşuma gəlir, necə deyim.",
+  "comfysthoughts.thought.rain.2": "Yağış yağır. Heç olmasa isti və rahatdır.",
+  "comfysthoughts.thought.rain.3": "Bu yağışa qulaq as. Dinclik.",
+
+  "comfysthoughts.thought.diamond.1": "Almaz! Nəhayət, bir az şans!",
+  "comfysthoughts.thought.diamond.2": "Bu... almazdır? Elədir!",
+  "comfysthoughts.thought.diamond.3": "Parlaq. İndi mənimdir.",
+
+  "comfysthoughts.thought.respawn.1": "Yaxşı alınmadı. Gəl yenidən cəhd edək.",
+  "comfysthoughts.thought.respawn.2": "Tamam. Mən yaxşıyam. Tamamilə yaxşıyam.",
+  "comfysthoughts.thought.respawn.3": "Əşyalarım haradadır? Ah, doğru...",
+
+  "comfysthoughts.thought.inventory_full.1": "Cibləri doludur. Daha çox daşıya bilmirəm.",
+  "comfysthoughts.thought.inventory_full.2": "Bəzi əşyaları atmalıyam.",
+  "comfysthoughts.thought.inventory_full.3": "Çox zir-zibil var. Nizamlamalıyam.",
+
+  "comfysthoughts.thought.tool_low.1": "Alətim sınmaq üzrədir.",
+  "comfysthoughts.thought.tool_low.2": "Bu çox davam gətirməyəcək.",
+  "comfysthoughts.thought.tool_low.3": "Dağılmamışdan əvvəl bunu təmir etməliyəm.",
+
+  "comfysthoughts.thought.tool_broken.1": "Lənət olsun.",
+  "comfysthoughts.thought.tool_broken.2": "Ay aman...",
+  "comfysthoughts.thought.tool_broken.3": "İndi yox.",
+  "comfysthoughts.thought.tool_broken.4": "Doğrudan?",
+  "comfysthoughts.thought.tool_broken.5": "Ciddi?",
+  "comfysthoughts.thought.tool_broken.6": "Zarafat edirsən yəqin.",
+
+  "comfysthoughts.thought.dark_relief.1": "Mən elə bunu deyirəm!",
+  "comfysthoughts.thought.dark_relief.2": "Məhz! Başa düşdün.",
+  "comfysthoughts.thought.dark_relief.3": "Ay sağ ol!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, xeyli yaxşıdır.",
+  "comfysthoughts.thought.dark_relief.5": "Beləcə. Sağ ol!",
+
+  "comfysthoughts.thought.combat.1": "Al bunu!",
+  "comfysthoughts.thought.combat.2": "Ye bunu!",
+  "comfysthoughts.thought.combat.3": "Geri çəkil!",
+  "comfysthoughts.thought.combat.4": "Gəl görək!",
+  "comfysthoughts.thought.combat.5": "Al sənə!",
+  "comfysthoughts.thought.combat.6": "Bu gün yox!",
+  "comfysthoughts.thought.combat.7": "Yaxın gəlmə!",
+  "comfysthoughts.thought.combat.8": "Yoxla məni.",
+
+  "comfysthoughts.thought.kill.1": "Və yerdə qal.",
+  "comfysthoughts.thought.kill.2": "Hə, bu qədər.",
+  "comfysthoughts.thought.kill.3": "Növbəti."
+}

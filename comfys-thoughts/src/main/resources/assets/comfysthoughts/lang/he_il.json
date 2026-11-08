@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "טוב... עוד יום. בוא נראה מה המקום הזה מכין לי.",
+  "comfysthoughts.thought.join_world.2": "בסדר. נשימה עמוקה. בוא נבנה משהו יפה.",
+  "comfysthoughts.thought.join_world.3": "טוב לחזור. שקט כאן. שקט מדי? נו, לא.",
+  "comfysthoughts.thought.join_world.4": "אוי שיט, שוב מתחילים.",
+  "comfysthoughts.thought.join_world.5": "טוב, עולם. תהיה נחמד אליי היום.",
+  "comfysthoughts.thought.join_world.6": "נכון. מכוש, לחם, רעיונות גרועים. אנחנו מוכנים.",
+  "comfysthoughts.thought.join_world.7": "מעניין מה אשבור ראשון הפעם.",
+  "comfysthoughts.thought.join_world.8": "טוב, בוא נעמיד פנים שיש לי תוכנית.",
+
+  "comfysthoughts.thought.night.1": "השמש שוקעת. כדאי שאמצא מחסה.",
+  "comfysthoughts.thought.night.2": "מחשיך. אני לא אוהב את הכיוון שזה לוקח.",
+  "comfysthoughts.thought.night.3": "כבר לילה? עוד לא סיימתי שום דבר.",
+
+  "comfysthoughts.thought.dawn.1": "זריחה. שרדנו את הלילה.",
+  "comfysthoughts.thought.dawn.2": "סוף סוף קצת אור. אבל הייתי באמת צריך קצת שינה.",
+  "comfysthoughts.thought.dawn.3": "עוד לילה ששרדתי. לא רע.",
+
+  "comfysthoughts.thought.low_health.1": "אני פצוע. אני חייב לצאת מכאן.",
+  "comfysthoughts.thought.low_health.2": "זה רע... זה ממש רע.",
+  "comfysthoughts.thought.low_health.3": "בסדר, אל תמות. אל תמות.",
+  "comfysthoughts.thought.low_health.4": "אני לא יכול לספוג עוד מכה.",
+
+  "comfysthoughts.thought.hungry.1": "הבטן שלי מקרקרת. אני חייב לאכול משהו.",
+  "comfysthoughts.thought.hungry.2": "אני גווע ברעב. איפה האוכל?",
+  "comfysthoughts.thought.hungry.3": "הייתי צריך לארוז עוד לחם.",
+
+  "comfysthoughts.thought.fall_survived.1": "איי... באמת לא הייתי צריך לקפוץ.",
+  "comfysthoughts.thought.fall_survived.2": "הערה לעצמי: כוח המשיכה קיים.",
+  "comfysthoughts.thought.fall_critical.1": "זה היה טיפשי. יש לי מזל שאני חי.",
+
+  "comfysthoughts.thought.creeper.1": "זה היה שריקה? או לא.",
+  "comfysthoughts.thought.creeper.2": "קריפר. הוא ממש מאחוריי, נכון?",
+  "comfysthoughts.thought.creeper.3": "לא, לא, לא. לאחור, לאט לאט.",
+
+  "comfysthoughts.thought.deep_cave.1": "זה כל כך עמוק כאן למטה. אני מרגיש את משקל העולם מעליי.",
+  "comfysthoughts.thought.deep_cave.2": "כאן למטה, השקט נהיה חזק יותר.",
+  "comfysthoughts.thought.deep_cave.3": "צפחה עמוקה. עכשיו אנחנו מתקדמים.",
+
+  "comfysthoughts.thought.dark.1": "אני לא רואה כלום. אני צריך לפיד.",
+  "comfysthoughts.thought.dark.2": "חשוך מדי. משהו יכול להיות ממש לידי.",
+  "comfysthoughts.thought.dark.3": "אור. אני צריך אור.",
+
+  "comfysthoughts.thought.nether.1": "אז זה הנת'ר. כל מה שכאן רוצה להרוג אותי.",
+  "comfysthoughts.thought.nether.2": "חם, והמקום הזה מריח כמו חרטה.",
+  "comfysthoughts.thought.nether.3": "תישאר קרוב לפורטל. תישאר קרוב.",
+
+  "comfysthoughts.thought.end.1": "האנד... כל כך ריק. ועדיין אני מרגיש שמסתכלים עליי.",
+  "comfysthoughts.thought.end.2": "הכול כל כך שקט כאן. אני לא אוהב את זה.",
+  "comfysthoughts.thought.end.3": "טוב. אין דרך חזרה עכשיו.",
+
+  "comfysthoughts.thought.rain.1": "גשם... די אהבתי את זה.",
+  "comfysthoughts.thought.rain.2": "יורד גשם. לפחות נעים.",
+  "comfysthoughts.thought.rain.3": "תקשיב לגשם הזה. שליו.",
+
+  "comfysthoughts.thought.diamond.1": "יהלומים! סוף סוף קצת מזל!",
+  "comfysthoughts.thought.diamond.2": "זה... יהלום? זה באמת יהלום!",
+  "comfysthoughts.thought.diamond.3": "נוצץ. עכשיו זה שלי.",
+
+  "comfysthoughts.thought.respawn.1": "זה לא הלך טוב. ננסה שוב.",
+  "comfysthoughts.thought.respawn.2": "בסדר. אני בסדר. אני לגמרי בסדר.",
+  "comfysthoughts.thought.respawn.3": "איפה הדברים שלי? אה, נכון...",
+
+  "comfysthoughts.thought.inventory_full.1": "הכיסים שלי מלאים. אני לא יכול לשאת עוד.",
+  "comfysthoughts.thought.inventory_full.2": "אני צריך לזרוק כמה דברים.",
+  "comfysthoughts.thought.inventory_full.3": "יותר מדי פסולת. כדאי שאסדר.",
+
+  "comfysthoughts.thought.tool_low.1": "הכלי שלי עומד להישבר.",
+  "comfysthoughts.thought.tool_low.2": "זה לא יחזיק הרבה זמן.",
+  "comfysthoughts.thought.tool_low.3": "כדאי שאתקן את זה לפני שזה יתפרק.",
+
+  "comfysthoughts.thought.tool_broken.1": "לעזאזל.",
+  "comfysthoughts.thought.tool_broken.2": "נו באמת...",
+  "comfysthoughts.thought.tool_broken.3": "לא עכשיו.",
+  "comfysthoughts.thought.tool_broken.4": "רציני?",
+  "comfysthoughts.thought.tool_broken.5": "ברצינות?",
+  "comfysthoughts.thought.tool_broken.6": "אתה צוחק עליי.",
+
+  "comfysthoughts.thought.dark_relief.1": "זה בדיוק מה שרציתי!",
+  "comfysthoughts.thought.dark_relief.2": "בדיוק! הבנת.",
+  "comfysthoughts.thought.dark_relief.3": "אוי, תודה!",
+  "comfysthoughts.thought.dark_relief.4": "אה, הרבה יותר טוב.",
+  "comfysthoughts.thought.dark_relief.5": "הנה. תודה!",
+
+  "comfysthoughts.thought.combat.1": "קח את זה!",
+  "comfysthoughts.thought.combat.2": "תאכל את זה!",
+  "comfysthoughts.thought.combat.3": "תתרחק!",
+  "comfysthoughts.thought.combat.4": "בוא אליי!",
+  "comfysthoughts.thought.combat.5": "קבל!",
+  "comfysthoughts.thought.combat.6": "לא היום!",
+  "comfysthoughts.thought.combat.7": "תישאר מאחור!",
+  "comfysthoughts.thought.combat.8": "תנסה אותי.",
+
+  "comfysthoughts.thought.kill.1": "ותישאר למטה.",
+  "comfysthoughts.thought.kill.2": "זהו זה.",
+  "comfysthoughts.thought.kill.3": "הבא."
+}

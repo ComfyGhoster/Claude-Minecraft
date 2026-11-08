@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Mayli... yana bir kun. Ko'ramiz, bu joy menga nima tayyorlabdi.",
+  "comfysthoughts.thought.join_world.2": "Xo'p. Chuqur nafas olaman. Keling, chiroyli narsa quraylik.",
+  "comfysthoughts.thought.join_world.3": "Qaytganim yaxshi bo'ldi. Jimjit. Juda jimjitmi? Yo'q, bo'lmas.",
+  "comfysthoughts.thought.join_world.4": "Voy, la'nat, yana boshlandi.",
+  "comfysthoughts.thought.join_world.5": "Xo'p, dunyo. Bugun menga mehribon bo'l.",
+  "comfysthoughts.thought.join_world.6": "To'g'ri. Kirka, non va yomon g'oyalar. Tayyorman.",
+  "comfysthoughts.thought.join_world.7": "Qiziq, bu safar birinchi nimani sindirarkanman.",
+  "comfysthoughts.thought.join_world.8": "Mayli, rejam bordek ko'rinaylik.",
+
+  "comfysthoughts.thought.night.1": "Quyosh botyapti. Boshpana topishim kerak.",
+  "comfysthoughts.thought.night.2": "Qorong'i tushyapti. Bu ish menga yoqmayapti.",
+  "comfysthoughts.thought.night.3": "Allaqachon tunmi? Men hali hech narsani tugatmadim-ku.",
+
+  "comfysthoughts.thought.dawn.1": "Tong otdi. Tundan omon chiqdik.",
+  "comfysthoughts.thought.dawn.2": "Nihoyat yorug'lik. Garchi biroz uxlasam yaxshi bo'lardi.",
+  "comfysthoughts.thought.dawn.3": "Yana bir tundan omon chiqdim. Fikr yomon emas.",
+
+  "comfysthoughts.thought.low_health.1": "Ahvolim yomon. Bu yerdan chiqib ketishim kerak.",
+  "comfysthoughts.thought.low_health.2": "Bu yomon... juda yomon.",
+  "comfysthoughts.thought.low_health.3": "Xo'p, o'lma. O'lma.",
+  "comfysthoughts.thought.low_health.4": "Yana bir zarbaga chidolmayman.",
+
+  "comfysthoughts.thought.hungry.1": "Qornim qurulldayapti. Biror narsa yeyishim kerak.",
+  "comfysthoughts.thought.hungry.2": "Ochlikdan o'layapman. Ovqat qani?",
+  "comfysthoughts.thought.hungry.3": "Ko'proq non olib kelishim kerak edi.",
+
+  "comfysthoughts.thought.fall_survived.1": "Voy... sakramasligim kerak edi.",
+  "comfysthoughts.thought.fall_survived.2": "O'zimga eslatma: tortishish kuchi haqiqiy.",
+  "comfysthoughts.thought.fall_critical.1": "Ahmoqlik bo'ldi. Tirik qolganimga shukr.",
+
+  "comfysthoughts.thought.creeper.1": "Bu pishillash edimi? Voy, yo'q.",
+  "comfysthoughts.thought.creeper.2": "Kriper. U aynan orqamda turibdi, shundaymi?",
+  "comfysthoughts.thought.creeper.3": "Yo'q, yo'q, yo'q. Sekin orqaga chekinaman.",
+
+  "comfysthoughts.thought.deep_cave.1": "Bu yer juda chuqur. Tepamdagi dunyoning og'irligini his qilyapman.",
+  "comfysthoughts.thought.deep_cave.2": "Bu yerda sukunat balandroq eshitiladi.",
+  "comfysthoughts.thought.deep_cave.3": "Chuqur slanets. Endi ish yurishdi.",
+
+  "comfysthoughts.thought.dark.1": "Hech narsa ko'rmayapman. Mash'al kerak.",
+  "comfysthoughts.thought.dark.2": "Juda qorong'i. Yonginamda biror narsa bo'lishi mumkin.",
+  "comfysthoughts.thought.dark.3": "Yorug'lik. Menga yorug'lik kerak.",
+
+  "comfysthoughts.thought.nether.1": "Demak, bu Nether ekan. Bu yerdagi hamma narsa meni o'ldirmoqchi.",
+  "comfysthoughts.thought.nether.2": "Issiq, va bu joydan pushaymon hidi kelyapti.",
+  "comfysthoughts.thought.nether.3": "Portalga yaqin tur. Yaqin tur.",
+
+  "comfysthoughts.thought.end.1": "End... Qanday bo'm-bo'sh. Va shunday bo'lsa-da, kimdir kuzatayotgandek.",
+  "comfysthoughts.thought.end.2": "Bu yerda hamma narsa juda jim. Menga yoqmayapti.",
+  "comfysthoughts.thought.end.3": "Xo'p. Endi orqaga yo'l yo'q.",
+
+  "comfysthoughts.thought.rain.1": "Yomg'ir... Negadir menga yoqadi.",
+  "comfysthoughts.thought.rain.2": "Yomg'ir yog'yapti. Hech bo'lmasa, shinam.",
+  "comfysthoughts.thought.rain.3": "Mana bu yomg'irni tingla. Tinch.",
+
+  "comfysthoughts.thought.diamond.1": "Olmoslar! Nihoyat omadim keldi!",
+  "comfysthoughts.thought.diamond.2": "Bu... olmosmi? Ha, olmos!",
+  "comfysthoughts.thought.diamond.3": "Yaltirayapti. Endi meniki.",
+
+  "comfysthoughts.thought.respawn.1": "Yaxshi chiqmadi. Yana urinib ko'ramiz.",
+  "comfysthoughts.thought.respawn.2": "Xo'p. Men yaxshiman. Mutlaqo yaxshiman.",
+  "comfysthoughts.thought.respawn.3": "Narsalarim qani? Ha, to'g'ri...",
+
+  "comfysthoughts.thought.inventory_full.1": "Cho'ntaklarim to'la. Ortiq ko'tara olmayman.",
+  "comfysthoughts.thought.inventory_full.2": "Ba'zi narsalarni tashlashim kerak.",
+  "comfysthoughts.thought.inventory_full.3": "Axlat juda ko'p. Tartibga solishim kerak.",
+  "comfysthoughts.thought.tool_low.1": "Asbobim sinay deb qoldi.",
+  "comfysthoughts.thought.tool_low.2": "Bu uzoqqa chidamaydi.",
+  "comfysthoughts.thought.tool_low.3": "Butunlay sinib ketmasidan tuzatishim kerak.",
+
+  "comfysthoughts.thought.tool_broken.1": "Voy, la'nat.",
+  "comfysthoughts.thought.tool_broken.2": "Qani endi...",
+  "comfysthoughts.thought.tool_broken.3": "Hozir emas.",
+  "comfysthoughts.thought.tool_broken.4": "Rostdanmi?",
+  "comfysthoughts.thought.tool_broken.5": "Jiddiymi?",
+  "comfysthoughts.thought.tool_broken.6": "Hazillashyapsan chog'i.",
+
+  "comfysthoughts.thought.dark_relief.1": "Men aynan shuni aytayotgan edim!",
+  "comfysthoughts.thought.dark_relief.2": "Aynan! Tushundingiz.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, rahmat!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, ancha yaxshi.",
+  "comfysthoughts.thought.dark_relief.5": "Mana, shunday. Rahmat!",
+
+  "comfysthoughts.thought.combat.1": "Ma, ol!",
+  "comfysthoughts.thought.combat.2": "Ye buni!",
+  "comfysthoughts.thought.combat.3": "Orqaga!",
+  "comfysthoughts.thought.combat.4": "Qani, kel!",
+  "comfysthoughts.thought.combat.5": "Ol!",
+  "comfysthoughts.thought.combat.6": "Bugun emas!",
+  "comfysthoughts.thought.combat.7": "Yaqinlashma!",
+  "comfysthoughts.thought.combat.8": "Bir urinib ko'r.",
+
+  "comfysthoughts.thought.kill.1": "Va yotaverasan.",
+  "comfysthoughts.thought.kill.2": "Shu bilan tamom.",
+  "comfysthoughts.thought.kill.3": "Keyingi."
+}

@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Гаразд... ще один день. Подивимося, що це місце приготувало для мене.",
+  "comfysthoughts.thought.join_world.2": "Добре. Глибокий вдих. Збудуймо щось гарне.",
+  "comfysthoughts.thought.join_world.3": "Добре повернутися. Тихо. Надто тихо? Та ні.",
+  "comfysthoughts.thought.join_world.4": "Ох, блін, знову починається.",
+  "comfysthoughts.thought.join_world.5": "Ну що, світе. Будь сьогодні добрим до мене.",
+  "comfysthoughts.thought.join_world.6": "Так. Кирка, хліб, погані ідеї. Готовий.",
+  "comfysthoughts.thought.join_world.7": "Цікаво, що я зламаю першим цього разу.",
+  "comfysthoughts.thought.join_world.8": "Гаразд, вдаватимемо, що в мене є план.",
+
+  "comfysthoughts.thought.night.1": "Сонце сідає. Треба знайти укриття.",
+  "comfysthoughts.thought.night.2": "Темніє. Мені не подобається, куди це йде.",
+  "comfysthoughts.thought.night.3": "Уже ніч? Я ж нічого ще не закінчив.",
+
+  "comfysthoughts.thought.dawn.1": "Світанок. Ми пережили ніч.",
+  "comfysthoughts.thought.dawn.2": "Нарешті трохи світла. Хоча мені б не завадило виспатися.",
+  "comfysthoughts.thought.dawn.3": "Ще одну ніч пережито. Непогано.",
+
+  "comfysthoughts.thought.low_health.1": "Мені боляче. Треба вибиратися звідси.",
+  "comfysthoughts.thought.low_health.2": "Це погано... дуже погано.",
+  "comfysthoughts.thought.low_health.3": "Так, не помирай. Не помирай.",
+  "comfysthoughts.thought.low_health.4": "Я не витримаю ще одного удару.",
+
+  "comfysthoughts.thought.hungry.1": "У животі бурчить. Треба щось з'їсти.",
+  "comfysthoughts.thought.hungry.2": "Помираю з голоду. Де їжа?",
+  "comfysthoughts.thought.hungry.3": "Треба було взяти більше хліба.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ой... не треба було стрибати.",
+  "comfysthoughts.thought.fall_survived.2": "Нотатка собі: гравітація існує.",
+  "comfysthoughts.thought.fall_critical.1": "Це було тупо. Пощастило, що я живий.",
+
+  "comfysthoughts.thought.creeper.1": "Це було шипіння? О ні.",
+  "comfysthoughts.thought.creeper.2": "Кріпер. Він же просто в мене за спиною, так?",
+  "comfysthoughts.thought.creeper.3": "Ні, ні, ні. Повільно відступаємо.",
+
+  "comfysthoughts.thought.deep_cave.1": "Тут так глибоко. Я відчуваю вагу світу над собою.",
+  "comfysthoughts.thought.deep_cave.2": "Тут унизу тиша стає гучнішою.",
+  "comfysthoughts.thought.deep_cave.3": "Глибинний сланець. Оце вже діло.",
+
+  "comfysthoughts.thought.dark.1": "Нічого не бачу. Мені потрібен смолоскип.",
+  "comfysthoughts.thought.dark.2": "Надто темно. Щось може бути просто поруч зі мною.",
+  "comfysthoughts.thought.dark.3": "Світло. Мені потрібне світло.",
+
+  "comfysthoughts.thought.nether.1": "Отже, це Незер. Тут усе хоче мене вбити.",
+  "comfysthoughts.thought.nether.2": "Спекотно, а це місце пахне жалем.",
+  "comfysthoughts.thought.nether.3": "Тримайся біля порталу. Тримайся поруч.",
+
+  "comfysthoughts.thought.end.1": "Енд... Тут так порожньо. І все ж таки я відчуваю, що за мною стежать.",
+  "comfysthoughts.thought.end.2": "Тут усе таке тихе. Мені це не подобається.",
+  "comfysthoughts.thought.end.3": "Гаразд. Назад дороги нема.",
+
+  "comfysthoughts.thought.rain.1": "Дощ... Мені він якось подобається.",
+  "comfysthoughts.thought.rain.2": "Іде дощ. Принаймні затишно.",
+  "comfysthoughts.thought.rain.3": "Послухай цей дощ. Умиротворяюче.",
+
+  "comfysthoughts.thought.diamond.1": "Діаманти! Нарешті трохи пощастило!",
+  "comfysthoughts.thought.diamond.2": "Це... діамант? Так і є!",
+  "comfysthoughts.thought.diamond.3": "Блищить. Тепер це моє.",
+
+  "comfysthoughts.thought.respawn.1": "Це не пішло добре. Спробуймо ще раз.",
+  "comfysthoughts.thought.respawn.2": "Гаразд. Я в нормі. Зі мною все чудово.",
+  "comfysthoughts.thought.respawn.3": "Де мої речі? А, точно...",
+
+  "comfysthoughts.thought.inventory_full.1": "Кишені повні. Більше не віднесу.",
+  "comfysthoughts.thought.inventory_full.2": "Треба викинути дещо.",
+  "comfysthoughts.thought.inventory_full.3": "Забагато мотлоху. Треба навести лад.",
+
+  "comfysthoughts.thought.tool_low.1": "Мій інструмент ось-ось зламається.",
+  "comfysthoughts.thought.tool_low.2": "Це довго не протягне.",
+  "comfysthoughts.thought.tool_low.3": "Треба полагодити це, поки не розвалилося.",
+
+  "comfysthoughts.thought.tool_broken.1": "Зараза.",
+  "comfysthoughts.thought.tool_broken.2": "Ну давай...",
+  "comfysthoughts.thought.tool_broken.3": "Тільки не зараз.",
+  "comfysthoughts.thought.tool_broken.4": "Невже?",
+  "comfysthoughts.thought.tool_broken.5": "Серйозно?",
+  "comfysthoughts.thought.tool_broken.6": "Ти, певно, жартуєш.",
+
+  "comfysthoughts.thought.dark_relief.1": "Ось про це я й кажу!",
+  "comfysthoughts.thought.dark_relief.2": "Саме так! Ти зрозумів.",
+  "comfysthoughts.thought.dark_relief.3": "О, дякую!",
+  "comfysthoughts.thought.dark_relief.4": "Ах, так набагато краще.",
+  "comfysthoughts.thought.dark_relief.5": "От і все. Дякую!",
+
+  "comfysthoughts.thought.combat.1": "Тримай!",
+  "comfysthoughts.thought.combat.2": "Ось тобі!",
+  "comfysthoughts.thought.combat.3": "Геть!",
+  "comfysthoughts.thought.combat.4": "Давай, іди сюди!",
+  "comfysthoughts.thought.combat.5": "Ще хочеш?",
+  "comfysthoughts.thought.combat.6": "Не сьогодні!",
+  "comfysthoughts.thought.combat.7": "Не підходь!",
+  "comfysthoughts.thought.combat.8": "Спробуй.",
+
+  "comfysthoughts.thought.kill.1": "І лежи там.",
+  "comfysthoughts.thought.kill.2": "Ось і все.",
+  "comfysthoughts.thought.kill.3": "Наступний."
+}

@@ -1,0 +1,24 @@
+{
+  "comfyscaptions.configuration.title": "Comfy's Captions",
+  "comfyscaptions.configuration.section.comfyscaptions.client.toml": "Comfy's Captions Settings",
+  "comfyscaptions.configuration.section.comfyscaptions.client.toml.title": "Comfy's Captions Settings",
+
+  "comfyscaptions.configuration.enabled": "Show subtitles",
+  "comfyscaptions.configuration.enabled.tooltip": "Shows sound subtitles in the Comfy's Captions style. They work even if the vanilla \"Subtitles\" option is off.",
+  "comfyscaptions.configuration.hideVanillaSubtitles": "Hide vanilla subtitles",
+  "comfyscaptions.configuration.hideVanillaSubtitles.tooltip": "Hides the original subtitle box so they don't appear twice.",
+  "comfyscaptions.configuration.filter": "Which subtitles",
+  "comfyscaptions.configuration.filter.tooltip": "ALL = everything. MODS_ONLY = everything except Minecraft's. COMFY_ONLY = only Comfy's mods.",
+  "comfyscaptions.configuration.categoryColors": "Colors per sound type",
+  "comfyscaptions.configuration.categoryColors.tooltip": "Colored bar on the left: red = monsters, green = animals, blue = players, amber = blocks, light blue = weather, pink = voice, purple = music, grey = ambient.",
+  "comfyscaptions.configuration.showRepeatCount": "Repeat counter",
+  "comfyscaptions.configuration.showRepeatCount.tooltip": "Shows \"×3\" when the same sound repeats several times in a row.",
+  "comfyscaptions.configuration.backgroundOpacity": "Background opacity (%)",
+  "comfyscaptions.configuration.backgroundOpacity.tooltip": "0 = no background, 100 = solid background.",
+  "comfyscaptions.configuration.side": "Screen side",
+  "comfyscaptions.configuration.side.tooltip": "LEFT or RIGHT.",
+  "comfyscaptions.configuration.offsetX": "Side margin",
+  "comfyscaptions.configuration.offsetX.tooltip": "Distance from the edge of its side of the screen.",
+  "comfyscaptions.configuration.verticalPercent": "Height (%)",
+  "comfyscaptions.configuration.verticalPercent.tooltip": "Height of the lowest subtitle: 50 = middle of the screen, 100 = bottom edge. New ones stack upwards."
+}

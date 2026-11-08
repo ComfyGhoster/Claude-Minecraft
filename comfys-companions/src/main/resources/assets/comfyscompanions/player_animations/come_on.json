@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "come_on",
+  "author": "ComfyGhoster",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 46,
+    "stopTick": 49,
+    "isLoop": false,
+    "returnTick": 0,
+    "nsfw": false,
+    "degrees": false,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "LINEAR",
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "bend": 0.0
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "OUTCUBIC",
+        "rightArm": {
+          "pitch": -0.6981317,
+          "yaw": 0.5235988,
+          "bend": 0.34906584
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -0.83775806,
+          "yaw": -0.43633232,
+          "bend": 1.4835298
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -0.6981317,
+          "yaw": 0.5235988,
+          "bend": 0.34906584
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -0.83775806,
+          "yaw": -0.43633232,
+          "bend": 1.4835298
+        }
+      },
+      {
+        "tick": 32,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -0.6981317,
+          "yaw": 0.5235988,
+          "bend": 0.34906584
+        }
+      },
+      {
+        "tick": 38,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -0.83775806,
+          "yaw": -0.43633232,
+          "bend": 1.4835298
+        }
+      },
+      {
+        "tick": 46,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "bend": 0.0
+        }
+      }
+    ]
+  }
+}

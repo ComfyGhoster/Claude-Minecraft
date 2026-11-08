@@ -1,0 +1,17 @@
+{
+  "menu_theme": {
+    "sounds": [
+      { "name": "comfystales:music/menu_theme", "stream": true }
+    ]
+  },
+  "select_human": {
+    "sounds": [
+      { "name": "comfystales:voice/select_human" }
+    ]
+  },
+  "select_elf": {
+    "sounds": [
+      { "name": "comfystales:voice/select_elf" }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Mirë... edhe një ditë tjetër. Të shohim çfarë ka për mua ky vend.",
+  "comfysthoughts.thought.join_world.2": "Në rregull. Një frymë e thellë. Të ndërtojmë diçka të bukur.",
+  "comfysthoughts.thought.join_world.3": "Mirë që u ktheva. Është qetë. Tepër qetë? Jo, hajde.",
+  "comfysthoughts.thought.join_world.4": "Oh, mallkim, ja ku jemi përsëri.",
+  "comfysthoughts.thought.join_world.5": "Në rregull, botë. Sillu mirë me mua sot.",
+  "comfysthoughts.thought.join_world.6": "Mirë. Kazma, bukë, ide të këqija. Jam gati.",
+  "comfysthoughts.thought.join_world.7": "Pyes veten çfarë do të prish i pari këtë herë.",
+  "comfysthoughts.thought.join_world.8": "Mirë, të bëjmë sikur kam një plan.",
+
+  "comfysthoughts.thought.night.1": "Dielli po perëndon. Duhet të gjej strehë.",
+  "comfysthoughts.thought.night.2": "Po errësohet. Nuk më pëlqen si po shkon kjo.",
+  "comfysthoughts.thought.night.3": "Tashmë natë? Nuk kam mbaruar asgjë akoma.",
+
+  "comfysthoughts.thought.dawn.1": "Lindja e diellit. E kaluam natën.",
+  "comfysthoughts.thought.dawn.2": "Më në fund pak dritë. Do të doja shumë të fle pak, megjithatë.",
+  "comfysthoughts.thought.dawn.3": "Edhe një natë e mbijetuar. Jo keq.",
+
+  "comfysthoughts.thought.low_health.1": "Jam plagosur. Duhet të ik nga këtu.",
+  "comfysthoughts.thought.low_health.2": "Kjo është keq... shumë keq.",
+  "comfysthoughts.thought.low_health.3": "Mirë, mos vdis. Mos vdis.",
+  "comfysthoughts.thought.low_health.4": "Nuk e duroj dot edhe një goditje.",
+
+  "comfysthoughts.thought.hungry.1": "Stomaku po më gurgullon. Duhet të ha diçka.",
+  "comfysthoughts.thought.hungry.2": "Po vdes nga uria. Ku është ushqimi?",
+  "comfysthoughts.thought.hungry.3": "Duhet të kisha marrë më shumë bukë.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ah... nuk duhej të kisha kërcyer.",
+  "comfysthoughts.thought.fall_survived.2": "Shënim për veten: graviteti ekziston.",
+  "comfysthoughts.thought.fall_critical.1": "Kjo ishte marrëzi. Jam me fat që jam gjallë.",
+
+  "comfysthoughts.thought.creeper.1": "A ishte ai një fërshëllimë? Oh jo.",
+  "comfysthoughts.thought.creeper.2": "Një Creeper. Është pikërisht pas meje, apo jo?",
+  "comfysthoughts.thought.creeper.3": "Jo, jo, jo. Zbrit mbrapa ngadalë.",
+
+  "comfysthoughts.thought.deep_cave.1": "Është kaq thellë këtu poshtë. Ndiej peshën e botës mbi mua.",
+  "comfysthoughts.thought.deep_cave.2": "Këtu poshtë, heshtja bëhet më e zhurmshme.",
+  "comfysthoughts.thought.deep_cave.3": "Ardezia e thellë. Tani po arrijmë diku.",
+
+  "comfysthoughts.thought.dark.1": "Nuk shoh asgjë. Më duhet një pishtar.",
+  "comfysthoughts.thought.dark.2": "Është shumë errët. Diçka mund të jetë pikërisht pranë meje.",
+  "comfysthoughts.thought.dark.3": "Dritë. Më duhet dritë.",
+
+  "comfysthoughts.thought.nether.1": "Pra ky është Nether. Gjithçka këtu do të më vrasë.",
+  "comfysthoughts.thought.nether.2": "Është vapë, dhe ky vend të vjen erë keqardhje.",
+  "comfysthoughts.thought.nether.3": "Rri afër portalit. Rri afër.",
+
+  "comfysthoughts.thought.end.1": "End... Është kaq bosh. E megjithatë ndiej sikur më vëzhgojnë.",
+  "comfysthoughts.thought.end.2": "Gjithçka është kaq e qetë këtu. Nuk më pëlqen.",
+  "comfysthoughts.thought.end.3": "Mirë. Tani nuk ka kthim prapa.",
+
+  "comfysthoughts.thought.rain.1": "Shi... më pëlqen disi.",
+  "comfysthoughts.thought.rain.2": "Po bie shi. Të paktën është ngrohtë e rehat.",
+  "comfysthoughts.thought.rain.3": "Dëgjo atë shi. Paqësor.",
+
+  "comfysthoughts.thought.diamond.1": "Diamante! Më në fund pak fat!",
+  "comfysthoughts.thought.diamond.2": "A është ky... diamant? Po, është!",
+  "comfysthoughts.thought.diamond.3": "Shkëlqen. Tani është imi.",
+
+  "comfysthoughts.thought.respawn.1": "Nuk shkoi mirë. Të provojmë përsëri.",
+  "comfysthoughts.thought.respawn.2": "Mirë. Jam mirë. Jam krejtësisht mirë.",
+  "comfysthoughts.thought.respawn.3": "Ku janë gjërat e mia? Ah, po...",
+
+  "comfysthoughts.thought.inventory_full.1": "Xhepat i kam plot. Nuk mbaj dot më shumë.",
+  "comfysthoughts.thought.inventory_full.2": "Duhet të lë disa gjëra.",
+  "comfysthoughts.thought.inventory_full.3": "Shumë rrëmujë. Duhet të organizohem.",
+
+  "comfysthoughts.thought.tool_low.1": "Mjeti im është gati të prishet.",
+  "comfysthoughts.thought.tool_low.2": "Ky nuk do të zgjasë shumë.",
+  "comfysthoughts.thought.tool_low.3": "Duhet ta riparoj përpara se të shkërmoqet.",
+
+  "comfysthoughts.thought.tool_broken.1": "Dreq.",
+  "comfysthoughts.thought.tool_broken.2": "Hajde...",
+  "comfysthoughts.thought.tool_broken.3": "Jo tani.",
+  "comfysthoughts.thought.tool_broken.4": "Vërtet?",
+  "comfysthoughts.thought.tool_broken.5": "Seriozisht?",
+  "comfysthoughts.thought.tool_broken.6": "Duhet të më tallesh.",
+
+  "comfysthoughts.thought.dark_relief.1": "Pikërisht këtë po them!",
+  "comfysthoughts.thought.dark_relief.2": "Saktësisht! E kuptove.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, faleminderit!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, shumë më mirë.",
+  "comfysthoughts.thought.dark_relief.5": "Ja, kështu. Faleminderit!",
+
+  "comfysthoughts.thought.combat.1": "Merre këtë!",
+  "comfysthoughts.thought.combat.2": "Haje këtë!",
+  "comfysthoughts.thought.combat.3": "Prapa!",
+  "comfysthoughts.thought.combat.4": "Eja tek unë!",
+  "comfysthoughts.thought.combat.5": "Merr sa të duash!",
+  "comfysthoughts.thought.combat.6": "Jo sot!",
+  "comfysthoughts.thought.combat.7": "Mos u afro!",
+  "comfysthoughts.thought.combat.8": "Provo se ma bën.",
+
+  "comfysthoughts.thought.kill.1": "Dhe rri aty poshtë.",
+  "comfysthoughts.thought.kill.2": "Kaq ishte.",
+  "comfysthoughts.thought.kill.3": "Tjetri."
+}

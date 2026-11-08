@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "حسنًا... يوم آخر. لنرَ ماذا يخبّئ لي هذا المكان.",
+  "comfysthoughts.thought.join_world.2": "حسنًا. نفس عميق. لنبنِ شيئًا جميلًا.",
+  "comfysthoughts.thought.join_world.3": "جميل أن أعود. الهدوء يعم المكان. هادئ أكثر من اللازم؟ لا أظن.",
+  "comfysthoughts.thought.join_world.4": "اللعنة، ها نحن نبدأ من جديد.",
+  "comfysthoughts.thought.join_world.5": "حسنًا أيها العالم. كن لطيفًا معي اليوم.",
+  "comfysthoughts.thought.join_world.6": "تمام. معول، خبز، وأفكار سيئة. نحن جاهزون.",
+  "comfysthoughts.thought.join_world.7": "أتساءل ما أول شيء سأكسره هذه المرة.",
+  "comfysthoughts.thought.join_world.8": "حسنًا، لنتظاهر بأن لدي خطة.",
+
+  "comfysthoughts.thought.night.1": "الشمس تغرب. عليّ أن أجد مأوى.",
+  "comfysthoughts.thought.night.2": "الظلام يحلّ. لا يعجبني ما يحدث.",
+  "comfysthoughts.thought.night.3": "الليل بالفعل؟ لم أُنهِ أي شيء بعد.",
+
+  "comfysthoughts.thought.dawn.1": "الشروق. لقد نجونا من الليل.",
+  "comfysthoughts.thought.dawn.2": "أخيرًا بعض الضوء. مع ذلك، أحتاج حقًا إلى بعض النوم.",
+  "comfysthoughts.thought.dawn.3": "ليلة أخرى نجوت منها. ليس سيئًا.",
+
+  "comfysthoughts.thought.low_health.1": "أنا مصاب. يجب أن أخرج من هنا.",
+  "comfysthoughts.thought.low_health.2": "هذا سيئ... سيئ فعلًا.",
+  "comfysthoughts.thought.low_health.3": "حسنًا، لا تمت. لا تمت.",
+  "comfysthoughts.thought.low_health.4": "لا أستطيع تحمّل ضربة أخرى.",
+
+  "comfysthoughts.thought.hungry.1": "معدتي تقرقر. أحتاج أن آكل شيئًا.",
+  "comfysthoughts.thought.hungry.2": "أتضور جوعًا. أين الطعام؟",
+  "comfysthoughts.thought.hungry.3": "كان عليّ أن أحمل المزيد من الخبز.",
+
+  "comfysthoughts.thought.fall_survived.1": "آه... ما كان يجب أن أقفز حقًا.",
+  "comfysthoughts.thought.fall_survived.2": "ملاحظة لنفسي: الجاذبية حقيقية.",
+  "comfysthoughts.thought.fall_critical.1": "كان ذلك غباءً. من حسن حظي أنني ما زلت حيًا.",
+
+  "comfysthoughts.thought.creeper.1": "هل كان ذلك فحيحًا؟ يا للهول.",
+  "comfysthoughts.thought.creeper.2": "كريبر. إنه خلفي مباشرةً، أليس كذلك؟",
+  "comfysthoughts.thought.creeper.3": "لا، لا، لا. تراجع ببطء.",
+
+  "comfysthoughts.thought.deep_cave.1": "المكان عميق جدًا هنا. أشعر بثقل العالم فوقي.",
+  "comfysthoughts.thought.deep_cave.2": "هنا في الأسفل، يعلو صوت الصمت.",
+  "comfysthoughts.thought.deep_cave.3": "أردواز عميق. الآن بدأنا نتقدم.",
+
+  "comfysthoughts.thought.dark.1": "لا أرى شيئًا. أحتاج إلى مشعل.",
+  "comfysthoughts.thought.dark.2": "الظلام شديد. قد يكون هناك شيء بجانبي تمامًا.",
+  "comfysthoughts.thought.dark.3": "الضوء. أحتاج إلى الضوء.",
+
+  "comfysthoughts.thought.nether.1": "إذًا هذا هو النذر. كل شيء هنا يريد قتلي.",
+  "comfysthoughts.thought.nether.2": "الجو حار، وهذا المكان تفوح منه رائحة الندم.",
+  "comfysthoughts.thought.nether.3": "ابقَ قرب البوابة. ابقَ قريبًا.",
+
+  "comfysthoughts.thought.end.1": "الإند... إنه فارغ جدًا. ومع ذلك أشعر أن أحدًا يراقبني.",
+  "comfysthoughts.thought.end.2": "كل شيء هادئ جدًا هنا. لا يعجبني ذلك.",
+  "comfysthoughts.thought.end.3": "حسنًا. لا عودة الآن.",
+
+  "comfysthoughts.thought.rain.1": "المطر... يعجبني نوعًا ما.",
+  "comfysthoughts.thought.rain.2": "إنها تمطر. على الأقل الجو دافئ ومريح.",
+  "comfysthoughts.thought.rain.3": "اسمع هذا المطر. هدوء تام.",
+
+  "comfysthoughts.thought.diamond.1": "ألماس! أخيرًا بعض الحظ!",
+  "comfysthoughts.thought.diamond.2": "هل هذا... ألماس؟ إنه كذلك!",
+  "comfysthoughts.thought.diamond.3": "لامع. أصبح لي الآن.",
+
+  "comfysthoughts.thought.respawn.1": "لم يسر ذلك على ما يرام. لنحاول مرة أخرى.",
+  "comfysthoughts.thought.respawn.2": "حسنًا. أنا بخير. أنا بخير تمامًا.",
+  "comfysthoughts.thought.respawn.3": "أين أغراضي؟ آه، صحيح...",
+
+  "comfysthoughts.thought.inventory_full.1": "جيوبي ممتلئة. لا أستطيع حمل المزيد.",
+  "comfysthoughts.thought.inventory_full.2": "عليّ أن أتخلص من بعض الأغراض.",
+  "comfysthoughts.thought.inventory_full.3": "خردة كثيرة. يجب أن أنظّم أغراضي.",
+
+  "comfysthoughts.thought.tool_low.1": "أداتي على وشك أن تنكسر.",
+  "comfysthoughts.thought.tool_low.2": "لن تصمد طويلًا.",
+  "comfysthoughts.thought.tool_low.3": "عليّ إصلاحها قبل أن تتحطم.",
+
+  "comfysthoughts.thought.tool_broken.1": "تبًّا.",
+  "comfysthoughts.thought.tool_broken.2": "بحقك...",
+  "comfysthoughts.thought.tool_broken.3": "ليس الآن.",
+  "comfysthoughts.thought.tool_broken.4": "حقًّا؟",
+  "comfysthoughts.thought.tool_broken.5": "جديًّا؟",
+  "comfysthoughts.thought.tool_broken.6": "لا بد أنك تمزح.",
+
+  "comfysthoughts.thought.dark_relief.1": "هذا ما أقصده!",
+  "comfysthoughts.thought.dark_relief.2": "بالضبط! فهمتها.",
+  "comfysthoughts.thought.dark_relief.3": "أوه، شكرًا!",
+  "comfysthoughts.thought.dark_relief.4": "آه، أفضل بكثير.",
+  "comfysthoughts.thought.dark_relief.5": "هكذا أفضل. شكرًا لك!",
+
+  "comfysthoughts.thought.combat.1": "خذ هذا!",
+  "comfysthoughts.thought.combat.2": "تذوّق هذا!",
+  "comfysthoughts.thought.combat.3": "ابتعد!",
+  "comfysthoughts.thought.combat.4": "هيا تعال!",
+  "comfysthoughts.thought.combat.5": "هاك!",
+  "comfysthoughts.thought.combat.6": "ليس اليوم!",
+  "comfysthoughts.thought.combat.7": "ابقَ بعيدًا!",
+  "comfysthoughts.thought.combat.8": "جرّبني.",
+
+  "comfysthoughts.thought.kill.1": "وابقَ على الأرض.",
+  "comfysthoughts.thought.kill.2": "انتهى الأمر.",
+  "comfysthoughts.thought.kill.3": "التالي."
+}

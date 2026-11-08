@@ -1,0 +1,19 @@
+{
+  "subtitles.comfysvoice.voice.attack": "プレイヤーが叫ぶ",
+  "subtitles.comfysvoice.voice.jump": "プレイヤーがジャンプする",
+  "subtitles.comfysvoice.voice.jump_high": "プレイヤーが高くジャンプする",
+  "subtitles.comfysvoice.voice.pant": "プレイヤーが息を切らす",
+  "subtitles.comfysvoice.voice.recover": "プレイヤーが息を整える",
+  "subtitles.comfysvoice.voice.hurt": "プレイヤーが痛みでうめく",
+  "subtitles.comfysvoice.voice.hurt_heavy": "プレイヤーが痛みで叫ぶ",
+  "subtitles.comfysvoice.voice.fall": "プレイヤーが強く着地する",
+  "subtitles.comfysvoice.voice.death": "プレイヤーが死ぬ",
+  "subtitles.comfysvoice.voice.drown": "プレイヤーがむせる",
+  "subtitles.comfysvoice.voice.gasp": "プレイヤーが息を吸い込む",
+  "subtitles.comfysvoice.voice.eat": "プレイヤーがつぶやく",
+  "subtitles.comfysvoice.voice.yawn": "プレイヤーがあくびをする",
+  "subtitles.comfysvoice.voice.cold": "プレイヤーが寒さで震える",
+  "subtitles.comfysvoice.voice.burn": "プレイヤーが燃える",
+  "subtitles.comfysvoice.voice.hunger": "プレイヤーが空腹でうなる",
+  "subtitles.comfysvoice.voice.throw_potion": "プレイヤーがポーションを投げる"
+}

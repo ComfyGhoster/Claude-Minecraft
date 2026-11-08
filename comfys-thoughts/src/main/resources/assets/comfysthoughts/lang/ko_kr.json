@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "좋아... 또 하루가 시작됐네. 이곳이 뭘 준비해 뒀는지 보자.",
+  "comfysthoughts.thought.join_world.2": "자. 심호흡 한 번. 근사한 걸 만들어 보자.",
+  "comfysthoughts.thought.join_world.3": "돌아오니 좋네. 조용하다. 너무 조용한가? 아냐, 괜찮겠지.",
+  "comfysthoughts.thought.join_world.4": "아, 젠장, 또 시작이네.",
+  "comfysthoughts.thought.join_world.5": "자, 월드야. 오늘은 나한테 잘해 줘.",
+  "comfysthoughts.thought.join_world.6": "좋아. 곡괭이, 빵, 그리고 나쁜 아이디어. 준비 끝.",
+  "comfysthoughts.thought.join_world.7": "이번엔 뭘 제일 먼저 부수려나.",
+  "comfysthoughts.thought.join_world.8": "좋아, 계획이 있는 척해 보자.",
+
+  "comfysthoughts.thought.night.1": "해가 지고 있네. 쉴 곳을 찾아야겠어.",
+  "comfysthoughts.thought.night.2": "어두워지고 있어. 이거 느낌이 안 좋은데.",
+  "comfysthoughts.thought.night.3": "벌써 밤이야? 아직 아무것도 못 끝냈는데.",
+
+  "comfysthoughts.thought.dawn.1": "해가 뜬다. 밤을 무사히 넘겼네.",
+  "comfysthoughts.thought.dawn.2": "드디어 빛이다. 그래도 잠은 좀 자고 싶다.",
+  "comfysthoughts.thought.dawn.3": "또 한 번 밤을 버텼어. 나쁘지 않네.",
+
+  "comfysthoughts.thought.low_health.1": "많이 다쳤어. 여기서 나가야 해.",
+  "comfysthoughts.thought.low_health.2": "이건 안 좋아... 정말 안 좋아.",
+  "comfysthoughts.thought.low_health.3": "좋아, 죽지 마. 죽으면 안 돼.",
+  "comfysthoughts.thought.low_health.4": "한 대만 더 맞으면 끝이야.",
+
+  "comfysthoughts.thought.hungry.1": "배에서 꼬르륵 소리가 나. 뭐라도 먹어야겠어.",
+  "comfysthoughts.thought.hungry.2": "배고파 죽겠네. 먹을 건 어디 있지?",
+  "comfysthoughts.thought.hungry.3": "빵을 좀 더 챙겨 올걸.",
+
+  "comfysthoughts.thought.fall_survived.1": "아야... 뛰어내리는 게 아니었는데.",
+  "comfysthoughts.thought.fall_survived.2": "메모: 중력은 진짜다.",
+  "comfysthoughts.thought.fall_critical.1": "멍청한 짓이었어. 살아 있는 게 다행이야.",
+
+  "comfysthoughts.thought.creeper.1": "방금 쉬익 소리 아니었어? 아, 안 돼.",
+  "comfysthoughts.thought.creeper.2": "크리퍼다. 바로 뒤에 있는 거지?",
+  "comfysthoughts.thought.creeper.3": "안 돼, 안 돼, 안 돼. 천천히 물러서자.",
+
+  "comfysthoughts.thought.deep_cave.1": "여긴 정말 깊다. 머리 위로 세상의 무게가 느껴져.",
+  "comfysthoughts.thought.deep_cave.2": "이 아래에선 고요함이 더 크게 들려.",
+  "comfysthoughts.thought.deep_cave.3": "심층암이다. 이제 뭔가 되는데.",
+
+  "comfysthoughts.thought.dark.1": "아무것도 안 보여. 횃불이 필요해.",
+  "comfysthoughts.thought.dark.2": "너무 어두워. 바로 옆에 뭐가 있을지도 몰라.",
+  "comfysthoughts.thought.dark.3": "빛. 빛이 필요해.",
+
+  "comfysthoughts.thought.nether.1": "여기가 네더구나. 여기 있는 건 전부 날 죽이고 싶어 하네.",
+  "comfysthoughts.thought.nether.2": "덥고, 이곳에선 후회의 냄새가 나.",
+  "comfysthoughts.thought.nether.3": "포털 가까이에 있자. 가까이.",
+
+  "comfysthoughts.thought.end.1": "디 엔드... 너무 텅 비었어. 그런데도 누가 지켜보는 느낌이야.",
+  "comfysthoughts.thought.end.2": "여긴 모든 게 너무 조용해. 마음에 안 들어.",
+  "comfysthoughts.thought.end.3": "좋아. 이제 돌아갈 수 없어.",
+
+  "comfysthoughts.thought.rain.1": "비라... 은근히 좋은데.",
+  "comfysthoughts.thought.rain.2": "비가 오네. 그래도 아늑하긴 해.",
+  "comfysthoughts.thought.rain.3": "저 빗소리 좀 들어 봐. 평화롭다.",
+
+  "comfysthoughts.thought.diamond.1": "다이아몬드다! 드디어 운이 트였어!",
+  "comfysthoughts.thought.diamond.2": "저건... 다이아몬드? 맞네!",
+  "comfysthoughts.thought.diamond.3": "반짝반짝. 이제 내 거야.",
+
+  "comfysthoughts.thought.respawn.1": "잘 안 풀렸네. 다시 해 보자.",
+  "comfysthoughts.thought.respawn.2": "좋아. 난 괜찮아. 완전 멀쩡해.",
+  "comfysthoughts.thought.respawn.3": "내 물건들은 어디 갔지? 아, 맞다...",
+
+  "comfysthoughts.thought.inventory_full.1": "주머니가 가득 찼어. 더는 못 들어.",
+  "comfysthoughts.thought.inventory_full.2": "물건 좀 버려야겠다.",
+  "comfysthoughts.thought.inventory_full.3": "잡동사니가 너무 많아. 정리 좀 해야겠어.",
+  "comfysthoughts.thought.tool_low.1": "도구가 곧 부서질 것 같아.",
+  "comfysthoughts.thought.tool_low.2": "이건 오래 못 버티겠는데.",
+  "comfysthoughts.thought.tool_low.3": "완전히 망가지기 전에 고쳐야겠어.",
+
+  "comfysthoughts.thought.tool_broken.1": "젠장.",
+  "comfysthoughts.thought.tool_broken.2": "아, 제발...",
+  "comfysthoughts.thought.tool_broken.3": "지금은 안 돼.",
+  "comfysthoughts.thought.tool_broken.4": "진짜?",
+  "comfysthoughts.thought.tool_broken.5": "정말이야?",
+  "comfysthoughts.thought.tool_broken.6": "농담이지?",
+
+  "comfysthoughts.thought.dark_relief.1": "바로 그거야!",
+  "comfysthoughts.thought.dark_relief.2": "맞아! 알아챘네.",
+  "comfysthoughts.thought.dark_relief.3": "오, 고마워!",
+  "comfysthoughts.thought.dark_relief.4": "아, 훨씬 낫다.",
+  "comfysthoughts.thought.dark_relief.5": "됐다. 고마워!",
+
+  "comfysthoughts.thought.combat.1": "받아라!",
+  "comfysthoughts.thought.combat.2": "이거나 먹어!",
+  "comfysthoughts.thought.combat.3": "물러서!",
+  "comfysthoughts.thought.combat.4": "덤벼!",
+  "comfysthoughts.thought.combat.5": "어때!",
+  "comfysthoughts.thought.combat.6": "오늘은 안 돼!",
+  "comfysthoughts.thought.combat.7": "가까이 오지 마!",
+  "comfysthoughts.thought.combat.8": "어디 해 봐.",
+
+  "comfysthoughts.thought.kill.1": "그대로 누워 있어.",
+  "comfysthoughts.thought.kill.2": "끝.",
+  "comfysthoughts.thought.kill.3": "다음."
+}

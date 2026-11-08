@@ -1,0 +1,117 @@
+{
+  "voice.male.attack.1": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/attack_1" ] },
+  "voice.male.attack.2": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/attack_2" ] },
+  "voice.male.attack.3": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/attack_3" ] },
+  "voice.male.attack.4": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/attack_4" ] },
+
+  "voice.male.jump.1": { "subtitle": "subtitles.comfysvoice.voice.jump", "sounds": [ "comfysvoice:voice/male/jump_1" ] },
+  "voice.male.jump.2": { "subtitle": "subtitles.comfysvoice.voice.jump", "sounds": [ "comfysvoice:voice/male/jump_2" ] },
+  "voice.male.jump.3": { "subtitle": "subtitles.comfysvoice.voice.jump", "sounds": [ "comfysvoice:voice/male/jump_3" ] },
+  "voice.male.jump.4": { "subtitle": "subtitles.comfysvoice.voice.jump", "sounds": [ "comfysvoice:voice/male/jump_4" ] },
+
+  "voice.male.jump_high.1": { "subtitle": "subtitles.comfysvoice.voice.jump_high", "sounds": [ "comfysvoice:voice/male/jump_high_1" ] },
+  "voice.male.jump_high.2": { "subtitle": "subtitles.comfysvoice.voice.jump_high", "sounds": [ "comfysvoice:voice/male/jump_high_2" ] },
+  "voice.male.jump_high.3": { "subtitle": "subtitles.comfysvoice.voice.jump_high", "sounds": [ "comfysvoice:voice/male/jump_high_3" ] },
+
+  "voice.male.pant.1": { "subtitle": "subtitles.comfysvoice.voice.pant", "sounds": [ "comfysvoice:voice/male/pant_1" ] },
+  "voice.male.pant.2": { "subtitle": "subtitles.comfysvoice.voice.pant", "sounds": [ "comfysvoice:voice/male/pant_2" ] },
+  "voice.male.pant.3": { "subtitle": "subtitles.comfysvoice.voice.pant", "sounds": [ "comfysvoice:voice/male/pant_3" ] },
+  "voice.male.pant.4": { "subtitle": "subtitles.comfysvoice.voice.pant", "sounds": [ "comfysvoice:voice/male/pant_4" ] },
+
+  "voice.male.recover.1": { "subtitle": "subtitles.comfysvoice.voice.recover", "sounds": [ "comfysvoice:voice/male/recover_1" ] },
+  "voice.male.recover.2": { "subtitle": "subtitles.comfysvoice.voice.recover", "sounds": [ "comfysvoice:voice/male/recover_2" ] },
+  "voice.male.recover.3": { "subtitle": "subtitles.comfysvoice.voice.recover", "sounds": [ "comfysvoice:voice/male/recover_3" ] },
+  "voice.male.recover.4": { "subtitle": "subtitles.comfysvoice.voice.recover", "sounds": [ "comfysvoice:voice/male/recover_4" ] },
+
+  "voice.male.hurt.1": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_1" ] },
+  "voice.male.hurt.2": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_2" ] },
+  "voice.male.hurt.3": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_3" ] },
+  "voice.male.hurt.4": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_4" ] },
+  "voice.male.hurt.5": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_5" ] },
+  "voice.male.hurt.6": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/hurt_6" ] },
+
+  "voice.male.hurt_heavy.1": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/hurt_heavy_1" ] },
+  "voice.male.hurt_heavy.2": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/hurt_heavy_2" ] },
+  "voice.male.hurt_heavy.3": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/hurt_heavy_3" ] },
+  "voice.male.hurt_heavy.4": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/hurt_heavy_4" ] },
+
+  "voice.male.fall.1": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/fall_1" ] },
+  "voice.male.fall.2": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/fall_2" ] },
+  "voice.male.fall.3": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/fall_3" ] },
+  "voice.male.fall.4": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/fall_4" ] },
+  "voice.male.fall.5": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/fall_5" ] },
+
+  "voice.male.hard_landing.1": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/hard_landing_1" ] },
+  "voice.male.hard_landing.2": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/hard_landing_2" ] },
+  "voice.male.hard_landing.3": { "subtitle": "subtitles.comfysvoice.voice.fall", "sounds": [ "comfysvoice:voice/male/hard_landing_3" ] },
+
+  "voice.male.spin.1": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/spin_1" ] },
+  "voice.male.spin.2": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/spin_2" ] },
+  "voice.male.spin.3": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/spin_3" ] },
+  "voice.male.great_spin.1": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/great_spin_1" ] },
+  "voice.male.great_spin.2": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/great_spin_2" ] },
+  "voice.male.great_spin.3": { "subtitle": "subtitles.comfysvoice.voice.attack", "sounds": [ "comfysvoice:voice/male/great_spin_3" ] },
+
+  "voice.male.death.1": { "subtitle": "subtitles.comfysvoice.voice.death", "sounds": [ "comfysvoice:voice/male/death_1" ] },
+  "voice.male.death.2": { "subtitle": "subtitles.comfysvoice.voice.death", "sounds": [ "comfysvoice:voice/male/death_2" ] },
+  "voice.male.death.3": { "subtitle": "subtitles.comfysvoice.voice.death", "sounds": [ "comfysvoice:voice/male/death_3" ] },
+  "voice.male.death.4": { "subtitle": "subtitles.comfysvoice.voice.death", "sounds": [ "comfysvoice:voice/male/death_4" ] },
+
+  "voice.male.drown.1": { "subtitle": "subtitles.comfysvoice.voice.drown", "sounds": [ "comfysvoice:voice/male/drown_1" ] },
+  "voice.male.drown.2": { "subtitle": "subtitles.comfysvoice.voice.drown", "sounds": [ "comfysvoice:voice/male/drown_2" ] },
+  "voice.male.drown.3": { "subtitle": "subtitles.comfysvoice.voice.drown", "sounds": [ "comfysvoice:voice/male/drown_3" ] },
+  "voice.male.drown.4": { "subtitle": "subtitles.comfysvoice.voice.drown", "sounds": [ "comfysvoice:voice/male/drown_4" ] },
+
+  "voice.male.gasp.1": { "subtitle": "subtitles.comfysvoice.voice.gasp", "sounds": [ "comfysvoice:voice/male/gasp_1" ] },
+  "voice.male.gasp.2": { "subtitle": "subtitles.comfysvoice.voice.gasp", "sounds": [ "comfysvoice:voice/male/gasp_2" ] },
+  "voice.male.gasp.3": { "subtitle": "subtitles.comfysvoice.voice.gasp", "sounds": [ "comfysvoice:voice/male/gasp_3" ] },
+
+  "voice.male.eat.1": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_1" ] },
+  "voice.male.eat.2": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_2" ] },
+  "voice.male.eat.3": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_3" ] },
+  "voice.male.eat.4": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_4" ] },
+  "voice.male.eat.5": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_5" ] },
+  "voice.male.eat.6": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_6" ] },
+  "voice.male.eat.7": { "subtitle": "subtitles.comfysvoice.voice.eat", "sounds": [ "comfysvoice:voice/male/eat_7" ] },
+
+  "voice.male.yawn.1": { "subtitle": "subtitles.comfysvoice.voice.yawn", "sounds": [ "comfysvoice:voice/male/yawn_1" ] },
+
+  "voice.male.cold.1": { "subtitle": "subtitles.comfysvoice.voice.cold", "sounds": [ "comfysvoice:voice/male/cold_1" ] },
+  "voice.male.cold.2": { "subtitle": "subtitles.comfysvoice.voice.cold", "sounds": [ "comfysvoice:voice/male/cold_2" ] },
+  "voice.male.cold.3": { "subtitle": "subtitles.comfysvoice.voice.cold", "sounds": [ "comfysvoice:voice/male/cold_3" ] },
+  "voice.male.cold.4": { "subtitle": "subtitles.comfysvoice.voice.cold", "sounds": [ "comfysvoice:voice/male/cold_4" ] },
+
+  "voice.male.burn.1": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_1" ] },
+  "voice.male.burn.2": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_2" ] },
+  "voice.male.burn.3": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_3" ] },
+  "voice.male.burn.4": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_4" ] },
+  "voice.male.burn.5": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_5" ] },
+  "voice.male.burn.6": { "subtitle": "subtitles.comfysvoice.voice.burn", "sounds": [ "comfysvoice:voice/male/burn_6" ] },
+
+  "voice.male.projectile_near.1": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/projectile_near_1" ] },
+  "voice.male.projectile_near.2": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/projectile_near_2" ] },
+  "voice.male.projectile_near.3": { "subtitle": "subtitles.comfysvoice.voice.hurt", "sounds": [ "comfysvoice:voice/male/projectile_near_3" ] },
+
+  "voice.male.projectile_far.1": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/projectile_far_1" ] },
+  "voice.male.projectile_far.2": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/projectile_far_2" ] },
+  "voice.male.projectile_far.3": { "subtitle": "subtitles.comfysvoice.voice.hurt_heavy", "sounds": [ "comfysvoice:voice/male/projectile_far_3" ] },
+
+  "voice.male.hunger.1": { "subtitle": "subtitles.comfysvoice.voice.hunger", "sounds": [ "comfysvoice:voice/male/hunger_1" ] },
+  "voice.male.hunger.2": { "subtitle": "subtitles.comfysvoice.voice.hunger", "sounds": [ "comfysvoice:voice/male/hunger_2" ] },
+  "voice.male.hunger.3": { "subtitle": "subtitles.comfysvoice.voice.hunger", "sounds": [ "comfysvoice:voice/male/hunger_3" ] },
+  "voice.male.hunger.4": { "subtitle": "subtitles.comfysvoice.voice.hunger", "sounds": [ "comfysvoice:voice/male/hunger_4" ] },
+
+  "voice.male.throw_potion.1": { "subtitle": "subtitles.comfysvoice.voice.throw_potion", "sounds": [ "comfysvoice:voice/male/throw_potion_1" ] },
+  "voice.male.throw_potion.2": { "subtitle": "subtitles.comfysvoice.voice.throw_potion", "sounds": [ "comfysvoice:voice/male/throw_potion_2" ] },
+  "voice.male.throw_potion.3": { "subtitle": "subtitles.comfysvoice.voice.throw_potion", "sounds": [ "comfysvoice:voice/male/throw_potion_3" ] },
+  "voice.male.throw_potion.4": { "subtitle": "subtitles.comfysvoice.voice.throw_potion", "sounds": [ "comfysvoice:voice/male/throw_potion_4" ] },
+
+  "voice.female.attack.1": {
+    "subtitle": "subtitles.comfysvoice.voice.attack",
+    "sounds": [ { "name": "minecraft:entity.witch.ambient", "type": "event" } ]
+  },
+  "voice.female.jump.1": {
+    "subtitle": "subtitles.comfysvoice.voice.jump",
+    "sounds": [ { "name": "minecraft:entity.witch.ambient", "type": "event" } ]
+  }
+}

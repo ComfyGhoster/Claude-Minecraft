@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Labi... vēl viena diena. Paskatīsimies, ko šī vieta man sagādājusi.",
+  "comfysthoughts.thought.join_world.2": "Okei. Dziļa ieelpa. Uzbūvēsim ko jauku.",
+  "comfysthoughts.thought.join_world.3": "Labi atgriezties. Ir kluss. Pārāk kluss? Nē.",
+  "comfysthoughts.thought.join_world.4": "Ak, sasodīts, atkal sākas.",
+  "comfysthoughts.thought.join_world.5": "Labi, pasaule. Šodien esi pret mani laipna.",
+  "comfysthoughts.thought.join_world.6": "Tā. Cērtamais, maize un sliktas idejas. Esmu gatavs.",
+  "comfysthoughts.thought.join_world.7": "Interesē, ko šoreiz salauzīšu pirmo.",
+  "comfysthoughts.thought.join_world.8": "Labi, izlikīsimies, ka man ir plāns.",
+
+  "comfysthoughts.thought.night.1": "Saule riet. Man jāatrod patvērums.",
+  "comfysthoughts.thought.night.2": "Satumst. Man nepatīk, kur tas virzās.",
+  "comfysthoughts.thought.night.3": "Jau nakts? Es vēl neko neesmu pabeidzis.",
+
+  "comfysthoughts.thought.dawn.1": "Saullēkts. Mēs pārdzīvojām nakti.",
+  "comfysthoughts.thought.dawn.2": "Beidzot mazliet gaismas. Tomēr miegs man ļoti noderētu.",
+  "comfysthoughts.thought.dawn.3": "Vēl viena nakts pārdzīvota. Nav slikti.",
+
+  "comfysthoughts.thought.low_health.1": "Man sāp. Jātiek prom no šejienes.",
+  "comfysthoughts.thought.low_health.2": "Tas ir slikti... patiešām slikti.",
+  "comfysthoughts.thought.low_health.3": "Labi, nemirsti. Nemirsti.",
+  "comfysthoughts.thought.low_health.4": "Vēl vienu sitienu es neizturēšu.",
+
+  "comfysthoughts.thought.hungry.1": "Man kurkst vēders. Jāapēd kaut kas.",
+  "comfysthoughts.thought.hungry.2": "Es mirstu badā. Kur ir ēdiens?",
+  "comfysthoughts.thought.hungry.3": "Man vajadzēja paņemt vairāk maizes.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... man nevajadzēja lēkt.",
+  "comfysthoughts.thought.fall_survived.2": "Piezīme sev: gravitācija ir īsta.",
+  "comfysthoughts.thought.fall_critical.1": "Muļķīgi. Man paveicās, ka esmu dzīvs.",
+
+  "comfysthoughts.thought.creeper.1": "Vai tā bija šņākšana? Ak nē.",
+  "comfysthoughts.thought.creeper.2": "Creeper. Viņš ir tieši man aiz muguras, vai ne?",
+  "comfysthoughts.thought.creeper.3": "Nē, nē, nē. Lēnām atkāpjos.",
+
+  "comfysthoughts.thought.deep_cave.1": "Šeit ir tik dziļi. Jūtu pasaules smagumu virs sevis.",
+  "comfysthoughts.thought.deep_cave.2": "Šeit lejā klusums kļūst skaļāks.",
+  "comfysthoughts.thought.deep_cave.3": "Dziļslāneklis. Tagad mēs tiekam kaut kur.",
+
+  "comfysthoughts.thought.dark.1": "Neko neredzu. Man vajag lāpu.",
+  "comfysthoughts.thought.dark.2": "Par tumšu. Kaut kas varētu būt pavisam līdzās.",
+  "comfysthoughts.thought.dark.3": "Gaisma. Man vajag gaismu.",
+
+  "comfysthoughts.thought.nether.1": "Tātad šis ir Nether. Viss šeit grib mani nogalināt.",
+  "comfysthoughts.thought.nether.2": "Karsts, un šī vieta smaržo pēc nožēlas.",
+  "comfysthoughts.thought.nether.3": "Turies tuvu portālam. Tuvu.",
+
+  "comfysthoughts.thought.end.1": "End... Tik tukšs. Un tomēr jūtu, ka kāds mani vēro.",
+  "comfysthoughts.thought.end.2": "Šeit viss ir tik kluss. Man tas nepatīk.",
+  "comfysthoughts.thought.end.3": "Labi. Atpakaļceļa vairs nav.",
+
+  "comfysthoughts.thought.rain.1": "Lietus... Man tas it kā patīk.",
+  "comfysthoughts.thought.rain.2": "Līst. Vismaz ir mājīgi.",
+  "comfysthoughts.thought.rain.3": "Paklausies to lietu. Mierīgi.",
+
+  "comfysthoughts.thought.diamond.1": "Dimanti! Beidzot paveicās!",
+  "comfysthoughts.thought.diamond.2": "Vai tas ir... dimants? Tiešām!",
+  "comfysthoughts.thought.diamond.3": "Mirdz. Tagad mans.",
+
+  "comfysthoughts.thought.respawn.1": "Tas neizdevās. Mēģināsim vēlreiz.",
+  "comfysthoughts.thought.respawn.2": "Okei. Man viss kārtībā. Pilnīgi kārtībā.",
+  "comfysthoughts.thought.respawn.3": "Kur ir manas mantas? Ak, jā...",
+
+  "comfysthoughts.thought.inventory_full.1": "Kabatas ir pilnas. Vairāk nevaru panest.",
+  "comfysthoughts.thought.inventory_full.2": "Man kaut kas jāizmet.",
+  "comfysthoughts.thought.inventory_full.3": "Pārāk daudz drazu. Man vajadzētu sakārtoties.",
+  "comfysthoughts.thought.tool_low.1": "Mans instruments drīz salūzīs.",
+  "comfysthoughts.thought.tool_low.2": "Tas ilgi neizturēs.",
+  "comfysthoughts.thought.tool_low.3": "Man tas jālabo, pirms tas pilnībā sabrūk.",
+
+  "comfysthoughts.thought.tool_broken.1": "Re, nolāpīts.",
+  "comfysthoughts.thought.tool_broken.2": "Nu taču...",
+  "comfysthoughts.thought.tool_broken.3": "Ne tagad.",
+  "comfysthoughts.thought.tool_broken.4": "Nopietni?",
+  "comfysthoughts.thought.tool_broken.5": "Tiešām?",
+  "comfysthoughts.thought.tool_broken.6": "Tu laikam jokoji.",
+
+  "comfysthoughts.thought.dark_relief.1": "Tieši par to es runāju!",
+  "comfysthoughts.thought.dark_relief.2": "Tieši tā! Sapratāt.",
+  "comfysthoughts.thought.dark_relief.3": "Ak, paldies!",
+  "comfysthoughts.thought.dark_relief.4": "Ak, daudz labāk.",
+  "comfysthoughts.thought.dark_relief.5": "Lūk, tā. Paldies!",
+
+  "comfysthoughts.thought.combat.1": "Dabūn!",
+  "comfysthoughts.thought.combat.2": "Ņem!",
+  "comfysthoughts.thought.combat.3": "Atkāpies!",
+  "comfysthoughts.thought.combat.4": "Nāc nu!",
+  "comfysthoughts.thought.combat.5": "Dabū to!",
+  "comfysthoughts.thought.combat.6": "Ne šodien!",
+  "comfysthoughts.thought.combat.7": "Netuvojies!",
+  "comfysthoughts.thought.combat.8": "Pamēģini.",
+
+  "comfysthoughts.thought.kill.1": "Un tur arī paliec.",
+  "comfysthoughts.thought.kill.2": "Tas arī viss.",
+  "comfysthoughts.thought.kill.3": "Nākamais."
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "go_away",
+  "author": "ComfyGhoster",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 34,
+    "stopTick": 37,
+    "isLoop": false,
+    "returnTick": 0,
+    "nsfw": false,
+    "degrees": false,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "LINEAR",
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "OUTCUBIC",
+        "rightArm": {
+          "pitch": -1.3962634,
+          "yaw": 0.61086524
+        }
+      },
+      {
+        "tick": 9,
+        "easing": "OUTEXPO",
+        "rightArm": {
+          "pitch": -1.3089969,
+          "yaw": -1.0471976
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": -1.3962634,
+          "yaw": -0.9599311
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "OUTCUBIC",
+        "rightArm": {
+          "pitch": -1.3962634,
+          "yaw": 0.43633232
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "OUTEXPO",
+        "rightArm": {
+          "pitch": -1.3089969,
+          "yaw": -1.134464
+        }
+      },
+      {
+        "tick": 34,
+        "easing": "INOUTSINE",
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "Ongi... beste egun bat. Ea zer duen leku honek niretzat.",
+  "comfysthoughts.thought.join_world.2": "Ados. Arnasa sakon hartu. Eraiki dezagun zerbait polita.",
+  "comfysthoughts.thought.join_world.3": "Ona itzuli izana. Lasai dago dena. Gehiegi? Ez.",
+  "comfysthoughts.thought.join_world.4": "Ai zer kaka, hemen gaude berriro.",
+  "comfysthoughts.thought.join_world.5": "Ados, mundua. Izan zaitez atsegina nirekin gaur.",
+  "comfysthoughts.thought.join_world.6": "Ongi. Pikotxa, ogia, ideia txarrak. Prest nago.",
+  "comfysthoughts.thought.join_world.7": "Ea zer apurtuko dudan lehenengo oraingoan.",
+  "comfysthoughts.thought.join_world.8": "Ongi, egin dezagun plana daukadala.",
+
+  "comfysthoughts.thought.night.1": "Eguzkia sartzen ari da. Aterpe bat bilatu beharko nuke.",
+  "comfysthoughts.thought.night.2": "Ilunabarra da. Ez zait gustatzen hau nora doan.",
+  "comfysthoughts.thought.night.3": "Gaua jada? Ez dut ezer bukatu oraindik.",
+
+  "comfysthoughts.thought.dawn.1": "Egunsentia. Gaua gainditu dugu.",
+  "comfysthoughts.thought.dawn.2": "Azkenean argia. Hala ere, lo pixka bat egitea ondo etorriko litzaidake.",
+  "comfysthoughts.thought.dawn.3": "Beste gau bat bizirik. Ez dago gaizki.",
+
+  "comfysthoughts.thought.low_health.1": "Min hartuta nago. Hemendik atera behar naiz.",
+  "comfysthoughts.thought.low_health.2": "Hau txarra da... oso txarra.",
+  "comfysthoughts.thought.low_health.3": "Ados, ez hil. Ez hil.",
+  "comfysthoughts.thought.low_health.4": "Ezin dut beste kolperik jasan.",
+
+  "comfysthoughts.thought.hungry.1": "Tripak orroka ari zaizkit. Zerbait jan behar dut.",
+  "comfysthoughts.thought.hungry.2": "Goseak hilda nago. Non dago janaria?",
+  "comfysthoughts.thought.hungry.3": "Ogi gehiago ekarri behar nuen.",
+
+  "comfysthoughts.thought.fall_survived.1": "Aupa... ez nuen salto egin behar.",
+  "comfysthoughts.thought.fall_survived.2": "Oharra niretzat: grabitatea benetakoa da.",
+  "comfysthoughts.thought.fall_critical.1": "Tontakeria izan da. Zortea dut bizirik egoteko.",
+
+  "comfysthoughts.thought.creeper.1": "Txistu hori izan al da? Ai ez.",
+  "comfysthoughts.thought.creeper.2": "Creeper bat. Nire atzean dago, ezta?",
+  "comfysthoughts.thought.creeper.3": "Ez, ez, ez. Atzera poliki-poliki.",
+
+  "comfysthoughts.thought.deep_cave.1": "Oso sakon dago hau. Munduaren pisua sentitzen dut gainean.",
+  "comfysthoughts.thought.deep_cave.2": "Hemen behean isiltasuna ozenagoa da.",
+  "comfysthoughts.thought.deep_cave.3": "Sakonarri. Orain bai goazela aurrera.",
+
+  "comfysthoughts.thought.dark.1": "Ezin dut ezer ikusi. Zuzia behar dut.",
+  "comfysthoughts.thought.dark.2": "Gehiegi ilun dago. Zerbait nire ondoan egon liteke.",
+  "comfysthoughts.thought.dark.3": "Argia. Argia behar dut.",
+
+  "comfysthoughts.thought.nether.1": "Beraz, hau da Nether. Hemen dena nire hiltzeko prest dago.",
+  "comfysthoughts.thought.nether.2": "Bero dago, eta leku honek damuaren usaina dauka.",
+  "comfysthoughts.thought.nether.3": "Atearen ondoan geratu. Gertu geratu.",
+
+  "comfysthoughts.thought.end.1": "End... Hain hutsik dago. Eta hala ere, ikusten nautela sentitzen dut.",
+  "comfysthoughts.thought.end.2": "Dena hain isila da hemen. Ez zait gustatzen.",
+  "comfysthoughts.thought.end.3": "Ados. Ez dago atzera egiterik.",
+
+  "comfysthoughts.thought.rain.1": "Euria... Gustatzen zait, nolabait.",
+  "comfysthoughts.thought.rain.2": "Euria ari du. Behintzat goxo dago.",
+  "comfysthoughts.thought.rain.3": "Entzun euri hori. Lasaigarria.",
+
+  "comfysthoughts.thought.diamond.1": "Diamanteak! Azkenean zortea!",
+  "comfysthoughts.thought.diamond.2": "Hori... diamantea al da? Bai!",
+  "comfysthoughts.thought.diamond.3": "Distiratsua. Nirea orain.",
+
+  "comfysthoughts.thought.respawn.1": "Hori ez da ondo atera. Saia gaitezen berriro.",
+  "comfysthoughts.thought.respawn.2": "Ados. Ondo nago. Primeran nago.",
+  "comfysthoughts.thought.respawn.3": "Non daude nire gauzak? A, bai...",
+
+  "comfysthoughts.thought.inventory_full.1": "Poltsikoak beteta ditut. Ezin dut gehiago eraman.",
+  "comfysthoughts.thought.inventory_full.2": "Gauza batzuk bota behar ditut.",
+  "comfysthoughts.thought.inventory_full.3": "Zabor gehiegi. Antolatu beharko nuke.",
+
+  "comfysthoughts.thought.tool_low.1": "Nire tresna apurtzear dago.",
+  "comfysthoughts.thought.tool_low.2": "Honek ez du asko gehiago iraungo.",
+  "comfysthoughts.thought.tool_low.3": "Konpondu beharko nuke, hautsi baino lehen.",
+
+  "comfysthoughts.thought.tool_broken.1": "Kaka.",
+  "comfysthoughts.thought.tool_broken.2": "Ea, mesedez...",
+  "comfysthoughts.thought.tool_broken.3": "Orain ez.",
+  "comfysthoughts.thought.tool_broken.4": "Benetan?",
+  "comfysthoughts.thought.tool_broken.5": "Serio?",
+  "comfysthoughts.thought.tool_broken.6": "Txantxetan ari behar duzu.",
+
+  "comfysthoughts.thought.dark_relief.1": "Hori da nik nahi nuena!",
+  "comfysthoughts.thought.dark_relief.2": "Hain zuzen! Ulertu duzu.",
+  "comfysthoughts.thought.dark_relief.3": "A, mila esker!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, askoz hobeto.",
+  "comfysthoughts.thought.dark_relief.5": "Horrela, bai. Eskerrik asko!",
+
+  "comfysthoughts.thought.combat.1": "Hartu hau!",
+  "comfysthoughts.thought.combat.2": "Jan ezazu hau!",
+  "comfysthoughts.thought.combat.3": "Atzera!",
+  "comfysthoughts.thought.combat.4": "Etorri niregana!",
+  "comfysthoughts.thought.combat.5": "Har ezazu!",
+  "comfysthoughts.thought.combat.6": "Gaur ez!",
+  "comfysthoughts.thought.combat.7": "Egon urruti!",
+  "comfysthoughts.thought.combat.8": "Probatu nazazu.",
+
+  "comfysthoughts.thought.kill.1": "Eta geratu lurrean.",
+  "comfysthoughts.thought.kill.2": "Hori da dena.",
+  "comfysthoughts.thought.kill.3": "Hurrengoa."
+}

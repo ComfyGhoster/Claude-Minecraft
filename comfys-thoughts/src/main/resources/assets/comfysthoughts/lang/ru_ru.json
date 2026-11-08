@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Ну что ж... ещё один день. Посмотрим, что это место приготовило для меня.",
+  "comfysthoughts.thought.join_world.2": "Так. Глубокий вдох. Построим что-нибудь красивое.",
+  "comfysthoughts.thought.join_world.3": "Приятно вернуться. Тихо. Слишком тихо? Да нет.",
+  "comfysthoughts.thought.join_world.4": "Вот чёрт, опять начинается.",
+  "comfysthoughts.thought.join_world.5": "Ну что, мир. Будь сегодня ко мне добрее.",
+  "comfysthoughts.thought.join_world.6": "Так. Кирка, хлеб, дурные идеи. Можно начинать.",
+  "comfysthoughts.thought.join_world.7": "Интересно, что я сломаю первым на этот раз.",
+  "comfysthoughts.thought.join_world.8": "Ладно, притворимся, что у меня есть план.",
+
+  "comfysthoughts.thought.night.1": "Солнце садится. Надо найти укрытие.",
+  "comfysthoughts.thought.night.2": "Темнеет. Мне не нравится, к чему всё идёт.",
+  "comfysthoughts.thought.night.3": "Уже ночь? Я же ещё ничего не закончил.",
+
+  "comfysthoughts.thought.dawn.1": "Рассвет. Мы пережили ночь.",
+  "comfysthoughts.thought.dawn.2": "Наконец-то свет. Хотя мне бы не помешало поспать.",
+  "comfysthoughts.thought.dawn.3": "Ещё одна ночь позади. Неплохо.",
+
+  "comfysthoughts.thought.low_health.1": "Мне больно. Надо уносить отсюда ноги.",
+  "comfysthoughts.thought.low_health.2": "Это плохо... это очень плохо.",
+  "comfysthoughts.thought.low_health.3": "Так, не умирай. Только не умирай.",
+  "comfysthoughts.thought.low_health.4": "Ещё одного удара я не выдержу.",
+
+  "comfysthoughts.thought.hungry.1": "В животе урчит. Надо что-нибудь съесть.",
+  "comfysthoughts.thought.hungry.2": "Умираю с голоду. Где еда?",
+  "comfysthoughts.thought.hungry.3": "Надо было взять больше хлеба.",
+
+  "comfysthoughts.thought.fall_survived.1": "Ох... зря я прыгнул.",
+  "comfysthoughts.thought.fall_survived.2": "Заметка на память: гравитация существует.",
+  "comfysthoughts.thought.fall_critical.1": "Глупо вышло. Повезло, что остался жив.",
+
+  "comfysthoughts.thought.creeper.1": "Это было шипение? О нет.",
+  "comfysthoughts.thought.creeper.2": "Крипер. Он ведь прямо у меня за спиной, да?",
+  "comfysthoughts.thought.creeper.3": "Нет, нет, нет. Медленно отступаем.",
+
+  "comfysthoughts.thought.deep_cave.1": "Как же здесь глубоко. Чувствую тяжесть мира над головой.",
+  "comfysthoughts.thought.deep_cave.2": "Здесь, внизу, тишина становится громче.",
+  "comfysthoughts.thought.deep_cave.3": "Глубинный сланец. Вот теперь дело пошло.",
+
+  "comfysthoughts.thought.dark.1": "Ничего не вижу. Мне нужен факел.",
+  "comfysthoughts.thought.dark.2": "Слишком темно. Что-то может стоять прямо рядом.",
+  "comfysthoughts.thought.dark.3": "Свет. Мне нужен свет.",
+
+  "comfysthoughts.thought.nether.1": "Так вот он какой, Незер. Здесь всё хочет меня убить.",
+  "comfysthoughts.thought.nether.2": "Жарко, а это место пахнет сожалением.",
+  "comfysthoughts.thought.nether.3": "Держись поближе к порталу. Поближе.",
+
+  "comfysthoughts.thought.end.1": "Энд... Тут так пусто. И всё же кажется, что за мной наблюдают.",
+  "comfysthoughts.thought.end.2": "Здесь всё такое тихое. Мне это не нравится.",
+  "comfysthoughts.thought.end.3": "Так. Пути назад больше нет.",
+
+  "comfysthoughts.thought.rain.1": "Дождь... Мне, если честно, нравится.",
+  "comfysthoughts.thought.rain.2": "Идёт дождь. Зато уютно.",
+  "comfysthoughts.thought.rain.3": "Послушай, как шумит дождь. Умиротворяет.",
+
+  "comfysthoughts.thought.diamond.1": "Алмазы! Наконец-то повезло!",
+  "comfysthoughts.thought.diamond.2": "Это... алмаз? Точно он!",
+  "comfysthoughts.thought.diamond.3": "Блестит. Теперь это моё.",
+
+  "comfysthoughts.thought.respawn.1": "Не вышло. Попробуем ещё раз.",
+  "comfysthoughts.thought.respawn.2": "Так. Я в порядке. Совершенно в порядке.",
+  "comfysthoughts.thought.respawn.3": "Где мои вещи? А, ну да...",
+
+  "comfysthoughts.thought.inventory_full.1": "Карманы забиты. Больше не унесу.",
+  "comfysthoughts.thought.inventory_full.2": "Надо выбросить кое-что.",
+  "comfysthoughts.thought.inventory_full.3": "Слишком много хлама. Пора навести порядок.",
+
+  "comfysthoughts.thought.tool_low.1": "Инструмент скоро сломается.",
+  "comfysthoughts.thought.tool_low.2": "Долго он не протянет.",
+  "comfysthoughts.thought.tool_low.3": "Надо починить это, пока не развалилось.",
+
+  "comfysthoughts.thought.tool_broken.1": "Чёрт.",
+  "comfysthoughts.thought.tool_broken.2": "Ну давай же...",
+  "comfysthoughts.thought.tool_broken.3": "Только не сейчас.",
+  "comfysthoughts.thought.tool_broken.4": "Серьёзно?",
+  "comfysthoughts.thought.tool_broken.5": "Ты издеваешься?",
+  "comfysthoughts.thought.tool_broken.6": "Это шутка, да?",
+  "comfysthoughts.thought.dark_relief.1": "Вот о чём я и говорю!",
+  "comfysthoughts.thought.dark_relief.2": "Именно! Ты понял.",
+  "comfysthoughts.thought.dark_relief.3": "О, спасибо!",
+  "comfysthoughts.thought.dark_relief.4": "Ах, так гораздо лучше.",
+  "comfysthoughts.thought.dark_relief.5": "Вот так. Спасибо!",
+
+  "comfysthoughts.thought.combat.1": "Держи!",
+  "comfysthoughts.thought.combat.2": "Получай!",
+  "comfysthoughts.thought.combat.3": "Отойди!",
+  "comfysthoughts.thought.combat.4": "Давай сюда!",
+  "comfysthoughts.thought.combat.5": "Ещё хочешь?",
+  "comfysthoughts.thought.combat.6": "Не сегодня!",
+  "comfysthoughts.thought.combat.7": "Не подходи!",
+  "comfysthoughts.thought.combat.8": "Попробуй.",
+
+  "comfysthoughts.thought.kill.1": "И лежи.",
+  "comfysthoughts.thought.kill.2": "Вот и всё.",
+  "comfysthoughts.thought.kill.3": "Следующий."
+}

@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Allez... nog een dag. Eens zien wat deze plek voor mij in petto heeft.",
+  "comfysthoughts.thought.join_world.2": "Oké. Diep ademhalen. Laten we iets moois bouwen.",
+  "comfysthoughts.thought.join_world.3": "Fijn om terug te zijn. Het is rustig. Te rustig? Nee hoor.",
+  "comfysthoughts.thought.join_world.4": "Oh shit, daar gaan we weer.",
+  "comfysthoughts.thought.join_world.5": "Oké, wereld. Wees vandaag lief voor mij.",
+  "comfysthoughts.thought.join_world.6": "Goed. Houweel, brood, slechte ideeën. We kunnen beginnen.",
+  "comfysthoughts.thought.join_world.7": "Benieuwd wat ik deze keer als eerste kapot maak.",
+  "comfysthoughts.thought.join_world.8": "Allez, laten we doen alsof ik een plan heb.",
+
+  "comfysthoughts.thought.night.1": "De zon gaat onder. Ik moet een schuilplaats zoeken.",
+  "comfysthoughts.thought.night.2": "Het wordt donker. Ik vind dit niet fijn aanvoelen.",
+  "comfysthoughts.thought.night.3": "Al nacht? Ik heb nog niets afgewerkt.",
+
+  "comfysthoughts.thought.dawn.1": "Zonsopgang. We hebben de nacht overleefd.",
+  "comfysthoughts.thought.dawn.2": "Eindelijk licht. Al zou ik wel wat slaap kunnen gebruiken.",
+  "comfysthoughts.thought.dawn.3": "Weer een nacht overleefd. Niet slecht.",
+
+  "comfysthoughts.thought.low_health.1": "Ik ben gewond. Ik moet hier weg.",
+  "comfysthoughts.thought.low_health.2": "Dit is slecht... echt slecht.",
+  "comfysthoughts.thought.low_health.3": "Oké, ga niet dood. Ga niet dood.",
+  "comfysthoughts.thought.low_health.4": "Nog een slag overleef ik niet.",
+
+  "comfysthoughts.thought.hungry.1": "Mijn maag knort. Ik moet iets eten.",
+  "comfysthoughts.thought.hungry.2": "Ik verhonger. Waar is het eten?",
+  "comfysthoughts.thought.hungry.3": "Ik had meer brood moeten meenemen.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... ik had niet moeten springen.",
+  "comfysthoughts.thought.fall_survived.2": "Nota aan mezelf: zwaartekracht bestaat echt.",
+  "comfysthoughts.thought.fall_critical.1": "Dat was dom. Ik heb geluk dat ik nog leef.",
+
+  "comfysthoughts.thought.creeper.1": "Was dat gesis? Oh nee.",
+  "comfysthoughts.thought.creeper.2": "Een creeper. Hij staat vlak achter mij, hé?",
+  "comfysthoughts.thought.creeper.3": "Nee, nee, nee. Traag achteruit.",
+
+  "comfysthoughts.thought.deep_cave.1": "Het is hier zo diep. Ik voel het gewicht van de wereld boven mij.",
+  "comfysthoughts.thought.deep_cave.2": "Hier beneden wordt de stilte luider.",
+  "comfysthoughts.thought.deep_cave.3": "Diepleisteen. Nu komen we ergens.",
+
+  "comfysthoughts.thought.dark.1": "Ik zie niets. Ik heb een fakkel nodig.",
+  "comfysthoughts.thought.dark.2": "Het is te donker. Er kan zo iets naast mij staan.",
+  "comfysthoughts.thought.dark.3": "Licht. Ik heb licht nodig.",
+
+  "comfysthoughts.thought.nether.1": "Dus dit is de Nether. Alles hier wil mij dood.",
+  "comfysthoughts.thought.nether.2": "Het is heet, en deze plek ruikt naar spijt.",
+  "comfysthoughts.thought.nether.3": "Blijf dicht bij het portaal. Blijf dichtbij.",
+
+  "comfysthoughts.thought.end.1": "De End... Het is zo leeg. En toch voel ik me bekeken.",
+  "comfysthoughts.thought.end.2": "Alles is hier zo stil. Ik vind het niets.",
+  "comfysthoughts.thought.end.3": "Oké. Er is geen weg meer terug.",
+
+  "comfysthoughts.thought.rain.1": "Regen... Ik vind het eigenlijk wel fijn.",
+  "comfysthoughts.thought.rain.2": "Het regent. Maar het is tenminste gezellig.",
+  "comfysthoughts.thought.rain.3": "Luister naar die regen. Rustgevend.",
+
+  "comfysthoughts.thought.diamond.1": "Diamanten! Eindelijk eens geluk!",
+  "comfysthoughts.thought.diamond.2": "Is dat... diamant? Ja, echt!",
+  "comfysthoughts.thought.diamond.3": "Glimmend. Van mij nu.",
+
+  "comfysthoughts.thought.respawn.1": "Dat ging niet goed. Nog eens proberen.",
+  "comfysthoughts.thought.respawn.2": "Oké. Ik ben oké. Het gaat prima met mij.",
+  "comfysthoughts.thought.respawn.3": "Waar zijn mijn spullen? Oh ja...",
+
+  "comfysthoughts.thought.inventory_full.1": "Mijn zakken zitten vol. Ik kan niets meer dragen.",
+  "comfysthoughts.thought.inventory_full.2": "Ik moet wat spullen laten vallen.",
+  "comfysthoughts.thought.inventory_full.3": "Te veel rommel. Ik moet eens opruimen.",
+
+  "comfysthoughts.thought.tool_low.1": "Mijn gerief gaat bijna kapot.",
+  "comfysthoughts.thought.tool_low.2": "Dit houdt niet lang meer.",
+  "comfysthoughts.thought.tool_low.3": "Ik moet dit herstellen voor het uit elkaar valt.",
+
+  "comfysthoughts.thought.tool_broken.1": "Verdomme.",
+  "comfysthoughts.thought.tool_broken.2": "Allez zeg...",
+  "comfysthoughts.thought.tool_broken.3": "Niet nu.",
+  "comfysthoughts.thought.tool_broken.4": "Echt waar?",
+  "comfysthoughts.thought.tool_broken.5": "Serieus?",
+  "comfysthoughts.thought.tool_broken.6": "Ge zult mij zeker maar bezighouden.",
+  "comfysthoughts.thought.dark_relief.1": "Dát is waar ik het over heb!",
+  "comfysthoughts.thought.dark_relief.2": "Precies! Je snapt het.",
+  "comfysthoughts.thought.dark_relief.3": "Oh, bedankt!",
+  "comfysthoughts.thought.dark_relief.4": "Ah, veel beter.",
+  "comfysthoughts.thought.dark_relief.5": "Zo ja. Bedankt!",
+
+  "comfysthoughts.thought.combat.1": "Pak aan!",
+  "comfysthoughts.thought.combat.2": "Vreet dit!",
+  "comfysthoughts.thought.combat.3": "Terug jij!",
+  "comfysthoughts.thought.combat.4": "Kom maar op!",
+  "comfysthoughts.thought.combat.5": "Hier, voor jou!",
+  "comfysthoughts.thought.combat.6": "Niet vandaag!",
+  "comfysthoughts.thought.combat.7": "Blijf weg!",
+  "comfysthoughts.thought.combat.8": "Probeer maar.",
+
+  "comfysthoughts.thought.kill.1": "En blijf liggen.",
+  "comfysthoughts.thought.kill.2": "Zo, dat was het.",
+  "comfysthoughts.thought.kill.3": "Volgende."
+}

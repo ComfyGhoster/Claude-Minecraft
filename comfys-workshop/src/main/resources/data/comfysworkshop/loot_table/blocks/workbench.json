@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "comfysworkshop:workbench",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "comfysworkshop:workbench",
+              "properties": { "u": "0", "d": "0", "h": "0" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "comfysthoughts.thought.join_world.1": "चलो... एक और दिन। देखते हैं यह जगह मेरे लिए क्या लेकर आई है।",
+  "comfysthoughts.thought.join_world.2": "ठीक है। गहरी साँस। चलो कुछ अच्छा बनाते हैं।",
+  "comfysthoughts.thought.join_world.3": "वापस आकर अच्छा लगा। बड़ी शांति है। कहीं ज़्यादा तो नहीं? अरे नहीं।",
+  "comfysthoughts.thought.join_world.4": "ओह शिट, फिर से शुरू।",
+  "comfysthoughts.thought.join_world.5": "ठीक है, दुनिया। आज मेरे साथ नरमी से पेश आना।",
+  "comfysthoughts.thought.join_world.6": "हाँ। पिकैक्स, रोटी, बेकार आइडिया। हम तैयार हैं।",
+  "comfysthoughts.thought.join_world.7": "देखें इस बार सबसे पहले मैं क्या तोड़ता हूँ।",
+  "comfysthoughts.thought.join_world.8": "चलो, ऐसा दिखाते हैं कि मेरे पास कोई प्लान है।",
+
+  "comfysthoughts.thought.night.1": "सूरज ढल रहा है। मुझे कोई पनाह ढूँढनी चाहिए।",
+  "comfysthoughts.thought.night.2": "अँधेरा हो रहा है। यह सब मुझे ठीक नहीं लग रहा।",
+  "comfysthoughts.thought.night.3": "रात हो गई? मैंने तो अभी कुछ पूरा भी नहीं किया।",
+
+  "comfysthoughts.thought.dawn.1": "सूर्योदय। हम रात से बच निकले।",
+  "comfysthoughts.thought.dawn.2": "आख़िरकार थोड़ी रोशनी। वैसे, मुझे थोड़ी नींद की सख़्त ज़रूरत है।",
+  "comfysthoughts.thought.dawn.3": "एक और रात बच गया। बुरा नहीं।",
+
+  "comfysthoughts.thought.low_health.1": "बहुत दर्द हो रहा है। मुझे यहाँ से निकलना होगा।",
+  "comfysthoughts.thought.low_health.2": "यह बुरा है... सच में बहुत बुरा।",
+  "comfysthoughts.thought.low_health.3": "ठीक है, मरना मत। मरना मत।",
+  "comfysthoughts.thought.low_health.4": "मैं एक और वार नहीं झेल सकता।",
+
+  "comfysthoughts.thought.hungry.1": "पेट गुड़गुड़ा रहा है। कुछ खाना पड़ेगा।",
+  "comfysthoughts.thought.hungry.2": "भूख से मर रहा हूँ। खाना कहाँ है?",
+  "comfysthoughts.thought.hungry.3": "मुझे और रोटी साथ रखनी चाहिए थी।",
+
+  "comfysthoughts.thought.fall_survived.1": "आउच... मुझे सच में कूदना नहीं चाहिए था।",
+  "comfysthoughts.thought.fall_survived.2": "ख़ुद के लिए नोट: गुरुत्वाकर्षण सच में होता है।",
+  "comfysthoughts.thought.fall_critical.1": "यह बेवकूफ़ी थी। क़िस्मत अच्छी है कि ज़िंदा हूँ।",
+
+  "comfysthoughts.thought.creeper.1": "क्या वह फुफकार थी? ओह नहीं।",
+  "comfysthoughts.thought.creeper.2": "क्रीपर। वह ठीक मेरे पीछे है, है ना?",
+  "comfysthoughts.thought.creeper.3": "नहीं, नहीं, नहीं। धीरे-धीरे पीछे हटो।",
+
+  "comfysthoughts.thought.deep_cave.1": "यहाँ नीचे बहुत गहराई है। मुझे अपने ऊपर पूरी दुनिया का बोझ महसूस हो रहा है।",
+  "comfysthoughts.thought.deep_cave.2": "यहाँ नीचे ख़ामोशी और ज़्यादा गूँजती है।",
+  "comfysthoughts.thought.deep_cave.3": "डीपस्लेट। अब बात बन रही है।",
+
+  "comfysthoughts.thought.dark.1": "कुछ दिख नहीं रहा। मुझे मशाल चाहिए।",
+  "comfysthoughts.thought.dark.2": "बहुत अँधेरा है। कुछ भी मेरे ठीक बगल में हो सकता है।",
+  "comfysthoughts.thought.dark.3": "रोशनी। मुझे रोशनी चाहिए।",
+
+  "comfysthoughts.thought.nether.1": "तो यह है नेदर। यहाँ हर चीज़ मुझे मारना चाहती है।",
+  "comfysthoughts.thought.nether.2": "गर्मी है, और इस जगह से पछतावे की बू आती है।",
+  "comfysthoughts.thought.nether.3": "पोर्टल के पास ही रहो। पास ही रहो।",
+
+  "comfysthoughts.thought.end.1": "एंड... कितना सूना है। फिर भी लगता है कोई मुझे देख रहा है।",
+  "comfysthoughts.thought.end.2": "यहाँ सब कुछ बहुत शांत है। मुझे यह पसंद नहीं।",
+  "comfysthoughts.thought.end.3": "ठीक है। अब पीछे लौटने का कोई रास्ता नहीं।",
+
+  "comfysthoughts.thought.rain.1": "बारिश... मुझे तो अच्छी लगती है।",
+  "comfysthoughts.thought.rain.2": "बारिश हो रही है। कम से कम आरामदायक तो है।",
+  "comfysthoughts.thought.rain.3": "इस बारिश को सुनो। कितना सुकून है।",
+
+  "comfysthoughts.thought.diamond.1": "हीरे! आख़िरकार थोड़ी क़िस्मत मिली!",
+  "comfysthoughts.thought.diamond.2": "क्या यह... हीरा है? हाँ, है!",
+  "comfysthoughts.thought.diamond.3": "चमकदार। अब यह मेरा है।",
+
+  "comfysthoughts.thought.respawn.1": "वह ठीक नहीं रहा। चलो फिर कोशिश करते हैं।",
+  "comfysthoughts.thought.respawn.2": "ठीक है। मैं ठीक हूँ। बिल्कुल ठीक हूँ।",
+  "comfysthoughts.thought.respawn.3": "मेरा सामान कहाँ है? ओह, हाँ...",
+
+  "comfysthoughts.thought.inventory_full.1": "मेरी जेबें भर गई हैं। अब और नहीं उठा सकता।",
+  "comfysthoughts.thought.inventory_full.2": "कुछ सामान फेंकना पड़ेगा।",
+  "comfysthoughts.thought.inventory_full.3": "बहुत सारा कबाड़। मुझे सब सलीके से रखना चाहिए।",
+
+  "comfysthoughts.thought.tool_low.1": "मेरा औज़ार टूटने वाला है।",
+  "comfysthoughts.thought.tool_low.2": "यह ज़्यादा देर नहीं चलेगा।",
+  "comfysthoughts.thought.tool_low.3": "इसके बिखरने से पहले मुझे इसे ठीक करना चाहिए।",
+
+  "comfysthoughts.thought.tool_broken.1": "धत्।",
+  "comfysthoughts.thought.tool_broken.2": "अरे यार...",
+  "comfysthoughts.thought.tool_broken.3": "अभी नहीं।",
+  "comfysthoughts.thought.tool_broken.4": "सच में?",
+  "comfysthoughts.thought.tool_broken.5": "गंभीरता से?",
+  "comfysthoughts.thought.tool_broken.6": "तुम मज़ाक कर रहे हो क्या।",
+
+  "comfysthoughts.thought.dark_relief.1": "यही तो मैं चाहता था!",
+  "comfysthoughts.thought.dark_relief.2": "बिल्कुल! तुम समझ गए।",
+  "comfysthoughts.thought.dark_relief.3": "अरे, शुक्रिया!",
+  "comfysthoughts.thought.dark_relief.4": "आह, अब बेहतर है।",
+  "comfysthoughts.thought.dark_relief.5": "बस, ऐसे ही। शुक्रिया!",
+
+  "comfysthoughts.thought.combat.1": "ये ले!",
+  "comfysthoughts.thought.combat.2": "इसे खा!",
+  "comfysthoughts.thought.combat.3": "पीछे हट!",
+  "comfysthoughts.thought.combat.4": "आ जा सामने!",
+  "comfysthoughts.thought.combat.5": "और ले!",
+  "comfysthoughts.thought.combat.6": "आज नहीं!",
+  "comfysthoughts.thought.combat.7": "दूर रह!",
+  "comfysthoughts.thought.combat.8": "आज़माकर देख।",
+
+  "comfysthoughts.thought.kill.1": "अब उठना मत।",
+  "comfysthoughts.thought.kill.2": "बस, हो गया।",
+  "comfysthoughts.thought.kill.3": "अगला।"
+}

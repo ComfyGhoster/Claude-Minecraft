@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Vanilla zombies and skeletons with new animations and behaviours. Badly hurt zombies can fall and keep crawling after you,
+and any zombie can crawl through one block high gaps. Part of the Comfy's series.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno solo, en el cliente: el que tumba a los
+# zombis que gatean y les coloca brazos, piernas y cabeza (ver mixin/LivingEntityRendererMixin)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Entity Model Features (Fresh Animations) no es obligatorio: si está, se le pide que no anime a los zombis mientras gatean
+[[dependencies.${mod_id}]]
+    modId="entity_model_features"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"

@@ -1,0 +1,24 @@
+{
+  "comfyscaptions.configuration.title": "Comfy's Captions",
+  "comfyscaptions.configuration.section.comfyscaptions.client.toml": "Ajustes de Comfy's Captions",
+  "comfyscaptions.configuration.section.comfyscaptions.client.toml.title": "Ajustes de Comfy's Captions",
+
+  "comfyscaptions.configuration.enabled": "Mostrar subtítulos",
+  "comfyscaptions.configuration.enabled.tooltip": "Muestra los subtítulos de sonidos con el estilo de Comfy's Captions. Funcionan aunque la opción \"Subtítulos\" de Minecraft esté desactivada.",
+  "comfyscaptions.configuration.hideVanillaSubtitles": "Ocultar subtítulos vanilla",
+  "comfyscaptions.configuration.hideVanillaSubtitles.tooltip": "Oculta el recuadro de subtítulos original para que no salgan dos veces.",
+  "comfyscaptions.configuration.filter": "Qué subtítulos mostrar",
+  "comfyscaptions.configuration.filter.tooltip": "ALL = todos. MODS_ONLY = todos menos los de Minecraft. COMFY_ONLY = solo los de tus mods Comfy's.",
+  "comfyscaptions.configuration.categoryColors": "Colores por tipo de sonido",
+  "comfyscaptions.configuration.categoryColors.tooltip": "Barra de color a la izquierda: rojo = monstruos, verde = animales, azul = jugadores, ámbar = bloques, celeste = clima, rosa = voz, morado = música, gris = ambiente.",
+  "comfyscaptions.configuration.showRepeatCount": "Contador de repeticiones",
+  "comfyscaptions.configuration.showRepeatCount.tooltip": "Muestra \"×3\" cuando el mismo sonido se repite varias veces seguidas.",
+  "comfyscaptions.configuration.backgroundOpacity": "Opacidad del fondo (%)",
+  "comfyscaptions.configuration.backgroundOpacity.tooltip": "0 = sin fondo, 100 = fondo sólido.",
+  "comfyscaptions.configuration.side": "Lado de la pantalla",
+  "comfyscaptions.configuration.side.tooltip": "LEFT = izquierda, RIGHT = derecha.",
+  "comfyscaptions.configuration.offsetX": "Margen lateral",
+  "comfyscaptions.configuration.offsetX.tooltip": "Distancia al borde de su lado de la pantalla.",
+  "comfyscaptions.configuration.verticalPercent": "Altura (%)",
+  "comfyscaptions.configuration.verticalPercent.tooltip": "Altura del subtítulo más bajo: 50 = centro de la pantalla, 100 = borde inferior. Los nuevos se apilan hacia arriba."
+}

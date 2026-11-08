@@ -1,0 +1,96 @@
+{
+  "comfysthoughts.thought.join_world.1": "Gerai... dar viena diena. Pažiūrėkime, ką šita vieta man paruošė.",
+  "comfysthoughts.thought.join_world.2": "Gerai. Giliai įkvėpiu. Pastatykime ką nors gražaus.",
+  "comfysthoughts.thought.join_world.3": "Gera sugrįžti. Ramu. Per ramu? Nea.",
+  "comfysthoughts.thought.join_world.4": "O šūdas, vėl pradedam.",
+  "comfysthoughts.thought.join_world.5": "Gerai, pasauli. Šiandien būk man malonus.",
+  "comfysthoughts.thought.join_world.6": "Taip. Kirtiklis, duona ir blogos idėjos. Esu pasiruošęs.",
+  "comfysthoughts.thought.join_world.7": "Įdomu, ką šį kartą sulaužysiu pirmiausia.",
+  "comfysthoughts.thought.join_world.8": "Gerai, apsimeskime, kad turiu planą.",
+
+  "comfysthoughts.thought.night.1": "Saulė leidžiasi. Turėčiau susirasti pastogę.",
+  "comfysthoughts.thought.night.2": "Temsta. Nepatinka man, kur tai link eina.",
+  "comfysthoughts.thought.night.3": "Jau naktis? Aš dar nieko nebaigiau.",
+
+  "comfysthoughts.thought.dawn.1": "Saulėtekis. Išgyvenome naktį.",
+  "comfysthoughts.thought.dawn.2": "Pagaliau šiek tiek šviesos. Nors miego man tikrai prireiktų.",
+  "comfysthoughts.thought.dawn.3": "Dar viena naktis išgyventa. Nieko sau.",
+
+  "comfysthoughts.thought.low_health.1": "Man skauda. Reikia iš čia dingti.",
+  "comfysthoughts.thought.low_health.2": "Blogai... tikrai blogai.",
+  "comfysthoughts.thought.low_health.3": "Gerai, nemirk. Nemirk.",
+  "comfysthoughts.thought.low_health.4": "Dar vieno smūgio neatlaikysiu.",
+
+  "comfysthoughts.thought.hungry.1": "Man urzgia pilvas. Reikia ką nors suvalgyti.",
+  "comfysthoughts.thought.hungry.2": "Mirštu iš bado. Kur maistas?",
+  "comfysthoughts.thought.hungry.3": "Reikėjo pasiimti daugiau duonos.",
+
+  "comfysthoughts.thought.fall_survived.1": "Au... nereikėjo šokti.",
+  "comfysthoughts.thought.fall_survived.2": "Pastaba sau: gravitacija tikra.",
+  "comfysthoughts.thought.fall_critical.1": "Kvaila buvo. Man pasisekė, kad gyvas.",
+
+  "comfysthoughts.thought.creeper.1": "Ar tai buvo šnypštimas? O ne.",
+  "comfysthoughts.thought.creeper.2": "Creeperis. Jis tiesiai už manęs, ar ne?",
+  "comfysthoughts.thought.creeper.3": "Ne, ne, ne. Lėtai traukiuosi atgal.",
+
+  "comfysthoughts.thought.deep_cave.1": "Čia taip giliai. Jaučiu viršuje slegiantį pasaulio svorį.",
+  "comfysthoughts.thought.deep_cave.2": "Čia apačioje tyla darosi garsesnė.",
+  "comfysthoughts.thought.deep_cave.3": "Gilusis skalūnas. Dabar jau einasi.",
+
+  "comfysthoughts.thought.dark.1": "Nieko nematau. Reikia deglo.",
+  "comfysthoughts.thought.dark.2": "Per tamsu. Kas nors gali būti visai šalia manęs.",
+  "comfysthoughts.thought.dark.3": "Šviesos. Man reikia šviesos.",
+
+  "comfysthoughts.thought.nether.1": "Taigi čia Nether. Viskas čia nori mane nužudyti.",
+  "comfysthoughts.thought.nether.2": "Karšta, o ši vieta kvepia gailesčiu.",
+  "comfysthoughts.thought.nether.3": "Laikykis arti portalo. Arti.",
+
+  "comfysthoughts.thought.end.1": "End... Taip tuščia. O vis dėlto jaučiu, kad kažkas stebi.",
+  "comfysthoughts.thought.end.2": "Čia viskas taip tylu. Nepatinka man tai.",
+  "comfysthoughts.thought.end.3": "Gerai. Kelio atgal nebėra.",
+
+  "comfysthoughts.thought.rain.1": "Lietus... Man jis kažkaip patinka.",
+  "comfysthoughts.thought.rain.2": "Lyja. Bent jau jauku.",
+  "comfysthoughts.thought.rain.3": "Pasiklausyk to lietaus. Ramu.",
+
+  "comfysthoughts.thought.diamond.1": "Deimantai! Pagaliau man pasisekė!",
+  "comfysthoughts.thought.diamond.2": "Ar tai... deimantas? Taip ir yra!",
+  "comfysthoughts.thought.diamond.3": "Blizga. Dabar mano.",
+
+  "comfysthoughts.thought.respawn.1": "Nesisekė. Bandykime dar kartą.",
+  "comfysthoughts.thought.respawn.2": "Gerai. Man viskas gerai. Visiškai gerai.",
+  "comfysthoughts.thought.respawn.3": "Kur mano daiktai? A, tiesa...",
+
+  "comfysthoughts.thought.inventory_full.1": "Kišenės pilnos. Daugiau nebeinešiu.",
+  "comfysthoughts.thought.inventory_full.2": "Reikia ką nors išmesti.",
+  "comfysthoughts.thought.inventory_full.3": "Per daug šlamšto. Reikėtų susitvarkyti.",
+  "comfysthoughts.thought.tool_low.1": "Mano įrankis tuoj lūš.",
+  "comfysthoughts.thought.tool_low.2": "Tai ilgai neišlaikys.",
+  "comfysthoughts.thought.tool_low.3": "Reikėtų pataisyti, kol visai nesubyrėjo.",
+
+  "comfysthoughts.thought.tool_broken.1": "Po velnių.",
+  "comfysthoughts.thought.tool_broken.2": "Nagi...",
+  "comfysthoughts.thought.tool_broken.3": "Tik ne dabar.",
+  "comfysthoughts.thought.tool_broken.4": "Rimtai?",
+  "comfysthoughts.thought.tool_broken.5": "Tikrai?",
+  "comfysthoughts.thought.tool_broken.6": "Juokauji, ar ką?",
+
+  "comfysthoughts.thought.dark_relief.1": "Būtent apie tai ir kalbu!",
+  "comfysthoughts.thought.dark_relief.2": "Būtent! Supratai.",
+  "comfysthoughts.thought.dark_relief.3": "O, ačiū!",
+  "comfysthoughts.thought.dark_relief.4": "Ak, daug geriau.",
+  "comfysthoughts.thought.dark_relief.5": "Štai taip. Ačiū!",
+
+  "comfysthoughts.thought.combat.1": "Imk!",
+  "comfysthoughts.thought.combat.2": "Ragauk!",
+  "comfysthoughts.thought.combat.3": "Atsitrauk!",
+  "comfysthoughts.thought.combat.4": "Eik čia!",
+  "comfysthoughts.thought.combat.5": "Gauk!",
+  "comfysthoughts.thought.combat.6": "Ne šiandien!",
+  "comfysthoughts.thought.combat.7": "Neik arčiau!",
+  "comfysthoughts.thought.combat.8": "Pabandyk.",
+
+  "comfysthoughts.thought.kill.1": "Ir negrįžk.",
+  "comfysthoughts.thought.kill.2": "Ir viskas.",
+  "comfysthoughts.thought.kill.3": "Kitas."
+}
