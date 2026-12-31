@@ -190,6 +190,8 @@
   "comfysmovements.configuration.betterClimbingLookAngle.tooltip": "Grados que hay que mirar hacia abajo para bajar una escalera más rápido de lo normal (90 = recto hacia abajo, la velocidad máxima)",
   "comfysmovements.configuration.betterClimbingMaxDownSpeed": "Velocidad máxima de bajada en escaleras",
   "comfysmovements.configuration.betterClimbingMaxDownSpeed.tooltip": "Velocidad máxima (bloques por tick) al bajar una escalera mirando recto hacia abajo (en Minecraft es 0,15)",
+  "comfysmovements.configuration.drawSprint": "Correr tensando el arco o la ballesta",
+  "comfysmovements.configuration.drawSprint.tooltip": "Puedes correr y correr rápido mientras tensas el arco o cargas la ballesta (en Minecraft no se puede). Solo andando, tensar te frena como siempre",
   "comfysmovements.configuration.hungrySprint": "Correr con hambre (más lento, cojeando y con riesgo de tropezar)",
   "comfysmovements.configuration.hungrySprint.tooltip": "Puedes seguir corriendo con 3 muslos de comida o menos (en Minecraft no se puede), pero más despacio, cojeando y con una pequeña probabilidad de tropezar",
   "comfysmovements.configuration.hungrySprintMultiplier": "Velocidad al correr con hambre (0,87 = un 13 % menos que corriendo; andar es 0,77)",

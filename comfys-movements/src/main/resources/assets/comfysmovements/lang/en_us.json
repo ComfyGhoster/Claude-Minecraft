@@ -190,6 +190,8 @@
   "comfysmovements.configuration.betterClimbingLookAngle.tooltip": "Degrees you must look down to go down a ladder faster than normal (90 = straight down gives the top speed)",
   "comfysmovements.configuration.betterClimbingMaxDownSpeed": "Top descent speed on ladders",
   "comfysmovements.configuration.betterClimbingMaxDownSpeed.tooltip": "Top speed (blocks per tick) going down a ladder while looking straight down (vanilla is 0.15)",
+  "comfysmovements.configuration.drawSprint": "Sprint while drawing a bow or crossbow",
+  "comfysmovements.configuration.drawSprint.tooltip": "You can sprint and fast sprint while drawing a bow or loading a crossbow (vanilla does not let you). Just walking, drawing still slows you down",
   "comfysmovements.configuration.hungrySprint": "Sprint while hungry (slower, limping and may trip)",
   "comfysmovements.configuration.hungrySprint.tooltip": "You can keep sprinting with 3 drumsticks of food or less (vanilla does not let you), but slower, limping and with a small chance of tripping",
   "comfysmovements.configuration.hungrySprintMultiplier": "Sprint speed while hungry (0.87 = 13 % slower than sprinting; walking is 0.77)",

@@ -25,6 +25,8 @@ public final class DevTests {
         DevHangTest.init();
         // Caminar lento y levantarse al correr o saltar (run/comfysmovements-lento.txt)
         DevSlowWalkTest.init();
+        // Correr tensando el arco (run/comfysmovements-tensar.txt)
+        DevDrawSprintTest.init();
         // Remo rápido y hambre de correr rápido (run/comfysmovements-remo.txt)
         DevRowTest.init();
         // Con run/primera-persona.txt las pruebas se hacen en primera persona

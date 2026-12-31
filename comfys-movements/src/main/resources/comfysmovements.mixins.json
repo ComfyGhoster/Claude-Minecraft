@@ -15,7 +15,8 @@
     "PunchySwimMixin",
     "PunchySwimLeanMixin",
     "LocalPlayerSlowWalkMixin",
-    "LocalPlayerHungrySprintMixin"
+    "LocalPlayerHungrySprintMixin",
+    "LocalPlayerDrawSprintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

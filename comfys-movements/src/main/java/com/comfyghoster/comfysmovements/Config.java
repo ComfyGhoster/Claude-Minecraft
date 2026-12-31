@@ -285,6 +285,11 @@ public class Config {
             .comment("Chance of tripping for each second sprinted while hungry (0.01 = 1 %: about once every minute and a half). 0 = never")
             .defineInRange("hungryTripChance", 0.01, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue DRAW_SPRINT = COMMON_BUILDER
+            .comment("Sprint (and fast sprint) while drawing a bow or loading a crossbow. Vanilla slows you to 20 % and does not let you sprint.",
+                    "Walking without sprinting is still slowed down, as in vanilla")
+            .define("drawSprint", true);
+
     public static final ModConfigSpec.BooleanValue FAST_SPRINT = COMMON_BUILDER
             .comment("Fast sprint: while already sprinting, release the sprint key and then HOLD it again to run faster (cartoon-style arms).",
                     "Releasing it goes back to normal sprinting")
