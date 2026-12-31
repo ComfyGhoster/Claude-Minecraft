@@ -1,0 +1,11 @@
+{
+  "comfysconnected.configuration.frameSensitivity": "Sensibilidad del marco",
+  "comfysconnected.configuration.frameSensitivity.tooltip": "Más alto = también se reconocen marcos suaves y se conectan más bloques de mods (con más riesgo de fallos). Recarga los recursos (F3 + T)",
+  "comfysconnected.configuration.title": "Comfy's Connected",
+  "comfysconnected.configuration.connectedTextures": "Texturas conectadas",
+  "comfysconnected.configuration.connectedTextures.tooltip": "Los bloques iguales que se tocan (vidrio, librerías, piedra lisa...) se unen en una sola superficie, automáticamente en cualquier bloque entero cuya textura tenga marco. Se aplica al recargar los recursos (F3 + T)",
+  "comfysconnected.configuration.alwaysConnect": "Conectar siempre",
+  "comfysconnected.configuration.alwaysConnect.tooltip": "Bloques que siempre se conectan si su textura tiene marco (basta con parte del nombre: \"glass\" = todos los vidrios)",
+  "comfysconnected.configuration.neverConnectV2": "No conectar nunca",
+  "comfysconnected.configuration.neverConnectV2.tooltip": "Bloques que nunca se conectan (basta con parte del nombre: \"ore\" = todas las menas)"
+}

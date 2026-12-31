@@ -1,0 +1,11 @@
+{
+  "comfysconnected.configuration.frameSensitivity": "Frame sensitivity",
+  "comfysconnected.configuration.frameSensitivity.tooltip": "Higher = subtle borders also count and more modded blocks connect (more risk of mistakes). Reload resources (F3 + T)",
+  "comfysconnected.configuration.title": "Comfy's Connected",
+  "comfysconnected.configuration.connectedTextures": "Connected textures",
+  "comfysconnected.configuration.connectedTextures.tooltip": "Neighbouring blocks of the same kind (glass, bookshelves, smooth stone...) join into one surface, automatically for any full block whose texture has a border. Applies after reloading resources (F3 + T)",
+  "comfysconnected.configuration.alwaysConnect": "Always connect",
+  "comfysconnected.configuration.alwaysConnect.tooltip": "Blocks that always connect if their texture has a border (part of the id is enough: \"glass\" = every glass block)",
+  "comfysconnected.configuration.neverConnectV2": "Never connect",
+  "comfysconnected.configuration.neverConnectV2.tooltip": "Blocks that never connect (part of the id is enough: \"ore\" = every ore)"
+}
