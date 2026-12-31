@@ -1,0 +1,302 @@
+package com.comfyghoster.comfysatlas.client;
+
+import java.io.File;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import com.comfyghoster.comfysatlas.ComfysAtlas;
+import com.comfyghoster.comfysatlas.client.map.MapScanner;
+import com.comfyghoster.comfysatlas.client.screen.AtlasScreen;
+import com.comfyghoster.comfysatlas.client.screen.QuestTab;
+import com.comfyghoster.comfysatlas.quest.QuestManager;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+// Herramienta de desarrollo: SOLO con runClient y el archivo run/comfysatlas-prueba.txt. Crea un mundo normal (semilla fija), te da el
+// Atlas en la mano y unas misiones, espera a que se dibuje el mapa y hace capturas en run/screenshots/comfysatlas-*.png:
+//  1) el libro en la mano en primera persona (mirando un poco abajo)   2) en tercera persona, de frente
+//  3) la vista completa (M) con el mapa   4) la pestaña de misiones con una misión con objetivos y recompensas
+//  5) el aviso de misión completada
+public final class DevAtlasTest {
+    private static final String WORLD = "comfysatlas-prueba";
+    private static int ticks = -1;
+    private static int step;
+    private static int waitUntil;
+    private static int variant;
+    private static int fpVariant;
+    // spread, bookUp, bookFwd, bookScale
+    private static final float[][] FP_VARIANTS = {
+            { 0.3f, -0.05f, -0.02f, 0.16f } };
+
+    private static void applyBestFp() {
+        HandBook.spread = 0.3f;
+        HandBook.bookUp = -0.05f;
+        HandBook.bookFwd = -0.02f;
+        HandBook.bookScale = 0.16f;
+    }
+    // rotX, rotY, rotZ, offX, offY, offZ
+    private static final float[][] VARIANTS = {
+            { 45, 0, 0, 0.3f, 0.05f, 0 } };
+
+    // La colocación elegida tras mirar las capturas
+    private static void applyBest() {
+        AtlasItemRenderer.rotX = 45;
+        AtlasItemRenderer.rotY = 0;
+        AtlasItemRenderer.rotZ = 0;
+        AtlasItemRenderer.offX = 0.3f;
+        AtlasItemRenderer.offY = 0.05f;
+        AtlasItemRenderer.offZ = 0;
+    }
+
+    private DevAtlasTest() {
+    }
+
+    public static void init() {
+        if (FMLEnvironment.production) {
+            return;
+        }
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
+        DevDeathTest.init();
+    }
+
+    private static ResourceLocation quest(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "ejemplos/" + path);
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (ticks < 0) {
+            if ((mc.screen instanceof TitleScreen || mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)
+                    && mc.level == null && mc.getOverlay() == null && (new File(mc.gameDirectory, "comfysatlas-prueba.txt").exists()
+                            || new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists())) {
+                ticks = 0;
+                openWorld(mc);
+            }
+            return;
+        }
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            return;
+        }
+        int t = ++ticks;
+        mc.options.pauseOnLostFocus = false;
+        if (t >= 3 && t < 40 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (t == 5) {
+            onServer(server, id, p -> {
+                // (en supervivencia para las misiones: así se ve la vida de Pack, y los avisos tienen que salir debajo)
+                p.setGameMode(new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists() ? GameType.SURVIVAL : GameType.CREATIVE);
+                p.serverLevel().setDayTime(6000L);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ComfysAtlas.ATLAS.get()));
+                // Sube un poco para ver más (y no estar metido en un árbol)
+                p.teleportTo(p.getX(), p.getY() + 1, p.getZ());
+                QuestManager.give(p, quest("mas_alla"));
+                QuestManager.setProgress(p, quest("noches_peligrosas"), "zombis", 2);
+                QuestManager.setProgress(p, quest("noches_peligrosas"), "esqueletos", 2);
+            });
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        if (t >= 10) {
+            player.setXRot(step < 2 ? 38.0f : 20.0f);
+        }
+        // Con run/comfysatlas-misiones.txt: solo las misiones en la pantalla (QuestHud): recién salidas, avanzando, tachando un objetivo, una
+        // misión completada, desvanecida y en reposo
+        if (new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists()) {
+            if (t == 60) {
+                onServer(server, id, p -> QuestManager.setProgress(p, quest("noches_peligrosas"), "zombis", 3));
+            } else if (t == 100) {
+                onServer(server, id, p -> com.comfyghoster.comfysatlas.api.AtlasQuests.complete(p, quest("primeros_pasos")));
+            }
+            if (t == 16 || t == 40 || t == 63 || t == 68 || t == 80 || t == 104 || t == 120 || t == 188 || t == 260 || t == 330) {
+                shot(mc, "misiones-" + (1000 + t));
+            }
+            if (t == 340) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] Done");
+                mc.stop();
+            }
+            return;
+        }
+        // Espera a que se dibuje el mapa (y que no quede casi nada en la cola)
+        if (t < 260 || t < waitUntil || (t < 900 && MapScanner.pending() > 20)) {
+            return;
+        }
+        switch (step++) {
+            case 0 -> {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] map queue left: {}", MapScanner.pending());
+                if (fpVariant < FP_VARIANTS.length) {
+                    if (fpVariant > 0) {
+                        shot(mc, "1-fp-v" + (fpVariant - 1));
+                    }
+                    float[] v = FP_VARIANTS[fpVariant];
+                    HandBook.spread = v[0];
+                    HandBook.bookUp = v[1];
+                    HandBook.bookFwd = v[2];
+                    HandBook.bookScale = v[3];
+                    fpVariant++;
+                    step--;
+                    waitUntil = t + 3;
+                    return;
+                }
+                shot(mc, "1-fp-v" + (fpVariant - 1));
+                applyBestFp();
+                waitUntil = t + 3;
+            }
+            case 100 -> {
+                shot(mc, "1-mano-primera-persona");
+            }
+            case 1 -> {
+                player.setYRot(player.getYRot() + 90);
+                waitUntil = t + 10;
+            }
+            case 2 -> {
+                shot(mc, "1b-mano-girado");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                waitUntil = t + 10;
+            }
+            case 3 -> {
+                // Variantes de colocación del libro en la mano (para elegir la buena)
+                if (variant < VARIANTS.length) {
+                    if (variant > 0) {
+                        shot(mc, "2-tercera-v" + (variant - 1));
+                    }
+                    float[] v = VARIANTS[variant];
+                    AtlasItemRenderer.rotX = v[0];
+                    AtlasItemRenderer.rotY = v[1];
+                    AtlasItemRenderer.rotZ = v[2];
+                    AtlasItemRenderer.offX = v[3];
+                    AtlasItemRenderer.offY = v[4];
+                    AtlasItemRenderer.offZ = v[5];
+                    variant++;
+                    step--;
+                    waitUntil = t + 3;
+                    return;
+                }
+                shot(mc, "2-tercera-v" + (variant - 1));
+                applyBest();
+                waitUntil = t + 3;
+            }
+            case 4 -> {
+                shot(mc, "2-tercera-persona");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                waitUntil = t + 10;
+            }
+            case 5 -> {
+                shot(mc, "2b-tercera-espalda");
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.setScreen(new AtlasScreen(0));
+                waitUntil = t + 4;
+            }
+            case 6 -> {
+                // A mitad de la animación de abrir
+                shot(mc, "3a-abriendo");
+                waitUntil = t + 25;
+            }
+            case 7 -> {
+                shot(mc, "3-mapa-completo");
+                if (mc.screen instanceof AtlasScreen screen) {
+                    screen.mapTab.setZoom(3.0f);
+                }
+                waitUntil = t + 5;
+            }
+            case 8 -> {
+                shot(mc, "3b-mapa-zoom");
+                QuestTab.setShowCompleted(false);
+                QuestTab.select(quest("noches_peligrosas"));
+                if (mc.screen instanceof AtlasScreen screen) {
+                    screen.switchTo(1);
+                }
+                waitUntil = t + 4;
+            }
+            case 9 -> {
+                shot(mc, "4a-pasando-hoja");
+                waitUntil = t + 20;
+            }
+            case 10 -> {
+                shot(mc, "4-misiones");
+                QuestTab.select(quest("mas_alla"));
+                waitUntil = t + 5;
+            }
+            case 11 -> {
+                shot(mc, "4b-mision-lugar");
+                mc.setScreen(null);
+                onServer(server, id, p -> QuestManager.complete(p, quest("primeros_pasos")));
+                waitUntil = t + 12;
+            }
+            case 12 -> {
+                shot(mc, "5-aviso-completada");
+                QuestTab.setShowCompleted(true);
+                mc.setScreen(new AtlasScreen(1));
+                waitUntil = t + 30;
+            }
+            case 13 -> {
+                shot(mc, "6-completadas");
+                mc.setScreen(null);
+                waitUntil = t + 5;
+            }
+            case 14 -> {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] Done");
+                if (!new File(mc.gameDirectory, "mantener-abierto.txt").exists()) {
+                    mc.stop();
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void onServer(MinecraftServer server, UUID id, Consumer<ServerPlayer> action) {
+        server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null) {
+                action.accept(p);
+            }
+        });
+    }
+
+    private static void openWorld(Minecraft mc) {
+        String name = WORLD;
+        for (int n = 2; mc.getLevelSource().levelExists(name); n++) {
+            name = WORLD + "-" + n;
+        }
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261225L, false, false),
+                registry -> registry.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(),
+                new TitleScreen());
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, "comfysatlas-" + name + ".png", mc.getMainRenderTarget(),
+                message -> ComfysAtlas.LOGGER.info("[DevAtlasTest] {}", message.getString()));
+    }
+}

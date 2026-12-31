@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+# Las "extensiones de enum": añaden un valor nuevo a un enum de Minecraft. Aquí, la postura de brazos "sostener el libro con dos manos"
+enumExtensions="META-INF/enumextensions.json"
+description='''
+The Atlas: a leather map book. Hold it with both hands to see a live, hand-drawn diorama-style map of your surroundings across its two
+pages, or press M to open it in full. It also holds the Quest journal for the future NPCs (quests from datapacks or from other mods).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

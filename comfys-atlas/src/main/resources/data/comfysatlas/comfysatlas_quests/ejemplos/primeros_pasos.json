@@ -1,0 +1,18 @@
+{
+  "example": true,
+  "auto_start": true,
+  "icon": "minecraft:oak_log",
+  "category": { "translate": "comfysatlas.quest.category.tutorial" },
+  "title": { "translate": "comfysatlas.quest.primeros_pasos.title" },
+  "description": { "translate": "comfysatlas.quest.primeros_pasos.desc" },
+  "objectives": [
+    { "id": "madera", "type": "collect", "item": "#minecraft:logs", "count": 8 },
+    { "id": "mesa", "type": "collect", "item": "minecraft:crafting_table", "count": 1 },
+    { "id": "antorchas", "type": "collect", "item": "minecraft:torch", "count": 4 }
+  ],
+  "rewards": {
+    "items": [ { "item": "minecraft:bread", "count": 4 }, { "item": "minecraft:compass", "count": 1 } ],
+    "xp": 15
+  },
+  "next": "comfysatlas:ejemplos/mas_alla"
+}

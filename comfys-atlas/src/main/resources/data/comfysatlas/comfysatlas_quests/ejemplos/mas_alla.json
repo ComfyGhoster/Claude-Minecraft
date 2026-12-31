@@ -1,0 +1,17 @@
+{
+  "example": true,
+  "icon": "minecraft:filled_map",
+  "category": { "translate": "comfysatlas.quest.category.exploration" },
+  "title": { "translate": "comfysatlas.quest.mas_alla.title" },
+  "description": { "translate": "comfysatlas.quest.mas_alla.desc" },
+  "objectives": [
+    { "id": "mirador", "type": "location", "x": 160, "z": -120, "radius": 12, "relative_to_spawn": true,
+      "text": { "translate": "comfysatlas.quest.mas_alla.mirador" } },
+    { "id": "aldeano", "type": "talk", "npc": "minecraft:villager",
+      "text": { "translate": "comfysatlas.quest.mas_alla.aldeano" } }
+  ],
+  "rewards": {
+    "items": [ { "item": "minecraft:emerald", "count": 3 }, { "item": "minecraft:spyglass", "count": 1 } ],
+    "xp": 30
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "COMFYSATLAS_HOLD_BOOK",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/comfyghoster/comfysatlas/client/AtlasArmPose",
+        "field": "HOLD_BOOK"
+      }
+    }
+  ]
+}

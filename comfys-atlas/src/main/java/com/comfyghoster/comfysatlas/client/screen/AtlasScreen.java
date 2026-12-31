@@ -1,0 +1,386 @@
+package com.comfyghoster.comfysatlas.client.screen;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.comfyghoster.comfysatlas.client.AtlasKeys;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+
+// LA VISTA COMPLETA DEL ATLAS (tecla M o clic derecho con el libro): un libro grande abierto en el centro de la pantalla, a doble página.
+// Se abre con una pequeña animación (la tapa gira y aparecen las páginas) y con sonido de libro. A la derecha, marcapáginas de tela para
+// cambiar de sección: "Mapa", "Misiones" y un hueco para las secciones futuras. Al cambiar de sección, se pasa una hoja.
+// Cada sección (Tab) dibuja su contenido sobre las dos páginas
+public class AtlasScreen extends Screen {
+    // Las secciones. Para añadir una nueva: una clase que implemente Tab y una línea en el constructor
+    public interface Tab {
+        Component name();
+
+        int color();
+
+        default boolean enabled() {
+            return true;
+        }
+
+        default void init(AtlasScreen screen) {
+        }
+
+        void render(GuiGraphics g, int mouseX, int mouseY, float partialTick);
+
+        default boolean mouseClicked(double x, double y, int button) {
+            return false;
+        }
+
+        default boolean mouseReleased(double x, double y, int button) {
+            return false;
+        }
+
+        default boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+            return false;
+        }
+
+        default boolean mouseScrolled(double x, double y, double amount) {
+            return false;
+        }
+
+        default boolean keyPressed(int key, int scan, int mods) {
+            return false;
+        }
+
+        default boolean charTyped(char c, int mods) {
+            return false;
+        }
+
+        default void tick() {
+        }
+
+        default void removed() {
+        }
+    }
+
+    // Una sección por llegar (se ve el marcapáginas apagado)
+    private record FutureTab(Component name, int color) implements Tab {
+        @Override
+        public boolean enabled() {
+            return false;
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        }
+    }
+
+    private static final int OPEN_TICKS = 9;
+    private static final int TURN_TICKS = 8;
+    private static int lastTab;
+
+    final List<Tab> tabs = new ArrayList<>();
+    public final MapTab mapTab;
+    public final QuestTab questTab;
+    private int current;
+    private int previous = -1;
+    private int openAge;
+    private int turnAge = TURN_TICKS;
+    private boolean turnForward = true;
+    private int openTicks;
+
+    // Medidas del libro (se calculan en init)
+    public int bx, by, bw, bh;
+    public int leftX, rightX, pageY, pageW, pageH;
+
+    public AtlasScreen() {
+        this(lastTab);
+    }
+
+    public AtlasScreen(int startTab) {
+        super(Component.translatable("comfysatlas.screen.title"));
+        mapTab = new MapTab(this);
+        questTab = new QuestTab(this);
+        tabs.add(mapTab);
+        tabs.add(questTab);
+        tabs.add(new FutureTab(Component.translatable("comfysatlas.tab.journal"), 0x4F6FA8));
+        current = Mth.clamp(startTab, 0, 1);
+    }
+
+    @Override
+    protected void init() {
+        // El libro lo más grande posible dejando sitio a los marcapáginas a la derecha (y el mismo margen a la izquierda)
+        bw = Math.min(width - 72, 540) & ~1;
+        bh = Math.min(height - 20, Math.round(bw * 0.64f));
+        bw = Math.min(bw, Math.round(bh / 0.58f)) & ~1;
+        // (un poco a la izquierda del centro: los marcapáginas sobresalen por la derecha)
+        bx = Math.max(6, (width - bw - 48) / 2);
+        by = (height - bh) / 2;
+        pageY = by + 7;
+        pageH = bh - 15;
+        pageW = bw / 2 - 9;
+        leftX = bx + 9;
+        rightX = bx + bw / 2;
+        for (Tab tab : tabs) {
+            tab.init(this);
+        }
+        if (openTicks == 0) {
+            play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.1f, 0.6f);
+            play(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
+        }
+    }
+
+    // Para que el editor de texto de las misiones funcione: los widgets se añaden desde la sección
+    public <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry> T addTabWidget(T widget) {
+        return super.addRenderableWidget(widget);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        openTicks++;
+        if (openAge < OPEN_TICKS) {
+            openAge++;
+        }
+        if (turnAge < TURN_TICKS) {
+            turnAge++;
+        }
+        tabs.get(current).tick();
+    }
+
+    public float openProgress(float partialTick) {
+        float t = Mth.clamp((openAge + partialTick) / OPEN_TICKS, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    public boolean isOpen() {
+        return openAge >= OPEN_TICKS;
+    }
+
+    public int currentTab() {
+        return current;
+    }
+
+    public void switchTo(int index) {
+        if (index == current || index < 0 || index >= tabs.size() || !tabs.get(index).enabled()) {
+            return;
+        }
+        mapTab.closeMenu();
+        turnForward = index > current;
+        previous = current;
+        current = index;
+        lastTab = index;
+        turnAge = 0;
+        play(SoundEvents.BOOK_PAGE_TURN, 0.9f + minecraft.level.random.nextFloat() * 0.2f, 1.0f);
+    }
+
+    // Abre la sección del mapa centrada en un lugar (desde una misión)
+    public void showOnMap(BlockPos pos) {
+        switchTo(0);
+        mapTab.centerOn(pos.getX() + 0.5, pos.getZ() + 0.5);
+    }
+
+    void play(SoundEvent sound, float pitch, float volume) {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+    }
+
+    // ---------- dibujo ----------
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Sin desenfoque (es caro en gráficas integradas): una penumbra cálida que se oscurece hacia los bordes
+        float p = openProgress(partialTick);
+        int a = (int) (p * 150);
+        g.fillGradient(0, 0, width, height, (a / 2) << 24 | 0x1A0F06, a << 24 | 0x0A0603);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g, mouseX, mouseY, partialTick);
+        float p = openProgress(partialTick);
+        int half = bw / 2;
+        int spine = bx + half;
+        g.pose().pushPose();
+        // Aparece un poco más pequeño y crece
+        float s = 0.92f + 0.08f * p;
+        g.pose().translate(width / 2f, height / 2f, 0);
+        g.pose().scale(s, s, 1);
+        g.pose().translate(-width / 2f, -height / 2f, 0);
+        renderRibbons(g, mouseX, mouseY, p);
+        // Mitad derecha (tapa y página)
+        BookArt.cover(g, spine - 3, by, half + 3, bh);
+        BookArt.page(g, rightX, pageY, pageW, pageH, false);
+        if (p < 0.5f) {
+            // La tapa delantera, girando: tapa la página derecha y se va estrechando hacia el lomo
+            int w = Math.round(half * (1 - p * 2));
+            if (w > 2) {
+                BookArt.cover(g, spine, by, w, bh);
+            }
+        } else {
+            // Se abre la mitad izquierda desde el lomo
+            float k = (p - 0.5f) * 2;
+            int w = Math.max(1, Math.round(half * k));
+            g.pose().pushPose();
+            g.pose().translate(spine, 0, 0);
+            g.pose().scale(w / (float) half, 1, 1);
+            g.pose().translate(-spine, 0, 0);
+            BookArt.cover(g, bx, by, half + 3, bh);
+            BookArt.page(g, leftX, pageY, pageW, pageH, true);
+            g.pose().popPose();
+            // Pliegue central
+            g.fill(spine - 1, pageY - 1, spine + 1, pageY + pageH + 1, 0x70301A08);
+        }
+        if (isOpen()) {
+            tabs.get(current).render(g, mouseX, mouseY, partialTick);
+            renderTurn(g, partialTick);
+        }
+        g.pose().popPose();
+        // Los botones/campos de texto que la sección haya añadido
+        if (isOpen()) {
+            for (var renderable : this.renderables) {
+                renderable.render(g, mouseX, mouseY, partialTick);
+            }
+        }
+        if (isOpen()) {
+            Component tip = ribbonTooltip(mouseX, mouseY);
+            if (tip != null) {
+                g.renderTooltip(font, tip, mouseX, mouseY);
+            }
+        }
+    }
+
+    // La hoja que pasa al cambiar de sección (de derecha a izquierda si vas hacia delante)
+    private void renderTurn(GuiGraphics g, float partialTick) {
+        if (turnAge >= TURN_TICKS || previous < 0) {
+            return;
+        }
+        float t = Mth.clamp((turnAge + partialTick) / TURN_TICKS, 0, 1);
+        int spine = bx + bw / 2;
+        float lift = Mth.sin(t * Mth.PI);
+        // Adelante: la hoja empieza sobre la página derecha y acaba sobre la izquierda
+        float side = turnForward ? 1 - t * 2 : t * 2 - 1;
+        if (side > 0) {
+            int w = Math.round(pageW * side);
+            BookArt.turningSheet(g, spine, pageY - (int) (lift * 3), w, pageH + (int) (lift * 3), lift, false);
+        } else {
+            int w = Math.round(pageW * -side);
+            BookArt.turningSheet(g, spine - w, pageY - (int) (lift * 3), w, pageH + (int) (lift * 3), lift, true);
+        }
+    }
+
+    private int ribbonX() {
+        return bx + bw - 6;
+    }
+
+    private int ribbonY(int i) {
+        return by + 22 + i * 22;
+    }
+
+    private void renderRibbons(GuiGraphics g, int mouseX, int mouseY, float p) {
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab tab = tabs.get(i);
+            boolean active = i == current;
+            boolean hover = tab.enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 66 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16;
+            int w = Math.round((active ? 66 : hover ? 62 : 58) * Math.min(1, p * 1.3f));
+            if (w > 12) {
+                BookArt.ribbon(g, font, ribbonX(), ribbonY(i), w, tab.color(), tab.name(), active, tab.enabled());
+            }
+        }
+    }
+
+    @Nullable
+    private Component ribbonTooltip(int mouseX, int mouseY) {
+        for (int i = 0; i < tabs.size(); i++) {
+            if (!tabs.get(i).enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 66 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16) {
+                return Component.translatable("comfysatlas.tab.soon");
+            }
+        }
+        return null;
+    }
+
+    // ---------- entrada ----------
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (!isOpen()) {
+            return true;
+        }
+        for (int i = 0; i < tabs.size(); i++) {
+            if (x >= ribbonX() + 4 && x < ribbonX() + 66 && y >= ribbonY(i) && y < ribbonY(i) + 16) {
+                switchTo(i);
+                return true;
+            }
+        }
+        if (super.mouseClicked(x, y, button)) {
+            return true;
+        }
+        return tabs.get(current).mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        tabs.get(current).mouseReleased(x, y, button);
+        return super.mouseReleased(x, y, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (tabs.get(current).mouseDragged(x, y, button, dx, dy)) {
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (tabs.get(current).mouseScrolled(x, y, scrollY)) {
+            return true;
+        }
+        return super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (tabs.get(current).keyPressed(key, scan, mods)) {
+            return true;
+        }
+        if (super.keyPressed(key, scan, mods)) {
+            return true;
+        }
+        // La misma tecla que lo abre lo cierra, y también la del inventario, como en los cofres (si no se está escribiendo)
+        if ((AtlasKeys.OPEN.matches(key, scan) || minecraft.options.keyInventory.matches(key, scan)) && !(getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused())) {
+            onClose();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (tabs.get(current).charTyped(c, mods)) {
+            return true;
+        }
+        return super.charTyped(c, mods);
+    }
+
+    @Override
+    public void onClose() {
+        play(SoundEvents.BOOK_PUT, 1.0f, 0.8f);
+        super.onClose();
+    }
+
+    @Override
+    public void removed() {
+        for (Tab tab : tabs) {
+            tab.removed();
+        }
+    }
+}

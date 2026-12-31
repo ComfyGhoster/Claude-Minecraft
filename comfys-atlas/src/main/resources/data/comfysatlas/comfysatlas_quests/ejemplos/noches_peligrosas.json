@@ -1,0 +1,17 @@
+{
+  "example": true,
+  "auto_start": true,
+  "icon": "minecraft:iron_sword",
+  "category": { "translate": "comfysatlas.quest.category.hunt" },
+  "title": { "translate": "comfysatlas.quest.noches.title" },
+  "description": { "translate": "comfysatlas.quest.noches.desc" },
+  "objectives": [
+    { "id": "zombis", "type": "kill", "entity": "minecraft:zombie", "count": 3 },
+    { "id": "esqueletos", "type": "kill", "entity": "#minecraft:skeletons", "count": 2 },
+    { "id": "hueso", "type": "collect", "item": "minecraft:bone", "count": 3, "consume": true }
+  ],
+  "rewards": {
+    "items": [ { "item": "minecraft:iron_ingot", "count": 3 }, { "item": "minecraft:shield", "count": 1 }, { "item": "minecraft:cooked_beef", "count": 5 } ],
+    "xp": 40
+  }
+}
