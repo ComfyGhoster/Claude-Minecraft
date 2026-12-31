@@ -85,6 +85,8 @@ public final class HandMap {
             rx = -Mth.cos(rad);
             rz = -Mth.sin(rad);
         }
+        // (el círculo que cubre las dos páginas aunque el mapa esté girado)
+        boolean clouds = showMap && MapClouds.prepareHand(px, pz, Math.sqrt(W * W + H * H) / 2.0 / zoom, zoom);
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
                 int c = paper[(y & 63) * 64 + (x & 63)];
@@ -95,6 +97,11 @@ public final class HandMap {
                     int m = MapStore.sample(wx, wz);
                     if ((m >>> 24) != 0) {
                         c = print(m, c);
+                    }
+                    // Nubes sobre lo que falta por explorar
+                    int cloud = clouds ? MapClouds.handColor(px + sx * rx - sy * ux, pz + sx * rz - sy * uz) : 0;
+                    if (cloud != 0) {
+                        c = over(cloud, c);
                     }
                 }
                 c = pageShade(c, x, y);
@@ -108,6 +115,15 @@ public final class HandMap {
             }
         }
         texture.upload();
+    }
+
+    // Un color con transparencia encima de otro
+    private static int over(int top, int under) {
+        int a = top >>> 24;
+        int r = (((top >> 16) & 255) * a + ((under >> 16) & 255) * (255 - a)) / 255;
+        int g = (((top >> 8) & 255) * a + ((under >> 8) & 255) * (255 - a)) / 255;
+        int b = ((top & 255) * a + (under & 255) * (255 - a)) / 255;
+        return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     // El mapa "impreso" en el papel: se mezcla con el grano del papel

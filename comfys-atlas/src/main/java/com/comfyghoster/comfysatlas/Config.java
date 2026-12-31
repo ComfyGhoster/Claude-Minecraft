@@ -31,6 +31,10 @@ public final class Config {
             .comment("Zoom of the map on the screen: pixels of the map per block (more = closer)")
             .defineInRange("hudZoom", 1.0, 0.25, 4.0);
 
+    public static final ModConfigSpec.BooleanValue SHOW_CLOUDS = BUILDER
+            .comment("Clouds cover the areas you have not explored yet, and clear as you arrive. Off: blank paper")
+            .define("showClouds", true);
+
     public static final ModConfigSpec.BooleanValue SHOW_HOSTILE = BUILDER
             .comment("Show nearby hostile creatures on the map (red diamonds)")
             .define("showHostile", true);

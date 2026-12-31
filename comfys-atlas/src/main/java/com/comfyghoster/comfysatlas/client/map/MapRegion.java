@@ -14,6 +14,9 @@ import net.minecraft.resources.ResourceLocation;
 public final class MapRegion {
     public static final int SIZE = 512;
     public static final int SHIFT = 9;
+    // Para las nubes (MapClouds): qué trozos de 16x16 bloques están explorados
+    static final int CELL = 16;
+    static final int CELLS = SIZE / CELL;
 
     public final int rx;
     public final int rz;
@@ -26,6 +29,10 @@ public final class MapRegion {
     boolean unsaved;
     long lastUsed;
 
+    private final boolean[] explored = new boolean[CELLS * CELLS];
+    // Lo despejado que se ve cada trozo: llega a 1 poco a poco
+    private final float[] cover = new float[CELLS * CELLS];
+
     private static int counter;
 
     MapRegion(int rx, int rz, NativeImage image) {
@@ -36,6 +43,28 @@ public final class MapRegion {
         this.textureId = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "map/region_" + (counter++));
         Minecraft.getInstance().getTextureManager().register(textureId, texture);
         uploadAll();
+        // (4 píxeles de cada lado de cada trozo bastan para saber si está dibujado)
+        for (int z = 2; z < SIZE; z += 4) {
+            for (int x = 2; x < SIZE; x += 4) {
+                if ((image.getPixelRGBA(x, z) >>> 24) != 0) {
+                    int cell = z / CELL * CELLS + x / CELL;
+                    explored[cell] = true;
+                    cover[cell] = 1.0f;
+                }
+            }
+        }
+    }
+
+    float cover(int cellX, int cellZ) {
+        return cover[cellZ * CELLS + cellX];
+    }
+
+    void fadeCover(float step) {
+        for (int i = 0; i < cover.length; i++) {
+            if (explored[i] && cover[i] < 1.0f) {
+                cover[i] = Math.min(1.0f, cover[i] + step);
+            }
+        }
     }
 
     static MapRegion empty(int rx, int rz) {
@@ -50,6 +79,9 @@ public final class MapRegion {
 
     void setArgb(int x, int z, int argb) {
         image.setPixelRGBA(x, z, argbToAbgr(argb));
+        if ((argb >>> 24) != 0) {
+            explored[z / CELL * CELLS + x / CELL] = true;
+        }
         dirty = true;
         dirtyX0 = Math.min(dirtyX0, x);
         dirtyZ0 = Math.min(dirtyZ0, z);

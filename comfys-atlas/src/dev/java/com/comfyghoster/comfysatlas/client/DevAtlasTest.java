@@ -43,6 +43,7 @@ public final class DevAtlasTest {
     private static int step;
     private static int waitUntil;
     private static int variant;
+    private static int cloudShot;
     private static int fpVariant;
     // spread, bookUp, bookFwd, bookScale
     private static final float[][] FP_VARIANTS = {
@@ -109,6 +110,9 @@ public final class DevAtlasTest {
         }
         UUID id = player.getUUID();
         if (t == 5) {
+            mc.options.renderDistance().set(4);
+            com.comfyghoster.comfysatlas.Config.HUD_ZOOM.set(0.6);
+            com.comfyghoster.comfysatlas.Config.HAND_ZOOM.set(0.8);
             onServer(server, id, p -> {
                 // (en supervivencia para las misiones: así se ve la vida de Pack, y los avisos tienen que salir debajo)
                 p.setGameMode(new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists() ? GameType.SURVIVAL : GameType.CREATIVE);
@@ -221,12 +225,21 @@ public final class DevAtlasTest {
             case 7 -> {
                 shot(mc, "3-mapa-completo");
                 if (mc.screen instanceof AtlasScreen screen) {
-                    screen.mapTab.setZoom(3.0f);
+                    screen.mapTab.setZoom(0.5f);
                 }
                 waitUntil = t + 5;
             }
             case 8 -> {
-                shot(mc, "3b-mapa-zoom");
+                shot(mc, cloudShot == 0 ? "3b-mapa-lejos" : cloudShot == 1 ? "3c-mapa-cerca" : "3d-nubes-luego");
+                // Lejos, cerca y lo mismo dos segundos después (las nubes se mueven)
+                if (cloudShot++ < 2) {
+                    if (mc.screen instanceof AtlasScreen screen) {
+                        screen.mapTab.setZoom(1.0f);
+                    }
+                    waitUntil = t + 40;
+                    step--;
+                    return;
+                }
                 QuestTab.setShowCompleted(false);
                 QuestTab.select(quest("noches_peligrosas"));
                 if (mc.screen instanceof AtlasScreen screen) {

@@ -112,6 +112,8 @@ public final class MapHud {
             }
         }
         g.setColor(1, 1, 1, 1);
+        // Nubes sobre lo que falta por explorar
+        MapClouds.drawHud(g, px, pz, reach, zoom);
         g.pose().popPose();
 
         // Las criaturas cercanas

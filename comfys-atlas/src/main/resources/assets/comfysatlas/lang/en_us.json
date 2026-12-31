@@ -89,6 +89,8 @@
   "comfysatlas.configuration.saveExplored.tooltip": "Saves the map per world in the comfysatlas folder of the game",
   "comfysatlas.configuration.exampleQuests": "Example quests",
   "comfysatlas.configuration.exampleQuests.tooltip": "Include the example quests, so the journal is not empty until there are NPCs",
+  "comfysatlas.configuration.showClouds": "Clouds over unexplored areas",
+  "comfysatlas.configuration.showClouds.tooltip": "Clouds cover the areas you have not explored yet, and clear as you arrive. Off: blank paper",
   "comfysatlas.configuration.showHostile": "Hostile creatures",
   "comfysatlas.configuration.showHostile.tooltip": "Show nearby monsters on the map (red diamonds)",
   "comfysatlas.configuration.showFriendly": "Friendly creatures",

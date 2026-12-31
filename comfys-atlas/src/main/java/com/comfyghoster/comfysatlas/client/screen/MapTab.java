@@ -7,6 +7,7 @@ import java.util.Locale;
 import org.jetbrains.annotations.Nullable;
 
 import com.comfyghoster.comfysatlas.client.ClientQuests;
+import com.comfyghoster.comfysatlas.client.map.MapClouds;
 import com.comfyghoster.comfysatlas.client.map.MapEntities;
 import com.comfyghoster.comfysatlas.client.map.MapRegion;
 import com.comfyghoster.comfysatlas.client.map.MapStore;
@@ -135,6 +136,12 @@ public class MapTab implements AtlasScreen.Tab {
             }
         }
         g.setColor(1, 1, 1, 1);
+        g.pose().popPose();
+        // Nubes sobre lo que falta por explorar
+        g.pose().pushPose();
+        g.pose().translate(cx(), cy(), 0);
+        g.pose().scale(zoom, zoom, 1);
+        MapClouds.drawTab(g, camX, camZ, halfW, halfH, zoom);
         g.pose().popPose();
         // El grano del papel por encima, muy suave
         g.setColor(1, 1, 1, 0.12f);

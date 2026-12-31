@@ -89,6 +89,8 @@
   "comfysatlas.configuration.saveExplored.tooltip": "Guarda el mapa de cada mundo en la carpeta comfysatlas del juego",
   "comfysatlas.configuration.exampleQuests": "Misiones de ejemplo",
   "comfysatlas.configuration.exampleQuests.tooltip": "Incluye las misiones de ejemplo, para que el diario no esté vacío hasta que haya NPCs",
+  "comfysatlas.configuration.showClouds": "Nubes en lo no explorado",
+  "comfysatlas.configuration.showClouds.tooltip": "Las nubes cubren las zonas que aún no has explorado y se abren al llegar. Apagado: papel en blanco",
   "comfysatlas.configuration.showHostile": "Criaturas hostiles",
   "comfysatlas.configuration.showHostile.tooltip": "Muestra en el mapa los monstruos cercanos (rombos rojos)",
   "comfysatlas.configuration.showFriendly": "Criaturas amigables",
