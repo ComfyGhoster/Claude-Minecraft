@@ -12,11 +12,14 @@ description='''
 A livelier body for the player, in third person and seen on other players too. Feet that find where they step, springs that
 blend every animation without snapping, breathing, idle gestures, a heroic stance and a head that follows nearby creatures.
 Hands that rest on walls, reach for buttons and chests, push plants aside, hold the torch up and draw items from the pocket.
-Also poses for eating, climbing, riding, sneaking, balancing, limping when hungry, creative flight, wading and swimming,
+Also bows drawn with both hands, and poses for eating, climbing, riding, sneaking, balancing, limping when hungry, creative flight, wading and swimming,
 reactions to explosions, thunder, hard falls and sudden monsters, and livelier animals and villagers.
 Client-side only and purely visual: the server does not need it. Almost everything can be turned off in the settings.
 Needs Player Animator, bendy-lib and Comfy's Core.
 '''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

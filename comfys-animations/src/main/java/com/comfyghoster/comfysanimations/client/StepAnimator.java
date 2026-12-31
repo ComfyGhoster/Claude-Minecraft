@@ -375,7 +375,9 @@ public final class StepAnimator {
             // La cadera alcanza poco a poco la altura del jugador (Minecraft lo sube de golpe al pisar un escalón). Si el salto de altura es
             // grande (teletransporte, caída) o no se está andando, se pone de una vez
             double y = player.getY();
-            if (Double.isNaN(smoothY) || Math.abs(y - smoothY) > 1.2 || !on) {
+            // (cayendo deprisa también: en un tick se baja más que cualquier escalón. Si no, al tocar el suelo el cuerpo se quedaba arriba y el jugador
+            // flotaba un instante, hasta 0,2 bloques)
+            if (Double.isNaN(smoothY) || Math.abs(y - smoothY) > 1.2 || player.yo - y > 0.62 || !on) {
                 smoothY = y;
             }
             smoothYO = smoothY;

@@ -39,6 +39,12 @@ public final class Config {
             .comment("How visible the breathing is (1 = normal)")
             .defineInRange("breathingIntensity", 1.0, 0.0, 2.0);
 
+    // Tensar el arco con las dos manos (client/BowDraw)
+    public static final ModConfigSpec.BooleanValue BOW_DRAW = BUILDER
+            .comment("Drawing a bow with both hands: one arm holds the bow toward where you look and the other hand pulls the string to the cheek,",
+                    "following the real draw. Third and first person. Purely visual: damage and timing do not change")
+            .define("bowDraw", true);
+
     // La cintura (Waist): el tronco doblado un poco en dos partes
     public static final ModConfigSpec.DoubleValue WAIST = BUILDER
             .comment("How much the torso bends in two parts, so the chest and the waist can be told apart (0 = the straight block)")
@@ -129,13 +135,13 @@ public final class Config {
             .comment("Hands that touch things: the free hand rests on walls you walk next to, and reaches to buttons, levers, doors and chests you use")
             .define("handReach", true);
 
-    // Más reacciones de las manos (HandReach): cofres, botones y puertas al acercarse, y la visera al mirar al sol
+    // Más reacciones de las manos (HandReach): agarrar cofres, palancas, botones y puertas al mirarlos de cerca, y la visera al mirar al sol
     public static final ModConfigSpec.BooleanValue CONTAINER_HANDS = BUILDER
-            .comment("Chests, barrels and shulker boxes: both hands reach toward one you look at up close, and rest on the lid while it is open")
+            .comment("Chests, barrels and shulker boxes: both hands hold the lid of the one you look at up close, lift it and close it")
             .define("containerHands", true);
 
     public static final ModConfigSpec.BooleanValue LOOK_REACH = BUILDER
-            .comment("Buttons, levers, doors and trapdoors: the free hand reaches toward the one you look at up close")
+            .comment("Buttons, levers, doors and trapdoors: a hand holds the one you look at up close")
             .define("lookReach", true);
 
     public static final ModConfigSpec.BooleanValue SUN_SHADE = BUILDER

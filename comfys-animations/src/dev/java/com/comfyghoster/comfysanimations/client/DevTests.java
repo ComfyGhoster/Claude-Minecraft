@@ -27,5 +27,15 @@ public final class DevTests {
         DevBreathTest.init();
         DevWaistTest.init();
         DevRunTest.init();
+        // Los gestos de espera, medidos fotograma a fotograma (run/comfysanimations-reposo.txt)
+        DevIdleTest.init();
+        // Tensar el arco (run/comfysanimations-arco.txt)
+        DevBowTest.init();
+        // Las reacciones a explosiones, truenos, caídas y monstruos (run/comfysanimations-reacciones.txt)
+        DevReactTest.init();
+        // Las manos que agarran palancas, puertas, cofres y botones (run/comfysanimations-manos.txt)
+        DevHandTest.init();
+        // Las manos y los antebrazos contra paredes y otros bloques, medido por fotograma (run/comfysanimations-paredes.txt)
+        DevWallTest.init();
     }
 }

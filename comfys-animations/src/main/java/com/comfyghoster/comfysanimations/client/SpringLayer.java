@@ -51,6 +51,7 @@ public final class SpringLayer implements IAnimation {
     // pose; encadenando deprisa, el siguiente lo cambiaba de rumbo antes y el golpe casi no se veía. Al acabar vuelve el rebote de siempre
     private static final float STRIKE_OMEGA = 2.2f;
     private static final float STRIKE_ZETA = 0.75f;
+    private static final float GRIP_OMEGA = 3.0f;
     // Más de esto (bloques) en un tick es un teletransporte
     private static final double MAX_STEP = 4.0;
     // Doblez mínimo de las rodillas en el aire (radianes, unos 24°)
@@ -201,6 +202,10 @@ public final class SpringLayer implements IAnimation {
         if (striking) {
             zeta = Math.max(zeta, STRIKE_ZETA);
             omega *= STRIKE_OMEGA;
+        } else if (modelName.endsWith("Arm") && HandReach.grip(player, modelName.equals("rightArm")) > 0.5f) {
+            // (agarrando algo, la mano va pegada a ello: sin rebote y sin quedarse atrás)
+            zeta = 1.0f;
+            omega *= GRIP_OMEGA;
         }
         for (int i = 0; i < 3; i++) {
             if (bend && i != 1) {

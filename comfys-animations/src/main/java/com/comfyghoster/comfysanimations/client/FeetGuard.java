@@ -46,6 +46,10 @@ public final class FeetGuard implements IAnimation {
     private final Vec3f[] hip = { new Vec3f(-1.9f, 12.0f, 0.0f), new Vec3f(1.9f, 12.0f, 0.0f) };
     private final float[] thighAdd = new float[2];
     private final float[] kneeAdd = new float[2];
+    // Quieto, el doblez llega poco a poco: justo cuando el pie deja de rozar el suelo la cuenta pasa de golpe de 20 grados a 0, y la rodilla saltaba
+    private static final float STILL_SECONDS = 0.07f;
+    private final float[] eased = new float[2];
+    private final long[] easedAt = new long[2];
     // Mientras se pregunta por la rodilla de la pose, esta capa no contesta (si no, se llamaría a sí misma)
     private boolean asking;
 
@@ -148,13 +152,10 @@ public final class FeetGuard implements IAnimation {
         // recto. Agachado quieto, la pierna de delante sube la rodilla y la de atrás tumba la espinilla
         float crouch = StealthCrouch.stillness(player);
         float share = Mth.lerp(crouch, 0.5f, leg == 0 ? 1.0f : 0.0f);
-        if (foot(hipMatrix, turn.getX(), knee) + base >= 0.0f) {
-            return;
-        }
-        // Se busca lo justo partiendo en dos
         float low = 0.0f;
-        float high = MAX_BEND;
-        for (int i = 0; i < 9; i++) {
+        float high = foot(hipMatrix, turn.getX(), knee) + base >= 0.0f ? 0.0f : MAX_BEND;
+        // Se busca lo justo partiendo en dos
+        for (int i = 0; i < 9 && high > 0.0f; i++) {
             float mid = (low + high) * 0.5f;
             if (foot(hipMatrix, turn.getX() - mid * share, knee + mid) + base < 0.0f) {
                 low = mid;
@@ -162,8 +163,19 @@ public final class FeetGuard implements IAnimation {
                 high = mid;
             }
         }
+        high = ease(leg, high);
         thighAdd[leg] = -high * share * w;
         kneeAdd[leg] = high * w;
+    }
+
+    private float ease(int leg, float wanted) {
+        long now = System.nanoTime();
+        float dt = (now - easedAt[leg]) / 1.0e9f;
+        easedAt[leg] = now;
+        boolean still = player.walkAnimation.speed() < 0.05f && player.onGround();
+        // (andando, o si hace rato que no se le dibujaba: exacto, como siempre)
+        eased[leg] = !still || dt > 0.25f ? wanted : Mth.lerp(1.0f - (float) Math.exp(-dt / STILL_SECONDS), eased[leg], wanted);
+        return eased[leg];
     }
 
     // La esquina más baja del pie (bloques, respecto al eje del cuerpo)

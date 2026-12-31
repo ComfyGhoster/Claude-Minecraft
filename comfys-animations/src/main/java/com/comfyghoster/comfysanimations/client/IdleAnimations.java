@@ -10,26 +10,29 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-// ANIMACIONES DE ESPERA: si el jugador se queda quieto unos segundos (en el suelo, sin usar nada, sin agacharse...), hace gestos
-// variados al azar: se estira, mira alrededor, se rasca la cabeza, cambia el peso de pierna, se cruje el cuello o se mira la mano.
-// Todo el cuerpo participa (codos y rodillas se doblan). En cuanto se mueve o hace algo, el gesto se corta con un fundido rápido.
-// Capa de prioridad 80: por encima de HeadLook (50) y por debajo de Combat/Movements (600+), que mandan si hacen algo
+// ANIMACIONES DE ESPERA: si el jugador se queda quieto unos segundos (en el suelo, sin usar nada, sin agacharse...), hace gestos variados al
+// azar: se estira, mira alrededor, se rasca la cabeza, cambia el peso de pierna, se cruje el cuello o se mira la mano. Cada gesto mueve SOLO
+// sus partes: el resto sigue con la pose que tuviera (ver GestureLayer). En cuanto se mueve o hace algo, el gesto se deshace enseguida.
+//  - Los que usan las manos, solo con ellas libres: con una espada, un arco o una antorcha salen los de cabeza y piernas
+// Capa de prioridad 654: por encima de los pasos y las posturas de pie (650-652), que fijan los brazos y tapaban los gestos (el personaje se quedaba
+// tieso y solo se veía moverse la cabeza), y por debajo de la cojera, el bolsillo, la antorcha, las acciones y los golpes (655+)
 @EventBusSubscriber(modid = ComfysAnimations.MODID, value = Dist.CLIENT)
 public final class IdleAnimations {
     private static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(ComfysAnimations.MODID, "idle");
-    private static final int LAYER_PRIORITY = 80;
+    private static final int LAYER_PRIORITY = 654;
     private static final RandomSource RANDOM = RandomSource.create();
 
     private IdleAnimations() {
     }
 
     public static void registerLayer() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, PoseLayer::new);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, GestureLayer::new);
     }
 
 
@@ -45,7 +48,7 @@ public final class IdleAnimations {
         boolean enabled = Config.IDLE_ANIMATIONS.get();
         int delay = Config.IDLE_DELAY.get() * 20;
         for (AbstractClientPlayer player : mc.level.players()) {
-            if (!(PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof PoseLayer layer)) {
+            if (!(PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof GestureLayer layer)) {
                 continue;
             }
             // (lejos no empieza gestos, y el que tenga a medias se acaba: si no, se quedaría congelado)
@@ -68,23 +71,46 @@ public final class IdleAnimations {
             }
             // (no empieza un gesto mientras la cabeza está mirando a alguien: espera a que aparte la vista)
             if (still && !layer.playing() && s[0] >= delay && s[1] <= 0 && !HeadLook.isLooking(player)) {
-                // Elige un gesto distinto del anterior y, al azar, con un lado u otro
+                // Elige un gesto distinto del anterior y, al azar, con un lado u otro (de los que se pueden hacer con lo que lleva en las manos)
+                boolean mirror = RANDOM.nextBoolean();
                 int pick = RANDOM.nextInt(ANIMS.length);
-                if (pick == s[2]) {
-                    pick = (pick + 1 + RANDOM.nextInt(ANIMS.length - 1)) % ANIMS.length;
+                for (int i = 0; i < ANIMS.length && (pick == s[2] || !handsFree(player, ANIMS[pick].hands(), mirror)); i++) {
+                    pick = (pick + 1) % ANIMS.length;
                 }
                 s[2] = pick;
-                layer.play(ANIMS[pick], RANDOM.nextBoolean());
+                layer.play(ANIMS[pick], mirror);
                 // Tras el gesto, unos segundos de respiración tranquila antes del siguiente
-                s[1] = ANIMS[pick].duration() + 40 + RANDOM.nextInt(100);
+                s[1] = (int) (ANIMS[pick].seconds() * 20.0f) + 50 + RANDOM.nextInt(100);
             }
             layer.advance();
         }
     }
 
+    // Empieza un gesto concreto (para las pruebas)
+    static void play(AbstractClientPlayer player, int index, boolean mirror) {
+        if (PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof GestureLayer layer) {
+            layer.play(ANIMS[index], mirror);
+        }
+    }
+
+    // ¿Tiene libres las manos que usa el gesto? (0 = ninguna, 1 = una, la derecha o la izquierda si va en espejo, 2 = las dos). Con un objeto que ya
+    // tiene su postura en la otra mano (una espada se coge con las dos), tampoco
+    private static boolean handsFree(AbstractClientPlayer player, int hands, boolean mirror) {
+        if (hands == 0) {
+            return true;
+        }
+        if (HeroicStance.ownPose(player.getMainHandItem()) || HeroicStance.ownPose(player.getOffhandItem())) {
+            return false;
+        }
+        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+        boolean rightFree = (right ? player.getMainHandItem() : player.getOffhandItem()).isEmpty();
+        boolean leftFree = (right ? player.getOffhandItem() : player.getMainHandItem()).isEmpty();
+        return hands == 2 ? rightFree && leftFree : mirror ? leftFree : rightFree;
+    }
+
     // ¿Está haciendo ahora un gesto de espera? (HeadLook deja la cabeza quieta mientras tanto)
     public static boolean isPlaying(AbstractClientPlayer player) {
-        return PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof PoseLayer l && l.isActive();
+        return PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof GestureLayer l && l.isActive();
     }
 
     // ¿Está tranquilo y quieto? (cualquier movimiento o acción corta la espera)
@@ -113,186 +139,109 @@ public final class IdleAnimations {
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------
-    // LOS GESTOS. Cada uno parte de la postura relajada (Pose.relaxed) y la modifica. Ángulos en radianes:
-    //  - brazo X negativo = se levanta hacia delante (-3 = por encima de la cabeza); Z positivo en el derecho = se abre hacia fuera
-    //  - cabeza/cuerpo X positivo = hacia abajo/adelante; Y = gira; Z = se ladea
+    // LOS GESTOS, en segundos (radianes: cabeza X+ = abajo, Y+ = a su derecha, Z+ = ladeada a su derecha). Una cabeza de verdad gira despacio: ninguno
+    // pasa de unos 100 grados por segundo ni vibra
     // ------------------------------------------------------------------------------------------------------------------------------
-    private static final PoseLayer.Anim[] ANIMS = {
-            // 1) ESTIRARSE: sube los brazos por encima de la cabeza (codos que se estiran), se echa atrás, se pone de puntillas y suelta
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 85;
+    static final GestureLayer.Gesture[] ANIMS = {
+            // 1) ESTIRARSE: los puños suben por delante del pecho, se estiran por encima de la cabeza, mira arriba y suelta
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 4.2f;
                 }
 
-                public int fadeIn() {
-                    return 14;
+                public int hands() {
+                    return 2;
                 }
 
-                public int fadeOut() {
-                    return 18;
-                }
-
-                public void pose(float t, Pose p, PoseLayer l) {
-                    float up = Pose.window(t, 4, 30, 58, 78);
-                    // Al principio los codos doblados (como quien coge impulso), luego estirados del todo
-                    float straight = Pose.smooth((t - 18) / 14.0f);
-                    float tremble = Mth.sin(t * 1.3f) * 0.025f * Pose.window(t, 28, 34, 52, 58);
-                    Pose.set(p.rightArm, -2.85f * up + tremble, -0.1f * up, 0.07f + 0.25f * up);
-                    Pose.set(p.leftArm, -2.85f * up - tremble, 0.1f * up, -0.07f - 0.25f * up);
-                    p.rightElbow = Mth.lerp(up, 0.18f, Mth.lerp(straight, 1.6f, 0.05f));
-                    p.leftElbow = p.rightElbow;
-                    Pose.add(p.body, up, -0.16f, 0, 0);
-                    Pose.add(p.head, up, -0.42f, 0, 0.05f);
-                    // De puntillas: el cuerpo sube un poco y las rodillas se estiran
-                    p.bodyY += 0.04f * up * straight;
-                    p.rightKnee = Mth.lerp(up, 0.06f, 0.0f);
-                    p.leftKnee = p.rightKnee;
-                    // Al soltar, un pequeño "ahh": hombros caen y se encoge un poco
-                    float relax = Pose.window(t, 60, 68, 72, 84);
-                    Pose.add(p.body, relax, 0.08f, 0, 0);
-                    p.rightKnee += 0.2f * relax;
-                    p.leftKnee += 0.2f * relax;
-                    p.bodyY -= 0.03f * relax;
+                public void move(float t, GestureLayer.Move m) {
+                    float hands = Pose.window(t, 0.0f, 0.8f, 3.1f, 4.2f);
+                    float up = Pose.window(t, 0.5f, 1.5f, 2.9f, 3.9f);
+                    m.rightHand = m.leftHand = hands;
+                    m.rightFist.set(Mth.lerp(up, -4.4f, -7.0f), Mth.lerp(up, 0.5f, -7.2f), Mth.lerp(up, -5.5f, -0.2f));
+                    m.leftFist.set(-m.rightFist.x, m.rightFist.y, m.rightFist.z);
+                    m.rightElbow.set(-1.0f, Mth.lerp(up, 0.8f, 0.0f), Mth.lerp(up, 0.2f, -0.4f));
+                    m.leftElbow.set(1.0f, m.rightElbow.y, m.rightElbow.z);
+                    m.head[0] = -0.32f * up;
+                    m.torso[0] = -0.06f * up;
                 }
             },
-            // 2) MIRAR ALREDEDOR: gira la cabeza a un lado, luego al otro (el torso acompaña un poco y el peso se mueve)
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 110;
+            // 2) MIRAR ALREDEDOR: a un lado, se queda, y luego al otro; el pecho acompaña un poco
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 5.8f;
                 }
 
-                public void pose(float t, Pose p, PoseLayer l) {
-                    float a = Pose.window(t, 5, 22, 40, 55);
-                    float b = Pose.window(t, 45, 62, 85, 102);
-                    float look = 0.95f * a - 0.85f * b;
-                    Pose.add(p.head, 1, 0.05f * (a + b) - 0.08f * a, look, 0.06f * look);
-                    Pose.add(p.body, 1, 0, 0.28f * look, -0.03f * look);
-                    // Los brazos se quedan sueltos pero el del lado al que gira se va atrás un poco
-                    p.rightArm[0] += 0.18f * look;
-                    p.leftArm[0] -= 0.18f * look;
-                    // El peso pasa a la pierna del lado hacia el que mira; la otra rodilla se afloja
-                    p.rightKnee += 0.28f * Math.max(0, -look);
-                    p.leftKnee += 0.28f * Math.max(0, look);
-                    p.rightLeg[0] -= 0.08f * Math.max(0, -look);
-                    p.leftLeg[0] -= 0.08f * Math.max(0, look);
-                    p.bodyY -= 0.02f * Math.abs(look);
+                public void move(float t, GestureLayer.Move m) {
+                    float look = 0.7f * Pose.smooth(t / 1.2f) - 1.3f * Pose.smooth((t - 1.9f) / 1.7f) + 0.6f * Pose.smooth((t - 4.4f) / 1.4f);
+                    m.head[0] = 0.05f * Pose.window(t, 0.0f, 1.2f, 4.4f, 5.8f);
+                    m.head[1] = look;
+                    m.torso[1] = 0.2f * look;
                 }
             },
-            // 3) RASCARSE LA CABEZA: una mano a la cabeza (codo muy doblado) rascando; la otra en la cadera; cabeza ladeada
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 80;
+            // 3) RASCARSE LA CABEZA: la mano al lado de la cabeza, y es la MANO la que rasca; la cabeza solo se ladea hacia ella
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 3.8f;
                 }
 
-                public int fadeIn() {
-                    return 12;
+                public int hands() {
+                    return 1;
                 }
 
-                public void pose(float t, Pose p, PoseLayer l) {
-                    float k = Pose.window(t, 0, 14, 62, 78);
-                    float scratch = Mth.sin(t * 1.6f) * Pose.window(t, 14, 18, 58, 62);
-                    Pose.set(p.rightArm, Mth.lerp(k, p.rightArm[0], -2.55f + 0.1f * scratch), Mth.lerp(k, 0, -0.35f),
-                            Mth.lerp(k, p.rightArm[2], -0.15f + 0.06f * scratch));
-                    p.rightElbow = Mth.lerp(k, p.rightElbow, 2.0f + 0.15f * scratch);
-                    // Mano en la cadera: brazo abierto hacia fuera y algo atrás, codo doblado
-                    Pose.set(p.leftArm, Mth.lerp(k, p.leftArm[0], 0.25f), Mth.lerp(k, 0, 0.2f), Mth.lerp(k, p.leftArm[2], -0.55f));
-                    p.leftElbow = Mth.lerp(k, p.leftElbow, 1.45f);
-                    Pose.add(p.head, k, 0.12f + 0.03f * scratch, -0.12f, 0.22f);
-                    Pose.add(p.body, k, 0.03f, -0.08f, 0.05f);
-                    // Peso en una pierna, la otra rodilla suelta
-                    p.leftKnee += 0.3f * k;
-                    p.leftLeg[0] -= 0.1f * k;
-                    p.leftLeg[2] -= 0.04f * k;
-                    p.bodyY -= 0.015f * k;
+                public void move(float t, GestureLayer.Move m) {
+                    float k = Pose.window(t, 0.0f, 0.9f, 2.8f, 3.8f);
+                    float scratch = Mth.sin(t * 15.0f) * Pose.window(t, 0.9f, 1.2f, 2.4f, 2.7f);
+                    m.onHead = true;
+                    m.rightHand = k;
+                    m.rightFist.set(-5.9f, -5.2f + 0.7f * scratch, 0.6f - 0.4f * scratch);
+                    m.rightElbow.set(-1.0f, 0.35f, -0.35f);
+                    m.head[0] = 0.1f * k;
+                    m.head[2] = 0.14f * k;
                 }
             },
-            // 4) CAMBIAR EL PESO DE PIERNA: la cadera va a un lado (rodilla contraria suelta), luego al otro
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 100;
+            // 4) CAMBIAR EL PESO DE PIERNA: la cadera a un lado, con la otra rodilla suelta, y luego al otro
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 5.6f;
                 }
 
-                public int fadeIn() {
-                    return 14;
-                }
-
-                public int fadeOut() {
-                    return 16;
-                }
-
-                public void pose(float t, Pose p, PoseLayer l) {
-                    // shift va de -1 (peso a la izquierda) a +1 (peso a la derecha), pasando suave por el centro
-                    float shift = Pose.window(t, 4, 24, 44, 56) - Pose.window(t, 50, 64, 82, 98);
-                    float r = Math.max(0, shift);
-                    float lft = Math.max(0, -shift);
-                    Pose.add(p.body, 1, 0.02f * Math.abs(shift), 0.05f * shift, -0.07f * shift);
-                    Pose.add(p.head, 1, 0, -0.06f * shift, 0.08f * shift);
-                    // La pierna libre: rodilla doblada, un poco adelantada y hacia dentro
-                    p.leftKnee += 0.45f * r;
-                    p.leftLeg[0] -= 0.14f * r;
-                    p.leftLeg[2] += 0.05f * r;
-                    p.rightKnee += 0.45f * lft;
-                    p.rightLeg[0] -= 0.14f * lft;
-                    p.rightLeg[2] -= 0.05f * lft;
-                    p.bodyY -= 0.025f * Math.abs(shift);
-                    // Los brazos cuelgan y se balancean un poco con el cambio
-                    p.rightArm[2] += 0.06f * shift;
-                    p.leftArm[2] += 0.06f * shift;
-                    p.rightElbow += 0.1f * r;
-                    p.leftElbow += 0.1f * lft;
+                public void move(float t, GestureLayer.Move m) {
+                    m.weight = Pose.smooth(t / 1.1f) - 2.0f * Pose.smooth((t - 2.0f) / 1.5f) + Pose.smooth((t - 4.5f) / 1.1f);
+                    m.head[2] = 0.05f * m.weight;
                 }
             },
-            // 5) CRUJIR EL CUELLO: una mano a la nuca, cabeza a un lado (golpecito), luego al otro; los hombros se mueven
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 75;
+            // 5) CRUJIR EL CUELLO: la cabeza a un lado, un tironcito, y al otro
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 4.6f;
                 }
 
-                public void pose(float t, Pose p, PoseLayer l) {
-                    float hand = Pose.window(t, 0, 12, 58, 72);
-                    float left = Pose.window(t, 12, 22, 30, 36);
-                    float right = Pose.window(t, 34, 44, 52, 60);
-                    // El "crack": un tironcito al final de cada lado
-                    float snap = 0.08f * (Pose.window(t, 21, 22, 23, 26) + Pose.window(t, 43, 44, 45, 48));
-                    float tilt = 0.5f * left - 0.5f * right;
-                    Pose.add(p.head, 1, 0.1f * hand, 0.1f * tilt, tilt + Math.signum(tilt) * snap);
-                    // Mano derecha en la nuca (codo muy doblado, brazo arriba y abierto)
-                    Pose.set(p.rightArm, Mth.lerp(hand, p.rightArm[0], -2.3f), Mth.lerp(hand, 0, 0.3f), Mth.lerp(hand, p.rightArm[2], 0.55f));
-                    p.rightElbow = Mth.lerp(hand, p.rightElbow, 2.1f);
-                    // Hombros contrarios al cuello y el otro brazo suelto que se balancea
-                    Pose.add(p.body, 1, 0.02f * hand, 0.04f * tilt, -0.08f * tilt);
-                    p.leftArm[2] -= 0.08f * Math.abs(tilt);
-                    p.leftElbow += 0.12f * hand;
-                    p.rightKnee += 0.12f * hand;
-                    p.leftKnee += 0.06f * hand;
-                    p.bodyY -= 0.01f * hand;
+                public void move(float t, GestureLayer.Move m) {
+                    float tilt = 0.36f * Pose.smooth(t / 0.9f) - 0.72f * Pose.smooth((t - 1.6f) / 1.3f) + 0.36f * Pose.smooth((t - 3.6f) / 1.0f);
+                    float snap = 0.07f * (Pose.window(t, 1.05f, 1.2f, 1.25f, 1.6f) - Pose.window(t, 3.05f, 3.2f, 3.25f, 3.6f));
+                    m.head[0] = 0.08f * Pose.window(t, 0.0f, 0.9f, 3.6f, 4.6f);
+                    m.head[2] = tilt + snap;
                 }
             },
-            // 6) MIRARSE LA MANO (o lo que lleva): levanta el antebrazo delante, la gira, la mira inclinando la cabeza y el torso
-            new PoseLayer.Anim() {
-                public int duration() {
-                    return 90;
+            // 6) MIRARSE LA MANO: la levanta delante, la gira despacio y la cabeza baja a mirarla
+            new GestureLayer.Gesture() {
+                public float seconds() {
+                    return 4.4f;
                 }
 
-                public int fadeIn() {
-                    return 12;
+                public int hands() {
+                    return 1;
                 }
 
-                public void pose(float t, Pose p, PoseLayer l) {
-                    float k = Pose.window(t, 0, 16, 70, 88);
-                    float turn = Mth.sin(t * 0.18f) * Pose.window(t, 18, 28, 60, 70);
-                    Pose.set(p.rightArm, Mth.lerp(k, p.rightArm[0], -1.15f), Mth.lerp(k, 0, -0.45f + 0.35f * turn),
-                            Mth.lerp(k, p.rightArm[2], 0.05f));
-                    p.rightElbow = Mth.lerp(k, p.rightElbow, 1.35f + 0.15f * turn);
-                    Pose.add(p.head, k, 0.5f, -0.3f, 0.1f + 0.06f * turn);
-                    Pose.add(p.body, k, 0.08f, -0.1f, 0.02f);
-                    // El otro brazo cuelga algo más atrás y las rodillas se relajan
-                    p.leftArm[0] += 0.12f * k;
-                    p.leftElbow += 0.15f * k;
-                    p.rightKnee += 0.15f * k;
-                    p.leftKnee += 0.22f * k;
-                    p.leftLeg[0] -= 0.06f * k;
-                    p.bodyY -= 0.015f * k;
+                public void move(float t, GestureLayer.Move m) {
+                    float k = Pose.window(t, 0.0f, 1.0f, 3.4f, 4.4f);
+                    float turn = Mth.sin((t - 1.0f) * 2.6f) * Pose.window(t, 1.0f, 1.4f, 2.9f, 3.4f);
+                    m.rightHand = k;
+                    m.rightFist.set(-2.8f, 2.6f, -6.6f);
+                    m.rightElbow.set(-0.6f - 0.5f * turn, 1.0f, 0.2f);
+                    m.head[0] = 0.5f * k;
+                    m.head[1] = 0.26f * k;
+                    m.head[2] = 0.05f * turn;
                 }
             } };
 }

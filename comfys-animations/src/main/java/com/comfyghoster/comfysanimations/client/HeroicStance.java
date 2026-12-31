@@ -30,8 +30,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //  - Entra en ~0,4 s al pararse y sale en ~0,2 s al empezar a andar (los pasos la tapan mientras se va)
 //  - Capa NUEVA e independiente (no cambia ninguna otra animación): con peso 0 devuelve todo tal cual. Prioridad 651, justo encima de
 //    los pasos (650), que de pie también fijan piernas y brazos y la taparían. Por debajo de comer con hambre, antorcha, acciones,
-//    alcanzar cosas, equilibrio, hojas... (655+) y de Combat (651+ con objetos, que aquí no se aplica). Los gestos de espera (80) y las
-//    reacciones (300) quedan debajo, así que mientras suenan esta postura se aparta sola (ver canStand)
+//    alcanzar cosas, equilibrio, hojas... (655+) y de Combat (651+ con objetos, que aquí no se aplica). Las reacciones (653) y los
+//    gestos de espera (654) van encima y solo cambian sus partes
 @EventBusSubscriber(modid = ComfysAnimations.MODID, value = Dist.CLIENT)
 public final class HeroicStance {
     private static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(ComfysAnimations.MODID, "heroic_stance");
@@ -106,12 +106,12 @@ public final class HeroicStance {
                 return false;
             }
         }
-        // Los gestos de espera y las reacciones mandan (se mira si están en marcha, sin tocarlos)
-        return !IdleAnimations.isPlaying(player) && !Reactions.isReacting(player);
+        // (los gestos de espera y las reacciones no la quitan: van por encima y solo tocan lo que mueven)
+        return true;
     }
 
     // Objetos que ya tienen su propia postura en otra capa (y la mezcla con esta quedaría rara)
-    private static boolean ownPose(ItemStack stack) {
+    static boolean ownPose(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }

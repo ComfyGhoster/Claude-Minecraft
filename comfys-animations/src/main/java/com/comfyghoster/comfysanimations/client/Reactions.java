@@ -4,9 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import org.jetbrains.annotations.NotNull;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
 import com.comfyghoster.comfysanimations.ComfysAnimations;
 import com.comfyghoster.comfysanimations.Config;
 
+import dev.kosmx.playerAnim.api.TransformType;
+import dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration;
+import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+import dev.kosmx.playerAnim.api.layered.IAnimation;
+import dev.kosmx.playerAnim.core.util.Vec3f;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import net.minecraft.client.Minecraft;
@@ -27,15 +36,21 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 // REACCIONES DEL JUGADOR a lo que pasa a su alrededor (solo se ven: no cambian nada del juego):
-//  - EXPLOSIÓN cercana: si está quieto, ASOMBRO (se echa atrás con los brazos arriba mirando hacia ella); si va corriendo, un SALTITO de susto
+//  - EXPLOSIÓN cercana: si está quieto, ASOMBRO (se echa atrás con las manos alzadas mirando hacia ella); si va corriendo, un SALTITO de susto
 //  - TRUENO cercano: se ENCOGE (hombros arriba, brazos al pecho, cabeza gacha)
 //  - CAÍDA FUERTE: al aterrizar, amortigua con las rodillas y se SACUDE
 //  - MONSTRUO que aparece de repente muy cerca: SOBRESALTO (respingo con los brazos delante)
-// Capa de prioridad 300: por encima de las animaciones de espera (80) y por debajo de Combat/Movements
+// Cada reacción mueve SOLO sus partes, sumadas a la pose viva que hubiera (GestureLayer): corriendo, las piernas siguen corriendo; con una espada o una
+// herramienta, los brazos conservan su postura y solo se alzan un poco; y la antorcha en alto se queda en alto.
+//  - Capa 653: por encima de los pasos (650), la postura heroica y la de la espada (651) y el sigilo (652), que de pie fijan todo el cuerpo y la tapaban
+//    entera cuando estaba en la 300; por debajo de la antorcha (657), las acciones y los golpes de Combat y Movements
+//  - En PRIMERA PERSONA (Eyes, 5060: encima de la de Comfy's First Person o la de Core), las manos libres saltan delante de la vista
 @EventBusSubscriber(modid = ComfysAnimations.MODID, value = Dist.CLIENT)
 public final class Reactions {
     private static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(ComfysAnimations.MODID, "reactions");
-    private static final int LAYER_PRIORITY = 300;
+    private static final ResourceLocation EYES_ID = ResourceLocation.fromNamespaceAndPath(ComfysAnimations.MODID, "reactions_eyes");
+    private static final int LAYER_PRIORITY = 653;
+    private static final int EYES_PRIORITY = 5060;
     private static final RandomSource RANDOM = RandomSource.create();
 
     // Por jugador: velocidad vertical más rápida de la caída actual (para detectar la caída fuerte)
@@ -50,36 +65,48 @@ public final class Reactions {
     }
 
     public static void registerLayer() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, PoseLayer::new);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, GestureLayer::new);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(EYES_ID, EYES_PRIORITY, Eyes::new);
     }
 
-    private static PoseLayer layer(AbstractClientPlayer player) {
-        return PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof PoseLayer l ? l : null;
+    private static GestureLayer layer(AbstractClientPlayer player) {
+        return PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID) instanceof GestureLayer l ? l : null;
     }
 
     // ¿Está reaccionando ahora? (las animaciones de espera esperan a que acabe)
     public static boolean isReacting(AbstractClientPlayer player) {
-        PoseLayer l = layer(player);
+        GestureLayer l = layer(player);
         return l != null && l.playing();
     }
 
     // Lanza una reacción en un jugador. "from" = de dónde viene (para girar la cabeza hacia allí), puede ser null
-    private static void react(AbstractClientPlayer player, PoseLayer.Anim anim, Vec3 from) {
-        PoseLayer l = layer(player);
+    private static void react(AbstractClientPlayer player, GestureLayer.Gesture anim, Vec3 from) {
+        GestureLayer l = layer(player);
         if (l == null || player.isSleeping() || player.isSwimming() || player.isFallFlying() || player.isSpectator() || !player.isAlive()) {
             return;
         }
-        // Una reacción no pisa otra que acaba de empezar
-        if (l.playing() && l.current() != anim) {
+        // Una reacción no pisa otra (ni a sí misma: con varias explosiones seguidas volvería a empezar de golpe una y otra vez)
+        if (l.playing()) {
             return;
         }
-        l.lookYaw = 0.0f;
+        float look = 0.0f;
         if (from != null) {
             Vec3 to = from.subtract(player.getEyePosition());
             float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f;
-            l.lookYaw = Mth.clamp(Mth.wrapDegrees(yaw - player.getYHeadRot()), -70.0f, 70.0f) * Mth.DEG_TO_RAD;
+            look = Mth.clamp(Mth.wrapDegrees(yaw - player.getYHeadRot()), -70.0f, 70.0f) * Mth.DEG_TO_RAD;
         }
-        l.play(anim, RANDOM.nextBoolean() && from == null);
+        l.situation(running(player), free(player), free(player), canRaise(player));
+        l.play(anim, RANDOM.nextBoolean() && from == null, look);
+    }
+
+    // ¿Tiene los brazos libres para reaccionar? (un arma o una herramienta se coge con las dos manos en su propia postura; usando algo o golpeando,
+    // las manos están a lo suyo)
+    private static boolean free(AbstractClientPlayer player) {
+        return canRaise(player) && !HeroicStance.ownPose(player.getMainHandItem()) && !HeroicStance.ownPose(player.getOffhandItem());
+    }
+
+    private static boolean canRaise(AbstractClientPlayer player) {
+        return !player.isUsingItem() && !player.swinging;
     }
 
     private static boolean running(AbstractClientPlayer player) {
@@ -138,7 +165,7 @@ public final class Reactions {
         }
         boolean enabled = Config.REACTIONS.get();
         for (AbstractClientPlayer player : mc.level.players()) {
-            PoseLayer l = layer(player);
+            GestureLayer l = layer(player);
             if (l == null) {
                 continue;
             }
@@ -149,6 +176,8 @@ public final class Reactions {
             if (player.isSleeping() || player.isSwimming() || player.isFallFlying() || player.isPassenger()) {
                 l.cancel();
             }
+            boolean free = free(player);
+            l.situation(running(player), free, free, canRaise(player));
             l.advance();
         }
         if (enabled && mc.player != null) {
@@ -196,162 +225,251 @@ public final class Reactions {
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------
-    // LAS ANIMACIONES DE REACCIÓN (todo el cuerpo; mismas convenciones de ángulos que IdleAnimations)
+    // LAS REACCIONES, en segundos (mismas convenciones que IdleAnimations). El cuerpo y las manos saltan rápido; la cabeza gira en más de un cuarto de
+    // segundo, para que sea un respingo y no un tirón
     // ------------------------------------------------------------------------------------------------------------------------------
 
-    // ASOMBRO: respingo hacia atrás, brazos arriba con las palmas hacia fuera, cabeza mirando a la explosión, una pierna atrás
-    static final PoseLayer.Anim ASTONISH = new PoseLayer.Anim() {
-        public int duration() {
-            return 55;
+    // Una reacción dice además dónde van los puños en primera persona (píxeles, desde los ojos y con la mirada)
+    private interface Reaction extends GestureLayer.Gesture {
+        // Cuánto mandan las manos, y dónde va el puño derecho (el izquierdo, en espejo)
+        float hands(float t);
+
+        Vector3f eyes(float t);
+    }
+
+    private static void fists(GestureLayer.Move m, float k, float x, float y, float z, float elbowOut, float elbowDown, float elbowBack) {
+        m.rightHand = m.leftHand = k;
+        m.rightFist.set(-x, y, z);
+        m.leftFist.set(x, y, z);
+        m.rightElbow.set(-elbowOut, elbowDown, elbowBack);
+        m.leftElbow.set(elbowOut, elbowDown, elbowBack);
+    }
+
+    // ASOMBRO: respingo hacia atrás, manos alzadas a los lados de la cara, mirando a la explosión, una pierna atrás; se va calmando
+    static final Reaction ASTONISH = new Reaction() {
+        public float seconds() {
+            return 2.0f;
         }
 
-        public int fadeIn() {
-            return 3;
+        public float hands(float t) {
+            return Pose.window(t, 0.0f, 0.22f, 1.2f, 1.9f);
         }
 
-        public int fadeOut() {
-            return 22;
+        public Vector3f eyes(float t) {
+            return new Vector3f(-6.8f, 3.6f + 1.5f * Pose.smooth((t - 0.4f) / 1.0f), -10.5f);
         }
 
-        public void pose(float t, Pose p, PoseLayer l) {
-            // Primero el sobresalto (más fuerte) y luego se queda mirando, algo más calmado
-            float jolt = 1.0f - Pose.smooth((t - 4) / 14.0f) * 0.4f;
-            float shake = Mth.sin(t * 2.1f) * 0.03f * (1.0f - Pose.smooth(t / 20.0f));
-            Pose.set(p.rightArm, -2.0f * jolt + shake, -0.25f, 0.55f * jolt);
-            Pose.set(p.leftArm, -1.8f * jolt - shake, 0.25f, -0.6f * jolt);
-            p.rightElbow = 1.35f;
-            p.leftElbow = 1.5f;
-            Pose.add(p.body, 1, -0.22f * jolt, 0.35f * l.lookYaw, 0);
-            Pose.add(p.head, 1, -0.25f * jolt, 0.75f * l.lookYaw, 0);
-            // Retrocede: una pierna atrás, rodillas dobladas y el cuerpo bajado
-            p.rightLeg[0] += 0.35f * jolt;
-            p.leftLeg[0] -= 0.12f * jolt;
-            p.rightKnee = 0.45f * jolt;
-            p.leftKnee = 0.6f * jolt;
-            p.bodyY -= 0.06f * jolt;
+        public void move(float t, GestureLayer.Move m) {
+            float jolt = Pose.window(t, 0.0f, 0.2f, 0.5f, 1.9f);
+            float look = Pose.window(t, 0.0f, 0.42f, 1.3f, 2.0f);
+            float calm = Pose.smooth((t - 0.4f) / 1.0f);
+            fists(m, hands(t), 8.4f, Mth.lerp(calm, -3.2f, 0.6f), Mth.lerp(calm, -5.0f, -6.4f), 1.0f, 1.0f, 0.3f);
+            m.raise = 0.3f * jolt;
+            m.shrug = 0.6f * jolt;
+            m.torso[0] = -0.2f * jolt;
+            m.torso[1] = 0.25f * m.look * look;
+            m.head[0] = -0.16f * look;
+            m.head[1] = 0.6f * m.look * look;
+            m.crouch = 0.42f * jolt;
+            m.backStep = 4.5f * Pose.window(t, 0.0f, 0.25f, 1.2f, 1.9f);
         }
     };
 
-    // SALTITO DE SUSTO (corriendo): da un brinco (solo visual), encoge las piernas y abre los brazos
-    static final PoseLayer.Anim HOP = new PoseLayer.Anim() {
-        public int duration() {
-            return 20;
+    // SALTITO DE SUSTO (corriendo): un brinco (solo visual) sin dejar de correr: encoge un poco las piernas y abre los brazos
+    static final Reaction HOP = new Reaction() {
+        public float seconds() {
+            return 0.7f;
         }
 
-        public int fadeIn() {
-            return 2;
+        public float hands(float t) {
+            return 0.85f * Pose.window(t, 0.0f, 0.18f, 0.3f, 0.68f);
         }
 
-        public int fadeOut() {
-            return 6;
+        public Vector3f eyes(float t) {
+            return new Vector3f(-8.0f, 5.0f, -9.5f);
         }
 
-        public void pose(float t, Pose p, PoseLayer l) {
-            float air = Mth.sin(Mth.clamp(t / 14.0f, 0.0f, 1.0f) * Mth.PI);
-            Pose.set(p.rightArm, -0.9f * air - 0.2f, 0, 0.9f * air + 0.1f);
-            Pose.set(p.leftArm, -0.7f * air - 0.2f, 0, -0.9f * air - 0.1f);
-            p.rightElbow = 0.9f;
-            p.leftElbow = 0.9f;
-            Pose.set(p.rightLeg, -0.5f * air, 0.05f, 0.08f);
-            Pose.set(p.leftLeg, 0.25f * air, -0.05f, -0.08f);
-            p.rightKnee = 1.1f * air;
-            p.leftKnee = 0.8f * air + 0.15f;
-            Pose.add(p.body, 1, 0.1f * air, 0, 0);
-            Pose.add(p.head, 1, -0.2f * air, 0, 0.1f * air);
-            p.bodyY += 0.32f * air;
+        public void move(float t, GestureLayer.Move m) {
+            float air = Mth.sin(Mth.clamp(t / 0.5f, 0.0f, 1.0f) * Mth.PI);
+            float up = Pose.window(t, 0.0f, 0.25f, 0.3f, 0.7f);
+            fists(m, hands(t), 9.6f, 3.4f, -3.0f, 0.4f, 0.6f, 1.0f);
+            m.raise = 0.25f * up;
+            m.shrug = 0.8f * up;
+            m.head[0] = -0.12f * up;
+            m.tuck = 0.45f * air;
+            m.lift = 0.3f * air;
         }
     };
 
-    // ENCOGERSE (trueno): hombros arriba, brazos pegados al pecho, cabeza gacha, rodillas dobladas, y un temblor
-    static final PoseLayer.Anim CRINGE = new PoseLayer.Anim() {
-        public int duration() {
-            return 40;
+    // ENCOGERSE (trueno): hombros arriba, puños pegados a la barbilla, cabeza gacha y rodillas dobladas; las manos tiemblan un poco
+    static final Reaction CRINGE = new Reaction() {
+        public float seconds() {
+            return 1.6f;
         }
 
-        public int fadeIn() {
-            return 3;
+        public float hands(float t) {
+            return Pose.window(t, 0.0f, 0.2f, 0.9f, 1.55f);
         }
 
-        public int fadeOut() {
-            return 16;
+        public Vector3f eyes(float t) {
+            return new Vector3f(-2.9f, 3.7f + tremble(t), -9.4f);
         }
 
-        public void pose(float t, Pose p, PoseLayer l) {
-            float k = 1.0f - Pose.smooth((t - 8) / 30.0f) * 0.5f;
-            float tremble = Mth.sin(t * 2.6f) * 0.03f * (1.0f - Pose.smooth(t / 25.0f));
-            Pose.set(p.rightArm, -0.55f * k + tremble, -0.45f * k, -0.2f * k);
-            Pose.set(p.leftArm, -0.55f * k - tremble, 0.45f * k, 0.2f * k);
-            p.rightElbow = 1.9f * k;
-            p.leftElbow = 1.9f * k;
-            Pose.add(p.head, k, 0.45f, 0, tremble);
-            Pose.add(p.body, k, 0.2f, 0, 0);
-            p.rightKnee = 0.45f * k;
-            p.leftKnee = 0.45f * k;
-            p.rightLeg[0] -= 0.15f * k;
-            p.leftLeg[0] -= 0.15f * k;
-            p.bodyY -= 0.07f * k;
+        private float tremble(float t) {
+            return 0.16f * Mth.sin(t * 30.0f) * Pose.window(t, 0.15f, 0.3f, 0.6f, 1.0f);
+        }
+
+        public void move(float t, GestureLayer.Move m) {
+            float k = Pose.window(t, 0.0f, 0.2f, 0.7f, 1.6f);
+            fists(m, hands(t), 2.5f, 2.4f + tremble(t), -5.4f, 0.7f, 1.0f, 0.0f);
+            m.raise = 0.18f * k;
+            m.shrug = 1.1f * k;
+            m.torso[0] = 0.2f * k;
+            m.head[0] = 0.42f * Pose.window(t, 0.0f, 0.3f, 0.8f, 1.6f);
+            m.crouch = 0.55f * k;
         }
     };
 
-    // SACUDIRSE (caída fuerte): amortigua el golpe con las rodillas y, al incorporarse, se sacude el cuerpo y los brazos
-    static final PoseLayer.Anim SHAKE = new PoseLayer.Anim() {
-        public int duration() {
-            return 45;
+    // SACUDIRSE (caída fuerte): amortigua el golpe con las rodillas y, al incorporarse, se sacude los brazos y la cabeza (dos veces, sin vibrar)
+    static final Reaction SHAKE = new Reaction() {
+        public float seconds() {
+            return 1.9f;
         }
 
-        public int fadeIn() {
-            return 2;
+        public float hands(float t) {
+            return Pose.window(t, 0.0f, 0.12f, 1.2f, 1.8f);
         }
 
-        public int fadeOut() {
-            return 12;
+        public Vector3f eyes(float t) {
+            return new Vector3f(-7.0f, 6.0f + 0.5f * shake(t), -10.0f);
         }
 
-        public void pose(float t, Pose p, PoseLayer l) {
-            float land = 1.0f - Pose.smooth(t / 12.0f);
-            float shake = Mth.sin(t * 1.7f) * Pose.window(t, 10, 15, 32, 40);
-            p.rightKnee = 1.3f * land + 0.15f;
-            p.leftKnee = 1.3f * land + 0.15f;
-            p.rightLeg[0] -= 0.5f * land;
-            p.leftLeg[0] -= 0.5f * land;
-            p.bodyY -= 0.22f * land;
-            Pose.add(p.body, 1, 0.45f * land, 0.12f * shake, 0.12f * shake);
-            // Brazos: primero apoyados hacia delante (equilibrio), luego sueltos sacudiéndose
-            Pose.set(p.rightArm, -0.8f * land + 0.15f * shake, 0, 0.35f * land + 0.25f + 0.2f * shake);
-            Pose.set(p.leftArm, -0.8f * land - 0.15f * shake, 0, -0.35f * land - 0.25f + 0.2f * shake);
-            p.rightElbow = 0.6f + 0.3f * Math.abs(shake);
-            p.leftElbow = 0.6f + 0.3f * Math.abs(shake);
-            Pose.add(p.head, 1, 0.25f * land, 0.35f * shake, -0.1f * shake);
+        private float shake(float t) {
+            return Mth.sin((t - 0.6f) * 11.0f) * Pose.window(t, 0.6f, 0.8f, 1.2f, 1.6f);
+        }
+
+        public void move(float t, GestureLayer.Move m) {
+            float land = Pose.window(t, 0.0f, 0.1f, 0.2f, 0.75f);
+            float s = shake(t);
+            fists(m, hands(t), 7.6f, Mth.lerp(land, 8.8f, 6.4f), Mth.lerp(land, -2.6f, -5.2f), 1.0f, 0.2f, 0.6f);
+            m.rightFist.y += 0.6f * s;
+            m.leftFist.y -= 0.6f * s;
+            m.raise = 0.15f * land;
+            m.torso[0] = 0.3f * land;
+            m.torso[1] = 0.08f * s;
+            m.head[0] = 0.2f * land;
+            m.head[1] = 0.17f * s;
+            m.crouch = 0.75f * land;
         }
     };
 
-    // SOBRESALTO (monstruo de repente): respingo atrás con un mini salto, brazos delante para protegerse, mira al monstruo
-    static final PoseLayer.Anim STARTLE = new PoseLayer.Anim() {
-        public int duration() {
-            return 32;
+    // SOBRESALTO (monstruo de repente): respingo atrás con un mini salto, las manos delante para protegerse, y mira al monstruo
+    static final Reaction STARTLE = new Reaction() {
+        public float seconds() {
+            return 1.4f;
         }
 
-        public int fadeIn() {
-            return 2;
+        public float hands(float t) {
+            return Pose.window(t, 0.0f, 0.18f, 0.7f, 1.35f);
         }
 
-        public int fadeOut() {
-            return 14;
+        public Vector3f eyes(float t) {
+            return new Vector3f(-4.2f, 3.4f, -11.0f);
         }
 
-        public void pose(float t, Pose p, PoseLayer l) {
-            float jolt = 1.0f - Pose.smooth((t - 3) / 18.0f) * 0.6f;
-            float hop = Mth.sin(Mth.clamp(t / 7.0f, 0.0f, 1.0f) * Mth.PI);
-            Pose.set(p.rightArm, -1.45f * jolt, -0.35f * jolt, -0.1f);
-            Pose.set(p.leftArm, -1.3f * jolt, 0.35f * jolt, 0.1f);
-            p.rightElbow = 1.8f * jolt;
-            p.leftElbow = 1.7f * jolt;
-            Pose.add(p.body, 1, -0.18f * jolt, 0.3f * l.lookYaw, 0);
-            Pose.add(p.head, 1, -0.15f * jolt, 0.8f * l.lookYaw, 0);
-            p.rightLeg[0] += 0.25f * jolt;
-            p.rightKnee = 0.55f * jolt;
-            p.leftKnee = 0.4f * jolt;
-            p.bodyY += 0.08f * hop - 0.05f * jolt;
+        public void move(float t, GestureLayer.Move m) {
+            float jolt = Pose.window(t, 0.0f, 0.16f, 0.4f, 1.35f);
+            float look = Pose.window(t, 0.0f, 0.38f, 0.8f, 1.4f);
+            fists(m, hands(t), 3.6f, 0.8f, -7.6f, 0.9f, 1.0f, 0.2f);
+            m.raise = 0.3f * jolt;
+            m.shrug = 0.8f * jolt;
+            m.torso[0] = -0.17f * jolt;
+            m.torso[1] = 0.2f * m.look * look;
+            m.head[0] = -0.1f * jolt;
+            m.head[1] = 0.65f * m.look * look;
+            m.crouch = 0.4f * jolt;
+            m.backStep = 4.0f * Pose.window(t, 0.0f, 0.2f, 0.7f, 1.35f);
+            m.lift = 0.08f * Mth.sin(Mth.clamp(t / 0.25f, 0.0f, 1.0f) * Mth.PI);
         }
     };
+
+    // (para las pruebas: que el siguiente monstruo vuelva a sorprender)
+    static void devForget() {
+        SEEN.clear();
+        startleCooldownUntil = 0L;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    // EN PRIMERA PERSONA: los dos puños suben delante de la vista. Solo con las manos vacías (con algo en la mano se queda donde está: quitarlo de la
+    // mano de Minecraft para enseñar el brazo daría un salto)
+    // ------------------------------------------------------------------------------------------------------------------------------
+    private static final class Eyes implements IAnimation {
+        private static final FirstPersonConfiguration BOTH_HANDS = new FirstPersonConfiguration(true, true, true, true);
+        private static final float EYE_Y = -3.64f;
+        private final AbstractClientPlayer player;
+        private final BowAim.Arm[] arms = new BowAim.Arm[2];
+        private final Vector3f[] shoulders = new Vector3f[2];
+        private float w;
+
+        Eyes(AbstractClientPlayer player) {
+            this.player = player;
+        }
+
+        @Override
+        public boolean isActive() {
+            Minecraft mc = Minecraft.getInstance();
+            return player == mc.player && mc.options.getCameraType().isFirstPerson() && !player.isScoping() && player.getMainHandItem().isEmpty()
+                    && player.getOffhandItem().isEmpty() && !player.swinging && isReacting(player);
+        }
+
+        @Override
+        public @NotNull FirstPersonMode getFirstPersonMode(float tickDelta) {
+            return FirstPersonMode.THIRD_PERSON_MODEL;
+        }
+
+        @Override
+        public @NotNull FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
+            return BOTH_HANDS;
+        }
+
+        @Override
+        public void setupAnim(float tickDelta) {
+            GestureLayer l = layer(player);
+            w = 0.0f;
+            // (Player Animator prepara también las capas apagadas)
+            if (l == null || !(l.current() instanceof Reaction reaction)) {
+                return;
+            }
+            float t = l.seconds(tickDelta);
+            w = l.shown(tickDelta) * reaction.hands(t);
+            Quaternionf look = BowAim.look(0.0f, Mth.clamp(Mth.lerp(tickDelta, player.xRotO, player.getXRot()) * Mth.DEG_TO_RAD, -1.5f, 1.5f));
+            for (int i = 0; i < 2; i++) {
+                float side = i == 0 ? -1.0f : 1.0f;
+                Vector3f fist = reaction.eyes(t);
+                fist.x *= -side;
+                shoulders[i] = look.transform(new Vector3f(side * 6.0f, 9.5f, -2.0f)).add(0.0f, EYE_Y, 0.0f);
+                look.transform(fist).add(0.0f, EYE_Y, 0.0f);
+                arms[i] = BowAim.reach(side, shoulders[i], fist, new Vector3f(side * 0.7f, 1.0f, 0.3f), 12.0f);
+            }
+        }
+
+        @Override
+        public @NotNull Vec3f get3DTransform(@NotNull String modelName, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
+            int i = "rightArm".equals(modelName) ? 0 : "leftArm".equals(modelName) ? 1 : -1;
+            if (i < 0 || w <= 0.0f || !FirstPersonMode.isFirstPersonPass()) {
+                return value0;
+            }
+            BowAim.Arm arm = arms[i];
+            return switch (type) {
+                case POSITION -> new Vec3f(Mth.lerp(w, value0.getX(), shoulders[i].x + arm.shift.x), Mth.lerp(w, value0.getY(), shoulders[i].y + arm.shift.y),
+                        Mth.lerp(w, value0.getZ(), shoulders[i].z + arm.shift.z));
+                case ROTATION -> {
+                    Vector3f a = BowAim.angles(BowAim.fromAngles(value0.getX(), value0.getY(), value0.getZ()).slerp(arm.turn, w));
+                    yield new Vec3f(a.x, a.y, a.z);
+                }
+                case BEND -> new Vec3f(Mth.lerp(w, value0.getX(), 0.0f), Mth.lerp(w, value0.getY(), arm.bend), value0.getZ());
+                default -> new Vec3f(Mth.lerp(w, value0.getX(), 1.0f), Mth.lerp(w, value0.getY(), 1.0f), Mth.lerp(w, value0.getZ(), 1.0f));
+            };
+        }
+    }
 }

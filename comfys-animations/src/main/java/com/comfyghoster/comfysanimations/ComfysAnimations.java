@@ -105,6 +105,8 @@ public class ComfysAnimations {
         com.comfyghoster.comfysanimations.client.FlightPose.registerLayer();
         // Sostener el Atlas con las dos manos en tercera persona (700: encima de pasos y posturas; ver BookHold)
         com.comfyghoster.comfysanimations.client.BookHold.registerLayer();
+        // Tensar el arco con las dos manos (4420 en tercera persona y 5060 en primera; ver BowDraw)
+        com.comfyghoster.comfysanimations.client.BowDraw.registerLayer();
         // Nadar como una tortuga (946: justo encima del nado de Movements; ver TurtleSwim)
         com.comfyghoster.comfysanimations.client.TurtleSwim.registerLayer();
     }

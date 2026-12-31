@@ -39,6 +39,11 @@ public final class HeadLook {
     // Hasta dónde gira la cabeza respecto a donde mira el jugador (grados) y a partir de qué ángulo ya no intenta mirar
     private static final float MAX_YAW = 70.0f;
     private static final float GIVE_UP_YAW = 110.0f;
+    // Para EMPEZAR a mirar algo tiene que estar más de frente: si no, una criatura justo en el límite hacía girar la cabeza de un lado a otro sin parar
+    private static final float START_YAW = 85.0f;
+    // El giro: cuánto tira hacia su sitio y lo más rápido que va (grados por tick; 6 = 120 por segundo)
+    private static final float PULL = 0.3f;
+    private static final float MAX_SPEED = 6.0f;
     private static final float MAX_PITCH = 40.0f;
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -99,6 +104,8 @@ public final class HeadLook {
         private float yawO;
         private float pitch;
         private float pitchO;
+        private float yawSpeed;
+        private float pitchSpeed;
         private boolean active;
 
         Layer(AbstractClientPlayer player) {
@@ -137,6 +144,11 @@ public final class HeadLook {
                     if (angles != null) {
                         wantYaw = angles[0];
                         wantPitch = angles[1];
+                    } else {
+                        // (se quedó detrás: la deja estar un rato en vez de volver a por ella en cuanto asoma)
+                        target = null;
+                        lookingAway = true;
+                        timer = 30 + RANDOM.nextInt(50);
                     }
                 }
             } else {
@@ -145,9 +157,11 @@ public final class HeadLook {
                 lookingAway = false;
                 timer = 8;
             }
-            // Gira suave hacia donde quiere mirar
-            yaw += (wantYaw - yaw) * 0.18f;
-            pitch += (wantPitch - pitch) * 0.18f;
+            // Gira suave hacia donde quiere mirar (arranca y frena poco a poco)
+            yawSpeed = Mth.clamp(yawSpeed + PULL * PULL * (wantYaw - yaw) - 2.0f * PULL * yawSpeed, -MAX_SPEED, MAX_SPEED);
+            pitchSpeed = Mth.clamp(pitchSpeed + PULL * PULL * (wantPitch - pitch) - 2.0f * PULL * pitchSpeed, -MAX_SPEED, MAX_SPEED);
+            yaw += yawSpeed;
+            pitch += pitchSpeed;
             active = Math.abs(yaw) > 0.05f || Math.abs(pitch) > 0.05f || Math.abs(yawO) > 0.05f || Math.abs(pitchO) > 0.05f;
         }
 
@@ -156,7 +170,7 @@ public final class HeadLook {
             double range = Config.LOOK_RANGE.get();
             List<LivingEntity> near = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
                     e -> e != player && e.isAlive() && !e.isInvisible() && !(e instanceof ArmorStand) && e != player.getVehicle()
-                            && !e.isPassengerOfSameVehicle(player) && anglesTo(e) != null && player.hasLineOfSight(e));
+                            && !e.isPassengerOfSameVehicle(player) && inFront(e) && player.hasLineOfSight(e));
             if (near.isEmpty()) {
                 return null;
             }
@@ -180,6 +194,13 @@ public final class HeadLook {
             }
             float dp = targetPitch - player.getXRot();
             return new float[] { Mth.clamp(dy, -MAX_YAW, MAX_YAW), Mth.clamp(dp, -MAX_PITCH, MAX_PITCH) };
+        }
+
+        private boolean inFront(LivingEntity e) {
+            float[] angles = anglesTo(e);
+            Vec3 to = e.getEyePosition().subtract(player.getEyePosition());
+            float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f;
+            return angles != null && Math.abs(Mth.wrapDegrees(yaw - player.getYHeadRot())) < START_YAW;
         }
 
         private static double sq(double v) {
