@@ -1,6 +1,10 @@
 package com.comfyghoster.comfysanimations;
 
+import java.util.Locale;
+
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
 
 // Las opciones de Comfy's Animations (config/comfysanimations-client.toml)
 public final class Config {
@@ -95,11 +99,25 @@ public final class Config {
                     "lifting in an arc. Replaces the walking animation (also Punchy Moves' one while you walk). Off = the usual walk")
             .define("proceduralWalk", true);
 
-    // Correr de dibujo animado (StepAnimator)
-    public static final ModConfigSpec.BooleanValue CARTOON_RUN = BUILDER
-            .comment("Cartoon run: sprinting throws the arms out diagonally, twists the shoulders, bounces and kicks the heels up.",
-                    "Needs proceduralWalk. The fast sprint of Comfy's Movements uses it too, with a slightly quicker rhythm")
-            .define("cartoonRun", true);
+    // El ESTILO AL CORRER (StepAnimator). Antes era un interruptor (cartoonRun): BodyConfigMigration conserva lo que tenía el jugador
+    public enum RunStyle implements TranslatableEnum {
+        CARTOON, REALISTIC;
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable("comfysanimations.configuration.runStyle." + name().toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public static final ModConfigSpec.EnumValue<RunStyle> RUN_STYLE = BUILDER
+            .comment("Running style. CARTOON = the arms swing out diagonally, the shoulders twist, the body bounces and the heels kick up.",
+                    "REALISTIC = the arms pump forward and back next to the body. Needs proceduralWalk. The fast sprint of Comfy's Movements",
+                    "follows the same style")
+            .defineEnum("runStyle", RunStyle.CARTOON);
+
+    public static boolean cartoonRun() {
+        return RUN_STYLE.get() == RunStyle.CARTOON;
+    }
 
     // Que la cadera baje al andar (piernas abiertas, escalones hacia abajo). Apagado = el cuerpo nunca se hunde al caminar
     public static final ModConfigSpec.BooleanValue WALK_BODY_DROP = BUILDER

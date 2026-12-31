@@ -78,6 +78,10 @@ public final class DevRunTest {
         UUID id = player.getUUID();
         switch (t) {
             case 5 -> {
+                // (con run/comfysanimations-realista.txt además: el otro estilo al correr)
+                ComfysAnimations.LOGGER.info("[estilo] en el archivo: {}", com.comfyghoster.comfysanimations.Config.RUN_STYLE.get());
+                com.comfyghoster.comfysanimations.Config.RUN_STYLE.set(new File(mc.gameDirectory, "comfysanimations-realista.txt").exists()
+                        ? com.comfyghoster.comfysanimations.Config.RunStyle.REALISTIC : com.comfyghoster.comfysanimations.Config.RunStyle.CARTOON);
                 mc.options.hideGui = true;
                 onServer(server, id, p -> {
                     p.setGameMode(GameType.SURVIVAL);

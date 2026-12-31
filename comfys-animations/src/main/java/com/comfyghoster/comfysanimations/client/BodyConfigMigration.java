@@ -38,6 +38,8 @@ public final class BodyConfigMigration {
 
     private static final Map<ModConfigSpec.BooleanValue, Boolean> PENDING = new LinkedHashMap<>();
     private static String from;
+    // El interruptor viejo de la carrera (cartoonRun) estaba apagado: ahora es el estilo realista
+    private static boolean realisticRun;
 
     private BodyConfigMigration() {
     }
@@ -45,6 +47,8 @@ public final class BodyConfigMigration {
     // Lo llama ComfysAnimations antes de registrar la config
     public static void prepare() {
         Path dir = FMLPaths.CONFIGDIR.get();
+        UnmodifiableConfig current = parse(dir.resolve(NEW_FILE));
+        realisticRun = current != null && !current.contains(Config.RUN_STYLE.getPath()) && Boolean.FALSE.equals(current.get("cartoonRun"));
         if (alreadyMoved(dir.resolve(NEW_FILE))) {
             return;
         }
@@ -116,7 +120,15 @@ public final class BodyConfigMigration {
 
     // NeoForge acaba de cargar (o crear) un archivo de config: si es el de Animations y hay valores viejos que copiar, se copian y se guarda
     public static void onLoading(ModConfigEvent.Loading event) {
-        if (PENDING.isEmpty() || event.getConfig().getSpec() != Config.SPEC) {
+        if (event.getConfig().getSpec() != Config.SPEC) {
+            return;
+        }
+        if (realisticRun) {
+            realisticRun = false;
+            Config.RUN_STYLE.set(Config.RunStyle.REALISTIC);
+            Config.SPEC.save();
+        }
+        if (PENDING.isEmpty()) {
             return;
         }
         PENDING.forEach((option, value) -> option.set(value));

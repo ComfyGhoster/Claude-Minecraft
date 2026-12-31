@@ -34,6 +34,7 @@ Your character stops being a stiff puppet. **Comfy's Animations** blends every p
 - Poses for eating, climbing, riding, sneaking, balancing, wading, swimming and creative flight.
 - Limping when hungry, and reactions to explosions, thunder, hard falls and sudden monsters.
 - Livelier animals and villagers.
+- Two running styles to choose from: Cartoon and Realistic.
 
 Purely visual and client-side: the server does not need it. Almost everything can be turned off in the settings.
 
@@ -52,5 +53,6 @@ Tu personaje deja de ser un muñeco rígido. **Comfy's Animations** suaviza toda
 - Manos que se apoyan en paredes, tocan botones y cofres, apartan plantas y alzan la antorcha.
 - Posturas al comer, escalar, montar, agacharse, hacer equilibrio y nadar.
 - Cojera con hambre y reacciones a explosiones, truenos, caídas y monstruos.
+- Dos estilos al correr: Caricatura y Realista.
 
 Solo es visual y va en el cliente: el servidor no lo necesita. Casi todo se puede apagar. Necesita Comfy's Core y playerAnimator.

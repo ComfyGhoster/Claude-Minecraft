@@ -422,7 +422,7 @@ public final class StepAnimator {
         }
 
         private static float fastStride(float fast) {
-            return Config.CARTOON_RUN.get() ? 1.0f + TOON_FAST_STRIDE * fast : 1.0f;
+            return Config.cartoonRun() ? 1.0f + TOON_FAST_STRIDE * fast : 1.0f;
         }
 
         // Una salpicadura donde pisa ese pie, en la superficie del agua: unas gotas que saltan (solo se ve; el chapoteo ya lo suena Minecraft
@@ -630,7 +630,7 @@ public final class StepAnimator {
             float f = Mth.lerp(delta, fastO, fast);
             float fastK = f * f * (3.0f - 2.0f * f) * amount;
             // (con la carrera de dibujo animado encendida, estos brazos no se usan: solo queda la inclinación, y los brazos los pone ella)
-            if (Config.CARTOON_RUN.get()) {
+            if (Config.cartoonRun()) {
                 bodyPitch -= FAST_LEAN * fastK;
                 headPitch -= FAST_LEAN * fastK * 0.85f;
             } else if (fastK > 0.0f) {
@@ -657,7 +657,7 @@ public final class StepAnimator {
             }
 
             // CORRER DE DIBUJO ANIMADO (corriendo hacia delante, normal o rápido; con hambre se cojea)
-            toon = Config.CARTOON_RUN.get() && !MovementsBridge.isHungry(player)
+            toon = Config.cartoonRun() && !MovementsBridge.isHungry(player)
                     ? smooth01(run * 1.2f) * amount * Math.max(0.0f, dirForward) * (1.0f - wd) : 0.0f;
             if (toon > 0.0f) {
                 toonRight = soft((float) Math.cos(Math.PI * 2.0 * (uRight - TOON_ARM_LAG)));
