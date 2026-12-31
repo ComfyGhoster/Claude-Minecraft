@@ -1,0 +1,111 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+// Las pruebas de desarrollo (DevTerrainTest: capturas desde el aire y del editor) viven aparte, en src/dev/java: se cargan al
+// probar con runClient pero NO entran en el jar que genera 'gradlew build' (el que se publica). Ven todo el código del mod
+sourceSets {
+    dev {
+        java.srcDir 'src/dev/java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+repositories {
+}
+
+base {
+    archivesName = mod_id
+}
+
+// Minecraft 1.21.1 usa Java 21
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    // (las pruebas de desarrollo usan lo mismo que el mod: Minecraft y NeoForge)
+    addModdingDependenciesTo sourceSets.dev
+
+    runs {
+        client {
+            client()
+            // Ventana de pruebas grande (solo al probar desde aquí; no afecta al jar)
+            programArguments.addAll '--width', '1600', '--height', '900'
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        configureEach {
+            // Las pruebas de desarrollo (src/dev/java) también se cargan al probar
+            sourceSet = sourceSets.dev
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.dev)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+    devImplementation.extendsFrom implementation
+    devRuntimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+}
+
+// Rellena neoforge.mods.toml con los datos de gradle.properties (nombre, versión...)
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "comfysterrain:lava_valley",
+    "comfysterrain:volcanic_island",
+    "comfysterrain:volcanic_peak",
+    "comfysterrain:savanna_mesa"
+  ]
+}

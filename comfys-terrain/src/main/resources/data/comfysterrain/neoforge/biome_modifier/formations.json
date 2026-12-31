@@ -1,0 +1,1 @@
+{"type":"neoforge:add_features","biomes":"#minecraft:is_overworld","features":["comfysterrain:savanna_mesa_terrain","comfysterrain:crater_surface","comfysterrain:volcanic_surface","comfysterrain:rock_formation","comfysterrain:pond"],"step":"local_modifications"}
