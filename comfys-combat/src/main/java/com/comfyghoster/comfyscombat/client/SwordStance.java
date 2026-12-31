@@ -471,7 +471,15 @@ public final class SwordStance {
 
     // ---- EL ARCO
     // La postura del arco que toca (0 = quieto, 1 = andando, +2 zurdo), hecha la primera vez
+    private static net.minecraft.client.resources.model.BakedModel bowModel;
+
     private static KeyframeAnimation bow(int index) {
+        // (con otro paquete de texturas el arco puede ser otro modelo: se vuelven a hacer)
+        var model = BowShape.model(new ItemStack(net.minecraft.world.item.Items.BOW));
+        if (model != bowModel) {
+            bowModel = model;
+            java.util.Arrays.fill(BOW, null);
+        }
         if (BOW[index] == null) {
             BOW[index] = createBow(index % 2 == 0, index >= 2);
         }
@@ -500,6 +508,9 @@ public final class SwordStance {
             track(hand.pitch, 0, item[0], half, itemIn[0], length, item[0]);
             track(hand.yaw, 0, item[1], half, itemIn[1], length, item[1]);
             track(hand.roll, 0, item[2], half, itemIn[2], length, item[2]);
+            track(hand.x, 0, item[3], half, itemIn[3], length, item[3]);
+            track(hand.y, 0, item[4], half, itemIn[4], length, item[4]);
+            track(hand.z, 0, item[5], half, itemIn[5], length, item[5]);
             if (!still) {
                 return;
             }
@@ -523,42 +534,65 @@ public final class SwordStance {
         });
     }
 
-    // El giro del arco en la mano (grados: {pitch, yaw, roll}) para que, con el brazo y el torso así, el arco quede VERTICAL junto a la
+    // El giro del arco en la mano (grados: {pitch, yaw, roll}) y lo que se mueve (píxeles: {x, y, z}) para que, con el brazo y el torso así, el arco quede VERTICAL junto a la
     // pierna (la punta de arriba BOW_TILT grados hacia delante) y de canto hacia el lado (se ve de perfil, como lo lleva un arquero). Igual
-    // que bladeFor, pero con el giro entero: en el modelo del arco (16x16, plano en X-Y) los brazos del arco van en diagonal (1, 1, 0), y
-    // Minecraft le pone además su giro de "thirdperson_righthand" (se lee del modelo de verdad). Espacio del modelo: y+ = abajo, z- = adelante
+    // que bladeFor, pero con el giro entero: hacia dónde van los brazos del arco en su modelo lo mide BowShape, y Minecraft le pone además su giro de "thirdperson_righthand" (se lee del modelo de verdad). Espacio del modelo: y+ = abajo, z- = adelante
     static double[] bowFor(boolean left, double armPitch, double armYaw, double armRoll, double elbow, double bodyYaw) {
         float d = (float) (Math.PI / 180.0);
         org.joml.Quaternionf prefix = new org.joml.Quaternionf().rotationZYX(0.0f, (float) bodyYaw * d, 0.0f)
                 .mul(new org.joml.Quaternionf().rotationZYX((float) armRoll * d, (float) armYaw * d, (float) armPitch * d))
                 .mul(new org.joml.Quaternionf().rotationX((float) (elbow * Taijutsu.ARM_BEND) * d))
                 .rotateX((float) (-Math.PI / 2.0)).rotateY((float) Math.PI);
-        // Lo que queremos: brazos del arco hacia arriba y algo adelante; la CUERDA HACIA EL CUERPO y la madera por delante (en el
-        // modelo, la cuerda queda del lado (1, -1, 0)). La cara plana mira siempre al mismo lado, en las dos manos: con la otra, el arco quedaría del revés
+        // Lo que queremos: brazos del arco hacia arriba y algo adelante; la CUERDA HACIA EL CUERPO y la madera por delante. La cara plana mira siempre al mismo lado, en las dos manos: con la otra, el arco quedaría del revés
         double tilt = Math.toRadians(BOW_TILT);
         org.joml.Vector3f limbs = new org.joml.Vector3f(0.0f, (float) -Math.cos(tilt), (float) -Math.sin(tilt));
         org.joml.Vector3f face = new org.joml.Vector3f(1.0f, 0.0f, 0.0f);
         org.joml.Matrix3f want = new org.joml.Matrix3f(limbs, face, new org.joml.Vector3f(limbs).cross(face));
-        org.joml.Vector3f a0 = new org.joml.Vector3f(1.0f, 1.0f, 0.0f).normalize();
-        org.joml.Vector3f n0 = new org.joml.Vector3f(0.0f, 0.0f, 1.0f);
+        BowShape shape = BowShape.of(new ItemStack(net.minecraft.world.item.Items.BOW));
+        org.joml.Vector3f a0 = new org.joml.Vector3f(shape.limbs);
+        org.joml.Vector3f n0 = new org.joml.Vector3f(shape.limbs).cross(shape.arrow);
         org.joml.Matrix3f model = new org.joml.Matrix3f(a0, n0, new org.joml.Vector3f(a0).cross(n0));
         org.joml.Quaternionf orient = new org.joml.Quaternionf().setFromNormalized(want.mul(model.transpose()));
-        org.joml.Quaternionf display = bowDisplay(left);
+        net.minecraft.client.renderer.block.model.ItemTransform transform = bowTransform(left);
+        org.joml.Quaternionf display = bowDisplay(left, transform);
         org.joml.Quaternionf turn = prefix.conjugate().mul(orient).mul(display.conjugate());
         // (los ángulos para rotationZYX(z, y, x), sacados de la matriz: la getEulerAnglesZYX de JOML 1.10.5 falla con giros grandes)
         org.joml.Matrix3f r = turn.get(new org.joml.Matrix3f());
         double y = Math.asin(Math.max(-1.0, Math.min(1.0, -r.m02)));
         double x = Math.atan2(r.m12, r.m22);
         double z = Math.atan2(r.m01, r.m00);
-        return new double[] {Math.toDegrees(x), Math.toDegrees(y), Math.toDegrees(z)};
+        // La empuñadura, donde queda la del arco de Minecraft (con él, no se mueve nada)
+        org.joml.Vector3f grip = vanillaGrip(left, new org.joml.Quaternionf(prefix), limbs, face).sub(turn.transform(shape.gripInHand(left, transform)));
+        return new double[] {Math.toDegrees(x), Math.toDegrees(y), Math.toDegrees(z), grip.x, grip.y, grip.z};
+    }
+
+    // Dónde queda en la mano la empuñadura del arco de Minecraft puesto así. handInverse: el giro de la mano, al revés
+    private static org.joml.Vector3f vanillaGrip(boolean left, org.joml.Quaternionf handInverse, org.joml.Vector3f limbs, org.joml.Vector3f face) {
+        BowShape shape = BowShape.VANILLA;
+        org.joml.Vector3f n0 = new org.joml.Vector3f(shape.limbs).cross(shape.arrow);
+        org.joml.Matrix3f model = new org.joml.Matrix3f(new org.joml.Vector3f(shape.limbs), n0, new org.joml.Vector3f(shape.limbs).cross(n0));
+        org.joml.Matrix3f want = new org.joml.Matrix3f(limbs, face, new org.joml.Vector3f(limbs).cross(face));
+        org.joml.Quaternionf turn = handInverse.mul(new org.joml.Quaternionf().setFromNormalized(want.mul(model.transpose())))
+                .mul(bowDisplay(left, VANILLA_BOW[left ? 1 : 0]).conjugate());
+        return turn.transform(shape.gripInHand(left, VANILLA_BOW[left ? 1 : 0]));
+    }
+
+    // (de models/item/bow.json de Minecraft: thirdperson_righthand y thirdperson_lefthand)
+    private static final net.minecraft.client.renderer.block.model.ItemTransform[] VANILLA_BOW = { vanillaBow(260.0f, -40.0f), vanillaBow(-280.0f, 40.0f) };
+
+    private static net.minecraft.client.renderer.block.model.ItemTransform vanillaBow(float yaw, float roll) {
+        return new net.minecraft.client.renderer.block.model.ItemTransform(new org.joml.Vector3f(-80.0f, yaw, roll),
+                new org.joml.Vector3f(-1.0f / 16.0f, -2.0f / 16.0f, 2.5f / 16.0f), new org.joml.Vector3f(0.9f, 0.9f, 0.9f));
+    }
+
+    private static net.minecraft.client.renderer.block.model.ItemTransform bowTransform(boolean left) {
+        return Minecraft.getInstance().getItemRenderer().getModel(new ItemStack(net.minecraft.world.item.Items.BOW), null, null, 0).getTransforms()
+                .getTransform(left ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+                        : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
     }
 
     // El giro que Minecraft da al arco en la mano en tercera persona (ItemTransform.apply: rotationXYZ, en la izquierda con Y y Z al revés)
-    private static org.joml.Quaternionf bowDisplay(boolean left) {
-        net.minecraft.client.renderer.block.model.ItemTransform t = Minecraft.getInstance().getItemRenderer()
-                .getModel(new ItemStack(net.minecraft.world.item.Items.BOW), null, null, 0).getTransforms()
-                .getTransform(left ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND
-                        : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+    private static org.joml.Quaternionf bowDisplay(boolean left, net.minecraft.client.renderer.block.model.ItemTransform t) {
         float d = (float) (Math.PI / 180.0);
         float s = left ? -1.0f : 1.0f;
         return new org.joml.Quaternionf().rotationXYZ(t.rotation.x() * d, s * t.rotation.y() * d, s * t.rotation.z() * d)
@@ -589,8 +623,13 @@ public final class SwordStance {
             if (SpinAnimator.isAnimating(player)) {
                 return value0;
             }
-            Vec3f value = super.get3DTransform(modelName, type, tickDelta, value0);
             Integer state = ACTIVE.get(player);
+            // (el sitio del arco en la mano es para verlo desde fuera; en primera persona lo gira Comfy's First Person a su manera)
+            if (type == TransformType.POSITION && state != null && state >= 8 && FirstPersonMode.isFirstPersonPass()
+                    && ("rightItem".equals(modelName) || "leftItem".equals(modelName))) {
+                return value0;
+            }
+            Vec3f value = super.get3DTransform(modelName, type, tickDelta, value0);
             if (type == TransformType.ROTATION && state != null && state < 8 && state % 2 == 0 && FirstPersonMode.isFirstPersonPass()
                     && ("rightArm".equals(modelName) || "leftArm".equals(modelName))) {
                 return new Vec3f(Math.min(value.getX() + FIRST_PERSON_LOWER, 0.0f), value.getY(), value.getZ());
