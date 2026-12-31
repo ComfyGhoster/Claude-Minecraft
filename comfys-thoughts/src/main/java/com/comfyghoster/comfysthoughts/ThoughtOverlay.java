@@ -20,6 +20,54 @@ public final class ThoughtOverlay {
     private static final int VIGNETTE_SIZE = 512;
     // Distancia del subtítulo al borde de abajo de la pantalla (por encima de la barra de vida y de la barra de objetos)
     private static final int SUBTITLE_BOTTOM_MARGIN = 68;
+    // Separación mínima entre el subtítulo y la barra de agarre de Comfy's Movements, y cuánto se ha subido ahora (suavizado)
+    private static final int BAR_GAP = 6;
+    private static float lift;
+    private static java.lang.reflect.Method barHeight;
+    private static boolean barLookedUp;
+
+    // Lo que ocupa la barra de agarre de Comfy's Movements desde abajo (0 si no está o no se ve). Por reflexión: no depende de Movements
+    private static int movementsBarHeight() {
+        if (!barLookedUp) {
+            barLookedUp = true;
+            try {
+                barHeight = Class.forName("com.comfyghoster.comfysmovements.MovementsApi").getMethod("hudBarHeight");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                barHeight = null;
+            }
+        }
+        if (barHeight == null) {
+            return 0;
+        }
+        try {
+            return (Integer) barHeight.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    // Lo que ocupa el HUD de Comfy's HUD en el centro de abajo (el mapa del Atlas, en tercera persona). También por reflexión
+    private static java.lang.reflect.Method packHeight;
+    private static boolean packLookedUp;
+
+    private static int packHudHeight() {
+        if (!packLookedUp) {
+            packLookedUp = true;
+            try {
+                packHeight = Class.forName("com.comfyghoster.comfyshud.client.HudLayout").getMethod("bottomCenterHeight");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                packHeight = null;
+            }
+        }
+        if (packHeight == null) {
+            return 0;
+        }
+        try {
+            return (Integer) packHeight.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0;
+        }
+    }
 
     private ThoughtOverlay() {
     }
@@ -62,6 +110,12 @@ public final class ThoughtOverlay {
         int centerX = graphics.guiWidth() / 2 + Config.SUBTITLE_OFFSET_X.get();
         // El borde de abajo del subtítulo queda a SUBTITLE_BOTTOM_MARGIN píxeles del borde de la pantalla (antes 100: muy alto)
         int top = graphics.guiHeight() - SUBTITLE_BOTTOM_MARGIN - height + Config.SUBTITLE_OFFSET_Y.get();
+        // Si Comfy's Movements enseña su barra de agarre o Comfy's HUD el mapa del Atlas abajo, el subtítulo sube lo justo para no taparla (suave)
+        int bottom = top + height;
+        int barTop = graphics.guiHeight() - Math.max(movementsBarHeight(), packHudHeight());
+        float wanted = Math.max(0, bottom + BAR_GAP - barTop);
+        lift += (wanted - lift) * 0.2f;
+        top -= Math.round(lift);
 
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence line = lines.get(i);

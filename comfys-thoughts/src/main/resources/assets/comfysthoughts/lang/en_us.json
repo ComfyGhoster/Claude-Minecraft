@@ -93,5 +93,7 @@
 
   "comfysthoughts.thought.kill.1": "And stay down.",
   "comfysthoughts.thought.kill.2": "That's that.",
-  "comfysthoughts.thought.kill.3": "Next."
+  "comfysthoughts.thought.kill.3": "Next.",
+  "comfysthoughts.configuration.musicDuckAmount": "Music lowering while speaking",
+  "comfysthoughts.configuration.musicDuckAmount.tooltip": "How much the music is lowered while the character speaks (25 = it keeps 75 % of its volume and is still clearly heard). The other sounds use duckAmount."
 }

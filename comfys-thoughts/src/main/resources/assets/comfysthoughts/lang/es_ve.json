@@ -93,5 +93,7 @@
 
   "comfysthoughts.thought.kill.1": "Y quédate ahí tirado.",
   "comfysthoughts.thought.kill.2": "Eso fue todo.",
-  "comfysthoughts.thought.kill.3": "El que sigue."
+  "comfysthoughts.thought.kill.3": "El que sigue.",
+  "comfysthoughts.configuration.musicDuckAmount": "Bajada de la música al hablar",
+  "comfysthoughts.configuration.musicDuckAmount.tooltip": "Cuánto baja la música mientras habla el personaje (25 = se queda al 75 % y se sigue oyendo claramente). El resto de sonidos usa duckAmount."
 }

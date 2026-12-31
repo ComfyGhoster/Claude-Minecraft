@@ -236,7 +236,28 @@ public final class ThoughtManager {
         return seconds * 20;
     }
 
+    // ¿Tiene voz tu personaje? (Comfy's Tales: una mujer aún no tiene voz grabada; mientras, sus pensamientos con voz no suenan)
+    private static boolean voiced = true;
+
+    static void setVoiced(boolean value) {
+        voiced = value;
+    }
+
+    // El texto de la frase que suena ahora (para que Comfy's Tales mueva la boca del personaje), o null si no suena ninguna
+    private static String speakingText;
+
+    static String speakingText() {
+        Minecraft mc = Minecraft.getInstance();
+        if (current == null || !mc.getSoundManager().isActive(current.sound)) {
+            return null;
+        }
+        return speakingText;
+    }
+
     private static boolean play(Minecraft mc, Thought thought) {
+        if (!voiced) {
+            return false;
+        }
         // La herramienta rota corta lo que se esté diciendo
         if (current != null) {
             mc.getSoundManager().stop(current.sound);
@@ -263,6 +284,7 @@ public final class ThoughtManager {
             return false;
         }
         current = new Session(thought, sound);
+        speakingText = net.minecraft.network.chat.Component.translatable(thought.subtitleKey(index + 1)).getString();
         textOnlyEndsAt = -1; // un pensamiento con voz sustituye al texto sin voz que hubiera
         ThoughtFx.begin(thought, thought.subtitleKey(index + 1));
         return true;

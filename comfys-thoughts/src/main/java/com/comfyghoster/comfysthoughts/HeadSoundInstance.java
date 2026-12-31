@@ -22,12 +22,17 @@ public class HeadSoundInstance extends AbstractTickableSoundInstance {
     }
 
     private void moveToHead() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
         if (player != null) {
             Vec3 eyes = player.getEyePosition();
-            this.x = eyes.x;
-            this.y = eyes.y;
-            this.z = eyes.z;
+            // El oído del juego es la CÁMARA: en una cinemática (Absolute AFK Cinema, Comfy's Cinematics...) está lejos del jugador y la voz,
+            // pegada a su cabeza, sonaba lejana y baja. Si la cámara está apartada, la voz se pega a la cámara y suena clara y a su volumen
+            Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+            Vec3 at = mc.gameRenderer.getMainCamera().isInitialized() && camera.distanceToSqr(eyes) > 6.0 * 6.0 ? camera : eyes;
+            this.x = at.x;
+            this.y = at.y;
+            this.z = at.z;
         }
     }
 

@@ -1,5 +1,9 @@
 package com.comfyghoster.comfysthoughts;
 
+import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,8 +18,11 @@ import net.minecraft.world.phys.HitResult;
 // Cada efecto tiene una "rampa" (Ramp): un valor de 0 a 1 que sube suavemente cuando el personaje habla
 // y baja suavemente cuando termina, medida en tiempo real para que no dé tirones.
 public final class ThoughtFx {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     // Segundos que tarda cada efecto en entrar y en salir
-    private static final Ramp DUCK = new Ramp(0.30f, 1.40f);
+    // (el volumen baja en ~0,9 s y vuelve en ~1,8 s: antes bajaba en 0,3 s y se notaba como un golpe)
+    private static final Ramp DUCK = new Ramp(0.90f, 1.80f);
     private static final Ramp VIGNETTE = new Ramp(0.60f, 1.20f);
     private static final Ramp TEXT = new Ramp(0.20f, 0.70f);
     private static final Ramp ZOOM = new Ramp(1.20f, 1.50f);
@@ -33,6 +40,8 @@ public final class ThoughtFx {
     // Multiplicador del volumen de los demás sonidos (1.0 = sin cambios, 0.25 = al 25 %).
     // Lo lee el Mixin del motor de sonido. Vale 1.0 hasta que el mundo está cargado (el config aún no se puede leer antes)
     private static volatile float duckFactor = 1.0f;
+    // Igual, pero para la MÚSICA, que baja mucho menos (opción musicDuckAmount)
+    private static volatile float musicDuckFactor = 1.0f;
     private static float lastPushedDuck = 1.0f;
 
     private ThoughtFx() {
@@ -73,11 +82,16 @@ public final class ThoughtFx {
         TEXT.snap();
         ZOOM.snap();
         duckFactor = 1.0f;
+        musicDuckFactor = 1.0f;
         lastPushedDuck = 1.0f;
     }
 
     public static float duckFactor() {
         return duckFactor;
+    }
+
+    public static float musicDuckFactor() {
+        return musicDuckFactor;
     }
 
     public static Component text() {
@@ -110,11 +124,24 @@ public final class ThoughtFx {
         }
         // Los sonidos que ya están sonando solo cambian de volumen cuando se lo pedimos: este aviso
         // hace que el motor de sonido vuelva a calcular el volumen de todos (pasando por nuestro Mixin)
-        if (Math.abs(duckFactor - lastPushedDuck) > 0.003f) {
-            lastPushedDuck = duckFactor;
-            mc.getSoundManager().updateSourceVolume(SoundSource.MUSIC, mc.options.getSoundSourceVolume(SoundSource.MUSIC));
+        if (Math.abs(musicDuckFactor - lastPushedDuck) > 0.003f) {
+            try {
+                mc.getSoundManager().updateSourceVolume(SoundSource.MUSIC, mc.options.getSoundSourceVolume(SoundSource.MUSIC));
+                lastPushedDuck = musicDuckFactor;
+            } catch (RuntimeException e) {
+                // Para recalcular los volúmenes, Minecraft recorre la lista de sonidos que están sonando. Si OTRO mod añade o
+                // quita un sonido desde otro hilo justo a la vez, la lista cambia a mitad del recorrido y Java lanza
+                // ConcurrentModificationException (antes crasheaba el juego en plena pelea). No pasa nada grave: los volúmenes
+                // ya se aplicaron casi todos, y como lastPushedDuck no cambia, se vuelve a intentar en el siguiente tick
+                if (!warnedSoundRace) {
+                    warnedSoundRace = true;
+                    LOGGER.warn("[Comfy's Thoughts] Another mod changed the playing sounds from another thread while volumes were updated; retrying next tick", e);
+                }
+            }
         }
     }
+
+    private static boolean warnedSoundRace;
 
     private static void advance() {
         long now = System.nanoTime();
@@ -125,6 +152,7 @@ public final class ThoughtFx {
         TEXT.step(dt, speaking);
         ZOOM.step(dt, speaking && cinematic && zoomAllowed && zoomAmount > 0 && Config.ZOOM_ENABLED.get());
         duckFactor = 1.0f - Config.DUCK_PERCENT.get() / 100.0f * DUCK.value();
+        musicDuckFactor = 1.0f - Config.MUSIC_DUCK_PERCENT.get() / 100.0f * DUCK.value();
     }
 
     // Hay combate si te han herido hace poco, atacas a un ser o hay un monstruo muy cerca

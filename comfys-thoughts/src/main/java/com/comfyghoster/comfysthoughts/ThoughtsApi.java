@@ -15,6 +15,18 @@ public final class ThoughtsApi {
         return ThoughtTriggers.onAttack();
     }
 
+    // Lo llama Comfy's Tales (con reflexión) cuando sabe cómo es tu personaje: false = sin voz (de momento, un personaje de mujer:
+    // aún no hay voz femenina grabada). Sin voz no suenan los pensamientos (los textos que manda Companions sí se ven)
+    public static void setVoiced(boolean voiced) {
+        ThoughtManager.setVoiced(voiced);
+    }
+
+    // Lo llama Comfy's Tales (con reflexión) cada tick: el texto de la frase que está sonando ahora, o null si no suena ninguna. Con él
+    // mueve la boca del personaje al ritmo de la frase
+    public static String speakingText() {
+        return ThoughtManager.speakingText();
+    }
+
     // Lo llama Comfy's Companions (con reflexión) cuando el jugador grita una orden ("Come on", "Go away"):
     // corta el pensamiento que esté sonando y no deja empezar otro durante "blockTicks" ticks (20 = 1 s)
     public static void yieldTo(int blockTicks) {
@@ -31,5 +43,19 @@ public final class ThoughtsApi {
     // de Thoughts, durante "durationTicks" ticks. Ej.: "Sientes que Asha está cerca". Si suena un pensamiento, espera a que acabe
     public static void showText(net.minecraft.network.chat.Component text, int durationTicks) {
         ThoughtManager.showText(text, durationTicks);
+    }
+
+    // Lo llama Comfy's Cinematics (con reflexión) al empezar la cinemática de entrada al mundo: suena la frase de bienvenida
+    // (JOIN_WORLD) acompañando a la animación. Con Cinematics instalado, Thoughts ya no la lanza por su cuenta al entrar
+    public static void playJoinWorld() {
+        ThoughtTriggers.cancelJoin();
+        ThoughtManager.force(Thought.JOIN_WORLD);
+    }
+
+    // Lo llama Comfy's Cinematics al empezar la cinemática de reaparecer: suena la frase de reaparición (RESPAWN). Con Cinematics
+    // instalado, Thoughts ya no la lanza por su cuenta al reaparecer
+    public static void playRespawn() {
+        ThoughtTriggers.cancelRespawn();
+        ThoughtManager.force(Thought.RESPAWN);
     }
 }

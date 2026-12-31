@@ -35,8 +35,13 @@ public class Config {
             .define("duckEnabled", true);
 
     public static final ModConfigSpec.IntValue DUCK_PERCENT = BUILDER
-            .comment("How much the other sounds are lowered while a thought plays (75 = they keep only 25 % of their volume)")
-            .defineInRange("duckPercent", 75, 0, 100);
+            .comment("How much the other sounds are lowered while a thought plays (45 = they keep 55 % of their volume)")
+            .defineInRange("duckAmount", 45, 0, 100);
+
+    // La MÚSICA va aparte y baja mucho menos (2026-12-24: con el 45 % general la música casi desaparecía al hablar la voz)
+    public static final ModConfigSpec.IntValue MUSIC_DUCK_PERCENT = BUILDER
+            .comment("How much the MUSIC is lowered while a thought plays (25 = it keeps 75 % of its volume, still clearly audible)")
+            .defineInRange("musicDuckAmount", 25, 0, 100);
 
     public static final ModConfigSpec.BooleanValue VIGNETTE_ENABLED = BUILDER
             .comment("Darken the edges of the screen (cinematic vignette) while the character speaks")

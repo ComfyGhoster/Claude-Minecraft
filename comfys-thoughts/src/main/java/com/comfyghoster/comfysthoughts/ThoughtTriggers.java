@@ -88,15 +88,25 @@ public final class ThoughtTriggers {
         lastDimension = null;
         lowToolsWarned.clear();
         darkReliefUntil = 0;
-        pendingJoin = true;
+        // Con Comfy's Cinematics, la frase de entrada la lanza la cinemática (ThoughtsApi.playJoinWorld)
+        pendingJoin = !net.neoforged.fml.ModList.get().isLoaded("comfyscinematics");
         pendingRespawn = false;
+    }
+
+    public static void cancelRespawn() {
+        pendingRespawn = false;
+    }
+
+    public static void cancelJoin() {
+        pendingJoin = false;
     }
 
     // El jugador ha reaparecido tras morir (o ha cambiado de dimensión: se distingue por si el anterior estaba muerto)
     public static void onPlayerReplaced(boolean oldPlayerWasDead) {
         baselineReady = false;
         if (oldPlayerWasDead) {
-            pendingRespawn = true;
+            // Con Comfy's Cinematics, la frase de reaparecer la lanza su cinemática (ThoughtsApi.playRespawn)
+            pendingRespawn = !net.neoforged.fml.ModList.get().isLoaded("comfyscinematics");
         }
     }
 
