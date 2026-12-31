@@ -1,8 +1,32 @@
 {
+  "music.day_beyond_the_horizon": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/day_beyond_the_horizon",
+        "stream": true
+      }
+    ]
+  },
+  "music.day_memories_of_home": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/day_memories_of_home",
+        "stream": true
+      }
+    ]
+  },
   "music.day_morning_over_the_meadow": {
     "sounds": [
       {
         "name": "comfysmelodies:music/day_morning_over_the_meadow",
+        "stream": true
+      }
+    ]
+  },
+  "music.day_tales_of_the_open_road": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/day_tales_of_the_open_road",
         "stream": true
       }
     ]
@@ -27,6 +51,22 @@
     "sounds": [
       {
         "name": "comfysmelodies:music/night_moonlit_hollow",
+        "stream": true
+      }
+    ]
+  },
+  "music.night_starlight_over_the_campfire": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/night_starlight_over_the_campfire",
+        "stream": true
+      }
+    ]
+  },
+  "music.night_tales_beneath_the_stars": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/night_tales_beneath_the_stars",
         "stream": true
       }
     ]
@@ -59,6 +99,62 @@
     "sounds": [
       {
         "name": "comfysmelodies:music/boss_the_crowned_beast",
+        "stream": true
+      }
+    ]
+  },
+  "music.zombiemoon_zombie_moon": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/zombiemoon_zombie_moon",
+        "stream": true
+      }
+    ]
+  },
+  "music.forest_wandering_the_ancient_wilds": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/forest_wandering_the_ancient_wilds",
+        "stream": true
+      }
+    ]
+  },
+  "music.forest_whispers_of_the_greenwood": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/forest_whispers_of_the_greenwood",
+        "stream": true
+      }
+    ]
+  },
+  "music.swamp_mischief_in_the_moss": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/swamp_mischief_in_the_moss",
+        "stream": true
+      }
+    ]
+  },
+  "music.desert_dunes_of_the_ancients": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/desert_dunes_of_the_ancients",
+        "stream": true
+      }
+    ]
+  },
+  "music.savanna_endless_plains": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/savanna_endless_plains",
+        "stream": true
+      }
+    ]
+  },
+  "music.savanna_golden_grass_at_dusk": {
+    "sounds": [
+      {
+        "name": "comfysmelodies:music/savanna_golden_grass_at_dusk",
         "stream": true
       }
     ]

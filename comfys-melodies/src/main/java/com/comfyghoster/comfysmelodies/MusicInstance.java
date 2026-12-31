@@ -13,11 +13,22 @@ public class MusicInstance extends AbstractTickableSoundInstance {
     private float fade;          // 0 = silencio, 1 = volumen completo
     private float fadeStep;      // cuánto cambia "fade" por tick (positivo = subiendo, negativo = bajando)
     private boolean fadingOut;
+    // Bajando hasta el silencio para PAUSARSE (no para detenerse): al llegar a 0 se queda callada y el director pausa su canal
+    private boolean toPause;
+    // El volumen nunca llega a 0 exacto (esto no se oye): Minecraft DETIENE los sonidos que están a 0 cada vez que se mueve un control de
+    // volumen de las opciones, y las canciones en pausa se perdían
+    private static final float INAUDIBLE = 0.0001f;
 
     public MusicInstance(Track track, float fadeInSeconds) {
+        this(track, fadeInSeconds, track.loop());
+    }
+
+    // loop = false para una canción elegida a mano en la pausa: suena UNA vez aunque sea un bucle de bioma
+    public MusicInstance(Track track, float fadeInSeconds, boolean loop) {
         super(SoundEvent.createVariableRangeEvent(track.sound()), SoundSource.MUSIC, SoundInstance.createUnseededRandom());
         this.track = track;
-        this.looping = false;
+        // (las de bucle se repiten sin parar: Minecraft vuelve al principio del .ogg sin hueco)
+        this.looping = loop;
         this.delay = 0;
         this.relative = true;
         this.attenuation = SoundInstance.Attenuation.NONE;
@@ -31,7 +42,7 @@ public class MusicInstance extends AbstractTickableSoundInstance {
             this.fade = 0.0f;
             this.fadeStep = 1.0f / (fadeInSeconds * 20.0f);
         }
-        this.volume = track.volume() * fade;
+        this.volume = Math.max(INAUDIBLE, track.volume() * fade);
     }
 
     @Override
@@ -49,7 +60,7 @@ public class MusicInstance extends AbstractTickableSoundInstance {
                 }
             }
         }
-        this.volume = track.volume() * fade;
+        this.volume = Math.max(INAUDIBLE, track.volume() * fade);
     }
 
     // Empieza a bajar hasta el silencio y entonces se detiene sola
@@ -60,6 +71,35 @@ public class MusicInstance extends AbstractTickableSoundInstance {
             stop();
         } else {
             fadeStep = -1.0f / (seconds * 20.0f);
+        }
+    }
+
+    // Baja hasta el silencio y se queda ahí (sin detenerse): el director pausa entonces su canal para poder reanudarla luego
+    public void fadeToPause(float seconds) {
+        fadingOut = false;
+        toPause = true;
+        if (seconds <= 0.0f) {
+            fade = 0.0f;
+            fadeStep = 0.0f;
+        } else {
+            fadeStep = -1.0f / (seconds * 20.0f);
+        }
+    }
+
+    // ¿Ya está en silencio, lista para pausar su canal?
+    public boolean silentForPause() {
+        return toPause && fade <= 0.0f;
+    }
+
+    // Vuelve a subir tras reanudarse (desde el silencio hasta su volumen)
+    public void resumeFade(float seconds) {
+        toPause = false;
+        fadingOut = false;
+        if (seconds <= 0.0f) {
+            fade = 1.0f;
+            fadeStep = 0.0f;
+        } else {
+            fadeStep = 1.0f / (seconds * 20.0f);
         }
     }
 

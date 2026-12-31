@@ -1,9 +1,34 @@
 {
   "tracks": [
     {
+      "id": "day_beyond_the_horizon",
+      "sound": "comfysmelodies:music.day_beyond_the_horizon",
+      "title": "Beyond the Horizon",
+      "situations": [
+        "day"
+      ],
+      "uninterruptible": true
+    },
+    {
+      "id": "day_memories_of_home",
+      "sound": "comfysmelodies:music.day_memories_of_home",
+      "title": "Memories of Home",
+      "situations": [
+        "day"
+      ]
+    },
+    {
       "id": "day_morning_over_the_meadow",
       "sound": "comfysmelodies:music.day_morning_over_the_meadow",
       "title": "Morning Over the Meadow",
+      "situations": [
+        "day"
+      ]
+    },
+    {
+      "id": "day_tales_of_the_open_road",
+      "sound": "comfysmelodies:music.day_tales_of_the_open_road",
+      "title": "Tales of the Open Road",
       "situations": [
         "day"
       ]
@@ -31,6 +56,23 @@
       "situations": [
         "night"
       ]
+    },
+    {
+      "id": "night_starlight_over_the_campfire",
+      "sound": "comfysmelodies:music.night_starlight_over_the_campfire",
+      "title": "Starlight Over the Campfire",
+      "situations": [
+        "night"
+      ]
+    },
+    {
+      "id": "night_tales_beneath_the_stars",
+      "sound": "comfysmelodies:music.night_tales_beneath_the_stars",
+      "title": "Tales Beneath the Stars",
+      "situations": [
+        "night"
+      ],
+      "invitesRest": true
     },
     {
       "id": "cave_echoes_below",
@@ -62,6 +104,135 @@
       "title": "The Crowned Beast",
       "situations": [
         "boss"
+      ]
+    },
+    {
+      "id": "zombiemoon_zombie_moon",
+      "sound": "comfysmelodies:music.zombiemoon_zombie_moon",
+      "title": "Zombie Moon",
+      "situations": [
+        "zombie_moon"
+      ],
+      "loop": true
+    },
+    {
+      "id": "forest_wandering_the_ancient_wilds",
+      "sound": "comfysmelodies:music.forest_wandering_the_ancient_wilds",
+      "title": "Wandering the Ancient Wilds",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#minecraft:is_forest",
+        "#c:is_forest",
+        "#c:is_tree/coniferous",
+        "#c:is_tree/deciduous",
+        "biomesoplenty:old_growth_woodland",
+        "*forest*",
+        "*woodland*",
+        "*woods*"
+      ],
+      "weight": 0.35,
+      "pauseAfterMin": 150,
+      "pauseAfterMax": 360
+    },
+    {
+      "id": "forest_whispers_of_the_greenwood",
+      "sound": "comfysmelodies:music.forest_whispers_of_the_greenwood",
+      "title": "Whispers of the Greenwood",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#minecraft:is_forest",
+        "#c:is_forest",
+        "#c:is_tree/coniferous",
+        "#c:is_tree/deciduous",
+        "biomesoplenty:old_growth_woodland",
+        "*forest*",
+        "*woodland*",
+        "*woods*"
+      ],
+      "loop": true
+    },
+    {
+      "id": "swamp_mischief_in_the_moss",
+      "sound": "comfysmelodies:music.swamp_mischief_in_the_moss",
+      "title": "Mischief in the Moss",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#c:is_swamp"
+      ],
+      "loop": true
+    },
+    {
+      "id": "desert_dunes_of_the_ancients",
+      "sound": "comfysmelodies:music.desert_dunes_of_the_ancients",
+      "title": "Dunes of the Ancients",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#c:is_desert",
+        "#c:is_badlands",
+        "#minecraft:is_badlands",
+        "biomesoplenty:aspen_glade",
+        "*desert*",
+        "*oasis*",
+        "*dune*",
+        "*badlands*",
+        "*mesa*",
+        "*:*sands",
+        "*arid*",
+        "biomesoplenty:wasteland*",
+        "biomesoplenty:dryland",
+        "*sandstone_valley",
+        "*bryce_canyon",
+        "*red_rock_canyon",
+        "*salt_lakes*"
+      ],
+      "loop": true
+    },
+    {
+      "id": "savanna_endless_plains",
+      "sound": "comfysmelodies:music.savanna_endless_plains",
+      "title": "Endless Plains",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#c:is_savanna",
+        "#minecraft:is_savanna",
+        "*savanna*",
+        "*scrub*",
+        "*steppe*",
+        "*outback",
+        "*dry_bushland",
+        "*dry_tropical_grassland",
+        "terralith:savanna_badlands",
+        "wythers:savanna_badlands"
+      ]
+    },
+    {
+      "id": "savanna_golden_grass_at_dusk",
+      "sound": "comfysmelodies:music.savanna_golden_grass_at_dusk",
+      "title": "Golden Grass at Dusk",
+      "situations": [
+        "day"
+      ],
+      "biomes": [
+        "#c:is_savanna",
+        "#minecraft:is_savanna",
+        "*savanna*",
+        "*scrub*",
+        "*steppe*",
+        "*outback",
+        "*dry_bushland",
+        "*dry_tropical_grassland",
+        "terralith:savanna_badlands",
+        "wythers:savanna_badlands"
       ]
     }
   ]

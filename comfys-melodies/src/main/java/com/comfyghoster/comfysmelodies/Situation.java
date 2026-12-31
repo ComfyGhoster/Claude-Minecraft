@@ -10,6 +10,9 @@ public enum Situation {
     MENU(false),
     BOSS(true),
     RAID(true),
+    // Luna zombie (evento de Comfy's Scary Monsters): su tema suena toda la noche, también en las peleas. No es "intensa": entra y
+    // sale con un fundido suave (ver MusicDirector) y no deja silencios (no está en situationsWithPauses)
+    ZOMBIE_MOON(false),
     COMBAT(true),
     UNDERWATER(false),
     CAVE(false),
@@ -41,6 +44,7 @@ public enum Situation {
 
     // ¿Hay silencio entre canciones en esta situación? (lista configurable)
     public boolean hasPauses() {
-        return Config.SITUATIONS_WITH_PAUSES.get().contains(id());
+        // Silencios dinámicos apagados: música siempre, sin pausas (como Terraria); los bucles de bioma tampoco se apagan solos
+        return Config.DYNAMIC_SILENCES.get() && Config.SITUATIONS_WITH_PAUSES.get().contains(id());
     }
 }

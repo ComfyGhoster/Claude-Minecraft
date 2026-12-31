@@ -4,7 +4,7 @@
 1. En ElevenLabs → **Music**, pega el prompt (en inglés, funciona mejor) y marca **instrumental** si aparece la opción.
 2. Pon la duración indicada en cada canción.
 3. Genera 2–3 versiones y quédate con la mejor. Descarta las que tengan voces, cortes bruscos o un final que se corta de golpe.
-4. Guarda el mp3 en `C:\Users\xyeig\Downloads\Comfy's Melodies\<Carpeta>\` y **renómbralo con el título** (es lo que saldrá en "Ahora suena"). Los títulos son sugerencias: pon los que quieras.
+4. Guarda el mp3 en `%USERPROFILE%\Downloads\Comfy's Melodies\<Carpeta>\` y **renómbralo con el título** (es lo que saldrá en "Ahora suena"). Los títulos son sugerencias: pon los que quieras.
 5. Avísame y lo convierto todo con `herramientas\convertir-musica.ps1`.
 
 Carpetas válidas: `Día`, `Noche`, `Cueva`, `Combate`, `Jefe` (y más adelante `Menú`, `Agua`, `Nether`, `End`, `Asalto`).

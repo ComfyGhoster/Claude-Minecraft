@@ -25,8 +25,8 @@ public final class MelodiesCommand {
     static void register(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("melodies")
                 .then(Commands.literal("info").executes(ctx -> {
-                    for (String line : MusicDirector.describe().split("\n")) {
-                        send(ctx, Component.literal(line));
+                    for (Component line : MusicDirector.describeLines()) {
+                        send(ctx, line);
                     }
                     return 1;
                 }))
