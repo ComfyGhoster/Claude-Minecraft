@@ -18,7 +18,17 @@ public abstract class MinecraftMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void comfyscombat$reachOutline(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (ReachHighlight.isHighlighted(entity)) {
+            if (entity.isCurrentlyGlowing()) {
+                ReachHighlight.markRealGlow();
+            }
             cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
+    private void comfyscombat$realGlow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && !ReachHighlight.isHighlighted(entity)) {
+            ReachHighlight.markRealGlow();
         }
     }
 }

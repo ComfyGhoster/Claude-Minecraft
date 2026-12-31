@@ -225,7 +225,7 @@
   "comfyscombat.configuration.lockCameraStrength": "How strongly the Focus camera follows",
   "comfyscombat.configuration.lockCameraStrength.tooltip": "How strongly the camera follows the locked target (0 = it does not follow, 1 = normal, 2 = very strong)",
   "comfyscombat.configuration.reachOutline": "White outline on enemies within reach",
-  "comfyscombat.configuration.reachOutline.tooltip": "White outline on the enemies your next hit can reach (only you see it). While a spin attack is ready, on the enemies the spin would hit",
+  "comfyscombat.configuration.reachOutline.tooltip": "White outline on the enemies your next hit can reach (only you see it). While a spin attack is ready, on the enemies the spin would hit. It gets more transparent at night and in dark places",
   "comfyscombat.configuration.outlineAllCreatures": "Outline every creature in reach (not only enemies)",
   "comfyscombat.configuration.outlineAllCreatures.tooltip": "Outline every creature in reach, not only monsters, angry mobs, players you can hurt, your locked target and what you have just hit",
   "comfyscombat.configuration.hitStop": "Hit stop / impact frames (0 = off)",

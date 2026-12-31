@@ -56,6 +56,19 @@ public final class ReachHighlight {
         return !highlighted.isEmpty() && highlighted.contains(entity.getId());
     }
 
+    // ¿Se ha dibujado en este fotograma algo con el efecto Brillo de verdad? (OutlineOcclusion: entonces no atenúa el contorno)
+    private static boolean realGlow;
+
+    public static void markRealGlow() {
+        realGlow = true;
+    }
+
+    static boolean takeRealGlow() {
+        boolean was = realGlow;
+        realGlow = false;
+        return was;
+    }
+
     // ¿Hay algún enemigo marcado? (LevelRendererOutlineMixin: solo entonces el contorno respeta la profundidad)
     public static boolean anyHighlighted() {
         return !highlighted.isEmpty();

@@ -68,5 +68,7 @@ public final class DevTests {
         DevFastTest.init();
         // aviso (DevCueTest): el destello y el "clink" del parry perfecto, con un jugador que reacciona a ellos
         DevCueTest.init();
+        // contorno (DevOutlineTest): el contorno blanco de día, de noche y con el Brillo de verdad
+        DevOutlineTest.init();
     }
 }

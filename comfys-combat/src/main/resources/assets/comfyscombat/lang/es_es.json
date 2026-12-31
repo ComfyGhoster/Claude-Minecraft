@@ -235,7 +235,7 @@
   "comfyscombat.configuration.lockTurn.tooltip": "Cuando golpeas con un objetivo fijado, el personaje se gira hacia él (hasta un límite por tick) para que el golpe acierte aunque no lo estuvieras mirando exactamente",
   "comfyscombat.configuration.lockCamera.tooltip": "Modo Focus: mientras hay un objetivo fijado, la cámara lo sigue con suavidad. Mueve la cámara rápido hacia un lado para saltar al siguiente enemigo de ese lado, o mira a otro enemigo para fijarlo",
   "comfyscombat.configuration.lockCameraStrength.tooltip": "Con cuánta fuerza sigue la cámara al objetivo fijado (0 = no lo sigue, 1 = normal, 2 = muy fuerte)",
-  "comfyscombat.configuration.reachOutline.tooltip": "Contorno blanco en los enemigos que puede alcanzar tu próximo golpe (solo lo ves tú). Mientras el ataque giratorio está listo, en los enemigos a los que alcanzaría el giro",
+  "comfyscombat.configuration.reachOutline.tooltip": "Contorno blanco en los enemigos que puede alcanzar tu próximo golpe (solo lo ves tú). Mientras el ataque giratorio está listo, en los enemigos a los que alcanzaría el giro. De noche y en sitios oscuros se hace más transparente",
   "comfyscombat.configuration.outlineAllCreatures.tooltip": "Marcar con contorno a todas las criaturas a tu alcance, no solo a los monstruos, los mobs enfadados, los jugadores a los que puedes herir, tu objetivo fijado y lo que acabas de golpear",
   "comfyscombat.configuration.cameraShake.tooltip": "Cuánto tiembla la cámara cuando aciertan tus golpes (0 = nunca)",
   "comfyscombat.configuration.impactFlash.tooltip": "Un pequeño destello de luz donde aciertan tus golpes",
