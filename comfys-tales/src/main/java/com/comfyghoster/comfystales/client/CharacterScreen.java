@@ -314,7 +314,8 @@ public final class CharacterScreen extends Screen {
     }
 
     private void renderModel(GuiGraphics g, float time) {
-        if (preview == null) {
+        // (recién entrado al mundo, antes del primer fotograma, Minecraft aún no tiene cámara y dibujar a alguien cerraba el juego)
+        if (preview == null || Minecraft.getInstance().getEntityRenderDispatcher().camera == null) {
             return;
         }
         int cx = width / 2;
