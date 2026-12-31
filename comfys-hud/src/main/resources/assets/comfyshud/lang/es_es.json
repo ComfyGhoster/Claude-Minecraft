@@ -181,6 +181,8 @@
   "comfyshud.settings.anim.wade.desc": "Pasos más altos y pesados en agua hasta la cintura, con los brazos abiertos para equilibrarse y pequeñas salpicaduras.",
   "comfyshud.settings.anim.turtle_swim": "Nadar como una tortuga",
   "comfyshud.settings.anim.turtle_swim.desc": "Los brazos barren como aletas y las piernas patean por turnos, con un deslizamiento entre brazadas; quieto, se mantiene a flote.",
+  "comfyshud.settings.anim.bow_draw": "Tensar el arco con las dos manos",
+  "comfyshud.settings.anim.bow_draw.desc": "Un brazo sujeta el arco hacia donde miras y la otra mano lleva la cuerda a la mejilla. También en primera persona.",
   "comfyshud.settings.anim.roll_camera": "Vuelta de cámara en las volteretas",
   "comfyshud.settings.anim.roll_camera.desc": "En primera persona, la cámara da la vuelta con las volteretas y los mortales.",
   "comfyshud.settings.anim.punchy_attacks": "Ataques de Punchy Moves",

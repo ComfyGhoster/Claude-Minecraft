@@ -181,6 +181,8 @@
   "comfyshud.settings.anim.wade.desc": "Higher, heavier steps in water up to the waist, with the arms open for balance and small splashes.",
   "comfyshud.settings.anim.turtle_swim": "Swimming like a turtle",
   "comfyshud.settings.anim.turtle_swim.desc": "The arms sweep like flippers and the legs kick in turns, with a glide between strokes; treading water when still.",
+  "comfyshud.settings.anim.bow_draw": "Drawing the bow with both hands",
+  "comfyshud.settings.anim.bow_draw.desc": "One arm holds the bow where you look and the other hand pulls the string to the cheek. Also in first person.",
   "comfyshud.settings.anim.roll_camera": "Camera spin on rolls",
   "comfyshud.settings.anim.roll_camera.desc": "In first person, the camera turns with rolls and flips.",
   "comfyshud.settings.anim.punchy_attacks": "Punchy Moves attacks",

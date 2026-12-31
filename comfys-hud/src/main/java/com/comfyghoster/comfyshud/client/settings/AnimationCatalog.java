@@ -40,6 +40,7 @@ final class AnimationCatalog {
             new Def("comfysanimations", "airIdle", "air_idle"),
             new Def("comfysanimations", "wadeAnimation", "wade"),
             new Def("comfysanimations", "turtleSwim", "turtle_swim"),
+            new Def("comfysanimations", "bowDraw", "bow_draw"),
             new Def("comfysmovements", "diveRollCamera", "roll_camera"),
             // Combate
             new Def("comfyscombat", "punchyAttacks", "punchy_attacks"),
