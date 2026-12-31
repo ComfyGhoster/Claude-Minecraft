@@ -38,7 +38,7 @@
       "gravedad": 1,
       "grupos": [["distanthorizons"], ["iris", "oculus"]],
       "titulo": { "es": "Distant Horizons con shaders", "en": "Distant Horizons with shaders" },
-      "por_que": { "es": "Distant Horizons solo se ve bien con shaders preparados para él. Si no, salen errores, cuevas negras o el terreno lejano mal dibujado (ya pasó en este modpack).", "en": "Distant Horizons only looks right with shaders made for it. Otherwise you get errors, black caves or broken distant terrain (it already happened in this modpack)." },
+      "por_que": { "es": "Distant Horizons solo se ve bien con shaders preparados para él. Si no, salen errores, cuevas negras o el terreno lejano mal dibujado.", "en": "Distant Horizons only looks right with shaders made for it. Otherwise you get errors, black caves or broken distant terrain." },
       "pasos": { "es": "Usa un paquete de shaders compatible con Distant Horizons, o desactiva uno de los dos.", "en": "Use a shader pack that supports Distant Horizons, or disable one of the two." }
     },
     {

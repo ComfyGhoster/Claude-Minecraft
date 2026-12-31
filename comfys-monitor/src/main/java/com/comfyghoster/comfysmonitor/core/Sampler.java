@@ -510,6 +510,8 @@ public final class Sampler implements Runnable {
         java.util.Arrays.fill(stutterMs, 0.0f);
         stutterMsTotal = 0.0f;
         WorldStats.clear();
+        NetStats.clear();
+        LogSpam.clear();
         java.util.Arrays.fill(stutters, null);
         stutterCount = 0;
         FrameTimer.SPIKES.clear();

@@ -353,8 +353,7 @@ public class ModsTab extends Tab {
             boolean over = ui.mouseX() >= bx && ui.mouseX() < bx + w && ui.mouseY() >= y && ui.mouseY() < y + 16;
             String key = i == 0 ? "window:10" : "window:60";
             Look.button(g(), bx, y, w, 16, ui.hover(key, over && !on), on ? 1.0f : ui.pressed(key), on, true);
-            String label = i == 0 ? a : b;
-            g().drawString(font(), label, bx + (w - font().width(label)) / 2, y + 6, on ? 0xFFFFFFFF : t.text, false);
+            Look.smallLabel(g(), font(), i == 0 ? a : b, bx, y, w, on, on ? 0xFFFFFFFF : t.text);
         }
     }
 

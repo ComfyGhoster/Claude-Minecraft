@@ -178,6 +178,7 @@ public final class GcWatcher {
     private static final java.util.Set<String> HEAP_POOLS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static com.sun.management.OperatingSystemMXBean os;
     private static boolean osLooked;
+    static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");
 
     private static void sampleSystem() {
         try {
@@ -188,6 +189,11 @@ public final class GcWatcher {
                 }
             }
             if (os != null) {
+                // (solo en Windows: en Linux y Mac la memoria "libre" no cuenta la que el sistema usa de caché, y la "comprometida" es toda la
+                // reservada en direcciones. Saldrían avisos falsos de falta de RAM: allí estos datos se quedan sin medir)
+                if (!WINDOWS) {
+                    return;
+                }
                 sysFree = os.getFreeMemorySize();
                 sysTotal = os.getTotalMemorySize();
                 // (en Windows es la memoria "comprometida" del proceso: la que Windows le tiene que guardar, en RAM o en el disco)

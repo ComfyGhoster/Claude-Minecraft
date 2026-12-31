@@ -349,7 +349,7 @@ public final class Advisor {
         // (solo los argumentos de memoria y del recolector: -X...; el resto son rutas y datos del lanzador que no importan aquí)
         StringBuilder relevant = new StringBuilder();
         for (String a : f.args) {
-            if (a.startsWith("-X")) {
+            if (Privacy.plainJavaArg(a)) {
                 relevant.append(relevant.length() == 0 ? "" : " ").append(a);
             }
         }

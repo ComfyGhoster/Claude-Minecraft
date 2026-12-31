@@ -235,8 +235,8 @@
       "nombre": { "es": "Monitores y perfiladores", "en": "Monitors and profilers" },
       "mods": ["spark", "comfysmonitor", "observable"],
       "por_que": {
-        "es": "No es un problema: Spark y Comfy's Monitor solo trabajan cuando los usas. Úsalos de uno en uno para que no se midan el uno al otro.",
-        "en": "Not a problem: Spark and Comfy's Monitor only work when you use them. Use one at a time so they don't measure each other."
+        "es": "No es un problema: se pueden tener los dos instalados. Al buscar un problema, úsalos de uno en uno para que no se midan el uno al otro.",
+        "en": "Not a problem: you can keep both installed. When hunting a problem, use one at a time so they don't measure each other."
       }
     },
     {

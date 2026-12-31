@@ -27,6 +27,8 @@ public abstract class PacketDecoderMixin {
     private void comfysmonitor$start(ChannelHandlerContext context, ByteBuf in, List<Object> out, CallbackInfo ci) {
         if (Monitor.on && Monitor.trackers) {
             comfysmonitor$before = in.readableBytes();
+        } else {
+            comfysmonitor$before = 0;
         }
     }
 

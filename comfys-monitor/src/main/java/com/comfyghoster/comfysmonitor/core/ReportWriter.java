@@ -1,7 +1,6 @@
 package com.comfyghoster.comfysmonitor.core;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -28,10 +27,10 @@ public final class ReportWriter {
                 Files.createDirectories(dir.toPath());
                 String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(new Date());
                 File file = new File(dir, "informe-" + stamp + ".txt");
-                Files.writeString(file.toPath(), build(snap, gameInfo), StandardCharsets.UTF_8);
+                SafeFiles.write(file, build(snap, gameInfo));
                 lastError = null;
                 lastPath = file.toPath().toAbsolutePath().normalize().toString();
-                Monitor.LOG.info("[Comfy's Monitor] Informe guardado en {}", lastPath);
+                Monitor.LOG.info("[Comfy's Monitor] Informe guardado en {}", Privacy.relative(file, gameDir));
             } catch (Throwable e) {
                 lastError = e.toString();
                 Monitor.LOG.warn("[Comfy's Monitor] No se pudo guardar el informe: {}", e.toString());
@@ -88,9 +87,9 @@ public final class ReportWriter {
         snap.gameInfo = gameInfo;
         File txt = new File(dir, base + ".txt");
         File json = new File(dir, base + ".json");
-        Files.writeString(txt.toPath(), build(snap, gameInfo), StandardCharsets.UTF_8);
-        Files.writeString(json.toPath(), SessionJson.write(snap), StandardCharsets.UTF_8);
-        Monitor.LOG.info("[Comfy's Monitor] Sesión guardada: {} ({} KB + {} KB, gravedad {})", txt.toPath().toAbsolutePath().normalize(),
+        SafeFiles.write(txt, build(snap, gameInfo));
+        SafeFiles.write(json, SessionJson.write(snap));
+        Monitor.LOG.info("[Comfy's Monitor] Sesión guardada: {} ({} KB + {} KB, gravedad {})", Privacy.relative(txt, gameDir),
                 txt.length() / 1024, json.length() / 1024, Severity.spanishName(snap.severity));
     }
 
@@ -101,10 +100,10 @@ public final class ReportWriter {
         String base = snap.fileBase;
         snap.gameInfo = gameInfo;
         snap.fileBase = base + "-parcial";
-        Files.writeString(new File(dir, base + "-parcial.txt").toPath(), build(snap, gameInfo), StandardCharsets.UTF_8);
+        SafeFiles.write(new File(dir, base + "-parcial.txt"), build(snap, gameInfo));
         // (el .json guarda el nombre "bueno", sin -parcial, para cuando se recupere)
         snap.fileBase = base;
-        Files.writeString(new File(dir, base + "-parcial.json").toPath(), SessionJson.write(snap), StandardCharsets.UTF_8);
+        SafeFiles.write(new File(dir, base + "-parcial.json"), SessionJson.write(snap));
     }
 
     static void deletePartial(File gameDir, String base) {

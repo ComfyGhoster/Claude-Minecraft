@@ -206,8 +206,7 @@ public class AdviceTab extends Tab {
         int by = y + 3;
         boolean over = ui.mouseX() >= bx && ui.mouseX() < bx + bw && ui.mouseY() >= by && ui.mouseY() < by + 16;
         Look.button(g(), bx, by, bw, 16, ui.hover("advice-refresh", over && !Advisor.busy), ui.pressed("advice-refresh"), false, !Advisor.busy);
-        String label = Tr.get("comfysmonitor.advice.refresh");
-        g().drawString(font(), label, bx + (bw - font().width(label)) / 2, by + 6, Advisor.busy ? t.disabled : t.text, false);
+        Look.smallLabel(g(), font(), Tr.get("comfysmonitor.advice.refresh"), bx, by, bw, false, Advisor.busy ? t.disabled : t.text);
         if (over) {
             ui.tooltip(font().split(Component.translatable("comfysmonitor.advice.refresh.tooltip"), 220));
         }
@@ -307,10 +306,10 @@ public class AdviceTab extends Tab {
         g().drawString(font(), c.chip, x0 + 13, y + 5, sev == Advisor.SUGGESTION ? t.accentText : color, false);
         int titleX = x0 + 9 + chipW + 6;
         int room = x1 - titleX - 18;
-        g().drawString(font(), Component.literal(Look.fit(font(), c.advice.title(), room)).withStyle(ChatFormatting.BOLD), titleX, y + 5, t.text, false);
+        g().drawString(font(), Look.fitBold(font(), c.advice.title(), room), titleX, y + 5, t.text, false);
         g().drawString(font(), Look.fit(font(), c.category, x1 - x0 - 30), x0 + 9, y + 16, t.subtext, false);
         Look.icon(g(), c.expanded ? Look.ARROW_OPEN : Look.ARROW_RIGHT, x1 - 12, y + 10, t.subtext);
-        if (overHeader && !c.expanded && font().width(c.advice.title()) > room) {
+        if (overHeader && font().width(Component.literal(c.advice.title()).withStyle(ChatFormatting.BOLD)) > room) {
             ui.tooltip(font().split(Component.literal(c.advice.title()), 260));
         }
         if (!c.expanded) {
@@ -329,7 +328,7 @@ public class AdviceTab extends Tab {
             int bw = font().width(label) + 16;
             boolean overCopy = over(tx, ly, tx + bw, ly + 16);
             Look.button(g(), tx, ly, bw, 16, ui.hover(COPY_HOVER[i], overCopy), ui.pressed(COPY_HOVER[i]), true, true);
-            g().drawString(font(), label, tx + 8, ly + 6, 0xFFFFFFFF, false);
+            g().drawString(font(), label, tx + 8, ly + 4, 0xFFFFFFFF, false);
             if (overCopy) {
                 ui.tooltip(font().split(Component.literal(c.advice.copy()), 280));
             }

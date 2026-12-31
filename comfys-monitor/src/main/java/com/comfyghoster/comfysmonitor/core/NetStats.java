@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
@@ -104,8 +105,9 @@ public final class NetStats {
         }
     }
 
+    // (con el mundo abierto a LAN, el servidor de dentro usa el mismo lector y escritor: solo se cuenta el sentido del CLIENTE)
     public static void receivedBytes(Object packet, int bytes) {
-        if (!Monitor.on || bytes <= 0 || !(packet instanceof Packet<?> p)) {
+        if (!Monitor.on || bytes <= 0 || !(packet instanceof Packet<?> p) || p.type().flow() != PacketFlow.CLIENTBOUND) {
             return;
         }
         Row r = row(p);
@@ -115,7 +117,7 @@ public final class NetStats {
     }
 
     public static void sentBytes(Packet<?> packet, int bytes) {
-        if (!Monitor.on || bytes <= 0) {
+        if (!Monitor.on || bytes <= 0 || packet.type().flow() != PacketFlow.SERVERBOUND) {
             return;
         }
         Row r = row(packet);
@@ -132,6 +134,12 @@ public final class NetStats {
     }
 
     public static volatile View view = new View(0, 0, 0, 0, false, new NetRow[0], new NetRow[0]);
+
+    // Botón "Reiniciar" (hilo del muestreador)
+    static void clear() {
+        ROWS.clear();
+        view = new View(0, 0, 0, 0, false, new NetRow[0], new NetRow[0]);
+    }
 
     // Una vez por segundo (hilo del muestreador)
     static void second(boolean publish) {

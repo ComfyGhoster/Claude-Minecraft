@@ -67,6 +67,20 @@ public class HistoryTab extends Tab {
     private String[] line1 = new String[0];
     private String[] line2 = new String[0];
     private String[] groupInfo = new String[0];
+    // (¿ya se exportó a mano? Se mira en el disco al montar la lista, no en cada fotograma)
+    private boolean[] exported = new boolean[0];
+    private static final String[] BOX_HOVER = new String[64];
+    private static final String[] CROSS_HOVER = new String[64];
+    private static final String[] ROW_HOVER = new String[64];
+
+    static {
+        for (int i = 0; i < 64; i++) {
+            BOX_HOVER[i] = "hist-box:" + i;
+            CROSS_HOVER[i] = "hist-x:" + i;
+            ROW_HOVER[i] = "hist-row:" + i;
+        }
+    }
+
     private String selectionText = "";
     private int selectedCount;
 
@@ -193,8 +207,8 @@ public class HistoryTab extends Tab {
         section(title, null, x0, y, x1);
         y += SECTION_H;
         int cDelta = x1 - 6;
-        int cB = x1 - 120;
-        int cA = x1 - 180;
+        int cB = x1 - 146;
+        int cA = x1 - 200;
         if (visible(y, CMP_ROW)) {
             g().drawString(font(), Tr.get("comfysmonitor.compare.col_what"), x0 + 6, y + 1, t.subtext, false);
             Look.textRight(g(), font(), "A", cA, y + 1, t.subtext);
@@ -209,7 +223,7 @@ public class HistoryTab extends Tab {
                     g().fill(x0 + 2, y - 1, x1 - 2, y + CMP_ROW - 1, t.bar);
                 }
                 int color = line.better() > 0 ? t.accentText : line.better() < 0 ? t.danger : t.subtext;
-                g().drawString(font(), Look.fit(font(), line.label(), cA - x0 - 60), x0 + 6, y + 1, t.text, false);
+                g().drawString(font(), Look.fit(font(), line.label(), cA - x0 - 40), x0 + 6, y + 1, t.text, false);
                 Look.textRight(g(), font(), line.a(), cA, y + 1, t.header);
                 Look.textRight(g(), font(), line.b(), cB, y + 1, t.text);
                 Look.textRight(g(), font(), Look.fit(font(), line.delta(), cDelta - cB - 8), cDelta, y + 1, color);
@@ -333,8 +347,12 @@ public class HistoryTab extends Tab {
         rows = r.stream().mapToInt(Integer::intValue).toArray();
         line1 = new String[list.size()];
         line2 = new String[list.size()];
+        exported = new boolean[list.size()];
+        String[] files = ReportWriter.exportedFolder(ui.gameDir()).list();
+        Set<String> names = files == null ? Set.of() : Set.of(files);
         for (int i = 0; i < list.size(); i++) {
             Summary e = list.get(i);
+            exported[i] = names.contains(e.base() + ".txt");
             String when = grouping == 0 ? time(e.startMs()) : shortDate(e.startMs()) + " · " + time(e.startMs());
             line1[i] = when + " · " + duration(e.durationS());
             String culprit = e.culprit().isEmpty() ? "" : " · " + e.culprit();
@@ -342,6 +360,11 @@ public class HistoryTab extends Tab {
             line2[i] = Tr.fmt("comfysmonitor.history.row_info", Fmt.dec(e.fps(), 0), e.stutters()) + tps + culprit;
         }
         updateSelectionText();
+    }
+
+    // Se acaba de exportar una sesión desde el panel: la lista se vuelve a montar (para que salga su insignia)
+    public void forget() {
+        builtFor = -1;
     }
 
     private void updateSelectionText() {
@@ -459,89 +482,88 @@ public class HistoryTab extends Tab {
         g().fill(x0, y + STICKY_H - 1, x1, y + STICKY_H, t.separator);
         int mx = ui.mouseX();
         int my = ui.mouseY();
-        // Agrupar por: días / semanas / meses (un botón segmentado)
+        // Fila 1: agrupar por días / semanas / meses (un botón segmentado)
+        layoutSticky(x0, x1);
         int sx = x0 + 4;
         int sy = y + 3;
         for (int i = 0; i < 3; i++) {
-            int bw = 52;
-            int bx = sx + i * bw;
+            int bx = sx + i * GROUP_W;
             boolean on = grouping == i;
-            boolean over = mx >= bx && mx < bx + bw && my >= sy && my < sy + 16;
-            Look.button(g(), bx, sy, bw, 16, ui.hover(GROUP_HOVER[i], over && !on), on ? 1.0f : ui.pressed(GROUP_HOVER[i]), on, true);
-            String label = Tr.get(GROUP_KEYS[i]);
-            g().drawString(font(), label, bx + (bw - font().width(label)) / 2, sy + 6, on ? 0xFFFFFFFF : t.text, false);
+            boolean over = mx >= bx && mx < bx + GROUP_W && my >= sy && my < sy + 16;
+            Look.button(g(), bx, sy, GROUP_W, 16, ui.hover(GROUP_HOVER[i], over && !on), on ? 1.0f : ui.pressed(GROUP_HOVER[i]), on, true);
+            Look.smallLabel(g(), font(), Tr.get(GROUP_KEYS[i]), bx, sy, GROUP_W, on, on ? 0xFFFFFFFF : t.text);
         }
         // Solo críticos (interruptor I / O)
-        int cx = sx + 3 * 52 + 10;
-        String crit = Tr.get("comfysmonitor.history.only_critical");
-        g().drawString(font(), crit, cx, sy + 4, t.text, false);
-        int tx = cx + font().width(crit) + 6;
-        boolean overToggle = mx >= cx && mx < tx + Look.TOGGLE_W && my >= sy && my < sy + 16;
-        Look.toggle(g(), tx, sy + 1, ui.animate("hist-critical", onlyCritical), true, ui.hover("hist-critical-hover", overToggle));
+        g().drawString(font(), Tr.get("comfysmonitor.history.only_critical"), criticalX, sy + 4, t.text, false);
+        boolean overToggle = mx >= criticalX && mx < toggleX + Look.TOGGLE_W && my >= sy && my < sy + 16;
+        Look.toggle(g(), toggleX, sy + 1, ui.animate("hist-critical", onlyCritical), true, ui.hover("hist-critical-hover", overToggle));
         // Abrir carpeta
-        int fw = 84;
-        int fx = x1 - 4 - fw;
-        boolean overFolder = mx >= fx && mx < fx + fw && my >= sy && my < sy + 16;
-        Look.button(g(), fx, sy, fw, 16, ui.hover("hist-folder", overFolder), ui.pressed("hist-folder"), false, true);
-        String folder = Tr.get("comfysmonitor.history.open_folder");
-        g().drawString(font(), folder, fx + (fw - font().width(folder)) / 2, sy + 6, t.text, false);
+        boolean overFolder = mx >= folderX && mx < x1 - 4 && my >= sy && my < sy + 16;
+        Look.button(g(), folderX, sy, x1 - 4 - folderX, 16, ui.hover("hist-folder", overFolder), ui.pressed("hist-folder"), false, true);
+        Look.smallLabel(g(), font(), Tr.get("comfysmonitor.history.open_folder"), folderX, sy, x1 - 4 - folderX, false, t.text);
         if (overFolder) {
-            ui.tooltip(font().split(Component.literal(ReportWriter.folder(ui.gameDir()).toPath().toAbsolutePath().normalize().toString()), 260));
+            ui.tooltip(font().split(Component.translatable("comfysmonitor.history.open_folder.tooltip"), 260));
         }
-        // Exportar las sesiones marcadas (copia su informe a la carpeta "exportados")
-        int ew = 90;
-        int ex = fx - 6 - ew;
-        boolean canExport = selectedCount > 0;
-        boolean overExport = mx >= ex && mx < ex + ew && my >= sy && my < sy + 16;
-        Look.button(g(), ex, sy, ew, 16, canExport ? ui.hover("hist-export", overExport) : 0, canExport ? ui.pressed("hist-export") : 0, canExport, canExport);
-        String exp = Tr.fmt("comfysmonitor.history.export_selected", selectedCount);
-        g().drawString(font(), Look.fit(font(), exp, ew - 6), ex + (ew - Math.min(ew - 6, font().width(exp))) / 2, sy + 6,
-                canExport ? 0xFFFFFFFF : t.disabled, false);
+        // Fila 2: lo que se hace con las marcadas (borrar y exportar)...
+        int by = y + 22;
+        boolean any = selectedCount > 0;
+        boolean overDel = mx >= sx && mx < sx + deleteW && my >= by && my < by + 16;
+        if (any) {
+            Look.buttonColored(g(), sx, by, deleteW, 16, ui.hover("hist-del", overDel), ui.pressed("hist-del"), t.danger, 0xFF7A1F16);
+        } else {
+            Look.button(g(), sx, by, deleteW, 16, 0, 0, false, false);
+        }
+        Look.smallLabel(g(), font(), selectionText, sx, by, deleteW, false, any ? 0xFFFFFFFF : t.disabled);
+        // (las copia a la carpeta "exportados")
+        boolean overExport = mx >= exportX && mx < exportX + exportW && my >= by && my < by + 16;
+        Look.button(g(), exportX, by, exportW, 16, any ? ui.hover("hist-export", overExport) : 0, any ? ui.pressed("hist-export") : 0, any, any);
+        Look.smallLabel(g(), font(), Tr.fmt("comfysmonitor.history.export_selected", selectedCount), exportX, by, exportW, false, any ? 0xFFFFFFFF : t.disabled);
         if (overExport) {
             ui.tooltip(font().split(Component.translatable("comfysmonitor.history.export_selected.tooltip"), 240));
         }
-        // Fila 2: borrar seleccionados / incompletas / más de X días
-        int by = y + 22;
-        int dw = 150;
-        // Con DOS marcadas: un botón "Comparar" (verde) a la izquierda del de borrar
-        int dx = x0 + 4;
-        int dwDel = dw;
+        // ... y borrar las incompletas o las de hace más de X días. Con DOS marcadas, "Comparar" (verde) ocupa el sitio de las incompletas
+        boolean overInc = mx >= incompleteX && mx < incompleteX + incompleteW && my >= by && my < by + 16;
         if (selectedCount == 2) {
-            int cw = 70;
-            boolean overCmp = mx >= dx && mx < dx + cw && my >= by && my < by + 16;
-            Look.button(g(), dx, by, cw, 16, ui.hover("hist-cmp", overCmp), ui.pressed("hist-cmp"), true, true);
-            String cmp = Tr.get("comfysmonitor.history.compare");
-            g().drawString(font(), cmp, dx + (cw - font().width(cmp)) / 2, by + 6, 0xFFFFFFFF, false);
-            if (overCmp) {
+            Look.button(g(), incompleteX, by, incompleteW, 16, ui.hover("hist-cmp", overInc), ui.pressed("hist-cmp"), true, true);
+            Look.smallLabel(g(), font(), Tr.get("comfysmonitor.history.compare"), incompleteX, by, incompleteW, false, 0xFFFFFFFF);
+            if (overInc) {
                 ui.tooltip(font().split(Component.translatable("comfysmonitor.history.compare.tooltip"), 220));
             }
-            dx += cw + 4;
-            dwDel = dw - cw - 4;
-        }
-        boolean any = !selectionText.equals(Tr.get("comfysmonitor.history.delete_selected_none"));
-        boolean overDel = mx >= dx && mx < dx + dwDel && my >= by && my < by + 16;
-        if (any) {
-            Look.buttonColored(g(), dx, by, dwDel, 16, ui.hover("hist-del", overDel), ui.pressed("hist-del"), t.danger, 0xFF7A1F16);
         } else {
-            Look.button(g(), dx, by, dwDel, 16, 0, 0, false, false);
+            Look.button(g(), incompleteX, by, incompleteW, 16, ui.hover("hist-inc", overInc), ui.pressed("hist-inc"), false, true);
+            Look.smallLabel(g(), font(), Tr.get("comfysmonitor.history.delete_incomplete"), incompleteX, by, incompleteW, false, t.text);
         }
-        String del = Look.fit(font(), selectionText, dwDel - 8);
-        g().drawString(font(), del, dx + (dwDel - font().width(del)) / 2, by + 6, any ? 0xFFFFFFFF : t.disabled, false);
-        int ix = x0 + 4 + dw + 6;
-        int iw = 104;
-        boolean overInc = mx >= ix && mx < ix + iw && my >= by && my < by + 16;
-        Look.button(g(), ix, by, iw, 16, ui.hover("hist-inc", overInc), ui.pressed("hist-inc"), false, true);
-        String inc = Tr.get("comfysmonitor.history.delete_incomplete");
-        g().drawString(font(), Look.fit(font(), inc, iw - 6), ix + (iw - Math.min(iw - 6, font().width(inc))) / 2, by + 6, t.text, false);
-        int ox = ix + iw + 6;
-        int ow = x1 - 4 - ox;
-        boolean overOld = mx >= ox && mx < ox + ow && my >= by && my < by + 16;
-        Look.button(g(), ox, by, ow, 16, ui.hover("hist-old", overOld), ui.pressed("hist-old"), false, true);
-        String old = Tr.fmt("comfysmonitor.history.delete_older", OLDER_DAYS[olderIndex]);
-        g().drawString(font(), Look.fit(font(), old, ow - 6), ox + (ow - Math.min(ow - 6, font().width(old))) / 2, by + 6, t.text, false);
+        boolean overOld = mx >= olderX && mx < x1 - 4 && my >= by && my < by + 16;
+        Look.button(g(), olderX, by, x1 - 4 - olderX, 16, ui.hover("hist-old", overOld), ui.pressed("hist-old"), false, true);
+        Look.smallLabel(g(), font(), Tr.fmt("comfysmonitor.history.delete_older", OLDER_DAYS[olderIndex]), olderX, by, x1 - 4 - olderX, false, t.text);
         if (overOld) {
             ui.tooltip(font().split(Component.translatable("comfysmonitor.history.delete_older.tooltip"), 220));
         }
+    }
+
+    // Dónde cae cada botón de la barra de arriba. Lo usan el dibujo y los clics, para que nunca digan cosas distintas; los anchos salen de
+    // las letras de cada idioma
+    private static final int GROUP_W = 50;
+    private int criticalX;
+    private int toggleX;
+    private int folderX;
+    private int deleteW;
+    private int exportX;
+    private int exportW;
+    private int incompleteX;
+    private int incompleteW;
+    private int olderX;
+
+    private void layoutSticky(int x0, int x1) {
+        criticalX = x0 + 4 + 3 * GROUP_W + 8;
+        toggleX = criticalX + font().width(Tr.get("comfysmonitor.history.only_critical")) + 5;
+        folderX = Math.max(toggleX + Look.TOGGLE_W + 8, x1 - 4 - font().width(Tr.get("comfysmonitor.history.open_folder")) - 12);
+        olderX = x1 - 4 - font().width(Tr.fmt("comfysmonitor.history.delete_older", OLDER_DAYS[olderIndex])) - 8;
+        incompleteW = font().width(Tr.get("comfysmonitor.history.delete_incomplete")) + 8;
+        incompleteX = olderX - 4 - incompleteW;
+        exportW = font().width(Tr.fmt("comfysmonitor.history.export_selected", selectedCount)) + 8;
+        exportX = incompleteX - 4 - exportW;
+        deleteW = exportX - 4 - (x0 + 4);
     }
 
     @Override
@@ -549,11 +571,13 @@ public class HistoryTab extends Tab {
         if (comparing) {
             return clickCompareSticky(mouseX, mouseY, x0, y, x1);
         }
+        layoutSticky(x0, x1);
+        int sx = x0 + 4;
         int sy = y + 3;
         if (mouseY >= sy && mouseY < sy + 16) {
             for (int i = 0; i < 3; i++) {
-                int bx = x0 + 4 + i * 52;
-                if (mouseX >= bx && mouseX < bx + 52) {
+                int bx = sx + i * GROUP_W;
+                if (mouseX >= bx && mouseX < bx + GROUP_W) {
                     if (grouping != i) {
                         grouping = i;
                         collapsed.clear();
@@ -562,41 +586,36 @@ public class HistoryTab extends Tab {
                     return true;
                 }
             }
-            int cx = x0 + 4 + 3 * 52 + 10;
-            int tx = cx + font().width(Tr.get("comfysmonitor.history.only_critical")) + 6;
-            if (mouseX >= cx && mouseX < tx + Look.TOGGLE_W) {
+            if (mouseX >= criticalX && mouseX < toggleX + Look.TOGGLE_W) {
                 onlyCritical = !onlyCritical;
                 ui.playSound(SoundEvents.UI_BUTTON_CLICK.value(), onlyCritical ? 1.25f : 0.85f, 0.5f);
                 return true;
             }
-            int fx = x1 - 4 - 84;
-            if (mouseX >= fx && mouseX < x1 - 4) {
+            if (mouseX >= folderX && mouseX < x1 - 4) {
                 ui.press("hist-folder");
                 openFolder();
                 return true;
             }
-            int ex = fx - 6 - 90;
-            if (mouseX >= ex && mouseX < ex + 90) {
+        }
+        int by = y + 22;
+        if (mouseY >= by && mouseY < by + 16) {
+            if (mouseX >= sx && mouseX < sx + deleteW) {
+                deleteSelected();
+                return true;
+            }
+            if (mouseX >= exportX && mouseX < exportX + exportW) {
                 if (selectedCount > 0) {
                     ui.press("hist-export");
                     exportSelected();
                 }
                 return true;
             }
-        }
-        int by = y + 22;
-        if (mouseY >= by && mouseY < by + 16) {
-            int dw = 150;
-            if (selectedCount == 2 && mouseX >= x0 + 4 && mouseX < x0 + 74) {
-                startCompare();
-                return true;
-            }
-            if (mouseX >= x0 + 4 && mouseX < x0 + 4 + dw) {
-                deleteSelected();
-                return true;
-            }
-            int ix = x0 + 4 + dw + 6;
-            if (mouseX >= ix && mouseX < ix + 104) {
+            if (mouseX >= incompleteX && mouseX < incompleteX + incompleteW) {
+                if (selectedCount == 2) {
+                    ui.press("hist-cmp");
+                    startCompare();
+                    return true;
+                }
                 ui.press("hist-inc");
                 List<Summary> list = new ArrayList<>();
                 for (Summary e : History.entries) {
@@ -607,7 +626,7 @@ public class HistoryTab extends Tab {
                 askDelete(list);
                 return true;
             }
-            if (mouseX >= ix + 110 && mouseX < x1 - 4) {
+            if (mouseX >= olderX && mouseX < x1 - 4) {
                 ui.press("hist-old");
                 long limit = System.currentTimeMillis() - OLDER_DAYS[olderIndex] * 86_400_000L;
                 List<Summary> list = new ArrayList<>();
@@ -627,8 +646,8 @@ public class HistoryTab extends Tab {
     @Override
     public boolean clickSticky(Snapshot s, double mouseX, double mouseY, int x0, int y, int x1, int button) {
         int by = y + 22;
-        int ox = x0 + 4 + 150 + 6 + 104 + 6;
-        if (button == 1 && mouseY >= by && mouseY < by + 16 && mouseX >= ox && mouseX < x1 - 4) {
+        layoutSticky(x0, x1);
+        if (button == 1 && mouseY >= by && mouseY < by + 16 && mouseX >= olderX && mouseX < x1 - 4) {
             olderIndex = (olderIndex + 1) % OLDER_DAYS.length;
             ui.press("hist-old");
             return true;
@@ -643,6 +662,7 @@ public class HistoryTab extends Tab {
             if (selected[i]) {
                 try {
                     if (ReportWriter.exportSession(ui.gameDir(), entries.get(i).base()) != null) {
+                        exported[i] = true;
                         done++;
                     }
                 } catch (Throwable ex) {
@@ -750,9 +770,6 @@ public class HistoryTab extends Tab {
         Look.icon(g(), open ? Look.ARROW_OPEN : Look.ARROW_RIGHT, x0 + 4, y + 8, t.subtext);
         boolean overBox = over(x0 + 12, y + 4, x0 + 24, y + 16);
         Look.checkbox(g(), x0 + 13, y + 5, groupAllSelected(group), ui.hover("hist-gbox:" + gi, overBox));
-        Look.heading(g(), font(), group.label(), x0 + 29, y + 6, 1.0f, t.header);
-        int lx = x0 + 31 + Look.headingWidth(font(), group.label());
-        g().drawString(font(), groupInfo[gi], lx, y + 6, t.subtext, false);
         // A la derecha: cuántas críticas (punto rojo) y cuántas de atención (punto ámbar)
         int rx = x1 - 6;
         if (group.warn() > 0) {
@@ -767,6 +784,19 @@ public class HistoryTab extends Tab {
             rx -= font().width(c);
             g().drawString(font(), c, rx, y + 6, t.danger, false);
             g().fill(rx - 8, y + 7, rx - 3, y + 12, t.danger);
+            rx -= 14;
+        }
+        // El día y, detrás, cuántas sesiones y cuánto ocupan: solo en el sitio que queda libre (antes se montaba encima de las cuentas)
+        int lx = x0 + 29;
+        Look.heading(g(), font(), group.label(), lx, y + 6, 1.0f, t.header);
+        lx += Look.headingWidth(font(), group.label()) + 6;
+        String info = Look.fit(font(), groupInfo[gi], rx - lx - 2);
+        if (rx - lx > 24) {
+            g().drawString(font(), info, lx, y + 6, t.subtext, false);
+        }
+        // (si no cabe entero, al pasar el ratón)
+        if (!info.equals(groupInfo[gi]) && over(lx, y, x1, y + GROUP_H)) {
+            ui.tooltip(font().split(Component.literal(group.label() + " " + groupInfo[gi]), 220));
         }
     }
 
@@ -774,14 +804,14 @@ public class HistoryTab extends Tab {
         Look.Theme t = t();
         Summary e = entries.get(i);
         boolean inside = over(x0, y, x1, y + ROW_H - 1);
-        rowHover("hist-row:" + (i & 1023), inside, x0, y, x1, ROW_H - 1);
+        rowHover(ROW_HOVER[i & 63], inside, x0, y, x1, ROW_H - 1);
         if (!inside) {
             g().fill(x0 + 4, y + ROW_H - 1, x1 - 4, y + ROW_H, t.separator);
         }
         // La raya del color de su gravedad
         g().fill(x0 + 1, y + 2, x0 + 4, y + ROW_H - 2, MonitorScreen.severityColor(e.severity()));
         boolean overBox = over(x0 + 8, y + 6, x0 + 22, y + 20);
-        Look.checkbox(g(), x0 + 10, y + 8, selected[i], ui.hover("hist-box", overBox));
+        Look.checkbox(g(), x0 + 10, y + 8, selected[i], ui.hover(BOX_HOVER[i & 63], overBox));
         int tx = x0 + 28;
         g().drawString(font(), line1[i], tx, y + 4, t.text, false);
         int bx = tx + font().width(line1[i]) + 6;
@@ -793,7 +823,7 @@ public class HistoryTab extends Tab {
         g().drawString(font(), badge, bx + 3, y + 4, live ? t.danger : t.accentText, false);
         bx += bw + 4;
         // Ya exportada a mano
-        if (ReportWriter.isExported(ui.gameDir(), e.base())) {
+        if (exported[i]) {
             String ex = Tr.get("comfysmonitor.history.badge_exported");
             int ew = font().width(ex) + 6;
             g().fill(bx, y + 3, bx + ew, y + 13, t.accent);
@@ -816,7 +846,7 @@ public class HistoryTab extends Tab {
         // La crucecita para borrar solo esta
         int dx = x1 - 20;
         boolean overX = over(dx, y + 6, dx + 14, y + 20);
-        Look.button(g(), dx, y + 5, 14, 15, ui.hover("hist-x", overX), 0, false, true);
+        Look.button(g(), dx, y + 5, 14, 15, ui.hover(CROSS_HOVER[i & 63], overX), 0, false, true);
         Look.icon(g(), Look.CROSS, dx + 5, y + 9, overX ? t.danger : t.subtext);
         if (inside && !overX && !overBox) {
             ui.tooltip(tooltip(e));
@@ -837,7 +867,7 @@ public class HistoryTab extends Tab {
             lines.addAll(font().split(Component.literal(Tr.fmt("comfysmonitor.history.interrupted_reason", e.reason())).withStyle(ChatFormatting.RED), 240));
             lines.addAll(font().split(Component.literal(e.crashFile() != null ? Tr.fmt("comfysmonitor.history.crash_file", e.crashFile())
                     : Tr.get("comfysmonitor.history.no_crash_file")).withStyle(ChatFormatting.GRAY), 240));
-        } else         if (!e.complete()) {
+        } else if (!e.complete()) {
             lines.addAll(font().split(Component.literal(Tr.fmt("comfysmonitor.history.incomplete_reason", e.reason())).withStyle(ChatFormatting.GOLD), 240));
         }
         lines.add(Component.literal(Tr.get("comfysmonitor.history.click_open")).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());

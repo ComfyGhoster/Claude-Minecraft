@@ -43,9 +43,10 @@ public final class Hotspots {
 
     // ---- Tiempo por chunk (solo lo toca el hilo del servidor)
     private static final Long2LongOpenHashMap CHUNK_NS = new Long2LongOpenHashMap();
-    private static long windowStart;
     private static int windowTicks;
-    private static long lastServerTick;
+    // (al abrir la pestaña o cambiar de mundo o dimensión se empieza de cero: los tiempos viejos son de otros chunks)
+    private static volatile boolean restart;
+    private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
 
     public static void addTick(int chunkX, int chunkZ, long ns) {
         CHUNK_NS.addTo(ChunkPos.asLong(chunkX, chunkZ), ns);
@@ -55,7 +56,10 @@ public final class Hotspots {
     public static void request() {
         long now = System.nanoTime();
         lastRequest = now;
-        tracking = true;
+        if (!tracking) {
+            restart = true;
+            tracking = true;
+        }
         if (now >= nextScan) {
             nextScan = now + 2_000_000_000L;
             wanted = true;
@@ -67,6 +71,12 @@ public final class Hotspots {
         if (tracking && System.nanoTime() - lastRequest > 5_000_000_000L) {
             // (se cerró la pestaña: se deja de medir por chunk)
             tracking = false;
+        }
+        if (mc.level != lastLevel) {
+            // (otro mundo u otra dimensión: los puntos de antes ya no valen, y no hay que retener el mundo viejo)
+            lastLevel = mc.level;
+            view = null;
+            restart = true;
         }
         if (!wanted || mc.level == null || mc.player == null) {
             return;
@@ -87,8 +97,18 @@ public final class Hotspots {
 
     // Cada tick del servidor (para saber entre cuántos ticks repartir el tiempo de cada chunk)
     public static void serverTick() {
+        restartIfNeeded();
         if (tracking) {
             windowTicks++;
+        }
+    }
+
+    // (hilo del servidor)
+    private static void restartIfNeeded() {
+        if (restart) {
+            restart = false;
+            CHUNK_NS.clear();
+            windowTicks = 0;
         }
     }
 
@@ -103,6 +123,7 @@ public final class Hotspots {
 
     private static void scanServer(IntegratedServer server, ResourceKey<Level> dimension) {
         try {
+            restartIfNeeded();
             ServerLevel level = server.getLevel(dimension);
             if (level == null) {
                 return;

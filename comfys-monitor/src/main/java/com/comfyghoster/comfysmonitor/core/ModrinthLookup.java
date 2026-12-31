@@ -26,7 +26,9 @@ public final class ModrinthLookup {
 
     private static final String API = "https://api.modrinth.com/v2";
     // (un nombre genérico del programa, sin datos de nadie)
-    private static final String USER_AGENT = "ComfysMonitor/0.1.0 (modpack analysis)";
+    private static final String USER_AGENT = "ComfysMonitor/" + version() + " (modpack analysis)";
+    // (una respuesta normal ocupa como mucho unos pocos MB: más que esto no se lee)
+    private static final int MAX_BYTES = 32 * 1024 * 1024;
     public static volatile boolean busy;
     public static volatile long lastWhen;
 
@@ -108,23 +110,39 @@ public final class ModrinthLookup {
             }
             found++;
             List<String> cats = new ArrayList<>();
-            for (JsonElement c : p.getAsJsonArray("categories")) {
-                cats.add(c.getAsString());
+            if (p.get("categories") instanceof JsonArray list) {
+                for (JsonElement c : list) {
+                    cats.add(c.getAsString());
+                }
             }
             String newest = "";
             boolean update = false;
             if (latest.has(e.getKey())) {
                 JsonObject v = latest.getAsJsonObject(e.getKey());
-                newest = v.get("version_number").getAsString();
+                newest = text(v, "version_number");
                 update = !v.get("id").getAsString().equals(versionOf.get(e.getKey()));
             }
             if (update) {
                 updates++;
             }
-            ModAnalysis.ONLINE.put(e.getKey(), new ModAnalysis.Online(e.getValue(), p.get("title").getAsString(),
-                    p.has("description") ? p.get("description").getAsString() : "", cats, newest, update));
+            ModAnalysis.ONLINE.put(e.getKey(), new ModAnalysis.Online(e.getValue(), text(p, "title"),
+                    text(p, "description"), cats, newest, update));
         }
         return new int[] { found, updates };
+    }
+
+    private static String version() {
+        try {
+            return net.neoforged.fml.ModList.get().getModContainerById(com.comfyghoster.comfysmonitor.ComfysMonitor.MODID)
+                    .map(c -> c.getModInfo().getVersion().toString()).orElse("1");
+        } catch (Throwable t) {
+            return "1";
+        }
+    }
+
+    private static String text(JsonObject o, String key) {
+        JsonElement e = o.get(key);
+        return e == null || e.isJsonNull() ? "" : e.getAsString();
     }
 
     private static JsonArray array(List<String> values) {
@@ -142,6 +160,14 @@ public final class ModrinthLookup {
         c.setReadTimeout(20_000);
         c.setRequestProperty("User-Agent", USER_AGENT);
         c.setRequestProperty("Accept", "application/json");
+        try {
+            return exchange(c, body);
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static JsonElement exchange(HttpURLConnection c, String body) throws Exception {
         if (body != null) {
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/json");
@@ -154,7 +180,11 @@ public final class ModrinthLookup {
             throw new java.io.IOException("HTTP " + code);
         }
         try (InputStream in = c.getInputStream()) {
-            return JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            byte[] data = in.readNBytes(MAX_BYTES + 1);
+            if (data.length > MAX_BYTES) {
+                throw new java.io.IOException("respuesta demasiado grande");
+            }
+            return JsonParser.parseString(new String(data, StandardCharsets.UTF_8));
         }
     }
 }

@@ -13,6 +13,7 @@ import com.comfyghoster.comfysmonitor.client.tabs.EntitiesTab;
 import com.comfyghoster.comfysmonitor.client.tabs.GpuTab;
 import com.comfyghoster.comfysmonitor.client.tabs.HistoryTab;
 import com.comfyghoster.comfysmonitor.core.GameInfo;
+import com.comfyghoster.comfysmonitor.core.L;
 import com.comfyghoster.comfysmonitor.core.History;
 import com.comfyghoster.comfysmonitor.core.Session;
 import com.comfyghoster.comfysmonitor.core.SessionManager;
@@ -80,6 +81,8 @@ public class MonitorScreen extends Screen {
 
     // Una sesión guardada abierta desde el histórico (o null si se ve el directo). Se ve "solo para mirar", con un aviso arriba
     private Snapshot past;
+    // (si se abrió con el panel en pausa: el resumen que estaba quieto, para volver a él)
+    private Snapshot beforePast;
     private String pastBanner = "";
     // El texto del estado de las sesiones (arriba): se rehace una vez por segundo
     private long stateSecond = -1;
@@ -170,9 +173,10 @@ public class MonitorScreen extends Screen {
         }
         selected = Mth.clamp(lastTab, 0, tabs.length - 1);
         tabs[selected].onSelected();
-        Fmt.comma = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("es");
+        Fmt.comma = L.spanish();
+        // (una sesión pedida justo antes de cerrar el panel la última vez: ya no se abre sola)
+        History.opened = null;
         lastExportSeen = ReportWriter.lastAtMs;
-        Monitor.setPanel(true);
         // (el histórico se lee en su hilo aparte, para que la pestaña ya sepa cuántas sesiones hay)
         History.refreshAsync(Minecraft.getInstance().gameDirectory, false);
         devOpenedAtFrame = FrameTimer.frames;
@@ -206,9 +210,16 @@ public class MonitorScreen extends Screen {
         listBottom = contentBottom - 4;
         // Las pestañas: 26 px si caben todas encima de los dos interruptores; si no, más juntas (como poco 18)
         tabH = Math.max(18, Math.min(26, (toggleRowY(0) - 6 - (tabsTop + 3)) / tabs.length));
-        scroll = LAST_SCROLL[selected];
-        scrollTarget = scroll;
+        // (init() también se llama al cambiar el tamaño de la ventana: ahí se sigue donde se estaba)
+        if (!placed) {
+            placed = true;
+            scroll = LAST_SCROLL[selected];
+            scrollTarget = scroll;
+        }
+        tabMarkerY = Float.NaN;
     }
+
+    private boolean placed;
 
     // ---- Lo que usan las pestañas
 
@@ -297,8 +308,12 @@ public class MonitorScreen extends Screen {
     }
 
     public void viewPast(Snapshot s) {
+        if (past == null) {
+            beforePast = snap;
+        }
         past = s;
         snap = s;
+        stateSecond = -1;
         pastBanner = Tr.fmt("comfysmonitor.history.banner", HistoryTab.dateTime(s.startMs), HistoryTab.duration(s.durationS),
                 Tr.get(s.sessionType == Session.LIVE ? "comfysmonitor.history.type_live" : "comfysmonitor.history.type_auto"),
                 Tr.get("comfysmonitor.severity." + s.severity), s.interrupted
@@ -313,11 +328,11 @@ public class MonitorScreen extends Screen {
 
     public void backToLive() {
         past = null;
-        snap = paused ? snap : Monitor.snapshot;
-        if (!paused) {
-            for (Tab tab : tabs) {
-                tab.onSnapshot(snap);
-            }
+        snap = paused && beforePast != null ? beforePast : Monitor.snapshot;
+        beforePast = null;
+        stateSecond = -1;
+        for (Tab tab : tabs) {
+            tab.onSnapshot(snap);
         }
         sound(SoundEvents.BOOK_PAGE_TURN, 1.3f, 0.8f);
     }
@@ -429,6 +444,10 @@ public class MonitorScreen extends Screen {
             return 1.0f;
         }
         double gui = minecraft.getWindow().getGuiScale();
+        if (wanted * gui < 1.0) {
+            // (ventana más pequeña que el panel a tamaño mínimo: mejor un texto menos nítido que un panel cortado)
+            return wanted;
+        }
         float rounded = (float) (Math.max(1.0, Math.round(wanted * gui)) / gui);
         if (rounded > wanted + 0.01f) {
             rounded = (float) (Math.max(1.0, Math.floor(wanted * gui)) / gui);
@@ -522,7 +541,18 @@ public class MonitorScreen extends Screen {
 
         hoverTick(hovered);
         if (tooltip != null && confirmYes == null && closingAt < 0) {
-            g.renderTooltip(font, tooltip, screenMouseX, screenMouseY);
+            // (al mismo tamaño que las letras de la ventana: con la escala de interfaz grande, tapaba medio panel)
+            float ts = Math.min(1.0f, fit);
+            int sw = (int) (width / ts);
+            int sh = (int) (height / ts);
+            g.pose().pushPose();
+            g.pose().scale(ts, ts, 1.0f);
+            g.renderTooltip(font, tooltip, (w, h, x, y, tw, th) -> {
+                int px = x + 12 + tw + 4 > sw ? x - 16 - tw : x + 12;
+                int py = y - 12 + th + 4 > sh ? sh - th - 4 : y - 12;
+                return new org.joml.Vector2i(Math.max(4, px), Math.max(4, py));
+            }, (int) (screenMouseX / ts), (int) (screenMouseY / ts));
+            g.pose().popPose();
         }
         if (closingAt >= 0 && closeProgress() >= 1.0f) {
             finishClose();
@@ -602,7 +632,7 @@ public class MonitorScreen extends Screen {
     // El texto del estado de arriba (y el tiempo del botón REC): se rehace solo una vez por segundo
     private void updateStateText() {
         long second = Util.getMillis() / 1000;
-        if (second == stateSecond) {
+        if (second == stateSecond && (themeT <= 0.0f || themeT >= 1.0f)) {
             return;
         }
         stateSecond = second;
@@ -918,11 +948,11 @@ public class MonitorScreen extends Screen {
         if (ReportWriter.lastAtMs != lastExportSeen) {
             lastExportSeen = ReportWriter.lastAtMs;
             if (ReportWriter.lastError == null && ReportWriter.lastPath != null) {
-                // La ruta ENTERA del archivo (si no cabe, se recorta por el medio; al pasar el ratón se ve completa) y un aviso arriba
-                setStatus(ReportWriter.lastPath, 3, 20000);
-                toastAt = nowMs;
+                // Dónde ha quedado, desde la carpeta del juego (la ruta entera lleva el nombre de usuario: saldría en las capturas) y un aviso
                 String path = ReportWriter.lastPath.replace('\\', '/');
                 toastFile = path.substring(path.lastIndexOf('/') + 1);
+                setStatus("comfysmonitor/" + toastFile, 3, 20000);
+                toastAt = nowMs;
                 sound(SoundEvents.PLAYER_LEVELUP, 1.6f, 0.25f);
             } else {
                 setStatus(Tr.get("comfysmonitor.panel.export_failed"), 2, 6000);
@@ -956,8 +986,10 @@ public class MonitorScreen extends Screen {
             int by = footerTop + 5;
             String key = BTN_HOVER[i];
             boolean primary = i == 1;
-            float sink = pressed(key);
-            Look.button(g, bx, by, BTN_W[i], BTN_H, hover(key, hit == i), sink, primary, true);
+            // (mirando una sesión guardada no hay nada que reiniciar)
+            boolean enabled = i != 2 || past == null;
+            float sink = enabled ? pressed(key) : 0.0f;
+            Look.button(g, bx, by, BTN_W[i], BTN_H, hover(key, hit == i && enabled), sink, primary, enabled);
             String label = switch (i) {
                 case 0 -> Tr.get("comfysmonitor.panel.done");
                 case 1 -> Tr.get("comfysmonitor.panel.export");
@@ -974,9 +1006,9 @@ public class MonitorScreen extends Screen {
             } else {
                 Component text = primary ? Component.literal(label).withStyle(ChatFormatting.BOLD) : Component.literal(label);
                 int tw = font.width(text);
-                g.drawString(font, text, bx + (BTN_W[i] - tw) / 2, ty, primary ? 0xFFFFFFFF : t.text, false);
+                g.drawString(font, text, bx + (BTN_W[i] - tw) / 2, ty, primary ? 0xFFFFFFFF : enabled ? t.text : t.disabled, false);
             }
-            if (hit == i && closingAt < 0) {
+            if (hit == i && enabled && closingAt < 0) {
                 tooltip = font.split(Component.translatable("comfysmonitor.panel." + BTN_KEYS[i] + ".tooltip"), 220);
             }
         }
@@ -1002,7 +1034,6 @@ public class MonitorScreen extends Screen {
         statusUntil = Util.getMillis() + durationMs;
     }
 
-    // ---- El aviso "Informe guardado": baja desde la barra de título, se queda 3,5 s y se desvanece
     // ---- La ventana "¿Seguro?": título, el texto y dos botones (Cancelar y Borrar, en rojo). Aparece creciendo un poco
     private int confirmX;
     private int confirmY;
@@ -1015,6 +1046,9 @@ public class MonitorScreen extends Screen {
         }
         Look.Theme t = Look.T;
         float a = easeOut(clamp01((Util.getMillis() - confirmAt) / 150.0f));
+        // (los iconos de las pestañas se dibujan a profundidad 150: esta ventana va por delante de ellos)
+        g.pose().pushPose();
+        g.pose().translate(0.0f, 0.0f, 300.0f);
         Round.fill(g, left, top, right, bottom, 4, Look.withAlpha(0xFF000000, 0.4f * a));
         confirmW = 260;
         confirmH = 26 + confirmLines.size() * 10 + 36;
@@ -1043,6 +1077,7 @@ public class MonitorScreen extends Screen {
         Look.buttonColored(g, x + confirmW - 84, by, 76, 20, hover("confirm:yes", overYes), pressed("confirm:yes"), t.danger, 0xFF7A1F16);
         Component yes = Component.literal(Tr.get(confirmYesKey)).withStyle(ChatFormatting.BOLD);
         g.drawString(font, yes, x + confirmW - 84 + (76 - font.width(yes)) / 2, by + 6, 0xFFFFFFFF, false);
+        g.pose().popPose();
     }
 
     // Un clic con la ventana "¿Seguro?" abierta: solo cuentan sus dos botones
@@ -1068,6 +1103,7 @@ public class MonitorScreen extends Screen {
     private long toastAt = -1;
     private String toastFile = "";
 
+    // ---- El aviso "Informe guardado": baja desde la barra de título, se queda 3,5 s y se desvanece
     private void drawToast(GuiGraphics g) {
         if (toastAt < 0) {
             return;
@@ -1125,6 +1161,9 @@ public class MonitorScreen extends Screen {
             return true;
         }
         int b = buttonAt(mx, my);
+        if (b == 2 && past != null) {
+            return true;
+        }
         if (b >= 0) {
             press(BTN_HOVER[b]);
             switch (b) {
@@ -1137,10 +1176,8 @@ public class MonitorScreen extends Screen {
                     }
                 }
                 case 2 -> {
-                    if (past == null) {
-                        Monitor.requestReset();
-                        setStatus(Tr.get("comfysmonitor.panel.reset_done"), 0, 3000);
-                    }
+                    Monitor.requestReset();
+                    setStatus(Tr.get("comfysmonitor.panel.reset_done"), 0, 3000);
                 }
                 default -> {
                     if (past != null) {
@@ -1233,6 +1270,9 @@ public class MonitorScreen extends Screen {
         }
         if (txt != null && txt.exists()) {
             Util.getPlatform().openFile(txt);
+            if (tab("history") instanceof HistoryTab history) {
+                history.forget();
+            }
             setStatus(Tr.get("comfysmonitor.history.exported_status"), 0, 4000);
         } else {
             setStatus(Tr.get("comfysmonitor.history.missing"), 2, 4000);
@@ -1291,6 +1331,16 @@ public class MonitorScreen extends Screen {
     private void finishClose() {
         if (minecraft != null && minecraft.screen == this) {
             minecraft.setScreen(null);
+        }
+    }
+
+    // Al MOSTRARSE (no al crearse): si otra pantalla lo tapa y luego se vuelve a él, la medición se enciende otra vez
+    @Override
+    public void added() {
+        super.added();
+        Monitor.setPanel(true);
+        if (paused) {
+            FrameGraph.freeze(true);
         }
     }
 

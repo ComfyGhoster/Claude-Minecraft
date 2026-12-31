@@ -75,10 +75,7 @@ public final class ThreadCpu {
                 return;
             }
             // Todos los hilos vivos (sin parar el juego: no se piden sus pilas, solo la lista)
-            ThreadGroup root = Thread.currentThread().getThreadGroup();
-            while (root.getParent() != null) {
-                root = root.getParent();
-            }
+            ThreadGroup root = rootGroup();
             int n = root.enumerate(buffer, true);
             while (n >= buffer.length) {
                 buffer = new Thread[buffer.length * 2];
@@ -179,6 +176,26 @@ public final class ThreadCpu {
             NAME_CACHE.put(name, info);
         }
         return info;
+    }
+
+    private static ThreadGroup rootGroup() {
+        ThreadGroup root = Thread.currentThread().getThreadGroup();
+        while (root.getParent() != null) {
+            root = root.getParent();
+        }
+        return root;
+    }
+
+    // Todos los hilos vivos de Java. (Thread.getAllStackTraces() también los da, pero para el juego entero mientras copia todas las pilas)
+    static Thread[] liveThreads() {
+        ThreadGroup root = rootGroup();
+        Thread[] all = new Thread[256];
+        int n = root.enumerate(all, true);
+        while (n >= all.length) {
+            all = new Thread[all.length * 2];
+            n = root.enumerate(all, true);
+        }
+        return java.util.Arrays.copyOf(all, n);
     }
 
     static void clear() {

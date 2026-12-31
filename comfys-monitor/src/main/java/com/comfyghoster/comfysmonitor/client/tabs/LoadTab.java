@@ -26,6 +26,8 @@ public class LoadTab extends Tab {
     private int cachedWidth = -1;
     private List<FormattedCharSequence> intro = List.of();
     private String[] tiles = new String[8];
+    // (sitio para el nombre de la fase y lo que tardó; detrás va la barra)
+    private static final int PHASE_W = 216;
     private String[] phaseText = new String[0];
     private float[] phaseFraction = new float[0];
     private String[][] rows = new String[0][];
@@ -128,8 +130,8 @@ public class LoadTab extends Tab {
         y += SECTION_H;
         for (int i = 0; i < phaseText.length; i++) {
             if (visible(y, 14)) {
-                g().drawString(font(), Look.fit(font(), phaseText[i], (x1 - x0) / 2), x0 + 6, y + 2, t.text, false);
-                int bx = x0 + (x1 - x0) / 2 + 6;
+                g().drawString(font(), Look.fit(font(), phaseText[i], PHASE_W - 8), x0 + 6, y + 2, t.text, false);
+                int bx = x0 + 6 + PHASE_W;
                 Look.meter(g(), bx, y + 4, x1 - bx - 8, 5, phaseFraction[i], t.accent);
             }
             y += 14;

@@ -132,7 +132,7 @@ public final class StartupProfiler {
                 if (now >= nextList) {
                     // (la lista de hilos se renueva cada segundo)
                     nextList = now + 1000;
-                    threads = Thread.getAllStackTraces().keySet().toArray(new Thread[0]);
+                    threads = ThreadCpu.liveThreads();
                 }
                 for (Thread t : threads) {
                     if (t == self || t.getState() != Thread.State.RUNNABLE || t.getName().startsWith("Comfy's")) {
@@ -259,7 +259,6 @@ public final class StartupProfiler {
         Thread t = new Thread(() -> {
             try {
                 File dir = ReportWriter.folder(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile());
-                Files.createDirectories(dir.toPath());
                 java.io.StringWriter text = new java.io.StringWriter();
                 JsonWriter w = new JsonWriter(text);
                 w.beginObject();
@@ -280,7 +279,7 @@ public final class StartupProfiler {
                 w.endArray();
                 w.endObject();
                 w.close();
-                Files.writeString(new File(dir, "carga.json").toPath(), text.toString(), StandardCharsets.UTF_8);
+                SafeFiles.write(new File(dir, "carga.json"), text.toString());
             } catch (Throwable e) {
                 Monitor.LOG.warn("[Comfy's Monitor] No se pudo guardar carga.json: {}", e.toString());
             }

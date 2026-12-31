@@ -221,6 +221,23 @@ public final class Look {
         return font.plainSubstrByWidth(text, Math.max(0, width - font.width("..."))) + "...";
     }
 
+    // La letra de un botón PEQUEÑO (16 de alto), centrada y recortada si no cabe. "sunk" = el botón está hundido (el elegido)
+    public static void smallLabel(GuiGraphics g, Font font, String text, int x, int y, int w, boolean sunk, int color) {
+        String label = fit(font, text, w - 4);
+        g.drawString(font, label, x + (w - font.width(label)) / 2, y + (sunk ? 5 : 4), color, false);
+    }
+
+    // Como fit(), pero para un texto que se va a dibujar en NEGRITA (cada letra ocupa un píxel más)
+    public static Component fitBold(Font font, String text, int width) {
+        Component bold = Component.literal(text).withStyle(ChatFormatting.BOLD);
+        if (font.width(bold) <= width) {
+            return bold;
+        }
+        Component dots = Component.literal("...").withStyle(ChatFormatting.BOLD);
+        String cut = font.getSplitter().plainHeadByWidth(text, Math.max(0, width - font.width(dots)), bold.getStyle());
+        return Component.literal(cut + "...").withStyle(ChatFormatting.BOLD);
+    }
+
     // Recorta un texto largo por el MEDIO ("C:/Users/.../informe.txt"): así se ven el principio y el final de una ruta
     public static String fitMiddle(Font font, String text, int width) {
         if (text == null) {

@@ -270,6 +270,8 @@ public class WorldTab extends Tab {
 
     // Una tabla: título, cabeceras y filas. "textCols" = cuántas columnas son de texto (a la izquierda); las demás son números (a la
     // derecha). "goButtons": la última columna lleva un botón "Ir allí" (puntos calientes)
+    private static final int WHERE_W = 72;
+
     private int table(String title, String note, String[] headers, String[][] rows, int textCols, int x0, int y, int x1, boolean goButtons) {
         Look.Theme t = t();
         section(title, note, x0, y, x1);
@@ -277,7 +279,7 @@ public class WorldTab extends Tab {
         int right = goButtons ? x1 - 52 : x1 - 6;
         for (int c = headers.length - 1; c >= textCols; c--) {
             colRight[c] = right;
-            right -= c == headers.length - 1 && goButtons ? 46 : 50;
+            right -= !goButtons ? 50 : c == headers.length - 1 ? 46 : 44;
         }
         // Las columnas de texto se reparten el sitio que queda (la primera, el doble)
         int textRight = right + 6;
@@ -286,7 +288,7 @@ public class WorldTab extends Tab {
         int lx = x0 + 6;
         for (int c = 0; c < textCols; c++) {
             // (en la tabla de puntos calientes, las coordenadas ocupan poco y "lo que más hay" mucho)
-            int w = textCols == 1 ? textW : goButtons ? (c == 0 ? share : share * 2) : c == 0 ? share * 2 : share;
+            int w = textCols == 1 ? textW : goButtons ? (c == 0 ? WHERE_W : textW - WHERE_W) : c == 0 ? share * 2 : share;
             textLeft[c] = lx;
             textRoom[c] = w - 6;
             lx += w;
@@ -326,7 +328,7 @@ public class WorldTab extends Tab {
                     boolean overGo = over(bx, y, bx + 42, y + ROW_H - 1);
                     Look.button(g(), bx, y + 1, 42, ROW_H - 2, ui.hover(GO_HOVER[i], overGo && can), ui.pressed(GO_HOVER[i]), false, can);
                     String go = Tr.get("comfysmonitor.world.go");
-                    g().drawString(font(), Look.fit(font(), go, 38), bx + (42 - Math.min(38, font().width(go))) / 2, y + 3, can ? t.text : t.disabled, false);
+                    g().drawString(font(), Look.fit(font(), go, 38), bx + (42 - Math.min(38, font().width(go))) / 2, y + 2, can ? t.text : t.disabled, false);
                     if (overGo) {
                         ui.tooltip(font().split(Component.translatable(can ? "comfysmonitor.world.go.tooltip" : "comfysmonitor.world.go.no_permission"), 220));
                     }

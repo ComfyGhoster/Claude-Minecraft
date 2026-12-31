@@ -1,14 +1,12 @@
 package com.comfyghoster.comfysmonitor;
 
-import com.comfyghoster.comfysmonitor.dev.DevLagMaker;
-import com.comfyghoster.comfysmonitor.dev.DevMonitorTest;
-
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import com.comfyghoster.comfysmonitor.core.StartupProfiler;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -27,9 +25,13 @@ public class ComfysMonitor {
         StartupProfiler.begin(modEventBus);
         // Teclas, mini panel y todos los relojes del monitor
         MonitorEvents.register(modEventBus);
-        // Solo en pruebas (runClient + run/comfysmonitor-prueba.txt)
-        DevLagMaker.init();
-        DevMonitorTest.init();
-        com.comfyghoster.comfysmonitor.dev.DevReloadTest.init();
+        // Las pruebas de desarrollo (src/dev/java) no van en el jar: se buscan por su nombre, solo al probar desde el proyecto (runClient)
+        if (!FMLEnvironment.production) {
+            try {
+                Class.forName("com.comfyghoster.comfysmonitor.dev.DevTests").getMethod("init").invoke(null);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                // (sin las pruebas: no pasa nada)
+            }
+        }
     }
 }

@@ -1,6 +1,10 @@
 package com.comfyghoster.comfysmonitor;
 
+import java.util.Locale;
+
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
 
 // Opciones del mod (config/comfysmonitor-client.toml). También se cambian en el juego: Mods > Comfy's Monitor > Config, o en la pantalla
 // de ajustes de Comfy's HUD (lee cualquier mod "comfys..." con las claves "comfysmonitor.configuration.<opción>").
@@ -9,8 +13,13 @@ public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     // En qué esquina va el mini panel (F6)
-    public enum Corner {
-        TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    public enum Corner implements TranslatableEnum {
+        TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT;
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable("comfysmonitor.configuration.overlayCorner." + name().toLowerCase(Locale.ROOT));
+        }
     }
 
     // ---- Sesiones automáticas: X minutos sin medir nada (coste cero), luego una sesión de Y minutos que lo mide todo y guarda su

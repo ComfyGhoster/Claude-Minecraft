@@ -301,7 +301,7 @@ public class MemoryTab extends Tab {
             boolean over = over(x0 + 4, y, x0 + 4 + PER_MOD_BTN, y + 16);
             Look.button(g(), x0 + 4, y, PER_MOD_BTN, 16, ui.hover("mem-permod", over && !busy), ui.pressed("mem-permod"), true, !busy);
             String label = Tr.get(busy ? "comfysmonitor.memory.permod_busy" : "comfysmonitor.memory.permod_button");
-            g().drawString(font(), Look.fit(font(), label, PER_MOD_BTN - 8), x0 + 4 + (PER_MOD_BTN - Math.min(PER_MOD_BTN - 8, font().width(label))) / 2, y + 6,
+            g().drawString(font(), Look.fit(font(), label, PER_MOD_BTN - 8), x0 + 4 + (PER_MOD_BTN - Math.min(PER_MOD_BTN - 8, font().width(label))) / 2, y + 4,
                     busy ? t.disabled : 0xFFFFFFFF, false);
             if (over) {
                 ui.tooltip(font().split(Component.translatable("comfysmonitor.memory.permod_confirm"), 240));

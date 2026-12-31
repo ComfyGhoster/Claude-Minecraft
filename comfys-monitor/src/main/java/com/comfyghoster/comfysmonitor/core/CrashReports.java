@@ -38,14 +38,15 @@ public final class CrashReports {
                 return;
             }
             snap.crashFile = crash.getName();
-            snap.crashPath = crash.toPath().toAbsolutePath().normalize().toString();
+            // (desde la carpeta del juego: la ruta entera lleva el nombre de usuario del sistema)
+            snap.crashPath = Privacy.relative(crash, gameDir);
             List<String> lines = Files.readAllLines(crash.toPath(), StandardCharsets.UTF_8);
             StringBuilder stack = new StringBuilder();
             boolean afterDescription = false;
             int kept = 0;
             for (String line : lines) {
                 if (line.startsWith("Description:")) {
-                    snap.crashDesc = line.substring("Description:".length()).trim();
+                    snap.crashDesc = Privacy.clean(line.substring("Description:".length()).trim());
                     afterDescription = true;
                     continue;
                 }
@@ -59,7 +60,7 @@ public final class CrashReports {
                     continue;
                 }
                 // El error y sus primeras líneas ("at ...")
-                stack.append(line.replace('\t', ' ')).append('\n');
+                stack.append(Privacy.clean(line.replace('\t', ' '))).append('\n');
                 if (++kept >= 12) {
                     break;
                 }
@@ -101,6 +102,10 @@ public final class CrashReports {
         }
         Snapshot snap = SessionJson.readFull(partial);
         if (snap == null) {
+            // (ilegible: se aparta con otro nombre, para no volver a intentarlo en cada arranque)
+            if (partial.renameTo(new File(dir, base + "-parcial.json.ilegible"))) {
+                Monitor.LOG.warn("[Comfy's Monitor] El guardado de seguridad {} estaba dañado: se ha apartado", partial.getName());
+            }
             return;
         }
         snap.past = false;

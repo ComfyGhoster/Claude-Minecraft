@@ -6,9 +6,7 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.MemoryUsage;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -196,6 +194,7 @@ public final class ReloadMemory {
             }
             File dir = ReportWriter.folder(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().toFile());
             Files.createDirectories(dir.toPath());
+            prune(dir);
             Reload r = new Reload(dir, packs, startup);
             if (listeners != null) {
                 r.clientListeners.addAll(listeners);
@@ -305,7 +304,7 @@ public final class ReloadMemory {
         }
         instance.done().whenComplete((v, e) -> {
             if (e != null) {
-                r.error = String.valueOf(e);
+                r.error = Privacy.clean(String.valueOf(e));
             }
             // (las texturas se leen en el hilo principal: allí no las toca nadie a la vez)
             Minecraft mc = Minecraft.getInstance();
@@ -606,7 +605,7 @@ public final class ReloadMemory {
             write(r, false);
             lastPath = r.file.toPath().toAbsolutePath().normalize().toString();
             Monitor.LOG.info("[Comfy's Monitor] Recarga de recursos: {} s, pico de heap {} de {}. Informe en {}", sec(r.endNs - r.startNs),
-                    mb(r.peakHeap), mb(r.max), lastPath);
+                    mb(r.peakHeap), mb(r.max), r.file.getName());
         }, "Comfy's Monitor informe recarga");
         t.setDaemon(true);
         t.start();
@@ -663,16 +662,23 @@ public final class ReloadMemory {
         r.timeline.add("+" + sec(System.nanoTime() - r.startNs) + " s  " + text);
     }
 
+    // Se guarda un informe en cada arranque y en cada recarga: solo se conservan los últimos (el nombre lleva la fecha: por orden alfabético)
+    private static final int KEEP_REPORTS = 30;
+
+    private static void prune(File dir) {
+        File[] old = dir.listFiles((d, n) -> n.startsWith("recarga-") && n.endsWith(".txt"));
+        if (old == null || old.length < KEEP_REPORTS) {
+            return;
+        }
+        java.util.Arrays.sort(old, java.util.Comparator.comparing(File::getName));
+        for (int i = 0; i <= old.length - KEEP_REPORTS; i++) {
+            old[i].delete();
+        }
+    }
+
     private static synchronized void write(Reload r, boolean partial) {
         try {
-            String text = build(r, partial);
-            File tmp = new File(r.file.getParentFile(), r.file.getName() + ".tmp");
-            Files.writeString(tmp.toPath(), text, StandardCharsets.UTF_8);
-            try {
-                Files.move(tmp.toPath(), r.file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (Throwable e) {
-                Files.move(tmp.toPath(), r.file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
+            SafeFiles.write(r.file, build(r, partial));
         } catch (Throwable e) {
             Monitor.LOG.warn("[Comfy's Monitor] No se pudo escribir el informe de la recarga: {}", e.toString());
         }
@@ -893,7 +899,8 @@ public final class ReloadMemory {
     // Memoria privada (reservada de verdad) de todo el proceso: en Windows es la "PrivateUsage" (heap + nativa)
     private static long processPrivate() {
         try {
-            if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os) {
+            // (en Linux y Mac ese número es otra cosa, mucho mayor: sin el dato)
+            if (GcWatcher.WINDOWS && ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os) {
                 return os.getCommittedVirtualMemorySize();
             }
         } catch (Throwable ignored) {

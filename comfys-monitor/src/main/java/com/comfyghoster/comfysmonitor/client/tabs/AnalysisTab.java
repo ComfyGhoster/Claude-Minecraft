@@ -32,6 +32,11 @@ import net.minecraft.world.item.Items;
 public class AnalysisTab extends Tab {
     private static final ItemStack ICON = new ItemStack(Items.SPYGLASS);
     private static final int STICKY_H = 42;
+    // (lo que mide el botón de cada vista: "Dependencias" necesita más que los demás)
+    private static final int[] VIEW_W = { 64, 52, 82, 62 };
+    private static final int VIEWS_W = 260;
+    private static final int SEARCH_W = 108;
+    private static final int AREA_W = 126;
     private static final int ROW_H = 22;
     private static final int LINE = 10;
     private static final String[] VIEW_KEYS = { "comfysmonitor.analysis.view.overview", "comfysmonitor.analysis.view.mods",
@@ -130,23 +135,22 @@ public class AnalysisTab extends Tab {
         g().fill(x0, y + STICKY_H - 1, x1, y + STICKY_H, t.separator);
         // Las cuatro vistas (botón segmentado)
         int sy = y + 3;
+        int bx = x0 + 4;
         for (int i = 0; i < 4; i++) {
-            int bw = 70;
-            int bx = x0 + 4 + i * bw;
+            int bw = VIEW_W[i];
             boolean on = view == i && detail == null;
             boolean over = mx >= bx && mx < bx + bw && my >= sy && my < sy + 16;
             Look.button(g(), bx, sy, bw, 16, ui.hover(VIEW_HOVER[i], over && !on), on ? 1.0f : ui.pressed(VIEW_HOVER[i]), on, true);
-            String label = Look.fit(font(), Tr.get(VIEW_KEYS[i]), bw - 6);
-            g().drawString(font(), label, bx + (bw - font().width(label)) / 2, sy + 6, on ? 0xFFFFFFFF : t.text, false);
+            Look.smallLabel(g(), font(), Tr.get(VIEW_KEYS[i]), bx, sy, bw, on, on ? 0xFFFFFFFF : t.text);
+            bx += bw;
         }
         // Exportar el mapa
-        int ew = x1 - 4 - (x0 + 4 + 4 * 70 + 8);
+        int ew = x1 - 4 - (x0 + 4 + VIEWS_W + 8);
         int ex = x1 - 4 - ew;
         boolean canExport = ModAnalysis.result != null;
         boolean overExport = mx >= ex && mx < ex + ew && my >= sy && my < sy + 16;
         Look.button(g(), ex, sy, ew, 16, ui.hover("an-export", overExport && canExport), ui.pressed("an-export"), false, canExport);
-        String exp = Look.fit(font(), Tr.get("comfysmonitor.analysis.export"), ew - 6);
-        g().drawString(font(), exp, ex + (ew - font().width(exp)) / 2, sy + 6, canExport ? t.text : t.disabled, false);
+        Look.smallLabel(g(), font(), Tr.get("comfysmonitor.analysis.export"), ex, sy, ew, false, canExport ? t.text : t.disabled);
         if (overExport) {
             ui.tooltip(font().split(Component.translatable("comfysmonitor.analysis.export.tooltip"), 220));
         }
@@ -165,8 +169,7 @@ public class AnalysisTab extends Tab {
             boolean busy = ModrinthLookup.busy || ModAnalysis.result == null;
             boolean over = mx >= x0 + 4 && mx < x0 + 4 + bw && my >= by && my < by + 16;
             Look.button(g(), x0 + 4, by, bw, 16, ui.hover("an-online", over && !busy), ui.pressed("an-online"), false, !busy);
-            String label = Look.fit(font(), Tr.get("comfysmonitor.analysis.online"), bw - 6);
-            g().drawString(font(), label, x0 + 4 + (bw - font().width(label)) / 2, by + 6, busy ? t.disabled : t.text, false);
+            Look.smallLabel(g(), font(), Tr.get("comfysmonitor.analysis.online"), x0 + 4, by, bw, false, busy ? t.disabled : t.text);
             if (over) {
                 ui.tooltip(font().split(Component.translatable("comfysmonitor.analysis.online.tooltip"), 260));
             }
@@ -175,7 +178,7 @@ public class AnalysisTab extends Tab {
             g().drawString(font(), Look.fit(font(), status, x1 - x0 - bw - 16), x0 + bw + 10, by + 4, t.subtext, false);
         } else if (view == 1) {
             // Buscador
-            int sw = 130;
+            int sw = SEARCH_W;
             Look.card(g(), x0 + 4, by, x0 + 4 + sw, by + 16);
             if (searchFocused) {
                 g().fill(x0 + 4, by + 15, x0 + 4 + sw, by + 16, t.accent);
@@ -185,12 +188,12 @@ public class AnalysisTab extends Tab {
             g().drawString(font(), Look.fit(font(), text, sw - 8), x0 + 8, by + 4, search.isEmpty() && !searchFocused ? t.disabled : t.text, false);
             // Zona, cada tick, coste alto
             int fx = x0 + 4 + sw + 6;
-            int fw = 120;
+            int fw = AREA_W;
             boolean overArea = mx >= fx && mx < fx + fw && my >= by && my < by + 16;
             Look.button(g(), fx, by, fw, 16, ui.hover("an-area", overArea), ui.pressed("an-area"), areaFilter >= 0, true);
             String area = Tr.fmt("comfysmonitor.analysis.filter_area",
                     areaFilter < 0 ? Tr.get("comfysmonitor.analysis.all") : Tr.get("comfysmonitor.analysis.area." + ModAnalysis.AREAS[areaFilter]));
-            g().drawString(font(), Look.fit(font(), area, fw - 6), fx + 4, by + 6, areaFilter >= 0 ? 0xFFFFFFFF : t.text, false);
+            g().drawString(font(), Look.fit(font(), area, fw - 6), fx + 4, by + 4, areaFilter >= 0 ? 0xFFFFFFFF : t.text, false);
             if (overArea) {
                 ui.tooltip(font().split(Component.translatable("comfysmonitor.analysis.filter_area.tooltip"), 220));
             }
@@ -207,17 +210,18 @@ public class AnalysisTab extends Tab {
     private void chip(int x, int y, int w, String key, String label, boolean on) {
         boolean over = ui.mouseX() >= x && ui.mouseX() < x + w && ui.mouseY() >= y && ui.mouseY() < y + 16;
         Look.button(g(), x, y, w, 16, ui.hover(key, over), ui.pressed(key), on, true);
-        String text = Look.fit(font(), label, w - 6);
-        g().drawString(font(), text, x + (w - font().width(text)) / 2, y + 6, on ? 0xFFFFFFFF : t().text, false);
+        Look.smallLabel(g(), font(), label, x, y, w, false, on ? 0xFFFFFFFF : t().text);
     }
 
     @Override
     public boolean clickSticky(Snapshot s, double mouseX, double mouseY, int x0, int y, int x1) {
         int sy = y + 3;
         if (mouseY >= sy && mouseY < sy + 16) {
+            int bx = x0 + 4;
             for (int i = 0; i < 4; i++) {
-                int bx = x0 + 4 + i * 70;
-                if (mouseX >= bx && mouseX < bx + 70) {
+                int left = bx;
+                bx += VIEW_W[i];
+                if (mouseX >= left && mouseX < bx) {
                     view = i;
                     detail = null;
                     searchFocused = false;
@@ -226,7 +230,7 @@ public class AnalysisTab extends Tab {
                     return true;
                 }
             }
-            int ew = x1 - 4 - (x0 + 4 + 4 * 70 + 8);
+            int ew = x1 - 4 - (x0 + 4 + VIEWS_W + 8);
             if (mouseX >= x1 - 4 - ew && ModAnalysis.result != null) {
                 ui.press("an-export");
                 ModAnalysis.exportAsync();
@@ -256,10 +260,10 @@ public class AnalysisTab extends Tab {
             return true;
         }
         if (view == 1) {
-            int sw = 130;
+            int sw = SEARCH_W;
             searchFocused = mouseX >= x0 + 4 && mouseX < x0 + 4 + sw;
             int fx = x0 + 4 + sw + 6;
-            int fw = 120;
+            int fw = AREA_W;
             if (mouseX >= fx && mouseX < fx + fw) {
                 areaFilter = areaFilter + 1 >= ModAnalysis.AREAS.length ? -1 : areaFilter + 1;
                 filterVersion++;
@@ -601,8 +605,9 @@ public class AnalysisTab extends Tab {
                 int cx = x1 - 6 - cw;
                 int color = level == 2 ? t.danger : level == 1 ? t.warn : level == 0 ? t.accentText : t.subtext;
                 int soft = level == 2 ? t.dangerSoft : level == 1 ? t.warnSoft : level == 0 ? t.accentSoft : t.bar;
-                g().fill(cx, y + 4, cx + cw, y + 14, soft);
-                g().drawString(font(), cost, cx + 4, y + 5, color, false);
+                // (en la misma línea que el nombre: así no tapa el resumen de debajo)
+                g().fill(cx, y + 1, cx + cw, y + 11, soft);
+                g().drawString(font(), cost, cx + 4, y + 2, color, false);
                 // Marcas: cada tick / cada fotograma / librería
                 int mx = cx - 4;
                 if (m.hooks().containsKey("frame")) {
@@ -615,7 +620,7 @@ public class AnalysisTab extends Tab {
                     mx = mark(mx, y, Tr.get("comfysmonitor.analysis.mark_lib"), t.subtext);
                 }
                 String title = m.name() + "  " + m.version();
-                g().drawString(font(), Look.fit(font(), title, mx - x0 - 12), x0 + 6, y + 3, t.text, false);
+                g().drawString(font(), Look.fit(font(), title, mx - x0 - 12), x0 + 6, y + 2, t.text, false);
                 if (rowSummary[i] == null) {
                     rowSummary[i] = Look.fit(font(), m.summary(), x1 - x0 - 16);
                 }
@@ -630,7 +635,7 @@ public class AnalysisTab extends Tab {
 
     private int mark(int right, int y, String text, int color) {
         int w = font().width(text);
-        g().drawString(font(), text, right - w, y + 5, color, false);
+        g().drawString(font(), text, right - w, y + 2, color, false);
         return right - w - 6;
     }
 

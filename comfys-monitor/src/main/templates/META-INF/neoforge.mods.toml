@@ -7,16 +7,18 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
 description='''
-An easy-to-read performance monitor for big modpacks. It shows which mods use the most CPU, memory and graphics time and, above all,
-finds the culprits of stutters (the short freezes): for every stutter it tells you which mod was working at that moment.
-Y opens the full panel (Bedrock style, light and night mode) and F6 a small corner overlay. Every few minutes it records a short session
-and saves its report to a history you can browse, colour-coded by severity. It also shows the server TPS (measured in singleplayer,
-estimated on multiplayer servers), and if the game crashes or is closed suddenly the session is still saved, linked to the crash report.
-It also gives plain-language advice (memory, Java arguments, missing performance mods, mods that do the same thing, bad combos), shows
-particles, sounds, network, log spam and hotspots per mod, a call tree per mod, memory per mod, loading times, session comparison and an
-offline analysis of what every mod in the modpack does (with optional Modrinth lookups that only send file hashes).
-Client-side only (it also measures the built-in server in singleplayer). Part of the Comfy's series.
+Find out which mod is slowing your game down, in plain language.
+
+- Stutters: for every short freeze, it tells you which mod was working at that moment.
+- Mods: CPU time, server time, stutters and memory per mod.
+- World, entities, graphics, memory and loading times, with advice on what to change.
+- Sessions: it measures for a while on its own and saves a report you can open or compare later.
+
+Y opens the panel and F6 shows a small overlay in a corner. Client-side only: servers do not need it.
+It only goes online if you press the Modrinth button and confirm. It then sends the SHA-1 hashes of your mod files, the project ids
+Modrinth answers with, the loader (NeoForge) and the game version. Not your name, folders or reports.
 '''
 
 # Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí solo cronometran (con un reloj de nanosegundos) cuánto

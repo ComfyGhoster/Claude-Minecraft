@@ -165,6 +165,13 @@ public final class ModAnalysis {
         }
         mods.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
         Overview overview = overview(mods, content);
+        // (los .jar que ya no están en el modpack se olvidan: si no, el caché crecería con cada actualización)
+        java.util.Set<String> hashes = new java.util.HashSet<>();
+        for (Mod m : mods) {
+            hashes.add(m.sha1());
+        }
+        cache.values().removeIf(v -> !hashes.contains(v[2]));
+        ONLINE.keySet().removeIf(k -> !hashes.contains(k));
         saveCache(cache);
         long took = (System.nanoTime() - start) / 1_000_000;
         Monitor.LOG.info("[Comfy's Monitor] Análisis del modpack: {} mods en {} ms ({} librerías, {} que nadie usa)", mods.size(), took,
@@ -756,7 +763,7 @@ public final class ModAnalysis {
                     ONLINE.put(e.getKey(), new Online(v.get("project").getAsString(), v.get("title").getAsString(), v.get("description").getAsString(), cats,
                             v.get("latest").getAsString(), v.get("update").getAsBoolean()));
                 }
-                if (o.has("modrinthWhen")) {
+                if (o.has("modrinthWhen") && o.get("modrinthWhen").getAsLong() > 0) {
                     onlineStatus = L.f("comfysmonitor.analysis.online_cached", new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ROOT)
                             .format(new Date(o.get("modrinthWhen").getAsLong())));
                 }
@@ -770,7 +777,6 @@ public final class ModAnalysis {
     static synchronized void saveCache(Map<String, String[]> jars) {
         try {
             File f = cacheFile();
-            Files.createDirectories(f.getParentFile().toPath());
             // (lo de Modrinth que ya hubiera se conserva)
             long when = 0;
             if (f.exists()) {
@@ -822,7 +828,7 @@ public final class ModAnalysis {
             w.endObject();
             w.endObject();
             w.close();
-            Files.writeString(f.toPath(), text.toString(), StandardCharsets.UTF_8);
+            SafeFiles.write(f, text.toString());
         } catch (Throwable t) {
             Monitor.LOG.debug("[Comfy's Monitor] No se pudo guardar el caché del análisis: {}", t.toString());
         }
@@ -857,13 +863,12 @@ public final class ModAnalysis {
         Thread t = new Thread(() -> {
             try {
                 File dir = ReportWriter.folder(FMLPaths.GAMEDIR.get().toFile());
-                Files.createDirectories(dir.toPath());
                 String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(new Date());
                 File txt = new File(dir, "mapa-modpack-" + stamp + ".txt");
-                Files.writeString(txt.toPath(), ModAnalysisExport.text(r), StandardCharsets.UTF_8);
-                Files.writeString(new File(dir, "mapa-modpack-" + stamp + ".json").toPath(), ModAnalysisExport.json(r), StandardCharsets.UTF_8);
+                SafeFiles.write(txt, ModAnalysisExport.text(r));
+                SafeFiles.write(new File(dir, "mapa-modpack-" + stamp + ".json"), ModAnalysisExport.json(r));
                 lastExport = txt.toPath().toAbsolutePath().normalize().toString();
-                Monitor.LOG.info("[Comfy's Monitor] Mapa del modpack guardado: {}", lastExport);
+                Monitor.LOG.info("[Comfy's Monitor] Mapa del modpack guardado: {}", txt.getName());
             } catch (Throwable e) {
                 lastExport = "!" + e;
             }

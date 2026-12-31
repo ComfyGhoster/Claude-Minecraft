@@ -2,7 +2,7 @@ package com.comfyghoster.comfysmonitor.client;
 
 import com.comfyghoster.comfysmonitor.Config;
 import com.comfyghoster.comfysmonitor.core.Fmt;
-import com.comfyghoster.comfysmonitor.core.ModResolver;
+import com.comfyghoster.comfysmonitor.core.L;
 import com.comfyghoster.comfysmonitor.core.Monitor;
 import com.comfyghoster.comfysmonitor.core.SessionManager;
 import com.comfyghoster.comfysmonitor.core.Snapshot;
@@ -72,7 +72,8 @@ public final class Overlay {
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.screen instanceof MonitorScreen) {
+        // (con F3 abierto tampoco: sus textos ocupan las mismas esquinas)
+        if (mc.options.hideGui || mc.screen instanceof MonitorScreen || mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
         if (!Monitor.overlayVisible()) {
@@ -168,6 +169,8 @@ public final class Overlay {
 
     private static void prepare(Snapshot s) {
         Look.Theme t = Look.DARK;
+        // (coma o punto decimal según el idioma, aunque todavía no se haya abierto el panel)
+        Fmt.comma = L.spanish();
         if (!s.ready) {
             fpsText = "...";
             lowText = "";
@@ -213,9 +216,5 @@ public final class Overlay {
     // (para las pruebas: el último tirón que enseña)
     public static String devLastStutter() {
         return lastStutter == null ? "-" : stutterText;
-    }
-
-    static String pseudoName(int index) {
-        return I18n.get("comfysmonitor.pseudo." + ModResolver.id(index).substring(1));
     }
 }

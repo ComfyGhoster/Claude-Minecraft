@@ -16,8 +16,7 @@ import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.Property;
 
 // DETECTOR DE "SPAM" EN EL REGISTRO (latest.log): cuántas líneas escribe cada mod por minuto, y cuántas son avisos (WARN) o errores.
-// Un mod que escribe miles de líneas (o el mismo error una y otra vez: con Distant Horizons salieron 160 000 errores iguales en una
-// sesión) gasta disco y procesador, y suele ser la señal de que algo va mal.
+// Un mod que escribe miles de líneas (o el mismo error una y otra vez) gasta disco y procesador, y suele ser la señal de que algo va mal.
 // Se añade un "apéndice" al registro de Minecraft que solo CUENTA (no guarda las líneas). Con el monitor apagado no hace nada
 public final class LogSpam {
     private LogSpam() {
@@ -31,7 +30,9 @@ public final class LogSpam {
     private static final ConcurrentHashMap<String, Msg> MESSAGES = new ConcurrentHashMap<>();
     private static final int MAX_MESSAGES = 400;
     private static volatile boolean installed;
-    private static volatile long startedAt;
+    // Cuánto tiempo se ha contado de verdad (con el monitor encendido) y cuándo fue la última vuelta
+    private static volatile long activeNs;
+    private static long lastSecond;
 
     static final class Msg {
         final String text;
@@ -81,9 +82,6 @@ public final class LogSpam {
                 return;
             }
             try {
-                if (startedAt == 0) {
-                    startedAt = System.nanoTime();
-                }
                 int mod = modOf(event.getLoggerName());
                 if (mod < 0 || mod >= MAX) {
                     return;
@@ -115,7 +113,7 @@ public final class LogSpam {
                             return;
                         }
                         String key = text;
-                        msg = MESSAGES.computeIfAbsent(key, k -> new Msg(k, mod, error));
+                        msg = MESSAGES.computeIfAbsent(key, k -> new Msg(Privacy.clean(k), mod, error));
                     }
                     msg.count.increment();
                 }
@@ -188,11 +186,31 @@ public final class LogSpam {
     private static final long[] LAST = new long[MAX * 3];
     private static final float[] RATE = new float[MAX * 3];
 
+    // Botón "Reiniciar" (hilo del muestreador)
+    static void clear() {
+        for (int i = 0; i < COUNTS.length(); i++) {
+            COUNTS.set(i, 0);
+        }
+        MESSAGES.clear();
+        java.util.Arrays.fill(LAST, 0);
+        java.util.Arrays.fill(RATE, 0);
+        activeNs = 0;
+        lastSecond = 0;
+        view = new View(0, 0, new ModRow[0], new MsgRow[0]);
+    }
+
     // Una vez por segundo (hilo del muestreador): las líneas por minuto (media suavizada de más o menos el último medio minuto)
     static void second(boolean publish) {
         if (!installed) {
             return;
         }
+        long now = System.nanoTime();
+        long step = now - lastSecond;
+        if (lastSecond != 0 && step < 5_000_000_000L) {
+            // (un hueco más largo es que el monitor estaba apagado: ese rato no se cuentan líneas, así que tampoco cuenta para la media)
+            activeNs += step;
+        }
+        lastSecond = now;
         int n = Math.min(MAX, ModResolver.count()) * 3;
         float total = 0;
         for (int i = 0; i < n; i++) {
@@ -224,14 +242,14 @@ public final class LogSpam {
             }
         }
         messages.sort((a, b) -> Long.compare(b.count(), a.count()));
-        float minutes = startedAt == 0 ? 0 : (System.nanoTime() - startedAt) / 60e9f;
+        float minutes = activeNs / 60e9f;
         view = new View(total, minutes, mods.subList(0, Math.min(10, mods.size())).toArray(new ModRow[0]),
                 messages.subList(0, Math.min(6, messages.size())).toArray(new MsgRow[0]));
     }
 
     // Las líneas por minuto de media DESDE que se mide (para los consejos: más estable que la media de medio minuto)
     public static float averagePerMinute(long lines) {
-        float minutes = startedAt == 0 ? 0 : (System.nanoTime() - startedAt) / 60e9f;
+        float minutes = activeNs / 60e9f;
         return minutes < 0.15f ? 0 : lines / minutes;
     }
 }
