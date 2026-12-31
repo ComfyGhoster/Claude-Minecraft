@@ -944,6 +944,18 @@ final class Poses {
         return new Vec3f(pitch, value0.getY() * 0.8f, Mth.clamp(value0.getZ() * 0.6f, -0.5f, 0.5f));
     }
 
+    // ---- Cargando la ballesta: en Minecraft las manos quedan a la altura de la tripa y desde los ojos no se veían. Aquí, abajo pero a la vista:
+    // la de la ballesta la sostiene delante y la otra tira de la cuerda hacia atrás. loaded: cuánto lleva cargada (0 a 1)
+    static Vec3f loadArm(TransformType type, boolean right, boolean holds, float loaded, float look) {
+        float side = right ? -1.0f : 1.0f;
+        return switch (type) {
+            case POSITION -> new Vec3f(side * (holds ? 4.6f : 5.2f), ARM_DOWN - (holds ? 1.4f : 1.2f), ARM_FORWARD - (holds ? 2.0f : 2.6f - 2.8f * loaded));
+            case ROTATION -> new Vec3f(look - (holds ? 1.15f : 1.22f), side * (holds ? 0.42f : 0.62f), 0.0f);
+            case BEND -> new Vec3f(0.0f, holds ? -0.35f : -0.25f - 0.35f * loaded, 0.0f);
+            default -> null;
+        };
+    }
+
     // ---- Las piernas en las patadas: la animación de la patada, adelantada para que entre desde abajo de la pantalla
     static Vec3f leg(TransformType type, Vec3f value0, float kick, float axe, float look) {
         if (kick <= 0.0f) {

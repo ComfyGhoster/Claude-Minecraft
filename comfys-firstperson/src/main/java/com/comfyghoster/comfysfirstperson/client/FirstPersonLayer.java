@@ -1014,6 +1014,11 @@ public final class FirstPersonLayer {
                     }
                     Vec3f envP = Poses.envArm(type, value0);
                     Vec3f useP = Poses.useArm(type, value0, look);
+                    if (player.isUsingItem() && player.getUseItem().getUseAnimation() == net.minecraft.world.item.UseAnim.CROSSBOW && type != TransformType.SCALE) {
+                        float time = net.minecraft.world.item.CrossbowItem.getChargeDuration(player.getUseItem(), player);
+                        float loaded = Mth.clamp((player.getTicksUsingItem() + tickDelta) / Math.max(1.0f, time), 0.0f, 1.0f);
+                        useP = Poses.loadArm(type, right, mainArm == (player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND), loaded, look);
+                    }
                     // Cuerpo entero mirando abajo: los brazos cuelgan de los hombros, alineados con el pecho (no en acciones, usando algo,
                     // minando, gateando, nadando ni con reacciones del entorno).
                     // El EQUILIBRIO en un borde (EdgeBalance) también sale de los hombros de verdad: antes usaba el encuadre del entorno (los
