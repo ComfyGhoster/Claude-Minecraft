@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Partial resource reloads: when you change resource packs and only textures change (same size), it swaps them in place in a moment
+instead of reloading everything (no long loading screen, no double memory). Language-only and sound-only changes reload just
+that part. Anything else falls back to the normal full reload. Client-side only.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"

@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfysreload.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "OptionsMixin",
+    "ReloadableResourceManagerMixin",
+    "ReloadableResourceManagerAccessor",
+    "SpriteContentsAccessor",
+    "TextureManagerAccessor",
+    "PathPackResourcesAccessor",
+    "CompositePackResourcesAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
