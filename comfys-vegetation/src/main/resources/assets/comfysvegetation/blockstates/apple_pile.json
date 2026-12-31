@@ -1,0 +1,1 @@
+{ "variants": { "": [ { "model": "comfysvegetation:block/apple_pile" }, { "model": "comfysvegetation:block/apple_pile", "y": 90 }, { "model": "comfysvegetation:block/apple_pile", "y": 180 }, { "model": "comfysvegetation:block/apple_pile", "y": 270 } ] } }

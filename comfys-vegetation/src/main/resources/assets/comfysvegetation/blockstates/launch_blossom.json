@@ -1,0 +1,1 @@
+{ "variants": { "closed=false": { "model": "comfysvegetation:block/launch_blossom" }, "closed=true": { "model": "comfysvegetation:block/launch_blossom_closed" } } }

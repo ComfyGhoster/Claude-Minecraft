@@ -1,0 +1,1 @@
+{ "parent": "comfysvegetation:block/jungle_bush", "display": { "gui": { "rotation": [30, 45, 0], "scale": [0.9, 0.9, 0.9], "translation": [0, -2, 0] } } }

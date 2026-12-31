@@ -1,0 +1,1 @@
+{ "variants": { "green=false": { "model": "comfysvegetation:block/hanging_apple_red" }, "green=true": { "model": "comfysvegetation:block/hanging_apple_green" } } }

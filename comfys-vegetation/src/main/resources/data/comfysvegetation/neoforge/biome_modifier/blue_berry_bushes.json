@@ -1,0 +1,1 @@
+{ "type": "neoforge:add_features", "biomes": { "type": "neoforge:or", "values": [ "#minecraft:is_taiga", "#minecraft:is_forest", "#c:is_snowy" ] }, "features": "comfysvegetation:blue_berry_bushes", "step": "vegetal_decoration" }

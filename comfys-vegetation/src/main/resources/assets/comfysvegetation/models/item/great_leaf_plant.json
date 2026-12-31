@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "comfysvegetation:block/great_leaf_plant" } }

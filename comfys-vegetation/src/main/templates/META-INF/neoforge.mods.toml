@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Passable leaves you can climb from the inside up to the treetops, and new vegetation: small trees that drop sticks,
+bushes and plants that generate in any biome. Glide with a Great Leaf found in forests and jungles (press G in the air; it
+has its own slot) and launch yourself into the sky from a Launch Blossom. Part of the Comfy's series.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno: hace que las hojas no tengan colisión
+# (salvo su cara de arriba si está al descubierto)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Player Animator: la animación de planear y flotar (ya está en el modpack)
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="*"
+    ordering="NONE"
+    side="CLIENT"
+
+# Curios (opcional): el hueco propio del planeador
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

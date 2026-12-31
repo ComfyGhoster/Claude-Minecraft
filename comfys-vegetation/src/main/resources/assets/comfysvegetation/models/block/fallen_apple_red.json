@@ -1,0 +1,14 @@
+{ "parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+  "textures": { "a": "comfysvegetation:block/apple_red", "particle": "comfysvegetation:block/apple_red" },
+  "elements": [
+    { "from": [6, 0, 6], "to": [10, 4, 10], "faces": {
+      "north": {"uv": [0, 0, 4, 4], "texture": "#a"}, "south": {"uv": [0, 0, 4, 4], "texture": "#a"},
+      "east": {"uv": [0, 0, 4, 4], "texture": "#a"}, "west": {"uv": [0, 0, 4, 4], "texture": "#a"},
+      "up": {"uv": [4, 0, 8, 4], "texture": "#a"}, "down": {"uv": [0, 0, 4, 4], "texture": "#a"} } },
+    { "from": [7.5, 4, 7.5], "to": [8.5, 5, 8.5], "faces": {
+      "north": {"uv": [8, 0, 9, 1], "texture": "#a"}, "south": {"uv": [8, 0, 9, 1], "texture": "#a"},
+      "east": {"uv": [8, 0, 9, 1], "texture": "#a"}, "west": {"uv": [8, 0, 9, 1], "texture": "#a"},
+      "up": {"uv": [8, 0, 9, 1], "texture": "#a"} } },
+    { "from": [8.5, 4.5, 6.5], "to": [12.5, 4.5, 9.5], "rotation": {"angle": 22.5, "axis": "z", "origin": [8.5, 4.5, 6.5]}, "faces": {
+      "up": {"uv": [10, 0, 14, 3], "texture": "#a"}, "down": {"uv": [10, 0, 14, 3], "texture": "#a"} } }
+  ] }
