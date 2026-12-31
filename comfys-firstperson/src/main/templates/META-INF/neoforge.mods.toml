@@ -1,0 +1,64 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+See your own body in first person instead of floating hands.
+
+- Your real arms, with your skin, sleeves and bending elbows, and your chest, legs, feet and armor when you look down.
+- Hands that feel alive: breathing, walking sway, camera inertia, and a bounce when you jump and land.
+- Their own poses for swimming, crawling, sneaking and riding, and hands that rest on a wall instead of going through it.
+- Held items keep the size they have in vanilla Minecraft.
+- A live editor to place the hands while you see the result, for right-handed and left-handed players.
+
+If you also have other Comfy's mods, their attacks, moves and gestures are seen from your eyes too. They are optional.
+Client-side only and purely visual: the server does not need it, and other players see the normal animations.
+Needs Comfy's Core and Player Animator.
+'''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
+
+# Librería de animaciones del jugador (la misma que usa Emotecraft)
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# bendy-lib (KosmX): dobla codos y rodillas (Comfy's Core y Emotecraft ya la traen dentro)
+[[dependencies.${mod_id}]]
+    modId="bendylib"
+    type="required"
+    versionRange="[5.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería común de los mods Comfy's (dobleces, y que se apliquen todas las capas en la primera persona)
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.2,)"
+    ordering="AFTER"
+    side="CLIENT"

@@ -1,0 +1,398 @@
+package com.comfyghoster.comfysfirstperson;
+
+import java.io.File;
+import java.nio.file.Files;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+
+// PRUEBA (con run/comfysfirstperson-atlas.txt): el Atlas de Comfy's Atlas a dos manos en primera persona (mirando al frente y abajo) y en
+// tercera persona. Mientras el juego sigue abierto, cada vez que cambia run/atlas-ajustes.txt (líneas "clave=valor": BOOK_* de Poses o
+// rotX/offX/... de AtlasItemRenderer) se aplican los valores y se repiten las capturas fp-atlas-<n>-*.png. Con "fin" en el archivo, se cierra
+final class DevAtlasTest {
+    private static long lastModified = -1L;
+    private static int round;
+    private static int shotStart = -1;
+
+    private DevAtlasTest() {
+    }
+
+    static void tick(Minecraft mc, int t) {
+        mc.options.pauseOnLostFocus = false;
+        if (t >= 3 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        var p = mc.player;
+        if (t == 20) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            p.setYRot(0.0f);
+            p.setXRot(10.0f);
+        }
+        if (t < 60) {
+            return;
+        }
+        File f = new File(mc.gameDirectory, "atlas-ajustes.txt");
+        if (shotStart < 0 && t % 10 == 0) {
+            long m = f.exists() ? f.lastModified() : 0L;
+            if (m != lastModified) {
+                lastModified = m;
+                if (apply(f)) {
+                    mc.stop();
+                    return;
+                }
+                round++;
+                shotStart = t;
+            }
+        }
+        if (shotStart < 0) {
+            return;
+        }
+        int s = t - shotStart + offset;
+        // (la ventana de pruebas no captura el ratón: el golpe se repite a mano mientras se "pica")
+        if (mc.options.keyAttack.isDown() && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
+            p.swing(InteractionHand.MAIN_HAND);
+        }
+        String n = "atlas-" + round + "-";
+        if (s >= 246 && s < 270) {
+            DevFirstPersonTest.shot(mc, n + "puno-" + s);
+        } else if (s >= 302 && s < 334) {
+            DevFirstPersonTest.shot(mc, n + "lado-" + s);
+        } else if (s >= 346 && s < 366) {
+            DevFirstPersonTest.shot(mc, n + "suelo-" + s);
+        }
+        if (s >= 1200) {
+            for (int[] r : new int[][] { { 1219, 14 }, { 1259, 14 }, { 1299, 24 }, { 1349, 24 }, { 1389, 24 }, { 1440, 12 }, { 1470, 12 }, { 1500, 16 }, { 1530, 12 }, { 1560, 12 } }) {
+                if (s >= r[0] && s < r[0] + r[1]) {
+                    DevFirstPersonTest.shot(mc, n + "tajada-" + s);
+                }
+            }
+            var c = moves(p);
+            if (!c.isEmpty()) {
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] s={} {} bloque={}", s, c, mc.hitResult.getType());
+            }
+        }
+        if (side) {
+            // (el cuerpo de perfil a la cámara)
+            p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = p.getYRot() - 70.0f;
+        }
+        if (s == 1430 || s == 1460 || s == 1490 || s == 1520 || s == 1550 || s == 1580) {
+            blocks(mc, 1, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        switch (s) {
+            case 0 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(10.0f);
+            }
+            case 15 -> DevFirstPersonTest.shot(mc, n + "frente");
+            case 16 -> p.setXRot(45.0f);
+            case 30 -> DevFirstPersonTest.shot(mc, n + "abajo");
+            case 31 -> p.setXRot(-30.0f);
+            case 45 -> DevFirstPersonTest.shot(mc, n + "arriba");
+            case 46 -> {
+                p.setXRot(15.0f);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            }
+            case 60 -> DevFirstPersonTest.shot(mc, n + "3p");
+            // Corriendo y saltando: el libro tiene que quedar en el mismo sitio de la pantalla en todas
+            case 61 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(10.0f);
+                p.setYRot(0.0f);
+                mc.options.keyUp.setDown(true);
+                mc.options.keySprint.setDown(true);
+            }
+            case 72, 75, 78 -> DevFirstPersonTest.shot(mc, n + "corre-" + s);
+            case 79 -> mc.options.keyJump.setDown(true);
+            case 82, 85, 88, 91, 94 -> DevFirstPersonTest.shot(mc, n + "salta-" + s);
+            case 95 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 101, 105 -> DevFirstPersonTest.shot(mc, n + "3p-" + s);
+            case 106 -> {
+                mc.options.keyJump.setDown(false);
+                mc.options.keyUp.setDown(false);
+                mc.options.keySprint.setDown(false);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            // Una pared delante
+            case 116 -> blocks(mc, 1, net.minecraft.world.level.block.Blocks.STONE);
+            case 130 -> DevFirstPersonTest.shot(mc, n + "pared");
+            // Picar con pico, hacha y pala
+            case 131 -> {
+                blocks(mc, 1, net.minecraft.world.level.block.Blocks.AIR);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.OBSIDIAN);
+                p.setXRot(20.0f);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            }
+            case 150, 180, 210 -> mc.options.keyAttack.setDown(true);
+            case 158, 160, 162, 164, 166 -> DevFirstPersonTest.shot(mc, n + "pico-" + s);
+            case 188, 190, 192, 194, 196 -> DevFirstPersonTest.shot(mc, n + "hacha-" + s);
+            case 218, 220, 222, 224, 226 -> DevFirstPersonTest.shot(mc, n + "pala-" + s);
+            case 168 -> {
+                mc.options.keyAttack.setDown(false);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+            }
+            case 198 -> {
+                mc.options.keyAttack.setDown(false);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL));
+            }
+            case 228 -> mc.options.keyAttack.setDown(false);
+            // Picar a mano: primera persona al frente y al suelo, y de lado en tercera
+            case 232 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.STONE);
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            case 244, 300, 344 -> mc.options.keyAttack.setDown(true);
+            case 290, 340, 392 -> mc.options.keyAttack.setDown(false);
+            case 292 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                side = true;
+            }
+            case 342 -> p.setXRot(75.0f);
+            case 394 -> {
+                side = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(
+                        ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+            }
+            // La F (inventario) cierra el mapa
+            case 402 -> {
+                openAtlas(mc);
+                boolean open = mc.screen != null;
+                if (open) {
+                    var key = mc.options.keyInventory.getKey();
+                    mc.screen.keyPressed(key.getValue(), 0, 0);
+                }
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] mapa abierto={} y tras la tecla del inventario cerrado={}", open, mc.screen == null);
+            }
+            // Antorcha: la pose de reposo sigue, con ella en cualquiera de las dos manos
+            case 404 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                p.setXRot(5.0f);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.TORCH));
+            }
+            case 434 -> DevFirstPersonTest.shot(mc, n + "antorcha-derecha");
+            case 435 -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TORCH));
+            }
+            case 465 -> DevFirstPersonTest.shot(mc, n + "antorcha-izquierda");
+            case 466 -> p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            case 490 -> DevFirstPersonTest.shot(mc, n + "sin-antorcha");
+            // La voz: 30 segundos picando obsidiana a mano, contando los gruñidos
+            case 491 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.OBSIDIAN);
+                if (!listening) {
+                    listening = true;
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.sound.PlaySoundEvent.class, e -> {
+                        if (e.getOriginalSound() != null && e.getOriginalSound().getLocation().getNamespace().equals("comfysvoice")) {
+                            ComfysFirstPerson.LOGGER.info("[DevAtlasTest] voz {} en {}", e.getName(), mc.level == null ? 0 : mc.level.getGameTime());
+                        }
+                    });
+                }
+            }
+            case 500 -> mc.options.keyAttack.setDown(true);
+            case 1100 -> {
+                mc.options.keyAttack.setDown(false);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(
+                        ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+            }
+            // TAJADAS: un toque a la hierba (primera persona y de lado), clics seguidos, y tierra manteniendo pulsado
+            case 1200 -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                p.setYRot(0.0f);
+                p.setXRot(35.0f);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.SHORT_GRASS);
+            }
+            case 1220, 1260, 1300, 1306, 1313 -> tap(mc);
+            case 1240, 1280 -> {
+                side = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.SHORT_GRASS);
+            }
+            case 1335 -> {
+                side = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(20.0f);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.DIRT);
+            }
+            case 1350, 1390 -> mc.options.keyAttack.setDown(true);
+            case 1374, 1414 -> {
+                mc.options.keyAttack.setDown(false);
+                mc.gameMode.stopDestroyBlock();
+                side = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.DIRT);
+            }
+            // COLOCAR: al frente y al suelo, en primera persona y de lado; varios seguidos; y un cofre (no cuenta)
+            case 1430 -> {
+                side = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                blocks(mc, 3, net.minecraft.world.level.block.Blocks.STONE);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 64));
+                serverItem(mc);
+                p.setXRot(15.0f);
+            }
+            case 1441, 1471, 1531, 1561, 1591 -> use(mc);
+            case 1501, 1505, 1509 -> use(mc);
+            case 1460 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                side = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 1490 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                side = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(48.0f);
+            }
+            case 1520 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                p.setXRot(55.0f);
+            }
+            case 1550 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                side = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 1580 -> {
+                side = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(20.0f);
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.CHEST);
+            }
+            case 1600 -> {
+                blocks(mc, 2, net.minecraft.world.level.block.Blocks.AIR);
+                blocks(mc, 3, net.minecraft.world.level.block.Blocks.AIR);
+                side = false;
+                shotStart = -1;
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] ronda {} hecha", round);
+            }
+            case 1110 -> {
+                p.setXRot(10.0f);
+                shotStart = -1;
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] ronda {} hecha", round);
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static boolean side;
+    // ("solo=tajadas" en el archivo: directamente la parte de las tajadas a la hierba)
+    private static int offset;
+
+    private static void serverItem(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemInHand(InteractionHand.MAIN_HAND,
+                new ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 64)));
+    }
+
+    private static void use(Minecraft mc) {
+        call(mc, "startUseItem");
+        ComfysFirstPerson.LOGGER.info("[DevAtlasTest] clic derecho sobre {}", mc.level.getBlockState(((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos()));
+    }
+
+    private static void tap(Minecraft mc) {
+        call(mc, "startAttack");
+    }
+
+    private static void call(Minecraft mc, String name) {
+        try {
+            var m = Minecraft.class.getDeclaredMethod(name);
+            m.setAccessible(true);
+            m.invoke(mc);
+        } catch (ReflectiveOperationException e) {
+            ComfysFirstPerson.LOGGER.warn("[DevAtlasTest] sin clic: {}", e.toString());
+        }
+    }
+    private static boolean listening;
+
+    // Qué golpe a mano está en marcha en Combat
+    private static String moves(net.minecraft.client.player.AbstractClientPlayer p) {
+        try {
+            var swing = Class.forName("com.comfyghoster.comfyscombat.client.MiningSwing");
+            var layerOf = swing.getDeclaredMethod("layerOf", net.minecraft.client.player.AbstractClientPlayer.class);
+            layerOf.setAccessible(true);
+            Object layer = layerOf.invoke(null, p);
+            Object placing = Class.forName("com.comfyghoster.comfyscombat.client.PlaceSwing").getMethod("placingArm",
+                    net.minecraft.client.player.AbstractClientPlayer.class).invoke(null, p);
+            if (!placing.equals(0)) {
+                return "COLOCANDO brazo " + placing;
+            }
+            var move = layer.getClass().getDeclaredField("move");
+            var age = layer.getClass().getDeclaredField("moveAge");
+            move.setAccessible(true);
+            age.setAccessible(true);
+            return move.get(layer) == null ? "" : move.get(layer) + " " + age.getInt(layer);
+        } catch (ReflectiveOperationException e) {
+            return e.toString();
+        }
+    }
+
+    private static void openAtlas(Minecraft mc) {
+        try {
+            var screen = Class.forName("com.comfyghoster.comfysatlas.client.screen.AtlasScreen").getDeclaredConstructor();
+            screen.setAccessible(true);
+            mc.setScreen((net.minecraft.client.gui.screens.Screen) screen.newInstance());
+        } catch (ReflectiveOperationException e) {
+            ComfysFirstPerson.LOGGER.warn("[DevAtlasTest] no se abre el mapa: {}", e.toString());
+        }
+    }
+
+    // Una pared de 3x3 al sur, a esa distancia
+    private static void blocks(Minecraft mc, int distance, net.minecraft.world.level.block.Block block) {
+        var c = mc.player.blockPosition();
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 0; y <= 2; y++) {
+                    server.overworld().setBlockAndUpdate(c.offset(x, y, distance), block.defaultBlockState());
+                }
+            }
+        });
+    }
+
+    // (true = "fin")
+    private static boolean apply(File f) {
+        if (!f.exists()) {
+            return false;
+        }
+        try {
+            for (String line : Files.readAllLines(f.toPath())) {
+                line = line.trim();
+                if (line.equals("fin")) {
+                    return true;
+                }
+                int eq = line.indexOf('=');
+                if (eq <= 0 || line.startsWith("#")) {
+                    continue;
+                }
+                String key = line.substring(0, eq).trim();
+                if (key.equals("solo")) {
+                    offset = 1200;
+                    continue;
+                }
+                float value = Float.parseFloat(line.substring(eq + 1).trim());
+                String cls = key.equals(key.toUpperCase(java.util.Locale.ROOT)) ? "com.comfyghoster.comfysfirstperson.client.Poses"
+                        : "com.comfyghoster.comfysatlas.client.AtlasItemRenderer";
+                var field = Class.forName(cls).getDeclaredField(key);
+                field.setAccessible(true);
+                field.setFloat(null, value);
+            }
+        } catch (Exception e) {
+            ComfysFirstPerson.LOGGER.warn("[DevAtlasTest] ajustes: {}", e.toString());
+        }
+        return false;
+    }
+}
