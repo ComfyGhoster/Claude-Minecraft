@@ -375,13 +375,20 @@ public class SkeletonCombatGoal extends Goal {
             meleeCooldown--;
         }
         if (punchTicks >= 0) {
-            if (--punchTicks < 0 && sees && inPunchRange(target, PUNCH_GAP + PUNCH_MARGIN)) {
+            if (--punchTicks == PUNCH_TICKS - 1) {
+                mob.swing(InteractionHand.MAIN_HAND);
+            }
+            if (punchTicks < 0 && sees && inPunchRange(target, PUNCH_GAP + PUNCH_MARGIN)) {
                 mob.doHurtTarget(target);
             }
         } else if (meleeCooldown <= 0 && sees && inPunchRange(target, PUNCH_GAP)) {
-            mob.swing(InteractionHand.MAIN_HAND);
-            punchTicks = PUNCH_TICKS - 1;
-            meleeCooldown = 20;
+            // (con Comfy's Combat, su destello avisa del puñetazo y el brazo espera ese instante)
+            int wait = com.comfyghoster.comfysscarymonsters.attack.CombatCompat.announce(mob, target, PUNCH_TICKS);
+            if (wait <= 0) {
+                mob.swing(InteractionHand.MAIN_HAND);
+            }
+            punchTicks = PUNCH_TICKS - 1 + wait;
+            meleeCooldown = 20 + wait;
         }
     }
 
