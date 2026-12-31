@@ -18,6 +18,10 @@ Serie de mods para **Minecraft 1.21.1** con **NeoForge 21.1.x**. Cada carpeta `c
 | Voice | Voz del personaje |
 | First Person | Cuerpo visible en primera persona |
 | Camera | Cámaras en tercera persona |
+| Cinematics | Cinemáticas cortas en momentos clave |
+| Tales | Menú propio, razas y creador de personaje |
+| Thoughts | Pensamientos en voz alta del personaje |
+| Monitor | Medidor de rendimiento |
 
 El resto de carpetas son mods en desarrollo.
 
@@ -35,4 +39,4 @@ Varios mods usan Comfy's Core. Para compilarlos, publica antes Core en tu PC: en
 
 ## Licencia
 
-All Rights Reserved. El código se puede leer, pero no copiar ni redistribuir sin permiso.
+All Rights Reserved. El código se puede leer, pero no copiar ni redistribuir sin permiso (ver [LICENSE](LICENSE)).

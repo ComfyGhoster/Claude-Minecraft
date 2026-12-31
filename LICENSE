@@ -1,0 +1,27 @@
+Comfy's - Minecraft mods
+Copyright (c) 2026 ComfyGhoster. All Rights Reserved.
+
+ENGLISH
+
+All the content of this repository and of the published files (source code, compiled code, textures, models, animations, music,
+sounds, voices and texts) belongs to its author. Being able to read it here does not give permission to use it.
+
+Without written permission from the author, you may NOT:
+ - copy the code or the assets, in whole or in part, into another mod or project
+ - publish modified versions, ports or translations of the mods as separate files
+ - re-upload the files to other websites
+
+You may:
+ - play with the mods, alone or on a server, and record or stream videos of them
+
+Some files belong to other people and keep their own license: bendy-lib (KosmX, MIT) inside Comfy's Core, see
+comfys-core/src/main/resources/META-INF/THIRD-PARTY-LICENSES.txt; and the NeoForge project template (MIT), see
+comfys-voice/TEMPLATE_LICENSE.txt.
+
+ESPAÑOL
+
+Todo el contenido de este repositorio y de los archivos publicados (código, texturas, modelos, animaciones, música, sonidos, voces y
+textos) pertenece a su autor. Poder leerlo aquí no da permiso para usarlo. Sin permiso escrito del autor NO se puede copiar el código
+ni los recursos en otro mod o proyecto, publicar versiones modificadas ni volver a subir los archivos a otras páginas. Sí se puede jugar
+con los mods y grabar vídeos.
+Las partes de otras personas conservan su propia licencia (ver arriba).
