@@ -13,6 +13,9 @@ final class CombatCompat {
     private static boolean resolved;
     private static Method isChargingSpin;
     private static Method fightsWithFists;
+    private static Method strikesSpeak;
+    // Riders.blocksBareHands(LivingEntity): montado y a mano limpia no se puede golpear (Combat cancela el clic)
+    private static Method blocksBareHands;
 
     private CombatCompat() {
     }
@@ -33,8 +36,47 @@ final class CombatCompat {
             } catch (NoSuchMethodException e) {
                 // Versión de Combat sin combate a mano con objetos: se usa la regla de la mano vacía
             }
+            try {
+                strikesSpeak = api.getMethod("strikesSpeak");
+            } catch (NoSuchMethodException e) {
+                // Versión de Combat que no pide la voz de cada golpe: se sigue con los clics
+            }
+            try {
+                blocksBareHands = Class.forName("com.comfyghoster.comfyscombat.Riders")
+                        .getMethod("blocksBareHands", net.minecraft.world.entity.LivingEntity.class);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                // Versión de Combat sin jinetes
+            }
         } catch (ReflectiveOperationException | LinkageError e) {
             ComfysVoice.LOGGER.warn("Comfy's Combat is installed but its CombatApi could not be found; attack sounds will repeat while charging", e);
+        }
+    }
+
+    // True si ahora el clic no golpea porque va montado a mano limpia (Combat no deja): entonces no hay gruñido
+    static boolean cannotHitMounted(Minecraft mc) {
+        resolve();
+        if (blocksBareHands == null || mc.player == null) {
+            return false;
+        }
+        try {
+            return (boolean) blocksBareHands.invoke(null, mc.player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            blocksBareHands = null;
+            return false;
+        }
+    }
+
+    // True si la voz de los ataques de ahora la pide Combat golpe a golpe (solo en el cliente)
+    static boolean strikesSpeak() {
+        resolve();
+        if (strikesSpeak == null) {
+            return false;
+        }
+        try {
+            return (boolean) strikesSpeak.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            strikesSpeak = null;
+            return false;
         }
     }
 

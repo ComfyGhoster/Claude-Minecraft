@@ -22,6 +22,7 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -61,12 +62,12 @@ public class VoiceEvents {
     // Suena con la mano vacía o con cualquier objeto que dé daño de ataque, golpee algo o no. Con Comfy's Combat, también
     // peleando a puñetazos con algo en la mano que no es un arma
     static void onAttackClick(Player player) {
-        if (player.isSpectator()
+        if (player.isSpectator() || !player.isAlive()
                 || !(canAttackWithMainHand(player) || CombatServerCompat.fightsWithFists(player.getMainHandItem()))) {
             return;
         }
         VoiceState state = player.getData(ModAttachments.STATE);
-        long now = System.currentTimeMillis();
+        long now = VoiceState.now();
         if (Config.ATTACK_SYNC.get()) {
             // La velocidad de ataque (golpes por segundo) incluye lo que aporta el arma en la mano: 4 con los puños,
             // 1,6 con una espada, ~1 con un hacha. Su inverso es lo que tarda en recargarse. Better Combat usa este
@@ -80,6 +81,25 @@ public class VoiceEvents {
         }
         state.lastAttackAcceptedMs = now;
         playVoice(player, VoiceAction.ATTACK);
+    }
+
+    // Un golpe de Comfy's Combat que ha salido de verdad (ver StrikePayload): SIEMPRE suena. No espera a la recarga del arma ni al
+    // cooldownMs, y corta el gruñido del golpe anterior si aún sonaba. Solo mandan más los quejidos de daño y la muerte
+    private static final long STRIKE_MIN_GAP_MS = 120;
+
+    static void onStrike(Player player) {
+        if (player.isSpectator() || !player.isAlive()) {
+            return;
+        }
+        VoiceState state = player.getData(ModAttachments.STATE);
+        long now = VoiceState.now();
+        // (ningún golpe sale tan seguido: es solo un tope por si llegan avisos en ráfaga)
+        if (now - state.lastStrikeMs < STRIKE_MIN_GAP_MS) {
+            return;
+        }
+        state.lastStrikeMs = now;
+        state.lastAttackAcceptedMs = now;
+        playVoice(player, VoiceAction.ATTACK, true);
     }
 
     // True si la mano está vacía o el objeto tiene el atributo "daño de ataque" en la mano principal.
@@ -101,11 +121,11 @@ public class VoiceEvents {
     // Se dispara cada vez que una entidad salta; nos interesan solo los jugadores
     @SubscribeEvent
     static void onJump(LivingEvent.LivingJumpEvent event) {
-        if (event.getEntity() instanceof Player player && !player.isSpectator()) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.isSpectator()) {
             // Racha de saltos seguidos (como al hacer pilares): cuanto más larga, más probable es que este salto no suene.
             // Un salto en silencio también cuenta para la racha; esta se rompe al dejar de saltar un momento
             VoiceState state = player.getData(ModAttachments.STATE);
-            long now = System.currentTimeMillis();
+            long now = VoiceState.now();
             state.jumpStreak = now - state.lastJumpMs <= Config.JUMP_STREAK_WINDOW_MS.get() ? state.jumpStreak + 1 : 1;
             state.lastJumpMs = now;
             double skipChance = Math.min(Config.JUMP_SKIP_MAX.get(), (state.jumpStreak - 1) * Config.JUMP_SKIP_STEP.get());
@@ -141,7 +161,7 @@ public class VoiceEvents {
             // El fuego hace daño cada segundo: suena al prenderse y luego cada burnIntervalSeconds,
             // y entre medias no suena nada (ni siquiera el quejido normal de daño)
             VoiceState state = player.getData(ModAttachments.STATE);
-            long now = System.currentTimeMillis();
+            long now = VoiceState.now();
             if (now - state.lastBurnMs >= Config.BURN_INTERVAL_SECONDS.get() * 1000L
                     && playVoice(player, VoiceAction.BURN) == Result.PLAYED) {
                 state.lastBurnMs = now;
@@ -149,7 +169,7 @@ public class VoiceEvents {
             return;
         } else if (source.is(DamageTypes.FALL)) {
             // Si fue una caída fuerte ya sonó su propia voz (onHardLanding): no se repite con el quejido normal
-            if (System.currentTimeMillis() < player.getData(ModAttachments.STATE).hardLandingUntilMs) {
+            if (VoiceState.now() < player.getData(ModAttachments.STATE).hardLandingUntilMs) {
                 return;
             }
             action = VoiceAction.FALL;
@@ -171,8 +191,44 @@ public class VoiceEvents {
         if (player.isSpectator()) {
             return;
         }
-        player.getData(ModAttachments.STATE).hardLandingUntilMs = System.currentTimeMillis() + HARD_LANDING_SUPPRESS_MS;
+        player.getData(ModAttachments.STATE).hardLandingUntilMs = VoiceState.now() + HARD_LANDING_SUPPRESS_MS;
         playVoice(player, VoiceAction.HARD_LANDING);
+    }
+
+    // Comfy's Cinematics: el jugador grita mientras cae del cielo en la cinemática de la primera vez (el grito fuerte de los proyectiles
+    // lejanos; el servidor lo pide varias veces mientras dura la caída)
+    static void onFallScream(ServerPlayer player) {
+        if (player.isSpectator()) {
+            return;
+        }
+        playVoice(player, VoiceAction.PROJECTILE_FAR);
+    }
+
+    // Golpes a un bloque al picarlo a mano (puñetazos del humano, patadas del elfo): lo avisa Comfy's Combat en cada golpe (ver
+    // VoiceApi). Es un esfuerzo suelto de vez en cuando: entre uno y otro pasa un rato
+    // AL AZAR (entre BLOCK_STRIKE_MIN_MS y BLOCK_STRIKE_MAX_MS), para que no se oiga constante ni con un ritmo fijo. Al empezar a picar
+    // (tras BLOCK_STRIKE_REST_MS sin hacerlo) tampoco suena enseguida: romper un par de bloques sueltos es silencioso
+    private static final int BLOCK_STRIKE_MIN_MS = 6000;
+    private static final int BLOCK_STRIKE_MAX_MS = 12000;
+    private static final int BLOCK_STRIKE_FIRST_MS = 2500;
+    private static final long BLOCK_STRIKE_REST_MS = 3000L;
+
+    static void onBlockStrike(ServerPlayer player) {
+        if (player.isSpectator()) {
+            return;
+        }
+        VoiceState state = player.getData(ModAttachments.STATE);
+        long now = VoiceState.now();
+        if (now - state.lastBlockStrikeMs > BLOCK_STRIKE_REST_MS) {
+            state.nextBlockStrikeMs = Math.max(state.nextBlockStrikeMs, now + BLOCK_STRIKE_FIRST_MS + player.getRandom().nextInt(2000));
+        }
+        state.lastBlockStrikeMs = now;
+        if (now < state.nextBlockStrikeMs) {
+            return;
+        }
+        state.nextBlockStrikeMs = now + BLOCK_STRIKE_MIN_MS + player.getRandom().nextInt(BLOCK_STRIKE_MAX_MS - BLOCK_STRIKE_MIN_MS);
+        state.lastAttackAcceptedMs = now;
+        playVoice(player, VoiceAction.ATTACK);
     }
 
     // Giro de espada: lo avisa Comfy's Combat al soltarlo (ver VoiceApi). Es un grito de ataque: corta voces normales
@@ -182,7 +238,8 @@ public class VoiceEvents {
         }
     }
 
-    @SubscribeEvent
+    // Va el último (LOWEST): si otro mod evita la muerte cancelando el evento, no debe oírse el grito de muerte
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             playVoice(player, VoiceAction.DEATH);
@@ -328,6 +385,11 @@ public class VoiceEvents {
     //  - Si no suena nada, las voces normales respetan el tiempo de espera (cooldownMs) desde la última voz;
     //    el ataque solo lo respeta respecto al ataque anterior; el daño y la muerte no lo necesitan.
     private static Result playVoice(Player player, VoiceAction action) {
+        return playVoice(player, action, false);
+    }
+
+    // "strike" = el gruñido de un golpe de Combat: corta al gruñido anterior y no espera entre uno y otro
+    private static Result playVoice(Player player, VoiceAction action, boolean strike) {
         // Solo el servidor reproduce el sonido; así lo oyen todos los jugadores cercanos
         if (!(player.level() instanceof ServerLevel level)) {
             return Result.BLOCKED;
@@ -345,7 +407,7 @@ public class VoiceEvents {
         }
 
         VoiceState state = player.getData(ModAttachments.STATE);
-        long now = System.currentTimeMillis();
+        long now = VoiceState.now();
         VoiceAction.Kind kind = action.kind();
 
         boolean interrupt = false;
@@ -362,7 +424,7 @@ public class VoiceEvents {
                 }
                 case ATTACK -> {
                     // Un gruñido de ataque no corta a otro, pero los gritos especiales (giro, patada...) sí lo cortan
-                    if (currentIsProtected || (state.currentAction == VoiceAction.ATTACK && action == VoiceAction.ATTACK)) {
+                    if (currentIsProtected || (!strike && state.currentAction == VoiceAction.ATTACK && action == VoiceAction.ATTACK)) {
                         return Result.BLOCKED;
                     }
                     interrupt = true;
@@ -378,7 +440,7 @@ public class VoiceEvents {
         if (kind == VoiceAction.Kind.NORMAL && now - state.lastStartMs < cooldown) {
             return Result.BLOCKED;
         }
-        if (action == VoiceAction.ATTACK && state.lastAction == VoiceAction.ATTACK && now - state.lastStartMs < cooldown) {
+        if (!strike && action == VoiceAction.ATTACK && state.lastAction == VoiceAction.ATTACK && now - state.lastStartMs < cooldown) {
             return Result.BLOCKED;
         }
 

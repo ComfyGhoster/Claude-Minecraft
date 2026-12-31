@@ -29,8 +29,19 @@ public final class VoiceApi {
         VoiceEvents.onHardLanding(player);
     }
 
+    // Comfy's Cinematics: el jugador grita de miedo mientras cae del cielo en la cinemática de la primera vez (servidor)
+    public static void fallScream(ServerPlayer player) {
+        VoiceEvents.onFallScream(player);
+    }
+
     // Comfy's Combat: el jugador acaba de soltar el giro de espada (great = el gran giro) (servidor)
     public static void spinAttack(ServerPlayer player, boolean great) {
         VoiceEvents.onSpinAttack(player, great);
+    }
+
+    // Comfy's Combat: el jugador acaba de dar un golpe (puñetazo o patada) a un bloque que está rompiendo (servidor). Suena el
+    // gruñido de ataque normal, pero no en cada golpe: espera un rato entre uno y otro (ver VoiceEvents.onBlockStrike)
+    public static void blockStrike(ServerPlayer player) {
+        VoiceEvents.onBlockStrike(player);
     }
 }

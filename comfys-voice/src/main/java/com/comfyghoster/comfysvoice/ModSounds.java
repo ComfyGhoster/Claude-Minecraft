@@ -5,18 +5,16 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-// Registra un "evento de sonido" por cada variante de cada combinación de voz y acción
+// Prepara un "evento de sonido" por cada variante de cada combinación de voz y acción
 // (voice.male.attack.1, voice.male.attack.2, voice.female.jump.1...).
-// Qué archivo .ogg suena en cada uno se decide en assets/comfysvoice/sounds.json
+// Qué archivo .ogg suena en cada uno se decide en assets/comfysvoice/sounds.json.
+// NO se apuntan en el registro del juego: NeoForge compara ese registro al entrar a un servidor y echa a quien no tenga los mismos sonidos.
+// Sin registrar, el servidor manda el NOMBRE del sonido: quien tiene el mod lo oye y quien no lo tiene puede jugar igual, sin oírlo
 public final class ModSounds {
-    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ComfysVoice.MODID);
-
-    private static final Map<VoiceType, Map<VoiceAction, List<DeferredHolder<SoundEvent, SoundEvent>>>> VOICE_SOUNDS = new EnumMap<>(VoiceType.class);
+    private static final Map<VoiceType, Map<VoiceAction, List<SoundEvent>>> VOICE_SOUNDS = new EnumMap<>(VoiceType.class);
 
     static {
         for (VoiceType voice : VoiceType.values()) {
@@ -24,12 +22,12 @@ public final class ModSounds {
             if (voice == VoiceType.NONE) {
                 continue;
             }
-            Map<VoiceAction, List<DeferredHolder<SoundEvent, SoundEvent>>> byAction = new EnumMap<>(VoiceAction.class);
+            Map<VoiceAction, List<SoundEvent>> byAction = new EnumMap<>(VoiceAction.class);
             for (VoiceAction action : VoiceAction.values()) {
-                List<DeferredHolder<SoundEvent, SoundEvent>> variants = new ArrayList<>();
+                List<SoundEvent> variants = new ArrayList<>();
                 for (int i = 1; i <= variantCount(voice, action); i++) {
                     String name = "voice." + voice.getSerializedName() + "." + action.id() + "." + i;
-                    variants.add(SOUNDS.register(name, SoundEvent::createVariableRangeEvent));
+                    variants.add(SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ComfysVoice.MODID, name)));
                 }
                 byAction.put(action, variants);
             }
@@ -113,12 +111,25 @@ public final class ModSounds {
 
     // Cuántas variantes tiene esa voz para esa acción (0 si la voz es NONE)
     public static int count(VoiceType voice, VoiceAction action) {
-        Map<VoiceAction, List<DeferredHolder<SoundEvent, SoundEvent>>> byAction = VOICE_SOUNDS.get(voice);
+        Map<VoiceAction, List<SoundEvent>> byAction = VOICE_SOUNDS.get(voice);
         return byAction == null ? 0 : byAction.get(action).size();
+    }
+
+    // True si esa voz tiene sonidos propios para TODAS las acciones (así se ofrece en /voice select; "sin voz" siempre vale)
+    public static boolean isComplete(VoiceType voice) {
+        if (voice == VoiceType.NONE) {
+            return true;
+        }
+        for (VoiceAction action : VoiceAction.values()) {
+            if (count(voice, action) == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Devuelve la variante número "index" (empezando en 0)
     public static SoundEvent get(VoiceType voice, VoiceAction action, int index) {
-        return VOICE_SOUNDS.get(voice).get(action).get(index).get();
+        return VOICE_SOUNDS.get(voice).get(action).get(index);
     }
 }

@@ -33,8 +33,8 @@ public enum VoiceType implements StringRepresentable {
         return this == ELF ? MALE : null;
     }
 
-    // Nombre traducido para mostrar en el chat (ver voice.comfysvoice.* en lang/)
+    // Nombre traducido para mostrar en el chat (ver voice.comfysvoice.* en lang/). Si quien lo lee no tiene el mod, ve el nombre interno
     public Component displayName() {
-        return Component.translatable("voice.comfysvoice." + name);
+        return Component.translatableWithFallback("voice.comfysvoice." + name, name);
     }
 }

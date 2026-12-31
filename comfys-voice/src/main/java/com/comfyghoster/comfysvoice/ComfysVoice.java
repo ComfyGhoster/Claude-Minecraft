@@ -17,8 +17,8 @@ public class ComfysVoice {
 
     // El constructor es lo primero que se ejecuta cuando NeoForge carga el mod
     public ComfysVoice(IEventBus modEventBus, ModContainer modContainer) {
-        // Registramos los sonidos y los datos que guardamos en cada jugador
-        ModSounds.SOUNDS.register(modEventBus);
+        // Registramos los datos que guardamos en cada jugador. (Los sonidos NO se registran: NeoForge echaría del servidor a quien no
+        // tenga el mod. Ver ModSounds)
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
 
         // Crea el archivo config/comfysvoice-common.toml con las opciones del mod

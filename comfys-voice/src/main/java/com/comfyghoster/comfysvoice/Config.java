@@ -46,7 +46,7 @@ public class Config {
             .defineInRange("hungerFoodLevel", 6, 0, 20);
 
     public static final ModConfigSpec.BooleanValue ATTACK_SYNC = BUILDER
-            .comment("Wait for the weapon to recharge before playing another attack voice: the minimum time between two attack sounds follows the attack speed of what you hold (an axe is slow, fists are fast). Keeps the voice in step with the attack animation (also with Better Combat)")
+            .comment("Wait for the weapon to recharge before playing another attack voice: the minimum time between two attack sounds follows the attack speed of what you hold (an axe is slow, fists are fast). Keeps the voice in step with the attack animation")
             .define("attackSync", true);
 
     public static final ModConfigSpec.DoubleValue ATTACK_SYNC_FACTOR = BUILDER
