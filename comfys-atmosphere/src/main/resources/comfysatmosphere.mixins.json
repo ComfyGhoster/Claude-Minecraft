@@ -4,6 +4,12 @@
   "package": "com.comfyghoster.comfysatmosphere.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "RenderTargetAccessor",
+    "WindowAccessor",
+    "GameRendererAccessor",
+    "LevelRendererAccessor",
+    "GameRendererResolutionMixin",
+    "MinecraftResolutionMixin",
     "ClientLevelMixin",
     "LevelRendererCloudsMixin",
     "LevelRendererSkyMixin",

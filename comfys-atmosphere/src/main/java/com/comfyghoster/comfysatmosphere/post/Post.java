@@ -49,6 +49,24 @@ public final class Post {
         }
     }
 
+    // El shader que alisa los efectos calculados a menor resolución (lo pone ComfysAtmosphere)
+    public static ShaderInstance smooth;
+
+    // Alisa "from" (un efecto a menor resolución) en "into" y lo devuelve; divisor = píxeles de la pantalla por cada píxel suyo; edges = sin
+    // mezclar superficies distintas. Si el shader no se pudo cargar, devuelve "from" tal cual
+    public static TextureTarget smooth(TextureTarget from, TextureTarget into, RenderTarget main, org.joml.Matrix4f projection, int divisor,
+            boolean edges) {
+        if (smooth == null || into == null) {
+            return from;
+        }
+        RenderSystem.setShaderTexture(0, from.getColorTextureId());
+        RenderSystem.setShaderTexture(1, main.getDepthTextureId());
+        smooth.safeGetUniform("Smooth").set((float) divisor, edges ? 1.0f : 0.0f, 0.0f, 0.0f);
+        smooth.safeGetUniform("Proj").set(1.0f / projection.m00(), 1.0f / projection.m11(), projection.m22(), projection.m32());
+        draw(smooth, into);
+        return into;
+    }
+
     // El rectángulo que tapa toda la pantalla: se crea UNA vez y se queda en la gráfica (antes se construía de nuevo en cada paso de cada
     // fotograma)
     private static VertexBuffer screenQuad;

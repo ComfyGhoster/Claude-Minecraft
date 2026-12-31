@@ -26,6 +26,9 @@ public final class DepthEffects {
     // resolución completa y costaban 11-16 ms de gráfica en la 780M; así, la cuarta parte. "depth" luego las amplía y pone los contornos
     public static ShaderInstance depthAo;
     private static TextureTarget aoHalf;
+    // La misma, alisada (Post.smooth), y la que se lee al final (una de las dos)
+    private static TextureTarget aoSmooth;
+    private static TextureTarget aoRead;
     public static ShaderInstance focusShader;
     public static ShaderInstance dof;
 
@@ -96,6 +99,8 @@ public final class DepthEffects {
             depthAo.safeGetUniform("SunView").set(SUN.x, SUN.y, SUN.z, sunlight);
             com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(depthAo, projection);
             Post.draw(depthAo, aoHalf);
+            aoSmooth = Post.target(aoSmooth, aoHalf.width, aoHalf.height, false);
+            aoRead = Post.smooth(aoHalf, aoSmooth, main, projection, 2, true);
         }
         // 1b) La máscara de entidades (solo con el contorno de brillo): para el contorno grueso y suave de personajes y mobs
         boolean light = Config.OUTLINE_STYLE.get() == Config.OutlineStyle.SOFT_LIGHT;
@@ -104,7 +109,7 @@ public final class DepthEffects {
         result = Post.target(result, main.width, main.height, false);
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
         RenderSystem.setShaderTexture(1, main.getDepthTextureId());
-        RenderSystem.setShaderTexture(2, half ? aoHalf.getColorTextureId() : 0);
+        RenderSystem.setShaderTexture(2, half ? aoRead.getColorTextureId() : 0);
         RenderSystem.setShaderTexture(3, entities != null ? entities.getColorTextureId() : 0);
         // Bajo el agua (2026-12-14): los contornos se atenúan mucho y llegan menos lejos (el agua los tapa)
         boolean under = com.comfyghoster.comfysatmosphere.water.Water.underwater();

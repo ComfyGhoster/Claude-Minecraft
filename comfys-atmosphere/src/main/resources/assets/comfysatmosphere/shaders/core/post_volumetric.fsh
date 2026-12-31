@@ -11,6 +11,7 @@ uniform mat4 InvView;               // de "vista de la camara" a "mundo respecto
 uniform mat4 ShadowMatrix;          // de "posicion respecto al centro de las sombras" al mapa
 uniform vec3 ShadowOffset;          // la camara menos el centro de las sombras
 uniform vec3 LightDir;              // hacia el sol (o la luna)
+uniform float Pixels;               // pixeles de la pantalla por cada pixel de aqui
 uniform vec4 Vol;                   // x: pasos, y: distancia maxima (bloques), z: margen de profundidad, w: radio del mapa de sombras
 
 #moj_import <comfysatmosphere:atmosphere_common.glsl>
@@ -20,13 +21,16 @@ in vec2 texCoord;
 out vec4 fragColor;
 
 void main() {
-    float raw = texture(Sampler0, texCoord).r;
+    // (cada pixel de aqui lee siempre el mismo pixel de la pantalla, en su centro: ver las rayas de televisor en post_depth_ao)
+    ivec2 full = ivec2(gl_FragCoord.xy) * int(Pixels);
+    vec2 at = (vec2(full) + 0.5) / vec2(textureSize(Sampler0, 0));
+    float raw = texelFetch(Sampler0, full, 0).r;
     float dist = caLinearDepth(raw, Proj);
     // El cielo cuenta como "muy lejos": el rayo llega hasta la distancia maxima
     dist = mix(dist, Vol.y, step(0.99999, raw));
     dist = min(dist, Vol.y);
     // La direccion del rayo, primero vista desde la camara y luego en el mundo
-    vec3 viewDir = vec3((texCoord * 2.0 - 1.0) * Proj.xy, -1.0);
+    vec3 viewDir = vec3((at * 2.0 - 1.0) * Proj.xy, -1.0);
     vec3 worldDir = normalize((InvView * vec4(viewDir, 0.0)).xyz);
     // (la distancia de la profundidad es a lo largo del eje de la camara: se pasa a distancia a lo largo del rayo)
     float len = dist * length(viewDir);
@@ -34,7 +38,7 @@ void main() {
 
     int steps = int(Vol.x);
     float stepLen = len / Vol.x;
-    float jitter = caDither(gl_FragCoord.xy);
+    float jitter = caOrder4(ivec2(gl_FragCoord.xy));
     float lit = 0.0;
     for (int i = 0; i < 32; i++) {
         if (i >= steps) {

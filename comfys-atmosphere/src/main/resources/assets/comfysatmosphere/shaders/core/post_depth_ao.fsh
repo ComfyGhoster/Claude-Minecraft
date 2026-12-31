@@ -34,7 +34,11 @@ vec3 viewPos(vec2 uv, float dist) {
 // (todo el pixel va en una funcion que devuelve un numero, sin "return;" vacios: el procesador de GLSL de Veil (Sable) falla
 // con un "return;" vacio en los shaders que usan #moj_import, y se los salta con un error en el registro)
 int shadePixel() {
-    float raw = texture(Sampler1, texCoord).r;
+    // LAS RAYAS DE TELEVISOR (2026-12-30): el centro de un pixel de media resolucion cae JUSTO en la esquina de 4 pixeles de la pantalla, y
+    // el redondeo elegia uno u otro segun la fila y la columna: filas enteras salian mas claras o mas oscuras (en Medio, Alto y Maximo).
+    // Ahora cada pixel de aqui corresponde siempre al mismo de los cuatro, leido en su centro exacto
+    vec2 at = (vec2(ivec2(gl_FragCoord.xy) * 2) + 0.5) * TexelSize;
+    float raw = texture(Sampler1, at).r;
     if (raw >= 0.99999) {
         fragColor = vec4(0.5, 0.5, 0.5, 1.0);
         return 0;
@@ -43,30 +47,30 @@ int shadePixel() {
     // Lo que tapa la niebla no lleva sombras: el mundo ya la tiene puesta y se pintarian ENCIMA (motas oscuras en los arboles del fondo,
     // 2026-12-29). Al cuadrado, para que se apaguen antes que lo que se ve. Y se acaban a 72 bloques (antes 100): mas lejos, los huecos
     // entre las hojas miden un pixel y la oclusion solo era ruido
-    float clear = caFogClear(texCoord, d0, FogRange);
+    float clear = caFogClear(at, d0, FogRange);
     float near = (1.0 - smoothstep(28.0, 72.0, d0)) * clear * clear;
     if (near <= 0.0) {
         fragColor = vec4(0.5, 0.5, 0.5, 1.0);
         return 0;
     }
-    vec3 p0 = viewPos(texCoord, d0);
+    vec3 p0 = viewPos(at, d0);
 
     // La orientacion de la superficie, con los vecinos de la imagen completa (el lado mas parecido, para no equivocarse en los bordes)
-    float dx1 = depthAt(texCoord + vec2(TexelSize.x, 0.0));
-    float dx2 = depthAt(texCoord - vec2(TexelSize.x, 0.0));
-    float dy1 = depthAt(texCoord + vec2(0.0, TexelSize.y));
-    float dy2 = depthAt(texCoord - vec2(0.0, TexelSize.y));
-    vec3 px = viewPos(texCoord + vec2(TexelSize.x, 0.0), dx1) - p0;
-    vec3 nx = p0 - viewPos(texCoord - vec2(TexelSize.x, 0.0), dx2);
-    vec3 py = viewPos(texCoord + vec2(0.0, TexelSize.y), dy1) - p0;
-    vec3 ny = p0 - viewPos(texCoord - vec2(0.0, TexelSize.y), dy2);
+    float dx1 = depthAt(at + vec2(TexelSize.x, 0.0));
+    float dx2 = depthAt(at - vec2(TexelSize.x, 0.0));
+    float dy1 = depthAt(at + vec2(0.0, TexelSize.y));
+    float dy2 = depthAt(at - vec2(0.0, TexelSize.y));
+    vec3 px = viewPos(at + vec2(TexelSize.x, 0.0), dx1) - p0;
+    vec3 nx = p0 - viewPos(at - vec2(TexelSize.x, 0.0), dx2);
+    vec3 py = viewPos(at + vec2(0.0, TexelSize.y), dy1) - p0;
+    vec3 ny = p0 - viewPos(at - vec2(0.0, TexelSize.y), dy2);
     vec3 ex = mix(nx, px, step(abs(dx1 - d0), abs(dx2 - d0)));
     vec3 ey = mix(ny, py, step(abs(dy1 - d0), abs(dy2 - d0)));
     vec3 n = cross(ex, ey);
     n /= max(length(n), 1.0e-12);
     n = n * sign(dot(n, -p0));
 
-    float rot = caDither(gl_FragCoord.xy) * 6.2832;
+    float rot = caOrder4(ivec2(gl_FragCoord.xy)) * 6.2832;
     vec3 mult = vec3(1.0);
 
     // ---- Oclusion ambiental y rebote de color (los mismos calculos que antes iban en post_depth)
@@ -111,7 +115,7 @@ int shadePixel() {
         float hit = 0.0;
         float step0 = 0.09 + 0.012 * d0;
         for (int i = 1; i <= 14; i++) {
-            float t = (float(i) + caDither(gl_FragCoord.xy + 3.0)) * step0;
+            float t = (float(i) + caOrder4(ivec2(gl_FragCoord.xy) + ivec2(1, 2))) * step0;
             vec3 sp = p0 + SunView.xyz * t;
             if (sp.z > -0.05) {
                 break;

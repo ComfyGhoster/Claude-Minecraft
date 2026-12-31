@@ -13,6 +13,18 @@ float caDither(vec2 pixel) {
     return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
 }
 
+// Los 16 valores de 0 a 1 repartidos en un cuadro de 4x4 pixeles que se repite. Para los efectos que luego se ALISAN con post_smooth: la media
+// de un cuadro los contiene todos una vez, asi que no queda ningun dibujo (con caDither quedaban rayas y puntitos, 2026-12-30)
+float caOrder4(ivec2 p) {
+    vec2 a = mod(vec2(p), 4.0);
+    vec2 b = floor(a * 0.5);
+    a = mod(a, 2.0);
+    // (el cuadro de 2x2 con 0, 1/2, 3/4 y 1/4, y dentro de cada uno, otro igual cuatro veces mas fino)
+    float fine = fract(a.x * 0.5 + a.y * 0.75);
+    float coarse = fract(b.x * 0.5 + b.y * 0.75);
+    return fine + coarse * 0.25 + 0.03125;
+}
+
 // Cuanto se ve algo A TRAVES DE LA NIEBLA: 1 = sin niebla, 0 = tapado del todo. dist = distancia a lo largo de la vista (caLinearDepth);
 // fog = (inicio, fin, 1/P00, 1/P11). La niebla es una ESFERA alrededor de la camara: en las esquinas de la pantalla la distancia real es
 // mayor que la de la vista, por eso se corrige con la direccion del pixel

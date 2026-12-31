@@ -84,6 +84,10 @@ public final class DevTests {
     }
 
     private static final java.util.List<Test> TESTS = java.util.List.of(
+            // la resolucion 3D (2026-12-30): escalas, con y sin interfaces, menus, cambio de ventana y FPS
+            new Test("resol", 120000, DevResolutionTest::run),
+            // las rayas de televisor (2026-12-30): barranco de piedra, quitando un efecto cada vez
+            new Test("rejilla", 116000, DevGridTest::run),
             // las motas y bordes blancos en la niebla de la selva (foto del usuario, 2026-12-28)
             new Test("ruido", 112000, DevFogNoiseTest::run),
             // el preajuste Maximo en 6 escenas y lo que cuestan las sombras de las nubes (2026-12-25)

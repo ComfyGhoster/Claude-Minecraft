@@ -122,18 +122,20 @@ int shadePixel() {
     // amplian. Se mezclan los 4 puntos de media resolucion de alrededor (como un filtro lineal), pero cada uno cuenta menos cuanto mas
     // distinta es su distancia de la de este punto: asi la sombra de una hoja no se "mancha" sobre el cielo o el fondo de detras
     if (Fx.w > 0.5) {
-        vec2 f = texCoord / AoTexel - 0.5;
+        // (cada punto de media resolucion, ya alisado, es la media de los pixeles de alrededor del 2i + 1. Todo en pixeles enteros: ver
+        // las rayas de televisor en post_depth_ao)
+        vec2 f = (floor(gl_FragCoord.xy) - 1.0) * 0.5;
         vec2 base = floor(f);
         vec2 fr = f - base;
         vec3 sum = vec3(0.0);
         float weights = 0.0;
         for (int i = 0; i < 4; i++) {
             vec2 o = vec2(mod(float(i), 2.0), floor(float(i) * 0.5));
-            vec2 uv = (base + o + 0.5) * AoTexel;
+            ivec2 q = clamp(ivec2(base + o), ivec2(0), textureSize(Sampler2, 0) - 1);
             float bil = mix(1.0 - fr.x, fr.x, o.x) * mix(1.0 - fr.y, fr.y, o.y);
-            float di = depthAt(uv);
+            float di = caLinearDepth(texelFetch(Sampler1, q * 2, 0).r, Proj);
             float w = bil / (abs(di - d0) + 0.02 + d0 * 0.01) + 0.0001;
-            sum += texture(Sampler2, uv).rgb * w;
+            sum += texelFetch(Sampler2, q, 0).rgb * w;
             weights += w;
         }
         result *= (sum / weights) * 2.0;

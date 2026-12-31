@@ -43,6 +43,9 @@ public final class CinematicLight {
     // El bloom en 4 tamaños (1/2, 1/4, 1/8 y 1/16 de la pantalla), los rayos (1/4) y el resultado
     private static final TextureTarget[] BLOOM = new TextureTarget[4];
     private static TextureTarget raysTarget;
+    // Los mismos, alisados (Post.smooth), y los que se leen al final
+    private static TextureTarget raysSmooth;
+    private static TextureTarget raysRead;
     private static TextureTarget result;
     private static TextureTarget black;
 
@@ -151,6 +154,8 @@ public final class CinematicLight {
             rays.safeGetUniform("SunPos").set(sunUv[0], sunUv[1]);
             rays.safeGetUniform("Rays").set(0.965f, 0.85f, 32.0f, (float) width / height);
             Post.draw(rays, raysTarget);
+            raysSmooth = Post.target(raysSmooth, raysTarget.width, raysTarget.height, true);
+            raysRead = Post.smooth(raysTarget, raysSmooth, main, projection, 4, false);
             GpuCost.end(GpuCost.RAYS);
         }
 
@@ -164,7 +169,7 @@ public final class CinematicLight {
         }
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
         RenderSystem.setShaderTexture(1, chain ? BLOOM[0].getColorTextureId() : black.getColorTextureId());
-        RenderSystem.setShaderTexture(2, rayAmount > 0.001f ? raysTarget.getColorTextureId() : black.getColorTextureId());
+        RenderSystem.setShaderTexture(2, rayAmount > 0.001f ? raysRead.getColorTextureId() : black.getColorTextureId());
         // (la profundidad de la escena, para la luz de borde: cerca y lejos son los de la cámara de Minecraft; el radio, en píxeles, crece con la
         // resolución)
         RenderSystem.setShaderTexture(3, main.getDepthTextureId());

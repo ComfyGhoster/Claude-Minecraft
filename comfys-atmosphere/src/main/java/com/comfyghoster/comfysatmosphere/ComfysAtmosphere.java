@@ -97,6 +97,9 @@ public class ComfysAtmosphere {
         register(event, "post_entity_mask", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.EntityMask.shader = shader);
         register(event, "post_focus", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.focusShader = shader);
         register(event, "post_dof", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.dof = shader);
+        // El que alisa los efectos calculados a menor resolución, y el que pasa el mundo al tamaño de la pantalla (la resolución 3D)
+        register(event, "post_smooth", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.Post.smooth = shader);
+        register(event, "post_upscale", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.Resolution.shader = shader);
         // El suavizado de bordes (antialiasing): FXAA (una pasada) y SMAA (bordes, pesos y mezcla)
         register(event, "post_fxaa", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.AntiAliasing.fxaa = shader);
         register(event, "post_smaa_edges", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.AntiAliasing.smaaEdges = shader);

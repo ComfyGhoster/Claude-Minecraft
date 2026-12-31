@@ -23,6 +23,7 @@ public final class VolumetricLight {
     public static ShaderInstance shader;
 
     private static TextureTarget target;
+    private static TextureTarget smooth;
     private static final Matrix4f INV_VIEW = new Matrix4f();
     // El color y la fuerza de este fotograma (los lee la mezcla final)
     public static final Vector3f color = new Vector3f();
@@ -73,9 +74,12 @@ public final class VolumetricLight {
         shader.safeGetUniform("LightDir").set(ShadowMap.drawnDir.x, ShadowMap.drawnDir.y, ShadowMap.drawnDir.z);
         float reach = Math.min(ShadowMap.radius * 1.5f, 128.0f);
         shader.safeGetUniform("Vol").set((float) steps, reach, 0.06f / (2.0f * ShadowMap.DEPTH), ShadowMap.radius);
+        shader.safeGetUniform("Pixels").set((float) divisor);
         Post.draw(shader, target);
+        smooth = Post.target(smooth, target.width, target.height, true);
+        TextureTarget read = Post.smooth(target, smooth, main, projection, divisor, true);
         Post.restore(main);
         GpuCost.end(GpuCost.VOLUMETRIC);
-        return target.getColorTextureId();
+        return read.getColorTextureId();
     }
 }

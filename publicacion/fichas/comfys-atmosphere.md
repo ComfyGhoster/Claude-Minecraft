@@ -35,6 +35,7 @@
 - Dynamic lights from held items, creatures and things that burn.
 - Sun rays, volumetric light, bloom, colored light, ambient occlusion, depth of field, motion blur and edge smoothing.
 - Graphics presets from Performance to Maximum, and several visual styles.
+- A 3D resolution slider (25-200%): draw the world with fewer pixels for more FPS. Nothing changes size, and menus and HUD can stay sharp or be included. It stays off if RenderScale is installed.
 
 ### Good to know
 - Client-side only.
@@ -55,5 +56,6 @@
 - Luces dinámicas.
 - Rayos de sol, luz volumétrica, resplandor, profundidad de campo y suavizado de bordes.
 - Preajustes de Rendimiento a Máximo.
+- Resolución 3D (25-200 %): el mundo se dibuja con menos píxeles para ganar FPS. Nada cambia de tamaño, y las interfaces se pueden incluir o dejar nítidas. Con RenderScale instalado no actúa.
 
 Solo va en el cliente, necesita **Sodium 0.8.x** y se aparta si usas un paquete de shaders con Iris.

@@ -68,6 +68,16 @@ public final class Config {
                     "Changing any of those options by hand switches it to CUSTOM")
             .defineEnum("graphicsPreset", GraphicsPreset.MEDIUM);
 
+    // La resolución 3D (ver post.Resolution). No va en los presets: es una decisión aparte del jugador
+    public static final ModConfigSpec.IntValue RESOLUTION_SCALE = BUILDER
+            .comment("3D resolution, in percent of the screen. Less than 100 = more FPS and a softer image; more than 100 = cleaner edges but",
+                    "much heavier. The size of things never changes. Presets do not touch it. If RenderScale is installed, this stays off")
+            .defineInRange("resolutionScale", 100, 25, 200);
+
+    public static final ModConfigSpec.BooleanValue RESOLUTION_INTERFACE = BUILDER
+            .comment("Off = only the world uses the 3D resolution and menus, inventory and HUD stay sharp. On = everything uses it")
+            .define("resolutionInterface", false);
+
     // ---- El color de la imagen: el estilo, los ajustes del jugador, el color de cine, la viñeta y la exposición
     static {
         BUILDER.pop();
