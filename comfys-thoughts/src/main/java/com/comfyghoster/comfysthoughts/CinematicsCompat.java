@@ -7,6 +7,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 // Pero cada cinemática se puede apagar: entonces no avisa a nadie, y la frase tiene que lanzarla Thoughts como si Cinematics no estuviera.
 // Se mira su opción por el nombre (reflexión), sin depender de ese mod al compilar
 final class CinematicsCompat {
+    private static java.lang.reflect.Method blocking;
+    private static boolean searched;
+
     private CinematicsCompat() {
     }
 
@@ -18,6 +21,26 @@ final class CinematicsCompat {
         // Su cinemática sale en lugar de la ventana de muerte: no hay si el mundo reaparece al momento (doImmediateRespawn), y en modo
         // extremo deja la ventana normal
         return deathScreen && !hardcore && enabled("DEATH_CINEMATIC");
+    }
+
+    // ¿Hay ahora mismo una cinemática en marcha? (se pregunta en cada tick: el método se busca una sola vez)
+    static boolean running() {
+        if (!searched) {
+            searched = true;
+            if (ModList.get().isLoaded("comfyscinematics")) {
+                try {
+                    blocking = Class.forName("com.comfyghoster.comfyscinematics.CinematicDirector").getMethod("blocking");
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    blocking = null; // otra versión: como si no hubiera
+                }
+            }
+        }
+        try {
+            return blocking != null && (boolean) blocking.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            blocking = null;
+            return false;
+        }
     }
 
     private static boolean enabled(String option) {

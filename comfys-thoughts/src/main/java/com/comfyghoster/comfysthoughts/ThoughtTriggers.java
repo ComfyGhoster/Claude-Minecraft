@@ -44,6 +44,8 @@ public final class ThoughtTriggers {
     // Primera lectura tras entrar al mundo o cambiar de jugador: solo se guarda el estado, sin disparar nada
     private static boolean baselineReady;
 
+    // Último tick en que el jugador estaba en la cama (el amanecer que viene justo después es el de haber dormido)
+    private static long lastSleepTick = -10_000L;
     private static boolean pendingJoin;
     private static boolean pendingRespawn;
 
@@ -89,6 +91,7 @@ public final class ThoughtTriggers {
         lastDimension = null;
         lowToolsWarned.clear();
         darkReliefUntil = 0;
+        lastSleepTick = -10_000L;
         // Con Comfy's Cinematics, la frase de entrada la lanza la cinemática (ThoughtsApi.playJoinWorld)
         pendingJoin = !CinematicsCompat.playsJoin();
         pendingRespawn = false;
@@ -121,6 +124,9 @@ public final class ThoughtTriggers {
 
         // Si el mod Cinematic Respawn está haciendo su animación, las frases de entrada y reaparición esperan a que acabe
         boolean cinematicRunning = CinematicRespawnCompat.tickBusy();
+        if (player.isSleeping()) {
+            lastSleepTick = ThoughtManager.ticks();
+        }
 
         // --- Estado de este tick ---
         ResourceKey<Level> dimension = level.dimension();
@@ -180,7 +186,8 @@ public final class ThoughtTriggers {
         }
 
         // --- Noche y amanecer (solo en dimensiones con ciclo de día) ---
-        if (level.dimensionType().hasSkyLight() && !level.dimensionType().hasFixedTime()) {
+        // (en una cinemática no se mira: al dormir, la noche pasa a toda velocidad. Al terminar ya es otro día, y se dice la del amanecer)
+        if (!CinematicsCompat.running() && level.dimensionType().hasSkyLight() && !level.dimensionType().hasFixedTime()) {
             long dayTime = level.getDayTime();
             long day = dayTime / 24000L;
             int timeOfDay = (int) (dayTime % 24000L);
@@ -478,11 +485,17 @@ public final class ThoughtTriggers {
                 && !(living instanceof ArmorStand);
     }
 
+    // ¿Se acaba de levantar de la cama? (20 s: la escena de dormir de Cinematics dura unos 8)
+    static boolean justSlept() {
+        return ThoughtManager.ticks() - lastSleepTick < 400;
+    }
+
     public static void reset() {
         baselineReady = false;
         pendingJoin = false;
         pendingRespawn = false;
         darkReliefUntil = 0;
+        lastSleepTick = -10_000L;
         lastAttackTick = -1;
     }
 }

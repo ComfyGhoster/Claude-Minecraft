@@ -13,6 +13,9 @@ import net.minecraft.util.RandomSource;
 public final class ThoughtManager {
     private static final RandomSource RANDOM = RandomSource.create();
 
+    // La variante del amanecer que dice que le vendría bien dormir (dawn.2)
+    private static final int DAWN_SLEEPY = 1;
+
     // Última variante que sonó de cada pensamiento (para no repetir la misma dos veces seguidas)
     private static final Map<Thought, Integer> LAST_VARIANT = new EnumMap<>(Thought.class);
     // Tick de juego hasta el que cada pensamiento está en pausa
@@ -283,6 +286,10 @@ public final class ThoughtManager {
         Integer last = LAST_VARIANT.get(thought);
         if (count > 1 && last != null && index == last) {
             index = (index + 1 + RANDOM.nextInt(count - 1)) % count;
+        }
+        // Recién levantado de la cama no se queja de que le hace falta dormir: dice una de las otras dos, la que no sonó la última vez
+        if (thought == Thought.DAWN && index == DAWN_SLEEPY && ThoughtTriggers.justSlept()) {
+            index = last != null && last == 0 ? 2 : 0;
         }
         LAST_VARIANT.put(thought, index);
 
