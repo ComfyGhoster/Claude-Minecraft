@@ -1,0 +1,268 @@
+{
+  "_ayuda": "Mods que hacen LO MISMO. Si hay 2 o más instalados de una categoría (o 'minimo'), sale un consejo. 'familias': mods pensados para ir juntos (cuentan como uno). 'quedarse': cuál conviene dejar, si hay uno claramente mejor. 'gravedad': 0 sugerencia, 1 importante, 2 crítico. Se puede ampliar sin tocar el código (también desde un paquete de recursos, en consejos/duplicados.json).",
+  "categorias": [
+    {
+      "id": "renderizador",
+      "gravedad": 2,
+      "nombre": { "es": "Motores de renderizado", "en": "Renderer replacements" },
+      "mods": ["sodium", "embeddium", "rubidium"],
+      "por_que": {
+        "es": "Sodium y Embeddium sustituyen el mismo motor de dibujo de Minecraft. Con los dos a la vez el juego suele fallar al arrancar o dibujar mal.",
+        "en": "Sodium and Embeddium both replace Minecraft's renderer. With both installed the game usually fails to start or renders incorrectly."
+      },
+      "quedarse": { "mod": "sodium", "es": "Quédate con Sodium: ya tiene versión oficial para NeoForge y es el que más se actualiza.", "en": "Keep Sodium: it has an official NeoForge build and is the most actively updated." }
+    },
+    {
+      "id": "shaders",
+      "gravedad": 2,
+      "nombre": { "es": "Cargadores de shaders", "en": "Shader loaders" },
+      "mods": ["iris", "oculus"],
+      "por_que": {
+        "es": "Iris y Oculus hacen lo mismo (cargar shaders). Juntos chocan y suelen dar pantallas negras o errores.",
+        "en": "Iris and Oculus do the same job (loading shaders). Together they clash, usually with black screens or errors."
+      },
+      "quedarse": { "mod": "iris", "es": "Quédate con Iris: tiene versión oficial para NeoForge 1.21.1.", "en": "Keep Iris: it has an official NeoForge 1.21.1 build." }
+    },
+    {
+      "id": "minimapas",
+      "gravedad": 1,
+      "nombre": { "es": "Minimapas y mapas del mundo", "en": "Minimaps and world maps" },
+      "mods": ["xaerominimap", "xaerominimapfair", "xaeroworldmap", "xaeroworldmapfair", "journeymap", "ftbchunks", "voxelmap", "mapatlases", "antiqueatlas"],
+      "familias": [["xaerominimap", "xaerominimapfair", "xaeroworldmap", "xaeroworldmapfair"]],
+      "por_que": {
+        "es": "Cada mapa explora y dibuja los chunks por su cuenta: con dos, el trabajo (y la memoria) se duplica.",
+        "en": "Each map scans and draws chunks on its own: with two, the work (and the memory) is doubled."
+      },
+      "quedarse": { "mod": "xaerominimap", "es": "Xaero's Minimap + World Map suele ser lo más ligero.", "en": "Xaero's Minimap + World Map is usually the lightest." }
+    },
+    {
+      "id": "recetas",
+      "gravedad": 1,
+      "nombre": { "es": "Visores de recetas", "en": "Recipe viewers" },
+      "mods": ["jei", "emi", "roughlyenoughitems"],
+      "por_que": {
+        "es": "JEI, EMI y REI indexan todas las recetas al entrar al mundo. Con dos, el mundo tarda más en cargar y gastan memoria por partida doble.",
+        "en": "JEI, EMI and REI index every recipe when you join a world. With two, joining takes longer and memory use doubles."
+      },
+      "quedarse": { "mod": "emi", "es": "EMI ya lee los complementos de JEI, así que normalmente basta con uno de los dos.", "en": "EMI can read JEI plugins, so one of them is usually enough." }
+    },
+    {
+      "id": "luces_dinamicas",
+      "gravedad": 1,
+      "nombre": { "es": "Luces dinámicas", "en": "Dynamic lights" },
+      "mods": ["lambdynlights", "sodiumdynamiclights", "dynamiclightsreforged", "ryoamiclights"],
+      "por_que": {
+        "es": "Las luces dinámicas recalculan la luz de los chunks cercanos cada poco; con dos mods se hace dos veces.",
+        "en": "Dynamic lights recompute the light of nearby chunks constantly; with two mods it happens twice."
+      },
+      "quedarse": { "mod": "lambdynlights", "es": "LambDynamicLights es el más usado y el que mejor funciona con Sodium.", "en": "LambDynamicLights is the most used and works best with Sodium." }
+    },
+    {
+      "id": "niebla",
+      "gravedad": 1,
+      "nombre": { "es": "Mods de niebla", "en": "Fog mods" },
+      "mods": ["fog", "atmospherics", "fadingdepths", "better_fog", "fogoverrides", "nofog"],
+      "por_que": {
+        "es": "Todos cambian la niebla, y Minecraft solo tiene una: el último que la toca gana, el resto trabaja para nada (o se ve una mezcla rara, como cuevas demasiado negras).",
+        "en": "They all change the fog, and Minecraft has only one: the last one wins and the rest work for nothing (or you get odd mixes, like caves that are too dark)."
+      }
+    },
+    {
+      "id": "cielo_nubes",
+      "gravedad": 0,
+      "nombre": { "es": "Cielo y nubes", "en": "Sky and clouds" },
+      "mods": ["cirrus", "betterclouds", "starlit", "customskyboxes", "nicer_skies", "enhancedcelestials"],
+      "por_que": {
+        "es": "Varios mods dibujan el cielo, las nubes o las estrellas; si dos tocan lo mismo, se dibuja dos veces o uno tapa al otro.",
+        "en": "Several mods draw the sky, clouds or stars; if two touch the same thing it is drawn twice or one hides the other."
+      }
+    },
+    {
+      "id": "lluvia",
+      "gravedad": 0,
+      "nombre": { "es": "Lluvia y clima (efectos)", "en": "Rain and weather effects" },
+      "mods": ["coolrain", "petrichor", "particlerain", "weather2", "pretty_rain"],
+      "por_que": {
+        "es": "Varios mods cambian cómo se ve o suena la lluvia (gotas, salpicaduras, sonidos). Si dos hacen lo mismo, se crean partículas y sonidos de más.",
+        "en": "Several mods change how rain looks or sounds (drops, splashes, sounds). If two do the same, extra particles and sounds are created."
+      }
+    },
+    {
+      "id": "sonido_ambiente",
+      "gravedad": 1,
+      "nombre": { "es": "Sonido ambiente de los biomas", "en": "Biome ambient sound" },
+      "mods": ["ambientsounds", "dsurround", "soundscapes"],
+      "por_que": {
+        "es": "AmbientSounds y Dynamic Surroundings ponen sonidos de fondo según el bioma. Con los dos suenan capas repetidas y se gastan más canales de sonido (a veces se cortan otros sonidos).",
+        "en": "AmbientSounds and Dynamic Surroundings both play biome background sounds. Together you get repeated layers and more sound channels in use (other sounds may get cut)."
+      }
+    },
+    {
+      "id": "sonidos_interfaz",
+      "gravedad": 0,
+      "nombre": { "es": "Sonidos de objetos e interfaz", "en": "Item and UI sounds" },
+      "mods": ["sounds", "extrasounds"],
+      "por_que": {
+        "es": "Sounds y ExtraSounds añaden sonidos a los objetos y a los menús; con los dos, muchas acciones suenan dos veces.",
+        "en": "Sounds and ExtraSounds both add sounds to items and menus; with both, many actions play twice."
+      }
+    },
+    {
+      "id": "fisica_sonido",
+      "gravedad": 1,
+      "nombre": { "es": "Física del sonido", "en": "Sound physics" },
+      "mods": ["sound_physics_remastered", "soundphysics", "auditory"],
+      "por_que": {
+        "es": "Calculan ecos y oclusión del sonido con rayos: es caro, y con dos se hace dos veces.",
+        "en": "They compute echoes and occlusion with rays: it's expensive, and with two it happens twice."
+      }
+    },
+    {
+      "id": "indicadores_dano",
+      "gravedad": 0,
+      "nombre": { "es": "Números de daño", "en": "Damage numbers" },
+      "mods": ["immersivedamageindicators", "jeremyseqsdamageindicators", "damageindicators", "torohealth"],
+      "por_que": {
+        "es": "Cada uno dibuja los números de daño encima de las criaturas; con dos salen repetidos y se dibuja el doble de texto.",
+        "en": "Each one draws damage numbers above mobs; with two they appear twice and twice the text is drawn."
+      }
+    },
+    {
+      "id": "barras_vida",
+      "gravedad": 0,
+      "nombre": { "es": "Barras de vida de las criaturas", "en": "Mob health bars" },
+      "mods": ["better_health_indicator", "neat", "healthindicators", "torohealth"],
+      "por_que": {
+        "es": "Dibujan una barra de vida encima de cada criatura; con dos, se duplican.",
+        "en": "They draw a health bar above every mob; with two, they are duplicated."
+      }
+    },
+    {
+      "id": "tooltips",
+      "gravedad": 0,
+      "nombre": { "es": "Tooltips (cuadros de información)", "en": "Tooltips" },
+      "mods": ["tooltipoverhaul", "simplytooltips", "legendarytooltips", "obscure_tooltips"],
+      "por_que": {
+        "es": "Todos rediseñan el mismo cuadro de información de los objetos; se pisan entre ellos y solo se ve uno.",
+        "en": "They all restyle the same item tooltip; they override each other and only one shows."
+      }
+    },
+    {
+      "id": "tirolinas",
+      "gravedad": 0,
+      "nombre": { "es": "Tirolinas", "en": "Ziplines" },
+      "mods": ["zipline", "skyhook"],
+      "por_que": {
+        "es": "Dos mods de tirolinas hacen casi lo mismo: más bloques, objetos y recetas que cargar.",
+        "en": "Two zipline mods do almost the same: more blocks, items and recipes to load."
+      }
+    },
+    {
+      "id": "zoom",
+      "gravedad": 0,
+      "nombre": { "es": "Zoom", "en": "Zoom" },
+      "mods": ["zoomify", "okzoomer", "ok_zoomer", "logical_zoom", "wizoom", "player_camera_zoom"],
+      "por_que": {
+        "es": "Todos cambian el campo de visión con una tecla; pueden chocar con la misma tecla.",
+        "en": "They all change the field of view with a key; they may fight over the same key."
+      }
+    },
+    {
+      "id": "primera_persona",
+      "gravedad": 1,
+      "nombre": { "es": "Cuerpo en primera persona", "en": "First-person body" },
+      "mods": ["firstperson", "realcamera"],
+      "por_que": {
+        "es": "Ambos dibujan tu cuerpo en primera persona moviendo la cámara; juntos se ven cosas raras y se dibuja el jugador dos veces.",
+        "en": "Both draw your body in first person by moving the camera; together it looks wrong and the player is drawn twice."
+      }
+    },
+    {
+      "id": "animaciones",
+      "gravedad": 0,
+      "nombre": { "es": "Animaciones del jugador", "en": "Player animation overhauls" },
+      "mods": ["punchy_moves", "casualswing", "notenoughanimations", "bettercombat", "comfysmovements", "comfyscombat"],
+      "familias": [["comfysmovements", "comfyscombat"]],
+      "por_que": {
+        "es": "Varios mods cambian las mismas animaciones (golpear, balancear el brazo, andar). Se pisan entre ellos y cada uno calcula la pose del jugador en cada fotograma.",
+        "en": "Several mods change the same animations (hitting, arm swing, walking). They override each other and each computes the player's pose every frame."
+      }
+    },
+    {
+      "id": "mochilas",
+      "gravedad": 0,
+      "nombre": { "es": "Mochilas", "en": "Backpacks" },
+      "mods": ["sophisticatedbackpacks", "travelersbackpack", "modular_backpacks", "backpacked", "packedup", "inmis", "simplybackpacks"],
+      "por_que": {
+        "es": "Varias mochilas hacen lo mismo: más objetos, recetas y menús que cargar.",
+        "en": "Several backpack mods do the same: more items, recipes and menus to load."
+      }
+    },
+    {
+      "id": "tumbas",
+      "gravedad": 0,
+      "nombre": { "es": "Tumbas y cofres al morir", "en": "Graves and death chests" },
+      "mods": ["gravestone", "corpse", "yigd", "graves"],
+      "por_que": {
+        "es": "Los dos intentan guardar tus cosas al morir: pueden duplicar objetos o perderlos.",
+        "en": "Both try to keep your items when you die: they may duplicate or lose items."
+      }
+    },
+    {
+      "id": "teletransporte",
+      "gravedad": 0,
+      "nombre": { "es": "Waystones y teletransporte", "en": "Waystones and teleport" },
+      "mods": ["waystones", "fwaystones", "warp_stones", "teleportation"],
+      "familias": [["waystones", "waystone_towers"]],
+      "por_que": {
+        "es": "Varios sistemas de teletransporte hacen lo mismo y añaden estructuras parecidas al mundo.",
+        "en": "Several teleport systems do the same and add similar structures to the world."
+      }
+    },
+    {
+      "id": "chat",
+      "gravedad": 0,
+      "nombre": { "es": "Retoques del chat", "en": "Chat tweaks" },
+      "mods": ["chatpatches", "chat_plus", "morechathistory", "chatimpressiveanimation", "comfysquietchat"],
+      "por_que": {
+        "es": "Todos cambian la misma pantalla del chat. Si ves fallos en el chat (mensajes repetidos, animaciones raras), prueba a dejar solo uno.",
+        "en": "They all change the same chat screen. If the chat misbehaves (repeated messages, odd animations), try keeping only one."
+      }
+    },
+    {
+      "id": "monitores",
+      "gravedad": 0,
+      "nombre": { "es": "Monitores y perfiladores", "en": "Monitors and profilers" },
+      "mods": ["spark", "comfysmonitor", "observable"],
+      "por_que": {
+        "es": "No es un problema: Spark y Comfy's Monitor solo trabajan cuando los usas. Úsalos de uno en uno para que no se midan el uno al otro.",
+        "en": "Not a problem: Spark and Comfy's Monitor only work when you use them. Use one at a time so they don't measure each other."
+      }
+    },
+    {
+      "id": "hojas_plantas",
+      "gravedad": 0,
+      "nombre": { "es": "Plantas y hojas que se mueven", "en": "Moving plants and leaves" },
+      "mods": ["sway", "mc2_interactivefoliage", "wavey_leaves"],
+      "por_que": {
+        "es": "Mueven la hierba y las hojas con el viento o al pasar; con dos se calcula el movimiento dos veces y puede verse raro.",
+        "en": "They move grass and leaves with wind or when you walk through; with two, the movement is computed twice and may look odd."
+      }
+    },
+    {
+      "id": "particulas_ambiente",
+      "gravedad": 0,
+      "minimo": 4,
+      "nombre": { "es": "Muchos mods de partículas", "en": "Many particle mods" },
+      "mods": ["subtle_effects", "visuality", "eg_particle_interactions", "particular", "particlerain", "wakes", "fallingleaves", "coolrain", "petrichor", "item_particles", "inventory_particles", "swirling_smoke", "explosionoverhaul"],
+      "por_que": {
+        "es": "No hacen lo mismo, pero todos añaden partículas. Juntos pueden llenar el mundo de miles de partículas, y cada una cuesta procesador y gráfica.",
+        "en": "They don't do the same thing, but they all add particles. Together they can fill the world with thousands of them, and each one costs CPU and GPU."
+      },
+      "pasos": {
+        "es": "Mira la pestaña Mundo → Partículas: ahí sale cuál crea más.",
+        "en": "Check the World tab → Particles: it shows which one creates the most."
+      }
+    }
+  ]
+}

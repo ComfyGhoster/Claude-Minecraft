@@ -1,0 +1,61 @@
+{
+  "_ayuda": "Combinaciones de mods que se llevan MAL. 'grupos': lista de grupos; sale el consejo si hay instalado al menos un mod de CADA grupo. 'gravedad': 0 sugerencia, 1 importante, 2 crítico.",
+  "combinaciones": [
+    {
+      "id": "iris_oculus",
+      "gravedad": 2,
+      "grupos": [["iris"], ["oculus"]],
+      "titulo": { "es": "Iris y Oculus a la vez", "en": "Iris and Oculus together" },
+      "por_que": { "es": "Son dos cargadores de shaders: chocan entre ellos.", "en": "They are two shader loaders: they clash with each other." },
+      "pasos": { "es": "Quita Oculus y deja Iris.", "en": "Remove Oculus and keep Iris." }
+    },
+    {
+      "id": "sodium_embeddium",
+      "gravedad": 2,
+      "grupos": [["sodium"], ["embeddium", "rubidium"]],
+      "titulo": { "es": "Sodium y Embeddium a la vez", "en": "Sodium and Embeddium together" },
+      "por_que": { "es": "Los dos sustituyen el motor de dibujo: no pueden funcionar juntos.", "en": "Both replace the renderer: they can't work together." },
+      "pasos": { "es": "Deja solo Sodium (o solo Embeddium, si algún mod lo pide).", "en": "Keep only Sodium (or only Embeddium if some mod requires it)." }
+    },
+    {
+      "id": "lithium_ports",
+      "gravedad": 2,
+      "grupos": [["lithium"], ["radium", "canary"]],
+      "titulo": { "es": "Lithium y una copia suya (Radium / Canary)", "en": "Lithium plus a port of it (Radium / Canary)" },
+      "por_que": { "es": "Radium y Canary son adaptaciones de Lithium: tocan exactamente el mismo código.", "en": "Radium and Canary are ports of Lithium: they patch exactly the same code." },
+      "pasos": { "es": "Deja solo Lithium (ya tiene versión para NeoForge).", "en": "Keep only Lithium (it has a NeoForge build)." }
+    },
+    {
+      "id": "c2me_moonrise",
+      "gravedad": 2,
+      "grupos": [["c2me"], ["moonrise"]],
+      "titulo": { "es": "C2ME y Moonrise a la vez", "en": "C2ME and Moonrise together" },
+      "por_que": { "es": "Los dos sustituyen el sistema de chunks del juego.", "en": "Both replace the game's chunk system." },
+      "pasos": { "es": "Deja solo uno de los dos.", "en": "Keep only one of them." }
+    },
+    {
+      "id": "dh_shaders",
+      "gravedad": 1,
+      "grupos": [["distanthorizons"], ["iris", "oculus"]],
+      "titulo": { "es": "Distant Horizons con shaders", "en": "Distant Horizons with shaders" },
+      "por_que": { "es": "Distant Horizons solo se ve bien con shaders preparados para él. Si no, salen errores, cuevas negras o el terreno lejano mal dibujado (ya pasó en este modpack).", "en": "Distant Horizons only looks right with shaders made for it. Otherwise you get errors, black caves or broken distant terrain (it already happened in this modpack)." },
+      "pasos": { "es": "Usa un paquete de shaders compatible con Distant Horizons, o desactiva uno de los dos.", "en": "Use a shader pack that supports Distant Horizons, or disable one of the two." }
+    },
+    {
+      "id": "dh_c2me",
+      "gravedad": 1,
+      "grupos": [["distanthorizons"], ["c2me"]],
+      "titulo": { "es": "Distant Horizons con C2ME", "en": "Distant Horizons with C2ME" },
+      "por_que": { "es": "Los dos generan chunks a la vez y por su cuenta: se dan errores, chunks que no cargan y mucho trabajo de más.", "en": "Both generate chunks at the same time on their own: errors, chunks that never load and a lot of extra work." },
+      "pasos": { "es": "Si usas Distant Horizons, prueba sin C2ME (o al revés).", "en": "If you use Distant Horizons, try without C2ME (or the other way round)." }
+    },
+    {
+      "id": "lod_doble",
+      "gravedad": 1,
+      "grupos": [["distanthorizons"], ["voxy", "bobby"]],
+      "titulo": { "es": "Dos mods de terreno lejano", "en": "Two far-terrain mods" },
+      "por_que": { "es": "Distant Horizons, Voxy y Bobby guardan y dibujan el terreno lejano: juntos duplican trabajo y espacio en disco.", "en": "Distant Horizons, Voxy and Bobby all store and draw far terrain: together they duplicate work and disk space." },
+      "pasos": { "es": "Deja solo uno.", "en": "Keep only one." }
+    }
+  ]
+}

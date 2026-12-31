@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+An easy-to-read performance monitor for big modpacks. It shows which mods use the most CPU, memory and graphics time and, above all,
+finds the culprits of stutters (the short freezes): for every stutter it tells you which mod was working at that moment.
+Y opens the full panel (Bedrock style, light and night mode) and F6 a small corner overlay. Every few minutes it records a short session
+and saves its report to a history you can browse, colour-coded by severity. It also shows the server TPS (measured in singleplayer,
+estimated on multiplayer servers), and if the game crashes or is closed suddenly the session is still saved, linked to the crash report.
+It also gives plain-language advice (memory, Java arguments, missing performance mods, mods that do the same thing, bad combos), shows
+particles, sounds, network, log spam and hotspots per mod, a call tree per mod, memory per mod, loading times, session comparison and an
+offline analysis of what every mod in the modpack does (with optional Modrinth lookups that only send file hashes).
+Client-side only (it also measures the built-in server in singleplayer). Part of the Comfy's series.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí solo cronometran (con un reloj de nanosegundos) cuánto
+# tarda en dibujarse y en pensar cada tipo de entidad y de bloque con datos. Si el monitor está apagado, no hacen nada
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"

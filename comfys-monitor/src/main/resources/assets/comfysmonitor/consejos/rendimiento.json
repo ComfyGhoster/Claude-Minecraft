@@ -1,0 +1,95 @@
+{
+  "_ayuda": "Mods de rendimiento conocidos para NeoForge 1.21.1. Si no hay NINGUNO de 'ids' instalado, se recomienda (salvo que haya instalado algo de 'incompatible'). 'lado': cliente, servidor o ambos. 'gravedad': 0 sugerencia, 1 importante. 'slug' = el nombre en Modrinth (modrinth.com/mod/<slug>).",
+  "mods": [
+    {
+      "nombre": "Sodium",
+      "ids": ["sodium", "embeddium", "rubidium"],
+      "slug": "sodium",
+      "lado": "cliente",
+      "gravedad": 1,
+      "incompatible": ["optifine"],
+      "por_que": { "es": "Reescribe el dibujo del mundo: suele dar el doble de FPS o más.", "en": "Rewrites world rendering: often doubles the FPS or more." }
+    },
+    {
+      "nombre": "ModernFix",
+      "ids": ["modernfix"],
+      "slug": "modernfix",
+      "lado": "ambos",
+      "gravedad": 0,
+      "por_que": { "es": "Arranque más rápido y menos memoria en modpacks grandes.", "en": "Faster startup and less memory in big modpacks." }
+    },
+    {
+      "nombre": "FerriteCore",
+      "ids": ["ferritecore"],
+      "slug": "ferrite-core",
+      "lado": "ambos",
+      "gravedad": 0,
+      "por_que": { "es": "Reduce mucho la memoria que usan los bloques y modelos.", "en": "Greatly reduces the memory used by block states and models." }
+    },
+    {
+      "nombre": "ImmediatelyFast",
+      "ids": ["immediatelyfast"],
+      "slug": "immediatelyfast",
+      "lado": "cliente",
+      "gravedad": 0,
+      "por_que": { "es": "Acelera el dibujo de la interfaz, el texto, los mapas y las entidades.", "en": "Speeds up drawing of the HUD, text, maps and entities." }
+    },
+    {
+      "nombre": "Entity Culling",
+      "ids": ["entityculling"],
+      "slug": "entityculling",
+      "lado": "cliente",
+      "gravedad": 0,
+      "por_que": { "es": "No dibuja las entidades y bloques con datos que están tapados.", "en": "Skips drawing entities and block entities that are hidden behind walls." }
+    },
+    {
+      "nombre": "More Culling",
+      "ids": ["moreculling"],
+      "slug": "moreculling",
+      "lado": "cliente",
+      "gravedad": 0,
+      "por_que": { "es": "No dibuja las caras de bloques que no se ven (hojas, cristal...). Comprueba que hay versión para NeoForge 1.21.1.", "en": "Skips hidden block faces (leaves, glass...). Check that a NeoForge 1.21.1 build exists." }
+    },
+    {
+      "nombre": "Lithium",
+      "ids": ["lithium", "radium", "canary"],
+      "slug": "lithium",
+      "lado": "ambos",
+      "gravedad": 0,
+      "por_que": { "es": "Optimiza la lógica del juego (mobs, física, tolvas...): el servidor tarda menos por tick.", "en": "Optimizes game logic (mobs, physics, hoppers...): fewer ms per server tick." }
+    },
+    {
+      "nombre": "C2ME",
+      "ids": ["c2me"],
+      "slug": "c2me-neoforge",
+      "lado": "ambos",
+      "gravedad": 0,
+      "incompatible": ["moonrise", "distanthorizons"],
+      "por_que": { "es": "Genera y carga los chunks usando varios núcleos.", "en": "Generates and loads chunks using several cores." }
+    },
+    {
+      "nombre": "Noisium",
+      "ids": ["noisium"],
+      "slug": "noisium",
+      "lado": "ambos",
+      "gravedad": 0,
+      "por_que": { "es": "Acelera la generación del terreno nuevo.", "en": "Speeds up generation of new terrain." }
+    },
+    {
+      "nombre": "Dynamic FPS",
+      "ids": ["dynamic_fps"],
+      "slug": "dynamic-fps",
+      "lado": "cliente",
+      "gravedad": 0,
+      "por_que": { "es": "Baja los FPS cuando el juego está minimizado o en segundo plano: menos calor y menos gasto.", "en": "Lowers the FPS when the game is minimized or in the background: less heat and power." }
+    },
+    {
+      "nombre": "Clumps",
+      "ids": ["clumps"],
+      "slug": "clumps",
+      "lado": "ambos",
+      "gravedad": 0,
+      "por_que": { "es": "Junta los orbes de experiencia: menos entidades cuando hay muchos.", "en": "Merges experience orbs: fewer entities when there are many." }
+    }
+  ]
+}

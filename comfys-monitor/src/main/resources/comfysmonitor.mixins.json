@@ -1,0 +1,33 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfysmonitor.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockEntityRenderDispatcherMixin",
+    "BoundTickingBlockEntityMixin",
+    "ClientLevelMixin",
+    "ConnectionMixin",
+    "EntityRenderDispatcherMixin",
+    "LevelMixin",
+    "LevelRendererMixin",
+    "LevelTickersAccessor",
+    "PacketDecoderMixin",
+    "PacketEncoderMixin",
+    "ParticleEngineMixin",
+    "SoundEngineMixin",
+    "PostChainSpanMixin",
+    "GameRendererSpanMixin",
+    "LevelRendererSpanMixin",
+    "VeilPostSpanMixin",
+    "LodestonePostSpanMixin",
+    "PostSplitMixin",
+    "ReloadableResourceManagerMixin",
+    "SimpleReloadInstanceMixin",
+    "TextureAtlasAccessor",
+    "TextureManagerAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
