@@ -77,6 +77,14 @@ public final class DevCreatorTest {
             return;
         }
         int t = ticks - screenAt;
+        // run/comfystales-cerrar.txt: cerrar el juego con el creador abierto (se quedaba colgado, ver IntegratedServerMixin)
+        if (new File(mc.gameDirectory, "comfystales-cerrar.txt").exists()) {
+            if (t == 40) {
+                com.comfyghoster.comfystales.ComfysTales.LOGGER.info("[DevCreatorTest] cerrando con el creador abierto, en espera={}", CreatorHold.holding());
+                mc.stop();
+            }
+            return;
+        }
         int index = t / 16;
         if (index < LOOKS.length && mc.screen instanceof CharacterScreen screen) {
             Look look = LOOKS[index];

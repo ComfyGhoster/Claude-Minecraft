@@ -19,21 +19,29 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // mismo fondo de portal del End, sin cortes) hasta que el terreno de alrededor está DIBUJADO y estable: así no se ven los chunks
 // apareciendo. Entonces se cruza el portal: las estrellas salen disparadas hacia ti estirándose, se abren ondas desde el centro, la
 // luz lo llena todo en un destello y, del destello, sale el mundo ya cargado con un pequeño acercamiento de cámara que se asienta.
+// Con el destello tapándolo TODO se decide qué se verá (EntryView): Comfy's Cinematics cierra esta pantalla y sigue ella el destello sobre su
+// animación, o se pone la vista que tenías. Antes se veía un momento la primera persona y luego la cámara saltaba (2026-12-31).
 // El juego no se pausa mientras tanto (el mundo sigue cargando detrás); lo que no se puede es moverse hasta que acaba.
 public class WorldEntryScreen extends Screen {
     // Segundos: cruzar el portal hasta el destello completo, y del destello al mundo
     private static final float WARP = 1.0f;
     private static final float REVEAL = 1.1f;
+    // Milisegundos con el destello a tope: lo justo para poner la vista, o más si Comfy's Cinematics va a relevarlo
+    private static final long HOLD = 120L;
+    private static final long HOLD_CINEMATIC = 500L;
     // Como mucho se espera esto al terreno (por si nunca llega a estar "terminado", por ejemplo con mods que lo cambian)
     private static final float MAX_WAIT = 25.0f;
     private static final float MIN_WAIT = 0.8f;
 
     // Cuándo se cruzó el portal (para el acercamiento de cámara, que sigue un poco después de cerrar esta pantalla)
     private static long warpStartedAt = -1L;
+    private static long revealStartedAt = -1L;
 
     private final long openedAt = Util.getMillis();
     private int stableFrames;
     private long warpStart = -1L;
+    private long coveredAt = -1L;
+    private long revealStart = -1L;
 
     public WorldEntryScreen() {
         super(Component.translatable("menu.comfystales.load_terrain"));
@@ -56,6 +64,7 @@ public class WorldEntryScreen extends Screen {
             if (stableFrames >= 20 || waited >= MAX_WAIT) {
                 warpStart = now;
                 warpStartedAt = now;
+                revealStartedAt = -1L;
                 ComfysTales.LOGGER.info("World ready after {} s, entering", waited);
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PORTAL_TRAVEL, 1.6f, 0.18f));
             }
@@ -70,9 +79,18 @@ public class WorldEntryScreen extends Screen {
             // El destello llega al final del cruce
             float flash = TalesUi.smooth((w - WARP * 0.62f) / (WARP * 0.38f));
             g.fill(0, 0, width, height, TalesUi.argb(flash, 0xF2FFFB));
+        } else if (revealStart < 0L) {
+            g.fill(0, 0, width, height, 0xFFF2FFFB);
+            if (coveredAt < 0L) {
+                coveredAt = now;
+                EntryView.restore();
+            } else if (now - coveredAt >= (EntryView.cinematicWaiting() ? HOLD_CINEMATIC : HOLD)) {
+                revealStart = now;
+                revealStartedAt = now;
+            }
         } else {
             // Del destello sale el mundo
-            float reveal = (w - WARP) / REVEAL;
+            float reveal = (now - revealStart) / 1000.0f / REVEAL;
             float flash = 1.0f - TalesUi.smooth(reveal);
             g.fill(0, 0, width, height, TalesUi.argb(flash, 0xF2FFFB));
             if (reveal >= 0.85f) {
@@ -83,6 +101,19 @@ public class WorldEntryScreen extends Screen {
         com.comfyghoster.comfystales.client.DevMenuTest.loadingFrame("entry-warp", 250L, 550L, 800L, 1150L, 1600L);
     }
 
+    // ¿El destello ya lo tapa todo? Desde aquí, lo que haya debajo puede cambiar sin que se vea
+    public boolean covered() {
+        return coveredAt >= 0L;
+    }
+
+    // Si la cierran antes de enseñar el mundo (Comfy's Cinematics), tampoco hay acercamiento de cámara
+    @Override
+    public void removed() {
+        if (revealStart < 0L) {
+            warpStartedAt = -1L;
+        }
+    }
+
     // El acercamiento de cámara: al salir del destello se ve el mundo un poco más abierto y se va cerrando hasta lo normal, como
     // si llegaras volando hacia delante
     @SubscribeEvent
@@ -90,7 +121,11 @@ public class WorldEntryScreen extends Screen {
         if (warpStartedAt < 0L) {
             return;
         }
-        float w = (Util.getMillis() - warpStartedAt) / 1000.0f;
+        // (mientras el destello está a tope, el tiempo se queda parado en WARP)
+        float w = Math.min(WARP, (Util.getMillis() - warpStartedAt) / 1000.0f);
+        if (revealStartedAt >= 0L) {
+            w = WARP + (Util.getMillis() - revealStartedAt) / 1000.0f;
+        }
         float end = WARP + REVEAL + 0.5f;
         if (w >= end) {
             warpStartedAt = -1L;

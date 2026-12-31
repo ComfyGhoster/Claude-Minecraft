@@ -86,6 +86,7 @@ public class ComfysTalesClient {
         // Las pantallas de espera (generando mundo, cargando terreno...) con la estética del menú
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.TalesLoadingScreens.class);
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.loading.WorldEntryScreen.class);
+        NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.loading.EntryView.class);
         // /comfystales panorama <menu|race>: tus propios fondos, sacados desde tu mundo
         NeoForge.EVENT_BUS.register(PanoramaCapture.class);
         // /comfystales intro ...: grabar tu propia intro desde tu mundo

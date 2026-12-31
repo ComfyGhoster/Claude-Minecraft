@@ -15,6 +15,7 @@ import net.minecraft.client.server.IntegratedServer;
 public abstract class IntegratedServerMixin {
     @Redirect(method = "tickServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isPaused()Z"))
     private boolean comfystales$holdWhileCreating(Minecraft mc) {
-        return mc.isPaused() || CreatorHold.holding();
+        // (al salir del mundo, Minecraft lo suelta y espera a que se cierre: en pausa no atendía la desconexión y el juego se quedaba colgado)
+        return mc.isPaused() || CreatorHold.holding() && mc.getSingleplayerServer() == (Object) this;
     }
 }

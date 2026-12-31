@@ -242,6 +242,16 @@ public final class DevMenuTest {
                     mc.createWorldOpenFlows().openWorld("comfystales-panorama", () -> mc.setScreen(new StoryTitleScreen()));
                 } else if (mc.level != null) {
                     worldTicks++;
+                    // (el relevo bajo el destello: seguidas, desde que lo tapa todo)
+                    if (flashTicks > 0 || mc.screen instanceof com.comfyghoster.comfystales.client.loading.WorldEntryScreen entry && entry.covered()) {
+                        flashTicks++;
+                        if (flashTicks <= 60 && flashTicks % 2 == 0) {
+                            shot(mc, String.format("flash-%02d", flashTicks));
+                            ComfysTales.LOGGER.info("[DevMenuTest] flash {} vista={} pantalla={} overlay={} camara propia={}", flashTicks,
+                                    mc.options.getCameraType(), mc.screen == null ? "-" : mc.screen.getClass().getSimpleName(), mc.getOverlay() != null,
+                                    mc.getCameraEntity() == mc.player);
+                        }
+                    }
                     if (worldTicks % 6 == 0 && worldTicks <= 360) {
                         shot(mc, "entry-" + (worldTicks / 6));
                     } else if (worldTicks > 380) {
@@ -292,6 +302,7 @@ public final class DevMenuTest {
         }
     }
 
+    private static int flashTicks;
     private static int worldTicks;
 
     private static void next() {

@@ -48,9 +48,10 @@ public final class TalesLoadingScreens {
     private static boolean pendingEntry;
 
     // ¿Está Tales haciendo la entrada al mundo (va a abrir, o tiene abierta, la pantalla del portal)? Lo pregunta Comfy's
-    // Cinematics (por reflexión) para empezar su cinemática DESPUÉS, enlazada con la entrada en primera persona
+    // Cinematics y Comfy's Camera (por reflexión: NO renombrar). Deja de estarlo en cuanto el destello lo tapa todo: ahí Cinematics empieza su
+    // animación (y sigue ella el destello) o Camera pone su vista, sin que se vea el cambio
     public static boolean entryActive() {
-        return pendingEntry || net.minecraft.client.Minecraft.getInstance().screen instanceof com.comfyghoster.comfystales.client.loading.WorldEntryScreen;
+        return pendingEntry || Minecraft.getInstance().screen instanceof com.comfyghoster.comfystales.client.loading.WorldEntryScreen entry && !entry.covered();
     }
 
     @SubscribeEvent
