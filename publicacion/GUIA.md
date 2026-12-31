@@ -31,7 +31,7 @@ hasta que exista.
 
 - **bendy-lib** va dentro de Comfy's Core con el sistema *Jar-in-Jar* de NeoForge. Es de KosmX, con licencia MIT, y no está
   en CurseForge para 1.21.1. La licencia va dentro del archivo.
-- **La música de Melodies** se generó con ElevenLabs, con un plan de pago que permite publicarla.
+- **La música de Melodies y las voces de Voice** se generaron con ElevenLabs, con un plan de pago que permite publicarlas.
 - **Comfy's Mod Menu** es el único que se conecta a internet, y solo a Modrinth (`api.modrinth.com` y `cdn.modrinth.com`).
   CurseForge permite descargar mods desde ahí. Solo descarga cuando el jugador acepta, y comprueba cada archivo.
 - **Comfy's Mod Menu** también abre un momento el Java del propio juego al cerrarlo, para añadir `.disabled` al nombre de los
