@@ -3,8 +3,17 @@
   "minVersion": "0.8",
   "package": "com.comfyghoster.comfyscombat.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerPoseMixin",
+    "HorseBowSteerMixin",
+    "MeleeAttackGoalMixin"
+  ],
   "client": [
-    "PlayerModelMixin"
+    "AbstractZombieModelMixin",
+    "ItemInHandLayerMixin",
+    "LivingEntityRendererMixin",
+    "MinecraftMixin",
+    "MultiPlayerGameModeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

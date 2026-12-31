@@ -36,6 +36,10 @@ public final class ServerShield {
     private ServerShield() {
     }
 
+    static void forget(ServerPlayer player) {
+        STATES.remove(player);
+    }
+
     private static final class State {
         int blocks;
         int lastBlockTick;
@@ -48,6 +52,10 @@ public final class ServerShield {
     // Se dispara en cada golpe que le llega a alguien, esté o no con escudo; "getBlocked" dice si Minecraft lo considera bloqueado
     @SubscribeEvent
     static void onShieldBlock(LivingShieldBlockEvent event) {
+        // (bloquear con el escudo también abre la ventana del contraataque)
+        if (event.getBlocked() && event.getEntity() instanceof ServerPlayer blocker) {
+            ServerFists.noteBlocked(blocker);
+        }
         if (!Config.SHIELD_LIMIT.get() || !(event.getEntity() instanceof ServerPlayer player) || !event.getBlocked()) {
             return;
         }
@@ -59,7 +67,8 @@ public final class ServerShield {
         }
         state.lastBlockTick = now;
         state.blocks++;
-        if (state.blocks >= Config.SHIELD_BLOCKS.get()) {
+        // (para shieldBlocks golpes; el siguiente lo rompe)
+        if (state.blocks > Config.SHIELD_BLOCKS.get()) {
             // Aún no se baja el escudo: Minecraft todavía tiene que gastarle durabilidad a este golpe. Se hace en el siguiente tick
             state.blocks = 0;
             state.exhausted = true;
@@ -90,6 +99,11 @@ public final class ServerShield {
         }
     }
 
+    // El empujón a lo de alrededor (también lo usa la guardia con los brazos cuando cede)
+    static void pushAround(ServerPlayer player) {
+        bash(player);
+    }
+
     // Baja el escudo, lo deja en cooldown y avisa a todos de la animación
     private static void exhaust(ServerPlayer player, State state, int now) {
         InteractionHand hand = player.isUsingItem() ? player.getUsedItemHand() : InteractionHand.OFF_HAND;
@@ -98,7 +112,8 @@ public final class ServerShield {
             // El escudo ya no está en esa mano (lo cambió en ese tick): se prueba la otra
             hand = hand == InteractionHand.OFF_HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             shield = player.getItemInHand(hand);
-            if (shield.isEmpty()) {
+            // (en ninguna de las dos: no hay nada que agotar; si no, se quedaba en espera la espada o lo que llevara)
+            if (shield.isEmpty() || !shield.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)) {
                 return;
             }
         }
@@ -109,7 +124,7 @@ public final class ServerShield {
         boolean leftArm = hand == InteractionHand.OFF_HAND ? player.getMainArm() == HumanoidArm.RIGHT : player.getMainArm() == HumanoidArm.LEFT;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ShieldBashPayload(player.getId(), leftArm));
         ServerLevel level = player.serverLevel();
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 0.8f, 1.1f);
+        CombatFx.guardBreak(level, player.position().add(0.0, player.getBbHeight() * 0.65, 0.0), null, player, false);
     }
 
     // El empujón: lanza lejos a todo lo que haya delante, en un abanico de unos 156°, y lo aturde un momento
@@ -129,8 +144,8 @@ public final class ServerShield {
         lookX /= lookLength;
         lookZ /= lookLength;
 
-        int stunTicks = Config.SHIELD_BASH_STUN_SECONDS.get() > 0.0 ? Config.toTicks(Config.SHIELD_BASH_STUN_SECONDS.get()) : 0;
         float damage = Config.SHIELD_BASH_DAMAGE.get().floatValue();
+        java.util.List<LivingEntity> pushed = new java.util.ArrayList<>();
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius, VERTICAL_REACH, radius), target -> ServerSpin.canHit(player, target))) {
             double dx = target.getX() - player.getX();
@@ -149,10 +164,10 @@ public final class ServerShield {
             // knockback empuja en dirección contraria a la que se le pasa: se le pasa la que va hacia quien empuja
             target.knockback(Config.SHIELD_BASH_KNOCKBACK.get().floatValue(), -dx, -dz);
             target.hurtMarked = true;
-            if (stunTicks > 0) {
-                ServerFists.stun(target, stunTicks);
-            }
+            pushed.add(target);
         }
+        // Pausa de impacto: los empujados se quedan clavados un instante antes de salir volando
+        ServerHitStop.impact(player, pushed, HitStopTimes.bash(), 2, true, 1.1);
 
         // Barrido en abanico delante, de un lado al otro, como el movimiento del escudo
         for (int i = -2; i <= 2; i++) {
@@ -164,8 +179,7 @@ public final class ServerShield {
             level.sendParticles(ParticleTypes.CLOUD, player.getX() + dirX * 1.2, player.getY() + 1.1, player.getZ() + dirZ * 1.2,
                     2, 0.05, 0.05, 0.05, 0.08);
         }
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + lookX * 1.4, player.getY() + 1.0, player.getZ() + lookZ * 1.4,
-                1, 0.0, 0.0, 0.0, 0.0);
+        // (Sin el barrido de partículas de Minecraft: el empujón dibuja su estela HD en los clientes, que enseña su alcance)
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2f, 0.6f);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0f, 0.9f);
     }

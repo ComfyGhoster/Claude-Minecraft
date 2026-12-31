@@ -1,45 +1,34 @@
 package com.comfyghoster.comfyscombat;
 
+import static com.comfyghoster.comfyscombat.ServerStrikes.*;
+import static com.comfyghoster.comfyscombat.ServerGuard.*;
+import static com.comfyghoster.comfyscombat.Juggle.*;
+import static com.comfyghoster.comfyscombat.ServerWaterLatch.*;
+import static com.comfyghoster.comfyscombat.AirBounce.*;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+
 
 // El combate a mano en el servidor, que es quien decide los golpes:
 // - cada golpe que avisa el cliente se comprueba (que siga el orden del combo y no llegue antes de tiempo) y se programa
@@ -50,13 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = ComfysCombat.MODID)
 public final class ServerFists {
     // Margen (ticks) que se perdona en los tiempos: los mensajes no siempre llegan con el mismo retraso
-    private static final int SLACK_TICKS = 3;
-    // Tiempo mínimo entre dos guardias para que la segunda pueda ser perfecta (si no, bastaría con pulsar sin parar)
-    private static final int PERFECT_GUARD_REARM_TICKS = 20;
-
-    // Último golpe aceptado de cada jugador (para comprobar el orden y los tiempos del siguiente)
-    private record LastStrike(int combo, int step, int tick) {
-    }
+    static final int SLACK_TICKS = 3;
 
     // Golpe esperando a su tick de impacto
     // "index" = cuál de los impactos del golpe es (la ráfaga de esgrima tiene seis)
@@ -64,96 +47,155 @@ public final class ServerFists {
     private record Pending(ServerPlayer player, Strike strike, int combo, int step, int dueTick, int index, int target) {
     }
 
-    // Cuándo levantó la guardia y cuándo la levantó la vez anterior
-    private record Guard(int startTick, int previousStartTick) {
-    }
+    // (lo que se recuerda de cada jugador está en FightState)
+    // Lo mínimo entre dos estocadas de salto
+    static final int JUMP_STAB_MIN_GAP_TICKS = 8;
+    // Invulnerable durante la estocada del salto: en el aire, como mucho este rato (por si no llega el aviso de que tocó el suelo); tras
+    // clavarla, lo que dura la animación (tumbado y levantándose) y un margen
+    static final int JUMP_STAB_AIR_SHIELD_TICKS = 40;
+    static final int JUMP_STAB_LAND_SHIELD_SLACK = 4;
+    // Lo que se perdona en la espera entre estocadas (retrasos de la red y pausas de impacto)
+    private static final int JUMP_STAB_GAP_SLACK = 10;
+    // Lo más que puede durar una estocada en el aire (el cliente la da por perdida a los 100)
+    private static final int JUMP_STAB_MAX_AIR_TICKS = 120;
+    // Hasta dónde se avisa a otro jugador de que le viene un golpe (bloques)
+    private static final double CUE_RANGE = 16.0;
 
-    private static final Map<ServerPlayer, LastStrike> LAST_STRIKE = new WeakHashMap<>();
-    private static final Map<ServerPlayer, Guard> GUARDING = new WeakHashMap<>();
-    private static final Map<ServerPlayer, Integer> LAST_GUARD_START = new WeakHashMap<>();
-    // Último martillazo o patada voladora de cada jugador
-    private static final Map<ServerPlayer, Integer> LAST_SPECIAL = new WeakHashMap<>();
-    // Jugadores que acertaron un martillazo o una patada voladora y no han vuelto a tocar el suelo (sin daño de caída), y
-    // desde cuándo
-    private static final Map<ServerPlayer, Integer> SAFE_LANDING = new WeakHashMap<>();
-    // Última estocada de salto de cada jugador (para que no se pueda repetir más rápido de lo que dura)
-    private static final Map<ServerPlayer, Integer> LAST_JUMP_STAB = new WeakHashMap<>();
-    private static final int JUMP_STAB_MIN_GAP_TICKS = 8;
-    // Ángulo a cada lado de la estocada del salto: muy estrecha, recta hacia delante
-    private static final double JUMP_STAB_CONE_DEGREES = 24.0;
-    private static final List<Pending> PENDING = new ArrayList<>();
-    // Patada a las puertas: a qué distancias por delante y alturas se buscan, y hasta dónde alcanza a los de alrededor
-    private static final double[] DOOR_DISTANCES = { 0.8, 1.5 };
-    private static final double[] DOOR_HEIGHTS = { 0.2, 1.2 };
-    private static final double DOOR_SPLASH = 1.5;
-    // Empujón a los que están junto a la puerta y lo que se aleja el jugador al rebotar (bloques por tick)
-    private static final float DOOR_KNOCKBACK = 1.2f;
-    private static final double AIR_SMASH_BOUNCE_BACK = 0.2;
-    private static final double DROPKICK_BOUNCE_BACK = 0.3;
-    // El martillazo empuja al golpeado también hacia abajo si está en el aire
-    private static final double AIR_SMASH_PUSH_DOWN = -0.35;
-    // Ticks tras el rebote en los que la protección de caída no se quita aunque aún figure en el suelo (el rebote lo aplica
-    // su ordenador y tarda un poco en verse aquí)
-    private static final int SAFE_LANDING_GRACE_TICKS = 5;
-    // Ángulo a cada lado de los golpes de espada: a un enemigo, a todos los de delante y cada estocada de la ráfaga
-    private static final double SINGLE_SWORD_CONE_DEGREES = 62.0;
-    private static final double WIDE_SWORD_CONE_DEGREES = 90.0;
-    private static final double FLURRY_CONE_DEGREES = 20.0;
+    static final List<Pending> PENDING = new ArrayList<>();
 
     private ServerFists() {
     }
 
     // ¿Puede usar el combate a mano? (activado y con la mano vacía o algo que no es un arma)
     public static boolean canUse(Player player) {
-        return Fists.fightsWith(player.getMainHandItem()) && player.isAlive() && !player.isSpectator();
+        return Fists.fightsWith(player.getMainHandItem()) && player.isAlive() && !player.isSpectator() && !Downed.isDowned(player);
+    }
+
+    // Sin daño de caída hasta volver a tocar el suelo (lo usa la patada giratoria lanzada hacia arriba)
+    static void markSafeLanding(ServerPlayer player) {
+        player.resetFallDistance();
+        FightState.of(player).safeLanding = player.server.getTickCount();
     }
 
     // ¿Puede dar golpes de este tipo con lo que lleva en la mano? (puños: canUse; espada: lleva una espada)
-    private static boolean canUse(Player player, Strike.Kind kind) {
-        if (!player.isAlive() || player.isSpectator()) {
+    static boolean canUse(Player player, Strike.Kind kind) {
+        if (!player.isAlive() || player.isSpectator() || Downed.isDowned(player)) {
             return false;
         }
         return Fists.kindOf(player.getMainHandItem()) == kind;
     }
 
+    // Lo mínimo entre dos estocadas de salto: el rato tumbado y la espera de la config (lo mismo que cuenta el cliente), con margen
+    private static int jumpStabGap() {
+        return Math.max(JUMP_STAB_MIN_GAP_TICKS, Config.toTicks(Config.JUMP_STAB_RECOVERY_SECONDS.get())
+                + Config.toTicks(Config.JUMP_STAB_COOLDOWN_SECONDS.get()) - JUMP_STAB_GAP_SLACK);
+    }
+
+    // Los ataques que no se pueden empezar estando derribado (Tumble); el cliente tampoco los deja
+    private static boolean startsAttack(FistAction action) {
+        return switch (action) {
+            case STRIKE, JUMP_STAB_START, PLUNGE_START, AIR_SMASH, DROPKICK, SLIDE_KICK, DIVE_KICK -> true;
+            default -> false;
+        };
+    }
+
     public static void handle(ServerPlayer player, FistAction action, int combo, int step, int target) {
         int now = player.server.getTickCount();
+        if (startsAttack(action) && Tumble.isTumbling(player)) {
+            return;
+        }
         switch (action) {
             case STRIKE -> {
                 Strike strike = Strike.of(combo, step);
-                if (strike == null || !canUse(player, strike.kind) || player.hasEffect(ModEffects.STUNNED) || !inTime(player, combo, step, now)) {
+                // (las patadas y pisotones de los remates al suelo valen con cualquier cosa en la mano, como la barrida)
+                if (strike == null || !(strike.isGroundKick() ? canPlunge(player) : canUse(player, strike.kind))
+                        || player.hasEffect(ModEffects.STUNNED) || !inTime(player, combo, step, now)) {
+                    return;
+                }
+                // Los remates al suelo, si están activados
+                if (Combo.byId(combo) != null && Combo.byId(combo).isGround() && !Config.GROUND_COMBOS.get()) {
+                    return;
+                }
+                // Con hacha, solo sus combos (y la carga con escudo, que no usa la hoja); con espada, ninguno de hacha
+                // (el barrido al cielo en el aire vale con las dos)
+                // (y lo mismo con el pico, la pala, la azada y el escudo en la mano: cada uno, solo los suyos)
+                if (strike.kind == Strike.Kind.SWORD && (Combo.byId(combo) == null
+                        || !Combo.byId(combo).allowedWith(Weapons.of(player.getMainHandItem())))) {
+                    return;
+                }
+                // La puerta: no con el escudo en espera (ya se rompió hace poco y se está recuperando)
+                if (Strike.SHIELD_DOOR == strike && player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem())) {
+                    return;
+                }
+                // El barrido al cielo: solo en el aire mirando arriba, y uno por salto (AirRising lo comprueba)
+                if (combo == Combo.SKY_SWEEP.id && !AirRising.accept(player, now)) {
                     return;
                 }
                 // A mano, solo valen los combos del estilo que lleva el jugador (el cliente elige, el servidor comprueba)
-                if (strike.kind == Strike.Kind.FIST && Strike.styleOf(combo) != Styles.of(player)) {
+                if (strike.kind == Strike.Kind.FIST && !Strike.isUniversal(combo) && Strike.styleOf(combo) != Styles.of(player)) {
                     return;
                 }
-                LAST_STRIKE.put(player, new LastStrike(combo, step, now));
-                stopGuard(player);
+                // Los de la guardia con espada y los de escudo: si están activados, y los de escudo solo con un escudo en la otra mano que no
+                // esté en espera
+                if (Strike.isSwordGuard(combo) && !Config.SWORD_GUARD_COMBOS.get()) {
+                    return;
+                }
+                if (Strike.needsShield(combo) && (!Config.SHIELD_COMBOS.get() || !hasShield(player)
+                        || player.getCooldowns().isOnCooldown(player.getOffhandItem().getItem()))) {
+                    return;
+                }
+                FightState.of(player).lastStrike = new FightState.LastStrike(combo, step, now);
+                // (los combos de boxeo y los de la guardia con espada o escudo se dan cubierto: la guardia sigue. Con los dos estilos de
+                // espada, la esgrima también se da desde la guardia: si se empieza cubierto, la guardia sigue)
+                boolean fencingFromGuard = Config.SWORD_STANCE_STYLE.get() && isGuarding(player) && Combo.byId(combo) != null
+                        && Combo.byId(combo).isFencing();
+                if (!Strike.keepsGuard(combo) && !fencingFromGuard) {
+                    stopGuard(player);
+                }
+                if (strike == Strike.DASH_SLASH) {
+                    FightState.of(player).heavyMoveUntil = now + strike.length + 4;
+                }
                 for (int i = 0; i < strike.impactCount(); i++) {
                     PENDING.add(new Pending(player, strike, combo, step, now + strike.impactTick(i), i, target));
+                }
+                // Contra otro jugador: el destello del parry en tu arma, en su pantalla (Parry.cue)
+                if (target >= 0 && player.serverLevel().getEntity(target) instanceof ServerPlayer victim
+                        && player.distanceToSqr(victim) <= CUE_RANGE * CUE_RANGE) {
+                    Parry.cue(player, victim, strike.impactTick(0));
                 }
                 broadcast(player, FistAction.STRIKE, combo, step);
             }
             case GUARD_START -> {
-                if (!canUse(player)) {
+                Integer lock = FightState.of(player).guardLockUntil;
+                // (la guardia vale a puñetazos y con espada)
+                if (!canPlunge(player) || (lock != null && now < lock)) {
                     return;
                 }
+                // (levantar la guardia no gasta cargas de parry, y con 0 cargas también se levanta: sirve para el parry; ParryCharges)
                 // Cubrirse corta el combo: el golpe que iba en camino ya no llega
                 PENDING.removeIf(pending -> pending.player() == player);
-                Integer previous = LAST_GUARD_START.get(player);
-                GUARDING.put(player, new Guard(now, previous == null ? Integer.MIN_VALUE / 2 : previous));
-                LAST_GUARD_START.put(player, now);
+                Integer previous = FightState.of(player).lastGuardStart;
+                FightState.of(player).guard = new FightState.Guard(now, previous == null ? Integer.MIN_VALUE / 2 : previous);
+                FightState.of(player).lastGuardStart = now;
                 broadcast(player, FistAction.GUARD_START, 0, 0);
             }
             case GUARD_STOP -> {
                 stopGuard(player);
+                MaceBounce.cancel(player);
                 broadcast(player, FistAction.GUARD_STOP, 0, 0);
             }
             case JUMP_STAB_START -> {
                 // Pose de lanzar la espada hacia delante en el salto: solo se avisa a los demás para que la vean
                 if (Config.JUMP_STAB.get() && canUse(player, Strike.Kind.SWORD) && !player.hasEffect(ModEffects.STUNNED)) {
                     stopGuard(player);
+                    // La invulnerabilidad, solo en el aire y pasada la espera desde la última (si no, repitiendo el mensaje sería eterna)
+                    FightState fight = FightState.of(player);
+                    // (una anterior que no llegó a clavarse, cancelada al caer al agua por ejemplo, caduca sola)
+                    if (!player.onGround() && (fight.jumpStabStart == null || now - fight.jumpStabStart > JUMP_STAB_AIR_SHIELD_TICKS * 2)
+                            && (fight.lastJumpStab == null || now - fight.lastJumpStab >= jumpStabGap())) {
+                        fight.jumpStabShieldUntil = now + JUMP_STAB_AIR_SHIELD_TICKS;
+                    }
+                    fight.jumpStabStart = now;
                     broadcast(player, action, 0, 0);
                     // El grito del gran giro al lanzar la espada (Comfy's Voice, si está)
                     VoiceCompat.spinAttack(player, true);
@@ -161,47 +203,176 @@ public final class ServerFists {
             }
             case JUMP_STAB_LAND -> {
                 // La estocada al caer: se programa para el tick del impacto, igual que los demás golpes
-                Integer last = LAST_JUMP_STAB.get(player);
+                Integer last = FightState.of(player).lastJumpStab;
+                Integer started = FightState.of(player).jumpStabStart;
+                FightState.of(player).jumpStabStart = null;
+                // (solo si la empezó antes, y no más seguidas de lo que deja la espera)
                 if (!Config.JUMP_STAB.get() || !canUse(player, Strike.Kind.SWORD) || player.hasEffect(ModEffects.STUNNED)
-                        || (last != null && now - last < JUMP_STAB_MIN_GAP_TICKS)) {
+                        || started == null || now - started > JUMP_STAB_MAX_AIR_TICKS
+                        || (last != null && now - last < jumpStabGap())) {
                     return;
                 }
-                LAST_JUMP_STAB.put(player, now);
-                LAST_STRIKE.remove(player);
+                FightState.of(player).lastJumpStab = now;
+                FightState.of(player).jumpStabShieldUntil = now + Strike.JUMP_STAB.length + JUMP_STAB_LAND_SHIELD_SLACK;
+                FightState.of(player).lastStrike = null;
                 stopGuard(player);
                 PENDING.add(new Pending(player, Strike.JUMP_STAB, -1, -1, now + Strike.JUMP_STAB.impact, 0, -1));
                 broadcast(player, action, 0, 0);
             }
-            case AIR_SMASH, DROPKICK -> {
-                boolean air = action == FistAction.AIR_SMASH;
-                Strike strike = air ? Strike.AIR_SMASH : Strike.DROPKICK;
-                if (!canUse(player) || player.hasEffect(ModEffects.STUNNED) || !(air ? Config.AIR_SMASH.get() : Config.DROPKICK.get())) {
+            case MACE_DIVE, MACE_DIVE_SWING -> {
+                // (para que los demás vean la pose; el golpe lo deciden MACE_DIVE_HIT y MACE_DIVE_LAND)
+                if (action == FistAction.MACE_DIVE ? MaceBounce.start(player) : MaceBounce.canDive(player)) {
+                    stopGuard(player);
+                    broadcast(player, action, 0, 0);
+                }
+            }
+            case MACE_DIVE_TURN -> {
+                if (MaceBounce.turn(player)) {
+                    broadcast(player, action, 0, 0);
+                }
+            }
+            case MACE_DIVE_HIT -> MaceBounce.hit(player);
+            case MACE_DIVE_LAND -> {
+                if (MaceBounce.land(player)) {
+                    broadcast(player, action, 0, 0);
+                }
+            }
+            case PLUNGE_START -> {
+                // Empieza a caer clavando la espada: sin daño de caída por la zambullida, y los demás ven la pose
+                // (solo desde el aire, como en el cliente)
+                Integer last = FightState.of(player).lastPlunge;
+                if (!Config.PLUNGE.get() || player.onGround() || !canPlunge(player) || player.hasEffect(ModEffects.STUNNED)
+                        || (last != null && now - last < PLUNGE_MIN_GAP_TICKS) || (FightState.of(player).airFinisher != null)) {
                     return;
                 }
-                // Encadenar martillazos vale, pero no más rápido de lo que deja la animación
-                Integer last = LAST_SPECIAL.get(player);
+                // Con el pie (a mano) es la patada martillo: abre la cadena (si acierta, queda la patada en diagonal). Con espada, un solo golpe
+                FightState.of(player).airFinisher = Fists.kindOf(player.getMainHandItem()) == Strike.Kind.SWORD ? AIR_DONE : HAMMER_USED;
+                FightState.of(player).lastPlunge = now;
+                FightState.of(player).plungeStart = now;
+                FightState.of(player).heavyMoveUntil = now + PLUNGE_MAX_TICKS;
+                FightState.of(player).lastStrike = null;
+                stopGuard(player);
+                FightState.of(player).safeLanding = now;
+                broadcast(player, action, 0, 0);
+            }
+            case PLUNGE_LAND -> {
+                // Llegó abajo (al suelo o a lo que tenía debajo): el golpe
+                Integer started = FightState.of(player).plungeStart;
+                FightState.of(player).plungeStart = null;
+                // (al clavarla aún queda un instante agachado)
+                FightState.of(player).heavyMoveUntil = now + 10;
+                if (started == null || now - started > PLUNGE_MAX_TICKS || !canPlunge(player)
+                        || player.hasEffect(ModEffects.STUNNED)) {
+                    return;
+                }
+                // Si acertó, rebota: los demás le ven otra vez subido a la espada (la pose de caer); si no, clavándola en el suelo
+                boolean hit = plunge(player);
+                broadcast(player, hit ? FistAction.PLUNGE_START : action, 0, 0);
+            }
+            case AIR_SMASH, DROPKICK, SLIDE_KICK, DIVE_KICK -> {
+                Strike strike = switch (action) {
+                    case AIR_SMASH -> Strike.AIR_SMASH;
+                    case DROPKICK -> Strike.DROPKICK;
+                    case SLIDE_KICK -> Strike.SLIDE_KICK;
+                    default -> Strike.DIVE_KICK;
+                };
+                // (la barrida y la patada en picado valen también con espada en la mano; el martillazo y la voladora, solo a mano)
+                boolean legMove = strike == Strike.SLIDE_KICK || strike == Strike.DIVE_KICK;
+                boolean enabled = switch (action) {
+                    case AIR_SMASH -> Config.AIR_SMASH.get();
+                    case DROPKICK -> Config.DROPKICK.get();
+                    default -> true;
+                };
+                if (!(legMove ? canPlunge(player) : canUse(player)) || player.hasEffect(ModEffects.STUNNED) || !enabled) {
+                    return;
+                }
+                // La cadena de remates en el aire (ver AIR_FINISHER): un martillazo por salto, y la pisada en diagonal (Strike.DIAGONAL_STOMP_VARIANT) solo como
+                // remate de un martillazo que acertó (o suelta, si aún no se usó ninguno). El trompo hacia arriba tras el doble salto (también
+                // DIVE_KICK) no cuenta: después se puede rematar
+                boolean hammer = strike == Strike.AIR_SMASH;
+                boolean diagonal = strike == Strike.DIVE_KICK && combo == Strike.DIAGONAL_STOMP_VARIANT;
+                Integer stage = FightState.of(player).airFinisher;
+                if (!player.onGround() && stage != null && (hammer || (diagonal && stage != HAMMER_BOUNCED_STAGE))) {
+                    return;
+                }
+                Integer last = FightState.of(player).lastSpecial;
                 if (last != null && now - last < strike.chainTick() - SLACK_TICKS) {
                     return;
                 }
-                LAST_SPECIAL.put(player, now);
+                FightState.of(player).lastSpecial = now;
+                if (!player.onGround() && (hammer || diagonal)) {
+                    FightState.of(player).airFinisher = hammer ? HAMMER_USED : AIR_DONE;
+                }
+                // Estos golpes dejan abierto a quien los hace: recibe menos daño mientras dura el golpe
+                if (legMove || strike == Strike.DROPKICK) {
+                    FightState.of(player).heavyMoveUntil = now + strike.length + 4;
+                }
+                if (strike == Strike.DIVE_KICK) {
+                    if (combo == Strike.DIAGONAL_STOMP_VARIANT) {
+                        FightState.of(player).diagonalStomp = now;
+                    } else {
+                        FightState.of(player).diagonalStomp = null;
+                    }
+                    // Cae en picado: sin daño de caída hasta volver a tocar el suelo
+                    player.resetFallDistance();
+                    FightState.of(player).safeLanding = now;
+                }
                 // Corta el combo que llevara (el siguiente clic en el suelo empieza uno nuevo)
-                LAST_STRIKE.remove(player);
+                FightState.of(player).lastStrike = null;
                 stopGuard(player);
                 PENDING.add(new Pending(player, strike, -1, -1, now + strike.impact, 0, -1));
                 // (En el combo va el estilo, para que los demás vean el martillazo o el golpe con las dos piernas)
-                broadcast(player, action, Styles.of(player).ordinal(), 0);
+                broadcast(player, action, action == FistAction.DIVE_KICK ? (combo == Strike.DIAGONAL_STOMP_VARIANT ? Strike.DIAGONAL_STOMP_VARIANT : 0) : Styles.of(player).ordinal(), 0);
+            }
+            case LATCH_ARM -> {
+                if (Config.WATER_LATCH.get() && player.isAlive() && player.isInWater() && !player.isSpectator()) {
+                    FightState.of(player).latchArmed = now;
+                }
+            }
+            case LATCH_RELEASE -> releaseLatch(player);
+            case AIR_BOW_FLIP -> {
+                // Solo un aviso para los demás (el retroceso lo mueve el cliente): que vean la voltereta, sin una ráfaga de avisos
+                Integer last = FightState.of(player).lastAirBowFlip;
+                if (player.isSpectator() || (last != null && now - last < 8)) {
+                    return;
+                }
+                FightState.of(player).lastAirBowFlip = now;
+                broadcast(player, action, 0, 0);
+            }
+            case BLOCK_PLACE -> {
+                Integer last = FightState.of(player).lastBlockPlace;
+                if (player.isSpectator() || (last != null && now - last < BLOCK_PLACE_MIN_GAP_TICKS)) {
+                    return;
+                }
+                FightState.of(player).lastBlockPlace = now;
+                broadcast(player, action, combo == 1 ? 1 : 0, 0);
+            }
+            case BLOCK_STRIKE -> {
+                // Un golpe a mano a un bloque (picando): el gruñido de Comfy's Voice (ella misma lo espacia) y los demás lo ven.
+                // Como mucho uno cada pocos ticks (los golpes más rápidos duran 6)
+                Integer last = FightState.of(player).lastBlockStrike;
+                if (player.isSpectator() || (last != null && now - last < BLOCK_STRIKE_MIN_GAP_TICKS)) {
+                    return;
+                }
+                FightState.of(player).lastBlockStrike = now;
+                VoiceCompat.blockStrike(player);
+                broadcast(player, action, combo, 0);
             }
         }
     }
 
-    private static void stopGuard(ServerPlayer player) {
-        GUARDING.remove(player);
-    }
+    // (colocar bloques: Minecraft deja poner uno cada 4 ticks manteniendo pulsado; clicando se puede ir algo más rápido)
+    private static final int BLOCK_PLACE_MIN_GAP_TICKS = 2;
+
+    // Lo mínimo entre dos golpes a un bloque (ticks)
+    static final int BLOCK_STRIKE_MIN_GAP_TICKS = 4;
 
     // ¿Llega este golpe a su tiempo? El primero de un combo, cuando el anterior ya pudo encadenar (o pasó la pausa tras un
     // final); los siguientes, en orden y dentro de la ventana para seguir el combo
-    private static boolean inTime(ServerPlayer player, int combo, int step, int now) {
-        LastStrike last = LAST_STRIKE.get(player);
+    static final int PUNCHY_PACE_ALLOWANCE = 17;
+
+    static boolean inTime(ServerPlayer player, int combo, int step, int now) {
+        FightState.LastStrike last = FightState.of(player).lastStrike;
         if (last == null) {
             return step == 0;
         }
@@ -215,8 +386,9 @@ public final class ServerFists {
             return gap >= needed - SLACK_TICKS;
         }
         int window = Config.toTicks(Config.COMBO_WINDOW_SECONDS.get());
+        // (con Punchy Moves animando los golpes, el cliente espera a su animación antes de encadenar: hasta 17 ticks por golpe)
         return last.combo() == combo && last.step() == step - 1 && gap >= previous.chainTick() - SLACK_TICKS
-                && gap <= previous.length + window + SLACK_TICKS * 2;
+                && gap <= Math.max(previous.length, PUNCHY_PACE_ALLOWANCE) + window + SLACK_TICKS * 2;
     }
 
     @SubscribeEvent
@@ -237,281 +409,49 @@ public final class ServerFists {
         for (Pending pending : due) {
             ServerPlayer player = pending.player();
             // Si entretanto cogió algo en la mano, murió o le aturdieron, el golpe no llega
-            if (!player.isRemoved() && canUse(player, pending.strike().kind) && !player.hasEffect(ModEffects.STUNNED)) {
-                if (pending.strike().kind == Strike.Kind.SWORD) {
+            // (las patadas de pierna, la barrida deslizándose y la patada en picado, valen con espada o a mano: son patadas, con su daño de
+            // patada. Antes se comprobaba lo que se llevaba en la mano y, con lo "otro", el golpe se perdía sin hacer daño)
+            boolean legMove = pending.strike() == Strike.SLIDE_KICK || pending.strike() == Strike.DIVE_KICK || pending.strike().isGroundKick();
+            boolean allowed = legMove ? canPlunge(player) : canUse(player, pending.strike().kind);
+            if (!player.isRemoved() && allowed && !player.hasEffect(ModEffects.STUNNED)) {
+                AirCombo.combo = pending.combo();
+                AirCombo.step = pending.step();
+                if (!legMove && pending.strike().kind == Strike.Kind.SWORD) {
                     swordStrike(player, pending.strike(), pending.index(), pending.target());
                 } else {
-                    strike(player, pending.strike(), pending.target(), pending.index());
+                    strike(player, pending.strike(), pending.target(), pending.index(), pending.combo());
                 }
+                AirCombo.combo = -1;
             }
         }
     }
 
-    // Un impacto de un golpe de espada. Daño = lo que da un golpe completo con esa espada (con sus encantamientos, como en un
-    // golpe normal) por el multiplicador del tipo de golpe; cada impacto de una ráfaga se dirige a su ángulo
-    private static void swordStrike(ServerPlayer player, Strike strike, int index, int hint) {
-        ServerLevel level = player.serverLevel();
-        ItemStack weapon = player.getMainHandItem();
-        boolean flurry = strike.power == Strike.Power.FLURRY;
-        int angle = strike.impactAngle(index);
-        boolean leap = strike.power == Strike.Power.LEAP;
-        double cone = leap ? JUMP_STAB_CONE_DEGREES
-                : flurry ? FLURRY_CONE_DEGREES : strike.wide ? WIDE_SWORD_CONE_DEGREES : SINGLE_SWORD_CONE_DEGREES;
-        double reach = Config.SWORD_REACH.get() + strike.reachBonus;
-        List<LivingEntity> targets = strike.isSwordSweep()
-                ? FistTargets.findSweep(player, hint, Config.SWORD_SWEEP_CONE.get(), Config.SWORD_SWEEP_FORWARD_REACH.get(),
-                        Config.SWORD_SWEEP_SIDE_REACH.get(), angle)
-                : FistTargets.findWithHint(player, hint, cone, reach, angle, strike.wide);
-
-        double multiplier = switch (strike.power) {
-            case HEAVY -> Config.SWORD_FINISHER_MULTIPLIER.get();
-            case FLURRY -> Config.FENCING_STAB_MULTIPLIER.get() * (index == strike.impactCount() - 1 ? 2.0 : 1.0);
-            case LEAP -> Config.JUMP_STAB_MULTIPLIER.get();
-            default -> Config.SWORD_HIT_MULTIPLIER.get();
-        };
-        int stunTicks = strike.power == Strike.Power.HEAVY ? Config.toTicks(Config.SWORD_FINISHER_STUN_SECONDS.get()) : 0;
-        float baseDamage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier);
-        DamageSource source = player.damageSources().playerAttack(player);
-        int hits = 0;
-        int now = player.server.getTickCount();
-        for (LivingEntity target : targets) {
-            // Filo, Castigo, Perdición de los artrópodos... cuentan como en un golpe normal
-            float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, baseDamage);
-            boolean wasJuggled = isJuggled(target, now);
-            if (hit(player, target, source, damage, juggleKnockback(strike.knockback, wasJuggled), stunTicks)) {
-                hits++;
-                boolean launched = strike.lift > 0.0f && !isBoss(target);
-                if (launched) {
-                    Vec3 motion = target.getDeltaMovement();
-                    target.setDeltaMovement(motion.x, Math.max(motion.y, strike.lift), motion.z);
-                    target.hasImpulse = true;
-                }
-                // Combos en el aire también con espada (el tajo ascendente lanza)
-                juggleAfterHit(target, launched, wasJuggled, now);
-                // Aspecto ígneo y demás efectos de los encantamientos al golpear
-                EnchantmentHelper.doPostAttackEffects(level, target, source);
-                Vec3 center = target.getBoundingBox().getCenter();
-                level.sendParticles(ParticleTypes.CRIT, center.x, center.y, center.z, flurry ? 2 : 6, 0.2, 0.2, 0.2, 0.25);
+    // La pausa de impacto también para los tiempos del que golpea: lo que le queda del golpe (otros impactos de la ráfaga o del
+    // tajo en cruz) y el momento en que puede encadenar el siguiente llegan "ticks" más tarde, igual que en su pantalla
+    static void delay(ServerPlayer player, int ticks) {
+        if (ticks <= 0) {
+            return;
+        }
+        for (java.util.ListIterator<Pending> it = PENDING.listIterator(); it.hasNext();) {
+            Pending p = it.next();
+            if (p.player() == player) {
+                it.set(new Pending(p.player(), p.strike(), p.combo(), p.step(), p.dueTick() + ticks, p.index(), p.target()));
             }
         }
-        // 1 de durabilidad por golpe que acierta (en la ráfaga, uno cada tres estocadas)
-        if (hits > 0 && (strike.impactCount() == 1 || index % 3 == 0)) {
-            weapon.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        FightState.LastStrike last = FightState.of(player).lastStrike;
+        if (last != null) {
+            FightState.of(player).lastStrike = new FightState.LastStrike(last.combo(), last.step(), last.tick() + ticks);
         }
-        player.causeFoodExhaustion(flurry ? 0.03f : 0.08f);
-
-        // El tajo deja un barrido de partículas delante (la ráfaga y las estocadas no: sin estela)
-        if (strike.power == Strike.Power.SLASH || strike.power == Strike.Power.HEAVY) {
-            Vec3 look = player.getViewVector(1.0f);
-            level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + look.x * 1.5, player.getY() + 1.0 + look.y * 0.5,
-                    player.getZ() + look.z * 1.5, 1, 0.0, 0.0, 0.0, 0.0);
+        FightState fight = FightState.of(player);
+        if (fight.lastSpecial != null) {
+            fight.lastSpecial += ticks;
         }
-        // La estocada del salto deja una línea de chispas hasta donde llega, más larga que una estocada normal
-        if (leap) {
-            Vec3 look = player.getViewVector(1.0f);
-            Vec3 flat = new Vec3(look.x, 0.0, look.z);
-            if (flat.lengthSqr() > 1.0E-4) {
-                flat = flat.normalize();
-                for (double d = 1.0; d <= reach; d += 0.8) {
-                    level.sendParticles(ParticleTypes.CRIT, player.getX() + flat.x * d, player.getY() + 0.9,
-                            player.getZ() + flat.z * d, 2, 0.05, 0.1, 0.05, 0.02);
-                }
-            }
-        }
-        SoundEvent sound = hits > 0 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP;
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, flurry ? 0.6f : 1.0f,
-                flurry ? 1.4f + index * 0.04f : leap ? 0.8f : strike.power == Strike.Power.HEAVY ? 0.9f : 1.15f);
-    }
-
-    private static void strike(ServerPlayer player, Strike strike, int hint, int impactIndex) {
-        ServerLevel level = player.serverLevel();
-        boolean airSmash = strike.power == Strike.Power.AIR_SMASH;
-        boolean dropkick = strike.power == Strike.Power.DROPKICK;
-        // Lo que tiene delante del cuerpo y al alcance (no hace falta apuntarle con la mira): uno, o todos en los golpes
-        // amplios. El martillazo, hacia donde mira (también abajo)
-        List<LivingEntity> targets;
-        if (airSmash) {
-            LivingEntity target = FistTargets.findAir(player);
-            targets = target == null ? List.of() : List.of(target);
-        } else {
-            targets = FistTargets.findWithHint(player, dropkick ? -1 : hint, strike.wide ? 85.0 : 62.0,
-                    Config.FIST_REACH.get(), 0.0, strike.wide);
-        }
-
-        float damage = damageOf(player, strike);
-        int stunTicks = Config.toTicks(strike.power == Strike.Power.NORMAL || airSmash
-                ? Config.STUN_SECONDS.get() : Config.FINISHER_STUN_SECONDS.get());
-        // (En los golpes de varios impactos, solo el primero levanta: la voltereta lanza hacia arriba y luego barre)
-        float lift = impactIndex > 0 ? 0.0f
-                : strike.power == Strike.Power.KICK ? Config.KICK_LAUNCH.get().floatValue() : strike.lift;
-        DamageSource source = player.damageSources().playerAttack(player);
-        List<LivingEntity> hits = new ArrayList<>();
-        int now = player.server.getTickCount();
-        for (LivingEntity target : targets) {
-            boolean wasJuggled = isJuggled(target, now);
-            if (hit(player, target, source, damage, juggleKnockback(strike.knockback, wasJuggled), stunTicks)) {
-                hits.add(target);
-                boolean boss = isBoss(target);
-                boolean launched = lift > 0.0f && !boss;
-                if (launched) {
-                    Vec3 motion = target.getDeltaMovement();
-                    target.setDeltaMovement(motion.x, Math.max(motion.y, lift), motion.z);
-                    target.hasImpulse = true;
-                }
-                // Combos en el aire: lo lanzado queda "lanzado" y cada golpe en el aire lo vuelve a subir. El martillazo lo
-                // remata (lo manda abajo y se acaba el combo)
-                if (airSmash) {
-                    JUGGLED.remove(target);
-                } else {
-                    juggleAfterHit(target, launched, wasJuggled, now);
-                }
-                // El martillazo aplasta: si el golpeado está en el aire, además va hacia abajo
-                if (airSmash && !target.onGround() && !boss) {
-                    Vec3 motion = target.getDeltaMovement();
-                    target.setDeltaMovement(motion.x, Math.min(motion.y, AIR_SMASH_PUSH_DOWN), motion.z);
-                }
-                hitEffects(level, target, strike);
-            }
-        }
-        // La patada voladora abre de golpe la puerta que tenga delante (y alcanza a los que estén junto a ella)
-        BlockPos door = dropkick && Config.DOOR_KICK.get() ? kickDoor(player, level, source, damage, stunTicks, hits) : null;
-        // Rebote de quien golpea (y sin daño de caída hasta volver al suelo)
-        // (Solo el martillazo hace rebotar; la patada voladora solo si se activa en el config)
-        if (airSmash || (dropkick && Config.DROPKICK_BOUNCES.get())) {
-            Vec3 from = !hits.isEmpty() ? hits.get(0).position() : door != null ? Vec3.atCenterOf(door) : null;
-            if (from != null) {
-                bounce(player, strike, from);
-            }
-        }
-        boolean hitSomething = !hits.isEmpty() || door != null;
-        player.causeFoodExhaustion(0.1f);
-        // Al aire: solo el "fiu" del golpe
-        SoundEvent sound = hitSomething
-                ? (strike.power == Strike.Power.NORMAL ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_KNOCKBACK)
-                : SoundEvents.PLAYER_ATTACK_NODAMAGE;
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0f,
-                strike.power == Strike.Power.NORMAL ? 1.15f : 0.9f);
-        // La patada: el grito del gran giro (Comfy's Voice, si está)
-        if (strike.power == Strike.Power.KICK && impactIndex == 0) {
-            VoiceCompat.spinAttack(player, true);
+        if (fight.lastJumpStab != null) {
+            fight.lastJumpStab += ticks;
         }
     }
 
-    // Un golpe a un enemigo: daño, empujón (alejándolo de quien golpea) y aturdimiento. false si no le hizo nada
-    private static boolean hit(ServerPlayer player, LivingEntity target, DamageSource source, float damage, float knockback, int stunTicks) {
-        // Los combos golpean más rápido que la invulnerabilidad de medio segundo que da Minecraft tras un golpe: se quita
-        target.invulnerableTime = 0;
-        if (!target.hurt(source, damage)) {
-            return false;
-        }
-        target.knockback(knockback, player.getX() - target.getX(), player.getZ() - target.getZ());
-        // Para que el empujón se envíe ya a los clientes (también si el golpeado es un jugador)
-        target.hurtMarked = true;
-        stun(target, stunTicks);
-        player.setLastHurtMob(target);
-        return true;
-    }
-
-    // Daño según el golpe, más lo que sume el ataque del jugador por encima del puño normal (Fuerza, por ejemplo). El
-    // martillazo suma además según lo que llevaba cayendo
-    private static float damageOf(ServerPlayer player, Strike strike) {
-        Strike.Power power = strike.power;
-        double base = switch (power) {
-            case NORMAL -> Config.FIST_DAMAGE.get();
-            case FINISHER -> Config.FINISHER_DAMAGE.get();
-            case KICK -> Config.KICK_DAMAGE.get();
-            case AIR_SMASH -> Config.AIR_SMASH_DAMAGE.get()
-                    + Math.min(Config.AIR_SMASH_MAX_BONUS.get(), player.fallDistance * Config.AIR_SMASH_HEIGHT_BONUS.get());
-            case DROPKICK -> Config.DROPKICK_DAMAGE.get();
-            // Los golpes de espada no pasan por aquí (swordStrike calcula su daño con el de la espada)
-            case SLASH, HEAVY, STAB, FLURRY, LEAP -> 0.0;
-        };
-        // Piernas fuertes del estilo ágil (el elfo): cada golpe tiene un mínimo que es una fracción de legDamage (el remate, la
-        // patada voladora y la giratoria llegan al 100 %; los golpes rápidos o de control, menos)
-        if (Styles.of(player) == Strike.Style.AGILE && base > 0.0) {
-            base = Math.max(base, Config.LEG_DAMAGE.get() * legFactor(strike));
-        }
-        double bonus = Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0);
-        return (float) (base + bonus);
-    }
-
-    // Qué parte de legDamage vale cada golpe del estilo ágil. Patada frontal: rápida, la más floja; barrido bajo: tira al suelo,
-    // poco daño; circular: ancha; remate giratorio y patada voladora: el máximo; voltereta: dos impactos de 3,5 (7 en total)
-    private static double legFactor(Strike strike) {
-        return switch (strike) {
-            case FRONT_KICK -> 0.78;
-            case LOW_SWEEP -> 0.67;
-            case ROUNDHOUSE -> 0.89;
-            case BACKFLIP_KICK -> 0.78;
-            case AIR_STOMP -> 0.89;
-            case AIR_SPIN_KICK -> 0.89;
-            default -> 1.0;
-        };
-    }
-
-    // Rebote tras acertar: hacia arriba y un poco hacia atrás (alejándose de lo golpeado). Lo aplica su ordenador, que es
-    // quien lleva su movimiento. Hasta tocar el suelo, no recibe daño de caída
-    private static void bounce(ServerPlayer player, Strike strike, Vec3 from) {
-        Vec3 away = new Vec3(player.getX() - from.x, 0.0, player.getZ() - from.z);
-        if (away.lengthSqr() < 1.0E-4) {
-            Vec3 look = player.getViewVector(1.0f);
-            away = new Vec3(-look.x, 0.0, -look.z);
-        }
-        away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize();
-        boolean air = strike.power == Strike.Power.AIR_SMASH;
-        double back = air ? AIR_SMASH_BOUNCE_BACK : DROPKICK_BOUNCE_BACK;
-        float up = (air ? Config.AIR_SMASH_BOUNCE.get() : Config.DROPKICK_BOUNCE.get()).floatValue();
-        player.resetFallDistance();
-        SAFE_LANDING.put(player, player.server.getTickCount());
-        PacketDistributor.sendToPlayer(player, new FistBouncePayload((float) (away.x * back), up, (float) (away.z * back)));
-    }
-
-    // La patada voladora contra una puerta (de las que se abren a mano): se abre de golpe con estruendo y astillas, y los
-    // que estén junto a ella (a cualquier lado) reciben el golpe y salen empujados. Devuelve dónde está la puerta, o null
-    private static BlockPos kickDoor(ServerPlayer player, ServerLevel level, DamageSource source, float damage, int stunTicks,
-            List<LivingEntity> alreadyHit) {
-        Vec3 look = player.getViewVector(1.0f);
-        Vec3 forward = new Vec3(look.x, 0.0, look.z);
-        if (forward.lengthSqr() < 1.0E-4) {
-            return null;
-        }
-        forward = forward.normalize();
-        for (double distance : DOOR_DISTANCES) {
-            for (double height : DOOR_HEIGHTS) {
-                BlockPos pos = BlockPos.containing(player.getX() + forward.x * distance, player.getY() + height,
-                        player.getZ() + forward.z * distance);
-                BlockState state = level.getBlockState(pos);
-                if (!(state.getBlock() instanceof DoorBlock door) || !door.type().canOpenByHand()) {
-                    continue;
-                }
-                // La mitad de abajo es la que manda en la puerta
-                BlockPos lower = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-                BlockState lowerState = level.getBlockState(lower);
-                if (!(lowerState.getBlock() instanceof DoorBlock)) {
-                    continue;
-                }
-                if (!door.isOpen(lowerState)) {
-                    door.setOpen(player, level, lowerState, lower, true);
-                }
-                Vec3 center = Vec3.atCenterOf(lower).add(0.0, 0.5, 0.0);
-                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, lowerState), center.x, center.y, center.z, 20,
-                        0.3, 0.6, 0.3, 0.1);
-                level.playSound(null, center.x, center.y, center.z, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.PLAYERS, 1.0f, 0.9f);
-                AABB around = new AABB(lower).expandTowards(0.0, 1.0, 0.0).inflate(DOOR_SPLASH, 0.5, DOOR_SPLASH);
-                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, around,
-                        target -> FistTargets.canHit(player, target) && !alreadyHit.contains(target))) {
-                    if (hit(player, target, source, damage, DOOR_KNOCKBACK, stunTicks)) {
-                        alreadyHit.add(target);
-                        hitEffects(level, target, Strike.DROPKICK);
-                    }
-                }
-                return lower;
-            }
-        }
-        return null;
-    }
-
-    private static void hitEffects(ServerLevel level, LivingEntity target, Strike strike) {
+    static void hitEffects(ServerLevel level, LivingEntity target, Strike strike) {
         Vec3 center = target.getBoundingBox().getCenter();
         level.sendParticles(ParticleTypes.CRIT, center.x, center.y, center.z, strike.power == Strike.Power.NORMAL ? 6 : 14,
                 0.25, 0.25, 0.25, 0.3);
@@ -522,126 +462,9 @@ public final class ServerFists {
         }
     }
 
-    // ---- Combos en el aire: los enemigos lanzados por un golpe (uppercut, patada alta, voltereta, tajo ascendente) cuentan como
-    // "lanzados" unos segundos. Mientras estén en el aire, cada golpe que reciban los vuelve a subir un poco y los empuja mucho
-    // menos, para poder seguirlos saltando y encadenar. Guarda por enemigo: {golpes dados en el aire, hasta cuándo, cuándo se lanzó}
-    private static final Map<LivingEntity, int[]> JUGGLED = new WeakHashMap<>();
-    // Ticks tras el lanzamiento en los que aún figura en el suelo (el golpe tarda en despegarlo)
-    private static final int JUGGLE_LAUNCH_GRACE_TICKS = 3;
-
-    // ¿Está lanzado y aún en el aire? (si ya tocó suelo o pasó el tiempo, deja de estarlo)
-    private static boolean isJuggled(LivingEntity target, int now) {
-        int[] state = JUGGLED.get(target);
-        if (state == null) {
-            return false;
-        }
-        boolean grounded = target.onGround() && now - state[2] > JUGGLE_LAUNCH_GRACE_TICKS;
-        if (!Config.JUGGLE.get() || now > state[1] || grounded || !target.isAlive()) {
-            JUGGLED.remove(target);
-            return false;
-        }
-        return true;
-    }
-
-    // Tras un golpe que acertó: si lo lanzó, queda "lanzado"; si ya lo estaba, vuelve a subir (cada vez algo menos) hasta el
-    // máximo de golpes, y luego cae. Los jefes no se lanzan
-    private static void juggleAfterHit(LivingEntity target, boolean launched, boolean wasJuggled, int now) {
-        if (!Config.JUGGLE.get() || isBoss(target)) {
-            return;
-        }
-        if (launched) {
-            JUGGLED.put(target, new int[] { 0, now + Config.toTicks(Config.JUGGLE_SECONDS.get()), now });
-            return;
-        }
-        int[] state = JUGGLED.get(target);
-        if (!wasJuggled || state == null) {
-            return;
-        }
-        state[0]++;
-        if (state[0] > Config.JUGGLE_MAX_HITS.get()) {
-            JUGGLED.remove(target);
-            return;
-        }
-        double lift = Config.JUGGLE_LIFT.get() * Math.max(0.4, 1.0 - 0.12 * (state[0] - 1));
-        Vec3 motion = target.getDeltaMovement();
-        target.setDeltaMovement(motion.x, Math.max(motion.y, lift), motion.z);
-        target.hasImpulse = true;
-    }
-
-    // Empujón de un golpe: mucho menos si el golpeado está lanzado (para que no se aleje de quien lo sigue)
-    private static float juggleKnockback(float knockback, boolean wasJuggled) {
-        return wasJuggled ? knockback * Config.JUGGLE_KNOCKBACK.get().floatValue() : knockback;
-    }
-
-    // Aturdir: los jefes no
-    static void stun(LivingEntity target, int ticks) {
-        if (ticks > 0 && !isBoss(target)) {
-            target.addEffect(new MobEffectInstance(ModEffects.STUNNED, ticks, 0, false, true, true));
-        }
-    }
-
-    private static boolean isBoss(LivingEntity entity) {
+    // (los golpes no inmovilizan a nadie, ni jugadores ni mobs: empujan y repelen, pero quien los recibe sigue pudiendo moverse)
+    static boolean isBoss(LivingEntity entity) {
         return entity.getType().is(Tags.EntityTypes.BOSSES);
-    }
-
-    // Daño que va a recibir alguien: los golpes de un aturdido no cuentan, y la guardia protege de lo que llega por delante
-    @SubscribeEvent
-    static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        DamageSource source = event.getSource();
-        // Golpe cuerpo a cuerpo (el atacante es quien golpea directamente) de alguien aturdido: no hace nada
-        if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
-                && attacker.hasEffect(ModEffects.STUNNED)) {
-            event.setCanceled(true);
-            return;
-        }
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        Guard guard = GUARDING.get(player);
-        if (guard == null || !canUse(player) || source.is(DamageTypeTags.BYPASSES_SHIELD)) {
-            return;
-        }
-        // Solo lo que viene de delante (de donde mira, 90° a cada lado). Caídas, fuego, hambre... no tienen dirección
-        Vec3 from = source.getSourcePosition();
-        if (from == null) {
-            return;
-        }
-        Vec3 toSource = new Vec3(from.x - player.getX(), 0.0, from.z - player.getZ());
-        Vec3 look = player.getViewVector(1.0f);
-        if (toSource.lengthSqr() > 1.0E-6 && toSource.normalize().dot(new Vec3(look.x, 0.0, look.z).normalize()) < 0.0) {
-            return;
-        }
-        ServerLevel level = player.serverLevel();
-        int now = player.server.getTickCount();
-        boolean perfect = Config.PERFECT_GUARD.get()
-                && now - guard.startTick() <= Config.toTicks(Config.PERFECT_GUARD_SECONDS.get())
-                && guard.startTick() - guard.previousStartTick() >= PERFECT_GUARD_REARM_TICKS;
-        Vec3 chest = player.position().add(0.0, player.getBbHeight() * 0.7, 0.0).add(toSource.normalize().scale(0.5));
-        if (perfect) {
-            // Bloqueo perfecto: nada de daño y el atacante queda aturdido y algo empujado
-            event.setCanceled(true);
-            if (source.getEntity() instanceof LivingEntity attacker && attacker != player) {
-                stun(attacker, Config.toTicks(Config.FINISHER_STUN_SECONDS.get()));
-                attacker.knockback(0.5f, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
-                attacker.hurtMarked = true;
-            }
-            level.sendParticles(ParticleTypes.CRIT, chest.x, chest.y, chest.z, 16, 0.2, 0.2, 0.2, 0.4);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0f, 1.4f);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.2f);
-        } else {
-            event.setAmount(event.getAmount() * (1.0f - Config.GUARD_DAMAGE_REDUCTION.get().floatValue()));
-            level.sendParticles(ParticleTypes.CRIT, chest.x, chest.y, chest.z, 4, 0.15, 0.15, 0.15, 0.1);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 1.0f, 0.8f);
-        }
-    }
-
-    // Tras acertar un martillazo o una patada voladora: la próxima caída no hace daño (ni la "caída fuerte" de Comfy's
-    // Movements, que también va con este evento y queda cancelada)
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && SAFE_LANDING.remove(player) != null) {
-            event.setCanceled(true);
-        }
     }
 
     // Los monstruos aturdidos se quedan quietos de verdad: dejan de caminar, de tensar el arco y (los creepers) de hincharse.
@@ -653,10 +476,10 @@ public final class ServerFists {
             return;
         }
         if (entity instanceof ServerPlayer player) {
-            Integer since = SAFE_LANDING.get(player);
+            Integer since = FightState.of(player).safeLanding;
             if (since != null && player.server.getTickCount() - since > SAFE_LANDING_GRACE_TICKS
                     && ((player.onGround() && player.fallDistance == 0.0f) || player.isInWater())) {
-                SAFE_LANDING.remove(player);
+                FightState.of(player).safeLanding = null;
             }
             return;
         }
@@ -673,7 +496,73 @@ public final class ServerFists {
     }
 
     // Los demás jugadores que le tienen a la vista ven su animación (él ya la ve en su pantalla)
-    private static void broadcast(ServerPlayer player, FistAction action, int combo, int step) {
+    // Para el duelo con los mobs: en cuántos ticks llega el próximo impacto de un golpe de este jugador (-1 si no tiene ninguno en camino) y si
+    // ese golpe es de espada. Los mobs lo miran para esquivar, cubrirse o chocar espadas con él
+    // ¿Está cubierto con la guardia de Combat (puños o espada)?
+    public static boolean isGuarding(ServerPlayer player) {
+        return (FightState.of(player).guard != null);
+    }
+
+    public static int nextImpactIn(ServerPlayer player) {
+        int now = player.server.getTickCount();
+        int best = -1;
+        for (Pending pending : PENDING) {
+            if (pending.player() == player) {
+                int in = pending.dueTick() - now;
+                if (in >= 0 && (best < 0 || in < best)) {
+                    best = in;
+                }
+            }
+        }
+        return best;
+    }
+
+    // Quita los golpes de este jugador que aún no han llegado (el duelo: chocó con otra espada y su golpe se detiene)
+    public static void cancelPending(ServerPlayer player) {
+        PENDING.removeIf(pending -> pending.player() == player);
+    }
+
+    // El jugador salió o reapareció (también los golpes del jugador de antes de morir: es otro objeto con el mismo nombre)
+    static void forget(ServerPlayer player) {
+        PENDING.removeIf(pending -> pending.player().getUUID().equals(player.getUUID()));
+    }
+
+    // Se cerró el servidor (o el mundo de un jugador)
+    static void clear() {
+        PENDING.clear();
+    }
+
+    // ---- Contraataque (riposte) y escudo
+    // Acaba de bloquear un golpe: se apunta y se le avisa (su pantalla abre la ventana del contraataque)
+    public static void noteBlocked(ServerPlayer player) {
+        FightState.of(player).lastBlock = player.server.getTickCount();
+        PacketDistributor.sendToPlayer(player, new FistAnimPayload(player.getId(), FistAction.BLOCKED.ordinal(), 0, 0));
+    }
+
+    // Rompe la guardia del golpeado: un jugador con escudo lo baja y no puede usarlo un rato; uno cubierto con la guardia de Combat la
+    // baja y no puede volver a cubrirse. A los mobs no les hace nada
+    public static void breakGuard(LivingEntity target) {
+        // (0 = apagado; toTicks da siempre 1 como mínimo)
+        if (Config.GUARD_BREAK_SECONDS.get() <= 0.0) {
+            return;
+        }
+        int ticks = Config.toTicks(Config.GUARD_BREAK_SECONDS.get());
+        if (target instanceof Player victim) {
+            if (victim.isUsingItem() && victim.getUseItem().getItem() instanceof net.minecraft.world.item.ShieldItem) {
+                victim.getCooldowns().addCooldown(victim.getUseItem().getItem(), ticks);
+                victim.stopUsingItem();
+                victim.level().broadcastEntityEvent(victim, (byte) 30);
+            }
+            if (victim instanceof ServerPlayer serverVictim && (FightState.of(serverVictim).guard != null)) {
+                FightState.of(serverVictim).guardLockUntil = serverVictim.server.getTickCount() + ticks;
+                stopGuard(serverVictim);
+                broadcast(serverVictim, FistAction.GUARD_STOP, 0, 0);
+                PacketDistributor.sendToPlayer(serverVictim, new FistAnimPayload(serverVictim.getId(), FistAction.GUARD_STOP.ordinal(), 0, 0));
+            }
+        }
+    }
+
+    static void broadcast(ServerPlayer player, FistAction action, int combo, int step) {
         PacketDistributor.sendToPlayersTrackingEntity(player, new FistAnimPayload(player.getId(), action.ordinal(), combo, step));
     }
 }

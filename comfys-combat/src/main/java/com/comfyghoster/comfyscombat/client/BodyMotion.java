@@ -5,10 +5,12 @@ import static com.comfyghoster.comfyscombat.client.SpinAnimations.key;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.comfyghoster.comfyscombat.Combo;
 import com.comfyghoster.comfyscombat.Strike;
 
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation.AnimationBuilder;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation.KeyFrame;
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation.StateCollection;
 import dev.kosmx.playerAnim.core.util.Ease;
 
 // El movimiento de TODO el cuerpo en los golpes (para que el personaje no se vea tieso). Las animaciones de los golpes
@@ -41,65 +43,66 @@ final class BodyMotion {
 
     private static final Spec DEFAULT = s(18, 14, 0.07, 4, 0.04, 0.06, 0.35, 0.6, -1);
 
-    // [combo][golpe]; los números de combo son los de Strike (0-3 puños, 4-7 espada, 8-10 estilo ágil)
-    private static final Spec[][] TABLE = new Spec[20][];
+    // [combo][golpe], por el número de cada combo (ver Combo). Los que no están aquí usan los valores por defecto
+    private static final Spec[][] TABLE = new Spec[Combo.idLimit()][];
+    private static final int BOXER = Combo.BOXER.id, UPPERCUT_CHAIN = Combo.UPPERCUT_CHAIN.id, ELBOW_PALM = Combo.ELBOW_PALM.id, TAIJUTSU = Combo.TAIJUTSU.id, SWORD_SLASHES = Combo.SWORD_SLASHES.id, SWORD_CROSS = Combo.SWORD_CROSS.id, FENCING = Combo.FENCING.id, ASCENDING = Combo.ASCENDING.id, LOW_SWEEPER = Combo.LOW_SWEEPER.id, BACKFLIP_CHAIN = Combo.BACKFLIP_CHAIN.id, WHIRLPOOL = Combo.WHIRLPOOL.id, PUNCH_FLURRY = Combo.PUNCH_FLURRY.id, PUNISHER = Combo.PUNISHER.id, CLOSE_QUARTERS = Combo.CLOSE_QUARTERS.id, TORNADO_KICKS = Combo.TORNADO_KICKS.id, QUICK_KICKS = Combo.QUICK_KICKS.id, STAB_CROSS = Combo.STAB_CROSS.id, FEINT = Combo.FEINT.id, LUNGE_CROSS = Combo.LUNGE_CROSS.id;
 
     static {
         // ---- Puños
         // Boxeo: jab, directo y gancho
-        TABLE[0] = new Spec[] { s(14, 10, 0.05, -4, 0.03, 0.05, 0.25, 0.5, -1), s(18, 14, 0.07, 6, 0.04, 0.08, 0.40, 0.6, 1),
+        TABLE[BOXER] = new Spec[] { s(14, 10, 0.05, -4, 0.03, 0.05, 0.25, 0.5, -1), s(18, 14, 0.07, 6, 0.04, 0.08, 0.40, 0.6, 1),
                 s(22, 20, 0.10, -9, -0.05, 0.06, 0.50, 0.7, -1) };
         // Uppercut: jab, crochet y uppercut (se agacha mucho y se levanta)
-        TABLE[1] = new Spec[] { s(12, 12, 0.04, -5, 0.03, 0.04, 0.20, 0.5, -1), s(20, 16, 0.09, 8, 0.05, 0.05, 0.50, 0.7, 1),
+        TABLE[UPPERCUT_CHAIN] = new Spec[] { s(12, 12, 0.04, -5, 0.03, 0.04, 0.20, 0.5, -1), s(20, 16, 0.09, 8, 0.05, 0.05, 0.50, 0.7, 1),
                 s(24, 18, 0.20, -5, 0.00, 0.10, 0.30, 0.4, -1) };
         // Codazo: directo, codazo giratorio y palmada doble que empuja con todo el cuerpo
-        TABLE[2] = new Spec[] { s(20, 12, 0.06, 6, 0.04, 0.08, 0.40, 0.6, 1), s(16, 22, 0.08, -10, -0.06, 0.04, 0.60, 0.8, -1),
+        TABLE[ELBOW_PALM] = new Spec[] { s(20, 12, 0.06, 6, 0.04, 0.08, 0.40, 0.6, 1), s(16, 22, 0.08, -10, -0.06, 0.04, 0.60, 0.8, -1),
                 s(30, 16, 0.14, 0, 0.00, 0.16, 0.20, 0.4, 1) };
         // Taijutsu: jab, directo, palma y patada alta
-        TABLE[3] = new Spec[] { s(14, 10, 0.05, -4, 0.03, 0.05, 0.25, 0.5, -1), s(18, 14, 0.07, 6, 0.04, 0.08, 0.40, 0.6, 1),
+        TABLE[TAIJUTSU] = new Spec[] { s(14, 10, 0.05, -4, 0.03, 0.05, 0.25, 0.5, -1), s(18, 14, 0.07, 6, 0.04, 0.08, 0.40, 0.6, 1),
                 s(24, 12, 0.08, -6, -0.04, 0.12, 0.30, 0.5, -1), s(0, 0, 0.00, 8, 0.05, 0.00, 0.30, 0.4, 1) };
 
         // ---- Espada (para un diestro; los zurdos se espejan)
         // Tajo: derecha, revés, tajo desde arriba (paso grande y el cuerpo entero detrás del golpe)
-        TABLE[4] = new Spec[] { s(30, 18, 0.10, 6, 0.06, 0.10, 0.35, 0.6, -1), s(24, 20, 0.08, -8, -0.07, 0.06, 0.40, 0.6, 1),
+        TABLE[SWORD_SLASHES] = new Spec[] { s(30, 18, 0.10, 6, 0.06, 0.10, 0.35, 0.6, -1), s(24, 20, 0.08, -8, -0.07, 0.06, 0.40, 0.6, 1),
                 s(40, 24, 0.20, 0, 0.00, 0.18, 0.20, 0.4, -1) };
         // Cruz: revés, tajo y dos tajos en cruz (giro con los pies muy plantados)
-        TABLE[5] = new Spec[] { s(20, 26, 0.06, -7, -0.05, 0.04, 0.50, 0.7, 1), s(34, 14, 0.12, 8, 0.07, 0.12, 0.30, 0.6, -1),
+        TABLE[SWORD_CROSS] = new Spec[] { s(20, 26, 0.06, -7, -0.05, 0.04, 0.50, 0.7, 1), s(34, 14, 0.12, 8, 0.07, 0.12, 0.30, 0.6, -1),
                 s(28, 28, 0.16, 0, 0.00, 0.00, 0.55, 0.8, -1) };
         // Esgrima: estocada, estocada con zancada y ráfaga (pie del arma adelante, cuerpo lanzado)
-        TABLE[6] = new Spec[] { s(38, 22, 0.08, 4, 0.03, 0.14, 0.15, 0.3, 1), s(30, 20, 0.10, 6, 0.04, 0.22, 0.10, 0.3, 1),
+        TABLE[FENCING] = new Spec[] { s(38, 22, 0.08, 4, 0.03, 0.14, 0.15, 0.3, 1), s(30, 20, 0.10, 6, 0.04, 0.22, 0.10, 0.3, 1),
                 s(26, 24, 0.10, 0, 0.00, 0.10, 0.20, 0.5, 1) };
         // Ascendente: tajo bajo y ancho, revés, tajo que sube y remate desde arriba
-        TABLE[7] = new Spec[] { s(26, 30, 0.16, 9, 0.08, 0.06, 0.45, 0.6, -1), s(30, 16, 0.10, -7, -0.06, 0.10, 0.30, 0.6, 1),
+        TABLE[ASCENDING] = new Spec[] { s(26, 30, 0.16, 9, 0.08, 0.06, 0.45, 0.6, -1), s(30, 16, 0.10, -7, -0.06, 0.10, 0.30, 0.6, 1),
                 s(0, 0, 0.00, -5, 0.00, 0.08, 0.30, 0.5, 1), s(44, 20, 0.24, 0, 0.00, 0.20, 0.15, 0.4, 1) };
 
         // ---- Estilo ágil (casi todo lo mueven ya las piernas: aquí van el cuerpo y la cabeza)
-        TABLE[8] = new Spec[] { s(0, 0, 0.00, -6, -0.04, 0.10, 0.30, 0.5, 1), s(0, 0, 0.00, 0, 0.00, 0.00, 0.15, 0.5, 1),
+        TABLE[LOW_SWEEPER] = new Spec[] { s(0, 0, 0.00, -6, -0.04, 0.10, 0.30, 0.5, 1), s(0, 0, 0.00, 0, 0.00, 0.00, 0.15, 0.5, 1),
                 s(0, 0, 0.00, 0, 0.00, 0.00, 0.00, 0.0, 1) };
-        TABLE[9] = new Spec[] { s(0, 0, 0.00, -8, 0.00, 0.06, 0.45, 0.7, 1), s(0, 0, 0.00, 6, 0.04, 0.12, 0.30, 0.5, 1),
+        TABLE[BACKFLIP_CHAIN] = new Spec[] { s(0, 0, 0.00, -8, 0.00, 0.06, 0.45, 0.7, 1), s(0, 0, 0.00, 6, 0.04, 0.12, 0.30, 0.5, 1),
                 s(0, 0, 0.00, 0, 0.00, 0.00, 0.00, 0.0, 1) };
-        TABLE[10] = new Spec[] { s(0, 0, 0.00, 0, 0.00, 0.00, 0.15, 0.5, 1), s(0, 0, 0.00, 8, 0.00, 0.04, 0.45, 0.7, 1),
+        TABLE[WHIRLPOOL] = new Spec[] { s(0, 0, 0.00, 0, 0.00, 0.00, 0.15, 0.5, 1), s(0, 0, 0.00, 8, 0.00, 0.04, 0.45, 0.7, 1),
                 s(0, 0, 0.00, 0, 0.00, 0.00, 0.00, 0.0, 1) };
-        // (el combo 11 es el golpe en el aire del estilo ágil: usa los valores por defecto)
+        // (la patada en el aire del estilo ágil, AGILE_AIR_KICK, usa los valores por defecto)
 
-        // ---- Combos nuevos (12-19): cada golpe reutiliza el movimiento de cuerpo del golpe parecido de otro combo, y los que se
+        // ---- Los demás combos del sorteo: cada golpe reutiliza el movimiento de cuerpo del golpe parecido de otro combo, y los que se
         // repiten cambian de pie para no verse iguales
         // Ráfaga: jab, directo, otro jab (con el otro pie delante) y gancho
-        TABLE[12] = new Spec[] { TABLE[0][0], TABLE[0][1], s(14, 10, 0.05, 4, -0.03, 0.05, 0.25, 0.5, 1), TABLE[0][2] };
+        TABLE[PUNCH_FLURRY] = new Spec[] { TABLE[BOXER][0], TABLE[BOXER][1], s(14, 10, 0.05, 4, -0.03, 0.05, 0.25, 0.5, 1), TABLE[BOXER][2] };
         // Castigo: directo, crochet, codazo y palmada doble
-        TABLE[13] = new Spec[] { TABLE[2][0], TABLE[1][1], TABLE[2][1], TABLE[2][2] };
+        TABLE[PUNISHER] = new Spec[] { TABLE[ELBOW_PALM][0], TABLE[UPPERCUT_CHAIN][1], TABLE[ELBOW_PALM][1], TABLE[ELBOW_PALM][2] };
         // Cuerpo a cuerpo: palma, codazo y gancho
-        TABLE[14] = new Spec[] { TABLE[3][2], TABLE[2][1], TABLE[0][2] };
+        TABLE[CLOSE_QUARTERS] = new Spec[] { TABLE[TAIJUTSU][2], TABLE[ELBOW_PALM][1], TABLE[BOXER][2] };
         // Torbellino (ágil): frontal, circular, barrido bajo y barrido giratorio
-        TABLE[15] = new Spec[] { TABLE[8][0], TABLE[9][0], TABLE[10][0], TABLE[10][2] };
+        TABLE[TORNADO_KICKS] = new Spec[] { TABLE[LOW_SWEEPER][0], TABLE[BACKFLIP_CHAIN][0], TABLE[WHIRLPOOL][0], TABLE[WHIRLPOOL][2] };
         // Patadas rápidas (ágil): frontal, frontal con el otro pie, circular y barrido giratorio
-        TABLE[16] = new Spec[] { TABLE[8][0], s(0, 0, 0.00, 6, 0.04, 0.10, 0.30, 0.5, -1), TABLE[10][1], TABLE[10][2] };
+        TABLE[QUICK_KICKS] = new Spec[] { TABLE[LOW_SWEEPER][0], s(0, 0, 0.00, 6, 0.04, 0.10, 0.30, 0.5, -1), TABLE[WHIRLPOOL][1], TABLE[WHIRLPOOL][2] };
         // Espada: estocada, revés y tajos en cruz
-        TABLE[17] = new Spec[] { TABLE[6][0], TABLE[4][1], TABLE[5][2] };
+        TABLE[STAB_CROSS] = new Spec[] { TABLE[FENCING][0], TABLE[SWORD_SLASHES][1], TABLE[SWORD_CROSS][2] };
         // Espada: revés, estocada, tajo y remate desde arriba
-        TABLE[18] = new Spec[] { TABLE[5][0], TABLE[6][0], TABLE[4][0], TABLE[4][2] };
+        TABLE[FEINT] = new Spec[] { TABLE[SWORD_CROSS][0], TABLE[FENCING][0], TABLE[SWORD_SLASHES][0], TABLE[SWORD_SLASHES][2] };
         // Espada: zancada, revés y tajos en cruz
-        TABLE[19] = new Spec[] { TABLE[6][1], TABLE[4][1], TABLE[5][2] };
+        TABLE[LUNGE_CROSS] = new Spec[] { TABLE[FENCING][1], TABLE[SWORD_SLASHES][1], TABLE[SWORD_CROSS][2] };
     }
 
     private BodyMotion() {
@@ -117,7 +120,15 @@ final class BodyMotion {
     static void apply(AnimationBuilder a, Strike strike, Spec spec, double m) {
         int end = strike.length;
         int impact = Math.min(strike.impactTick(0), end - 1);
-        int wind = Math.max(1, impact - 2);
+        // Los golpes que avanzan (Footwork): el paso empieza cuando el personaje empieza a desplazarse, y las piernas se abren
+        // a la medida del paso (más cuanto más largo)
+        double advance = Footwork.advanceOf(strike);
+        int wind = advance > 0.0 ? Math.max(1, impact - Footwork.stepTicks(strike)) : Math.max(1, impact - 2);
+        // (estilo Taijutsu: pasos más largos y más cuerpo detrás de cada golpe)
+        double stepF = (advance > 0.0 ? Math.max(spec.stepF(), Footwork.frontLegFor(advance)) : spec.stepF()) * Taijutsu.STEP;
+        double stepB = (advance > 0.0 ? Math.max(spec.stepB(), Footwork.backLegFor(advance)) : spec.stepB()) * Taijutsu.STEP;
+        spec = new Spec(spec.stepF(), spec.stepB(), spec.dip() * Taijutsu.DIP, spec.roll() * Taijutsu.ROLL, spec.sway(),
+                spec.lunge() * Taijutsu.LUNGE, spec.plant(), spec.look(), spec.lead());
 
         // 1) La cabeza y los pies reaccionan al giro y la inclinación del cuerpo
         if (a.body.yaw.isEnabled()) {
@@ -132,33 +143,78 @@ final class BodyMotion {
             for (KeyFrame f : frames) {
                 if (f.tick < end) {
                     // Se inclina el cuerpo adelante: la cabeza sube un poco para seguir mirando al frente
-                    key(a.head.pitch, f.tick, -f.value * spec.look() * 0.5, f.ease);
+                    // (las claves guardan radianes y key() espera grados: antes se pasaban tal cual y salía casi nada)
+                    key(a.head.pitch, f.tick, -Math.toDegrees(f.value) * spec.look() * 0.5, f.ease);
                 }
             }
             key(a.head.pitch, end, 0, Ease.INOUTSINE);
         }
 
-        // 2) Un paso con el golpe: la pierna que adelanta y la que se queda atrás
-        if (!a.rightLeg.pitch.isEnabled() && !a.leftLeg.pitch.isEnabled() && (spec.stepF() > 0.0 || spec.stepB() > 0.0)) {
+        // 2) Un paso con el golpe: la pierna que adelanta y la que se queda atrás. Empieza y acaba en la postura de combate (Taijutsu:
+        // un pie delante y otro detrás, el de atrás del lado de la mano que ataca), así los golpes de un combo se enlazan sin ponerse de pie
+        if (!a.rightLeg.pitch.isEnabled() && !a.leftLeg.pitch.isEnabled() && (stepF > 0.0 || stepB > 0.0)) {
             boolean rightLeads = spec.lead() * m > 0.0;
             var front = rightLeads ? a.rightLeg : a.leftLeg;
             var back = rightLeads ? a.leftLeg : a.rightLeg;
-            key(front.pitch, 0, 0, Ease.LINEAR);
-            key(back.pitch, 0, 0, Ease.LINEAR);
-            key(front.pitch, wind, -spec.stepF() * 0.45, Ease.OUTQUAD);
-            key(back.pitch, wind, spec.stepB() * 0.45, Ease.OUTQUAD);
-            key(front.pitch, impact, -spec.stepF(), Ease.OUTCUBIC);
-            key(back.pitch, impact, spec.stepB(), Ease.OUTCUBIC);
-            key(front.pitch, end, 0, Ease.INOUTSINE);
-            key(back.pitch, end, 0, Ease.INOUTSINE);
+            // En la postura, la pierna derecha va detrás para un diestro (y la izquierda para un zurdo)
+            double rightBase = m > 0.0 ? Taijutsu.BACK_LEG : Taijutsu.FRONT_LEG;
+            double leftBase = m > 0.0 ? Taijutsu.FRONT_LEG : Taijutsu.BACK_LEG;
+            double frontBase = rightLeads ? rightBase : leftBase;
+            double backBase = rightLeads ? leftBase : rightBase;
+            key(front.pitch, 0, frontBase, Ease.LINEAR);
+            key(back.pitch, 0, backBase, Ease.LINEAR);
+            if (advance > 0.0) {
+                stride(a, front, back, impact, wind, end, stepF, stepB, frontBase, backBase);
+            } else {
+                key(front.pitch, wind, frontBase * 0.5 - stepF * 0.4, Ease.INOUTSINE);
+                key(back.pitch, wind, backBase * 0.5 + stepB * 0.4, Ease.INOUTSINE);
+                key(front.pitch, impact, -stepF, Ease.OUTCUBIC);
+                key(back.pitch, impact, stepB, Ease.OUTCUBIC);
+                int hold = Math.min(end - 1, impact + 2);
+                if (hold > impact) {
+                    key(front.pitch, hold, -stepF * 0.92, Ease.OUTQUAD);
+                    key(back.pitch, hold, stepB * 0.92, Ease.OUTQUAD);
+                }
+                key(front.pitch, end, frontBase, Ease.INOUTSINE);
+                key(back.pitch, end, backBase, Ease.INOUTSINE);
+            }
+            // Las rodillas (Taijutsu, con bendy-lib): dobladas en la postura; antes del golpe se recogen las dos, en el impacto la de
+            // delante se dobla más (se lanza) y la de atrás se estira (empuja); luego vuelven a la postura
+            if (!front.bend.isEnabled() && !back.bend.isEnabled()) {
+                // (en la postura, la rodilla de la pierna de delante va más doblada que la de atrás)
+                double rightKnee = m > 0.0 ? Taijutsu.BACK_KNEE : Taijutsu.KNEE;
+                double leftKnee = m > 0.0 ? Taijutsu.KNEE : Taijutsu.BACK_KNEE;
+                double frontKnee = rightLeads ? rightKnee : leftKnee;
+                double backKnee = rightLeads ? leftKnee : rightKnee;
+                key(front.bend, 0, frontKnee, Ease.LINEAR);
+                key(back.bend, 0, backKnee, Ease.LINEAR);
+                key(front.bend, wind, frontKnee - 8.0, Ease.INOUTSINE);
+                key(back.bend, wind, backKnee + 10.0, Ease.INOUTSINE);
+                key(front.bend, impact, Taijutsu.FRONT_KNEE_IMPACT, Ease.OUTCUBIC);
+                key(back.bend, impact, Taijutsu.BACK_KNEE_IMPACT, Ease.OUTCUBIC);
+                int hold = Math.min(end - 1, impact + 2);
+                if (hold > impact) {
+                    key(front.bend, hold, Taijutsu.FRONT_KNEE_IMPACT - 5.0, Ease.OUTQUAD);
+                    key(back.bend, hold, Taijutsu.BACK_KNEE_IMPACT + 6.0, Ease.OUTQUAD);
+                }
+                key(front.bend, end, frontKnee, Ease.INOUTSINE);
+                key(back.bend, end, backKnee, Ease.INOUTSINE);
+            }
         }
 
-        // 3) La cadera baja al golpear
+        // 3) La cadera baja al golpear (desde la altura de la postura de combate, que ya es baja). En los golpes que avanzan, antes sube un
+        // poco al despegar. (Con las rodillas dobladas las piernas "acortan": la cadera baja lo justo para que los pies sigan en el suelo)
         if (!a.body.y.isEnabled() && spec.dip() > 0.0) {
-            key(a.body.y, 0, 0, Ease.LINEAR);
-            key(a.body.y, wind, -spec.dip() * 0.4, Ease.OUTQUAD);
-            key(a.body.y, impact, -spec.dip(), Ease.OUTCUBIC);
-            key(a.body.y, end, 0, Ease.INOUTSINE);
+            key(a.body.y, 0, Taijutsu.HIP, Ease.LINEAR);
+            int lift = Math.max(wind + 1, impact - 1);
+            if (advance > 0.0 && lift < impact) {
+                key(a.body.y, wind, Taijutsu.HIP - spec.dip() * 0.2, Ease.INOUTSINE);
+                key(a.body.y, lift, Taijutsu.HIP + 0.04, Ease.OUTQUAD);
+            } else {
+                key(a.body.y, wind, Taijutsu.HIP - spec.dip() * 0.4, Ease.INOUTSINE);
+            }
+            key(a.body.y, impact, Taijutsu.HIP - spec.dip(), Ease.OUTCUBIC);
+            key(a.body.y, end, Taijutsu.HIP, Ease.INOUTSINE);
         }
 
         // 4) El cuerpo se inclina hacia el golpe, se desplaza de lado y se lanza hacia delante
@@ -183,6 +239,39 @@ final class BodyMotion {
         }
     }
 
+    // Un PASO de verdad en los golpes que avanzan (el personaje se desplaza a la vez, ver Footwork y FistController):
+    // - despegue: el pie de atrás empuja un poco y el de delante sale hacia delante y algo ALTO (sobrepasa su sitio: se ve que se
+    //   levanta), mientras el cuerpo sube un poco
+    // - apoyo (impacto): el pie de delante se planta y el de atrás queda clavado detrás, estirado (el cuerpo ya avanzó)
+    // - recuperación: el pie de atrás da su propio paso hacia delante (pasa por delante del cuerpo y vuelve a su sitio), en vez de
+    //   deslizarse
+    private static void stride(AnimationBuilder a, StateCollection front, StateCollection back, int impact, int wind, int end,
+            double stepF, double stepB, double frontBase, double backBase) {
+        int lift = Math.max(wind + 1, impact - 1);
+        key(front.pitch, wind, frontBase * 0.5 + 6, Ease.OUTQUAD);
+        key(back.pitch, wind, backBase * 0.5 - 6, Ease.OUTQUAD);
+        if (lift < impact) {
+            key(front.pitch, lift, -stepF * 1.25, Ease.OUTQUAD);
+            key(back.pitch, lift, stepB * 0.6, Ease.OUTQUAD);
+        }
+        key(front.pitch, impact, -stepF, Ease.OUTCUBIC);
+        key(back.pitch, impact, stepB, Ease.OUTCUBIC);
+        int hold = Math.min(end - 2, impact + 2);
+        if (hold > impact) {
+            key(front.pitch, hold, -stepF * 0.9, Ease.OUTQUAD);
+            key(back.pitch, hold, stepB * 0.95, Ease.OUTQUAD);
+        }
+        // El paso de recuperación del pie de atrás (si queda tiempo)
+        int recover = (hold + end) / 2;
+        if (recover > hold && recover < end) {
+            key(back.pitch, recover, -14, Ease.INOUTSINE);
+            key(front.pitch, recover, -stepF * 0.35, Ease.INOUTSINE);
+        }
+        key(front.pitch, end, frontBase, Ease.INOUTSINE);
+        key(back.pitch, end, backBase, Ease.INOUTSINE);
+        // (El cuerpo sube un poco al despegar: lo pone el paso 3, junto con la bajada de la cadera)
+    }
+
     // La cabeza y las piernas siguen el giro del cuerpo en sentido contrario (una parte)
     private static void follow(AnimationBuilder a, List<KeyFrame> source, int end, Spec spec, boolean unused) {
         List<KeyFrame> frames = new ArrayList<>(source);
@@ -196,9 +285,11 @@ final class BodyMotion {
             if (f.tick >= end) {
                 continue;
             }
-            key(a.head.yaw, f.tick, -f.value * spec.look(), f.ease);
-            key(a.rightLeg.yaw, f.tick, -f.value * spec.plant() * PLANT_SIGN, f.ease);
-            key(a.leftLeg.yaw, f.tick, -f.value * spec.plant() * PLANT_SIGN, f.ease);
+            // (las claves guardan radianes y key() espera grados)
+            double degrees = Math.toDegrees(f.value);
+            key(a.head.yaw, f.tick, -degrees * spec.look(), f.ease);
+            key(a.rightLeg.yaw, f.tick, -degrees * spec.plant() * PLANT_SIGN, f.ease);
+            key(a.leftLeg.yaw, f.tick, -degrees * spec.plant() * PLANT_SIGN, f.ease);
         }
         key(a.head.yaw, end, 0, Ease.INOUTSINE);
         key(a.rightLeg.yaw, end, 0, Ease.INOUTSINE);

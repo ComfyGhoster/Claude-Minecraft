@@ -44,8 +44,14 @@ public final class JumpStabController {
     // Hasta cuándo está tumbado en el suelo tras la estocada, sin poder moverse
     private static long lockUntil;
     private static boolean wasOnGround = true;
+    // Ticks seguidos corriendo
+    private static int sprintTicks;
 
     private JumpStabController() {
+    }
+
+    static boolean isActive() {
+        return active;
     }
 
     @SubscribeEvent
@@ -62,8 +68,11 @@ public final class JumpStabController {
             return;
         }
         ticks++;
-        boolean sword = Fists.kindOf(player.getMainHandItem()) == Strike.Kind.SWORD;
+        // (con hacha no hay estocada del salto: su golpe tras correr es el hachazo con salto)
+        boolean sword = com.comfyghoster.comfyscombat.Weapons.of(player.getMainHandItem()) == com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD;
         boolean onGround = player.onGround();
+        // Cuánto lleva corriendo sin parar (cuenta también el salto: en el aire se sigue corriendo)
+        sprintTicks = player.isSprinting() ? sprintTicks + 1 : 0;
 
         if (active) {
             if (!sword || !canKeep(player) || ticks - startedAt > MAX_AIR_TICKS) {
@@ -77,8 +86,10 @@ public final class JumpStabController {
                 armed = false;
             }
         } else if (Config.JUMP_STAB.get() && sword && wasOnGround && !onGround && player.getDeltaMovement().y > 0.2
-                && player.isSprinting() && ticks >= cooldownUntil && canArm(mc, player)) {
-            // Despegó este tick corriendo y con la espada en la mano: queda lista para el clic
+                && player.isSprinting() && sprintTicks >= Config.toTicks(Config.SPRINT_ATTACK_SECONDS.get())
+                && ticks >= cooldownUntil && canArm(mc, player)) {
+            // Despegó este tick tras correr lo suficiente (sprintAttackSeconds) y con la espada en la mano: queda lista para el
+            // clic. Con menos carrera, el clic en el aire es el tajo en diagonal
             armed = true;
         }
         wasOnGround = onGround;
@@ -93,7 +104,8 @@ public final class JumpStabController {
     // ¿Sigue valiendo en el aire?
     private static boolean canKeep(LocalPlayer player) {
         return player.isAlive() && !player.isInWater() && !player.isSwimming() && !player.onClimbable() && !player.isPassenger()
-                && !player.isFallFlying() && !player.getAbilities().flying && !player.isSleeping();
+                && !player.isFallFlying() && !player.getAbilities().flying && !player.isSleeping()
+                && !com.comfyghoster.comfyscombat.Downed.isDowned(player);
     }
 
     // El clic en el aire: lanza la espada
@@ -167,7 +179,9 @@ public final class JumpStabController {
             event.setCanceled(true);
             event.setSwingHand(false);
         } else if (armed && !player.onGround() && Config.JUMP_STAB.get() && canKeep(player)
-                && Fists.kindOf(player.getMainHandItem()) == Strike.Kind.SWORD) {
+                && com.comfyghoster.comfyscombat.Weapons.of(player.getMainHandItem()) == com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD
+                && !PlungeController.wants(player) && !AirRisingController.wants(player)) {
+            // (mirando bastante hacia abajo, gana la estocada en picado; mirando bastante arriba, el barrido al cielo)
             event.setCanceled(true);
             event.setSwingHand(false);
             start(player);
@@ -176,8 +190,15 @@ public final class JumpStabController {
 
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        reset();
+    }
+
+    // (también al reaparecer o cambiar de dimensión: ClientReset)
+    static void reset() {
         armed = false;
         active = false;
+        lockUntil = 0;
+        sprintTicks = 0;
         wasOnGround = true;
     }
 }

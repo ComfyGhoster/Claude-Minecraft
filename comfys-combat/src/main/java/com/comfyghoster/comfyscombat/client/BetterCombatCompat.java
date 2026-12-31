@@ -50,10 +50,16 @@ public final class BetterCombatCompat {
             if (updated != flags) {
                 setFlags.invoke(player, updated);
             }
-        } catch (ReflectiveOperationException | ClassCastException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             available = false;
             ComfysCombat.LOGGER.warn("Could not talk to Better Combat; the spin attack will keep working without it", e);
         }
+    }
+
+    // Al acabar un ataque cargado: Better Combat recupera el control solo si lo que se lleva no pelea con los golpes de este mod (con ellos
+    // lo tiene apagado FistInput.updateBetterCombat, y encenderlo aquí hacía que cada clic diera los dos ataques)
+    static void restore(net.minecraft.client.player.LocalPlayer player) {
+        setAttacksDisabled(player, ComboPicker.currentKind(player) != null);
     }
 
     // ¿Better Combat está en mitad de un golpe? (se espera a que termine para empezar a cargar)
@@ -63,7 +69,9 @@ public final class BetterCombatCompat {
         }
         try {
             return (boolean) swingInProgress.invoke(mc);
-        } catch (ReflectiveOperationException | ClassCastException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            available = false;
+            ComfysCombat.LOGGER.warn("Could not talk to Better Combat; the spin attack will keep working without it", e);
             return false;
         }
     }

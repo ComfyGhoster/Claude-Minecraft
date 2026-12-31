@@ -41,4 +41,9 @@ public final class CombatApi {
         // También con espada: sus combos dan un golpe por clic, igual que los puños
         return mc.player != null && Fists.kindOf(mc.player.getMainHandItem()) != null;
     }
+
+    // Solo en el cliente. Comfy's Voice: ¿la voz de los ataques la pide cada golpe (ClientVoiceApi.strike)? Entonces no suena con el clic
+    public static boolean strikesSpeak() {
+        return com.comfyghoster.comfyscombat.client.StrikeVoice.ownsClicks();
+    }
 }

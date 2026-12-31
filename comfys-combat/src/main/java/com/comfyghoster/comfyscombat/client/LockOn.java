@@ -65,6 +65,7 @@ public final class LockOn {
     private static LivingEntity target;
     private static int blockedTicks;
     private static int switchCooldown;
+    private static boolean keyWasDown;
 
     private LockOn() {
     }
@@ -74,8 +75,44 @@ public final class LockOn {
         return target;
     }
 
+    // ---- Comfy's Panorama: con el Focus puesto salen sus franjas de cine (como al fijar a un enemigo en Ocarina of Time). Se le avisa por
+    // reflexión: no hace falta tenerlo instalado
+    private static boolean panoramaOn;
+    private static java.lang.reflect.Method panoramaSet;
+    private static boolean panoramaResolved;
+
+    private static void syncPanorama() {
+        boolean want = target != null;
+        if (want == panoramaOn) {
+            return;
+        }
+        panoramaOn = want;
+        if (!panoramaResolved) {
+            panoramaResolved = true;
+            if (net.neoforged.fml.ModList.get().isLoaded("comfyspanorama")) {
+                try {
+                    panoramaSet = Class.forName("com.comfyghoster.comfyspanorama.PanoramaState").getMethod("setExternal", boolean.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    ComfysCombat.LOGGER.warn("Comfy's Panorama is installed but its focus bars could not be turned on", e);
+                }
+            }
+        }
+        if (panoramaSet != null) {
+            try {
+                panoramaSet.invoke(null, want);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                panoramaSet = null;
+            }
+        }
+    }
+
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
+        tickFocus();
+        syncPanorama();
+    }
+
+    private static void tickFocus() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
@@ -86,11 +123,17 @@ public final class LockOn {
             return;
         }
         boolean enabled = Config.LOCK_ON.get();
-        // Siempre se vacían los clics de la tecla (con una pantalla abierta o desactivado no hacen nada)
+        // La tecla. Si otro mod tiene la misma tecla (en el modpack, la cámara de "guaniao" también usa Tab), NeoForge solo le pasa la
+        // pulsación a UNO de los dos: por eso antes no funcionaba. Ahora además se mira directamente si la tecla está pulsada
+        boolean clicked = false;
         while (KEY.consumeClick()) {
-            if (enabled && mc.screen == null) {
-                toggle(player);
-            }
+            clicked = true;
+        }
+        boolean down = mc.screen == null && keyDown(mc);
+        boolean pressed = (down && !keyWasDown) || (clicked && !down && !keyWasDown);
+        keyWasDown = down;
+        if (pressed && enabled && mc.screen == null) {
+            toggle(player);
         }
         if (!enabled || !player.isAlive()) {
             target = null;
@@ -100,7 +143,10 @@ public final class LockOn {
             return;
         }
         if (!stillValid(player, target)) {
-            target = null;
+            // Muerto o lejos: salta solo al siguiente enemigo más cercano (como en Ocarina of Time); si no queda ninguno, se suelta
+            target = nearest(player);
+            blockedTicks = 0;
+            switchCooldown = SWITCH_COOLDOWN_TICKS;
             return;
         }
         if (!player.hasLineOfSight(target)) {
@@ -116,6 +162,113 @@ public final class LockOn {
         } else {
             switchWithAim(player);
         }
+    }
+
+    // ¿Está pulsada la tecla del Focus (la que tenga asignada en Controles)?
+    private static boolean keyDown(Minecraft mc) {
+        InputConstants.Key key = KEY.getKey();
+        if (key == InputConstants.UNKNOWN) {
+            return false;
+        }
+        long window = mc.getWindow().getWindow();
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+        }
+        return key.getType() == InputConstants.Type.KEYSYM && InputConstants.isKeyDown(window, key.getValue());
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // La CÁMARA en modo Focus: cada fotograma se acerca suavemente a mirar al enemigo fijado. Lo que el jugador gira con el ratón se
+    // suma: si gira rápido hacia un lado (un "tirón"), salta al siguiente enemigo de ese lado; y si mira directamente a otro enemigo,
+    // pasa a ese (switchWithAim)
+
+    // Grados de tirón (acumulados y que se olvidan rápido) para saltar al siguiente enemigo
+    private static final double FLICK_DEGREES = 22.0;
+    private static float lastYaw = Float.NaN;
+    private static float lastPitch;
+    private static double flick;
+    private static long lastFrame;
+
+    @SubscribeEvent
+    static void onRenderFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        long now = System.nanoTime();
+        double dt = lastFrame == 0L ? 0.0 : Math.min(0.1, (now - lastFrame) / 1.0E9);
+        lastFrame = now;
+        if (player == null || target == null || mc.isPaused() || mc.screen != null || !Config.LOCK_CAMERA.get()) {
+            lastYaw = Float.NaN;
+            flick = 0.0;
+            return;
+        }
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        // Lo que ha girado el jugador con el ratón desde el último fotograma
+        float yaw = player.getYRot();
+        float pitch = player.getXRot();
+        if (!Float.isNaN(lastYaw)) {
+            double userYaw = Mth.wrapDegrees(yaw - lastYaw);
+            flick = flick * Math.exp(-dt * 7.0) + userYaw;
+            if (Math.abs(flick) > FLICK_DEGREES && switchCooldown <= 0) {
+                LivingEntity next = nextToSide(player, flick > 0.0 ? 1 : -1);
+                if (next != null) {
+                    target = next;
+                    blockedTicks = 0;
+                    switchCooldown = SWITCH_COOLDOWN_TICKS;
+                    player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.3f);
+                }
+                flick = 0.0;
+            }
+        }
+        // Hacia dónde habría que mirar: al pecho del enemigo, algo por debajo (así se le ve entero)
+        Vec3 eye = player.getEyePosition(partial);
+        Vec3 aim = target.getPosition(partial).add(0.0, target.getBbHeight() * 0.55, 0.0);
+        Vec3 to = aim.subtract(eye);
+        double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+        if (flat > 0.3) {
+            float wantYaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f;
+            float wantPitch = Mth.clamp((float) (-(Mth.atan2(to.y, flat) * Mth.RAD_TO_DEG)) + 6.0f, -60.0f, 60.0f);
+            double strength = Config.LOCK_CAMERA_STRENGTH.get();
+            float k = (float) (1.0 - Math.exp(-dt * 6.0 * strength));
+            float k2 = (float) (1.0 - Math.exp(-dt * 3.0 * strength));
+            float newYaw = yaw + Mth.wrapDegrees(wantYaw - yaw) * k;
+            float newPitch = pitch + (wantPitch - pitch) * k2;
+            player.setYRot(newYaw);
+            player.setXRot(newPitch);
+            player.yRotO += newYaw - yaw;
+            player.xRotO += newPitch - pitch;
+            yaw = newYaw;
+            pitch = newPitch;
+        }
+        lastYaw = yaw;
+        lastPitch = pitch;
+    }
+
+    // El siguiente enemigo hacia un lado (side = 1 a la derecha, -1 a la izquierda) respecto al fijado: el más cercano en ángulo de ese lado
+    private static LivingEntity nextToSide(LocalPlayer player, int side) {
+        double base = yawTo(player, target);
+        LivingEntity best = null;
+        double bestAngle = Double.MAX_VALUE;
+        for (LivingEntity candidate : candidates(player)) {
+            if (candidate == target || !player.hasLineOfSight(candidate)) {
+                continue;
+            }
+            double angle = Mth.wrapDegrees(yawTo(player, candidate) - base) * side;
+            if (angle > 2.0 && angle < bestAngle) {
+                bestAngle = angle;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    private static double yawTo(LocalPlayer player, LivingEntity entity) {
+        Vec3 to = entity.position().subtract(player.position());
+        return Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG - 90.0;
+    }
+
+    // (solo para las pruebas de desarrollo: como pulsar la tecla)
+    static void devToggle(LocalPlayer player) {
+        toggle(player);
     }
 
     private static void toggle(LocalPlayer player) {
@@ -203,6 +356,11 @@ public final class LockOn {
 
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        reset();
+    }
+
+    // (también al reaparecer o cambiar de dimensión: ClientReset)
+    static void reset() {
         target = null;
     }
 

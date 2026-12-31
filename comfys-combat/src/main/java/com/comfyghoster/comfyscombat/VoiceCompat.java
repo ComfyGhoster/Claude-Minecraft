@@ -10,6 +10,32 @@ import net.neoforged.fml.ModList;
 final class VoiceCompat {
     private static boolean resolved;
     private static Method spinAttack;
+    private static boolean blockResolved;
+    private static Method blockStrike;
+
+    // Un golpe a mano a un bloque que se está picando: el gruñido de ataque (Voice lo espacia para no repetirlo sin parar).
+    // Con una versión de Voice sin este aviso, no suena nada
+    static void blockStrike(ServerPlayer player) {
+        if (!blockResolved) {
+            blockResolved = true;
+            if (ModList.get().isLoaded("comfysvoice")) {
+                try {
+                    blockStrike = Class.forName("com.comfyghoster.comfysvoice.VoiceApi").getMethod("blockStrike", ServerPlayer.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    ComfysCombat.LOGGER.info("This Comfy's Voice version has no block strike voice; mining punches and kicks will be silent");
+                }
+            }
+        }
+        if (blockStrike == null) {
+            return;
+        }
+        try {
+            blockStrike.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ComfysCombat.LOGGER.warn("Calling Comfy's Voice failed; disabling the block strike voice", e);
+            blockStrike = null;
+        }
+    }
 
     private VoiceCompat() {
     }

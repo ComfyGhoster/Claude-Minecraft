@@ -20,19 +20,30 @@ import dev.kosmx.playerAnim.core.util.Ease;
 // Todos los números son ajustes de ojo: si se ve exagerado, bajar los valores.
 final class LimbStretch {
     // Cuánto se alarga la pierna en el impacto (la pisada con las dos piernas, menos) y el brazo en un puñetazo
-    static final double LEG_LENGTH = 1.6;
-    static final double STOMP_LENGTH = 1.3;
-    static final double ARM_LENGTH = 1.25;
+    // 2026-11-19: muy bajados (antes 2,3 / 1,9 / 1,9 y engordaba 1,5): con los codos y las rodillas que se estiran de verdad (Taijutsu,
+    // bendy-lib) el golpe ya se ve, y estirar tanto las piezas agrandaba las extremidades y quedaba feo
+    static final double LEG_LENGTH = 1.12;
+    static final double STOMP_LENGTH = 1.1;
+    static final double ARM_LENGTH = 1.1;
     // Cuánto engorda en el impacto (grosor) y cuánto se afina y acorta en la anticipación
-    static final double FAT = 1.25;
-    static final double THIN = 0.9;
-    static final double SHRINK = 0.95;
+    static final double FAT = 1.06;
+    static final double THIN = 0.97;
+    static final double SHRINK = 0.98;
+
+    // Cuánto se aleja del cuerpo (en píxeles del modelo) la extremidad en el impacto: estilo dibujos animados, y para que en primera
+    // persona (FirstPerson ve la misma animación que en tercera) se vea más. Negativo = hacia fuera en la derecha, positivo en la izquierda
+    static final double OUT = 1.5;
 
     private LimbStretch() {
     }
 
     // Pone las claves de escala de "limb" para todos los impactos de "strike". "length" = alargamiento máximo (1 = no alarga)
     static void apply(StateCollection limb, Strike strike, double length) {
+        apply(limb, strike, length, 0.0);
+    }
+
+    // Igual, y además la extremidad se separa del cuerpo "outward" píxeles en el impacto (ver OUT)
+    static void apply(StateCollection limb, Strike strike, double length, double outward) {
         int end = strike.length;
         // (tick, largo, grueso), en orden creciente de tick
         List<double[]> frames = new ArrayList<>();
@@ -56,11 +67,16 @@ final class LimbStretch {
             }
         }
         frames.add(new double[] { end, 1.0, 1.0 });
+        // (si otra parte de la animación ya mueve esa pieza de lado, no se toca)
+        boolean moveOut = outward != 0.0 && !limb.x.isEnabled();
         for (double[] frame : frames) {
             int tick = (int) frame[0];
             key(limb.scaleY, tick, frame[1], Ease.INOUTSINE);
             key(limb.scaleX, tick, frame[2], Ease.INOUTSINE);
             key(limb.scaleZ, tick, frame[2], Ease.INOUTSINE);
+            if (moveOut) {
+                key(limb.x, tick, outward * Math.max(0.0, Math.min(1.0, (frame[2] - 1.0) / (FAT - 1.0))), Ease.INOUTSINE);
+            }
         }
     }
 }

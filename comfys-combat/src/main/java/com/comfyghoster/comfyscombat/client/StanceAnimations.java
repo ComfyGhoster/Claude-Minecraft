@@ -73,7 +73,44 @@ public final class StanceAnimations {
                 track(frontLeg.pitch, Ease.INOUTSINE, 0, -10, 3, -28, 6, 6, 9, 20, 12, -10);
                 track(backLeg.pitch, Ease.INOUTSINE, 0, 6, 3, 20, 6, -10, 9, -28, 12, 6);
             }
-            // (Los brazos no se tocan: andan como siempre, y los golpes los mueven cuando toca)
+            // Taijutsu (2026-11-19): las RODILLAS dobladas (con bendy-lib), más cuanto más baja la cadera
+            // (la de delante más doblada que la de atrás: si no, el pie de atrás se levanta del suelo)
+            if (idle) {
+                track(frontLeg.bend, Ease.INOUTSINE, 0, 42, 6, 62, 12, 42, 18, 62, 24, 42);
+                track(backLeg.bend, Ease.INOUTSINE, 0, 22, 6, 36, 12, 22, 18, 36, 24, 22);
+            } else {
+                track(frontLeg.bend, Ease.INOUTSINE, 0, 50, 3, 32, 6, 50, 9, 32, 12, 50);
+                track(backLeg.bend, Ease.INOUTSINE, 0, 34, 3, 22, 6, 34, 9, 22, 12, 34);
+            }
+            // Y los brazos en GUARDIA (los mismos valores que la guardia de los golpes, FistAnimations y WeaponAnimations, para que los
+            // golpes empiecen y acaben donde está el brazo): a mano, los dos puños delante con los codos doblados; con espada, el brazo
+            // del arma delante algo doblado y el otro más recogido. Suben y bajan un poco con la respiración
+            var right = a.rightArm;
+            var leftArm = a.leftArm;
+            if (hands == Hands.FISTS) {
+                track(right.pitch, Ease.INOUTSINE, 0, -70, length / 2.0, -74, length, -70);
+                track(leftArm.pitch, Ease.INOUTSINE, 0, -70, length / 2.0, -66, length, -70);
+                track(right.yaw, Ease.INOUTSINE, 0, -20, length, -20);
+                track(leftArm.yaw, Ease.INOUTSINE, 0, 20, length, 20);
+                track(right.bend, Ease.INOUTSINE, 0, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND, length, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND);
+                track(leftArm.bend, Ease.INOUTSINE, 0, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND, length, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND);
+            } else {
+                var main = left ? a.leftArm : a.rightArm;
+                var other = left ? a.rightArm : a.leftArm;
+                track(main.pitch, Ease.INOUTSINE, 0, -60, length / 2.0, -63, length, -60);
+                track(main.yaw, Ease.INOUTSINE, 0, -10 * m, length, -10 * m);
+                // Guardia de esgrima (la misma que la de los golpes de espada, WeaponAnimations.FENCE_*): el brazo libre alzado atrás y
+                // abierto, con el codo doblado, que respira (sube y se abre un poco a mitad de vuelta) y la punta de la espada que se mece
+                double op = WeaponAnimations.FENCE_OTHER_PITCH;
+                double or = WeaponAnimations.FENCE_OTHER_ROLL * m;
+                double oe = WeaponAnimations.FENCE_OTHER_ELBOW * Taijutsu.ARM_BEND;
+                track(other.pitch, Ease.INOUTSINE, 0, op, length / 2.0, op + 5, length, op);
+                track(other.yaw, Ease.INOUTSINE, 0, WeaponAnimations.FENCE_OTHER_YAW * m, length, WeaponAnimations.FENCE_OTHER_YAW * m);
+                track(other.roll, Ease.INOUTSINE, 0, or, length / 2.0, or - 5 * m, length, or);
+                track(main.roll, Ease.INOUTSINE, 0, 0, length / 2.0, 3 * m, length, 0);
+                track(main.bend, Ease.INOUTSINE, 0, WeaponAnimations.MAIN_ELBOW * Taijutsu.ARM_BEND, length, WeaponAnimations.MAIN_ELBOW * Taijutsu.ARM_BEND);
+                track(other.bend, Ease.INOUTSINE, 0, oe, length / 2.0, oe - 6 * Taijutsu.ARM_BEND, length, oe);
+            }
         });
     }
 

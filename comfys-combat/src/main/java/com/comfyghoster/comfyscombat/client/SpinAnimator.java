@@ -2,21 +2,25 @@ package com.comfyghoster.comfyscombat.client;
 
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 import com.comfyghoster.comfyscombat.ComfysCombat;
 import com.comfyghoster.comfyscombat.SpinAction;
 
+import dev.kosmx.playerAnim.api.TransformType;
+import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
 import dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier;
+import dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.core.util.Ease;
+import dev.kosmx.playerAnim.core.util.Vec3f;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 // Pone las animaciones del giro en los jugadores (el tuyo y los de los demás) con Player Animator. Solo existe en el cliente
 public final class SpinAnimator {
@@ -30,22 +34,34 @@ public final class SpinAnimator {
     private static final double WALKING_SPEED = 0.01;
     private static final int SWITCH_TICKS = 3;
     private static final int SWITCH_FADE_TICKS = 4;
+    // Fundido del giro en el aire al del suelo, y velocidad (bloques por tick) que corta la pose final
+    private static final int LAND_FADE_TICKS = 3;
+    private static final double FINISH_WALK_SPEED = 0.1;
+    // La vuelta de la cámara en primera persona dura este tanto del giro (0,75 = un 25 % menos)
+    private static final float CAMERA_SPEEDUP = 0.75f;
 
     // Animación puesta en cada jugador. Mientras carga: si está con la variante de andar y cuántos ticks lleva pidiendo cambiar
+    // (length = lo que dura la animación: en los giros depende del peso del arma)
     private static final class Active {
         final SpinAction action;
-        final long startTick;
+        final int length;
+        // (giros) lo que tardan las vueltas; lo que queda hasta "length" es la pose final
+        int spinTicks;
+        long startTick;
         boolean walking;
+        // (moviéndose y, además, corriendo: otra pose de carga)
+        boolean running;
         int switchTicks;
 
-        Active(SpinAction action, long startTick, boolean walking) {
+        Active(SpinAction action, long startTick, boolean walking, int length) {
             this.action = action;
             this.startTick = startTick;
             this.walking = walking;
+            this.length = length;
         }
     }
 
-    private static final Map<AbstractClientPlayer, Active> ACTIVE = new WeakHashMap<>();
+    private static final Map<AbstractClientPlayer, Active> ACTIVE = ByIdentity.map();
     private static long ticks;
 
     private SpinAnimator() {
@@ -53,7 +69,17 @@ public final class SpinAnimator {
 
     // Se llama una vez al arrancar: crea la capa de animación para cada jugador que aparezca en el mundo
     public static void registerLayer() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, player -> new ModifierLayer<>());
+        // (Con la pausa de impacto por fuera, como los golpes: ver HitStopModifier)
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY,
+                player -> new ModifierLayer<>(null, new HitStopModifier(player), new FlurryFirstPerson(player)));
+    }
+
+    // La pausa de impacto alarga la animación que tiene puesta (estuvo congelada esos ticks)
+    public static void delay(AbstractClientPlayer player, int pauseTicks) {
+        Active active = ACTIVE.get(player);
+        if (active != null) {
+            active.startTick += pauseTicks;
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -69,8 +95,11 @@ public final class SpinAnimator {
         }
         ModifierLayer<IAnimation> layer = layerOf(player);
         // Al empezar a cargar, la pose de quieto o la de andar según se esté moviendo
-        boolean walking = action.isChargeStart() && isWalking(player);
-        KeyframeAnimation animation = walking ? chargeWalkOf(action) : SpinAnimations.get(action);
+        boolean walking = action.isChargeStart() && !action.isChargeUp() && isWalking(player);
+        // Los giros, más lentos con armas pesadas (el arma que lleva en la mano: la de los demás jugadores también se ve)
+        double slowness = action.isSpin() ? SpinAnimations.slownessOf(player, action) : 1.0;
+        boolean running = walking && player.isSprinting();
+        KeyframeAnimation animation = walking ? chargeMoveOf(action, running) : SpinAnimations.get(action, slowness);
         if (layer == null || animation == null) {
             return;
         }
@@ -81,11 +110,35 @@ public final class SpinAnimator {
             // El giro empieza justo en la pose de carga: sin fundido (un fundido pasaría por ángulos intermedios del giro)
             layer.setAnimation(animationPlayer);
         }
-        ACTIVE.put(player, new Active(action, ticks, walking));
+        Active active = new Active(action, ticks, walking, SpinAnimations.lengthTicks(action, slowness));
+        active.running = running;
+        active.spinTicks = action.isSpin() ? action.spinTicks(slowness) : 0;
+        ACTIVE.put(player, active);
     }
 
-    private static KeyframeAnimation chargeWalkOf(SpinAction action) {
-        return action.isKick() ? SpinAnimations.kickChargeWalk() : SpinAnimations.chargeWalk();
+    // Cuánto gira la cámara (grados de "yaw") en este fotograma por el giro que está haciendo este jugador: lo mismo que su
+    // cuerpo, con la misma curva (rápido al empezar y frenando al final) y en el mismo tiempo, así que con armas pesadas también
+    // va más despacio. Negativo = hacia la izquierda, que es hacia donde se gira. 0 si no está girando o ya terminó la vuelta
+    public static float cameraYawOffset(AbstractClientPlayer player, float partialTick) {
+        Active active = ACTIVE.get(player);
+        if (active == null || !active.action.isSpin() || HIDDEN.contains(player)) {
+            return 0.0f;
+        }
+        // Las vueltas acaban 2 ticks antes del final de la animación (como en SpinAnimations.spin). La cámara va algo por delante
+        // (la vuelta entera en CAMERA_SPEEDUP de ese tiempo y arrancando más fuerte): al mismo ritmo exacto se sentía lenta
+        float spinTicks = Math.max(1.0f, active.spinTicks * CAMERA_SPEEDUP);
+        float progress = (ticks - active.startTick + partialTick) / spinTicks;
+        if (progress <= 0.0f || progress >= 1.0f) {
+            return 0.0f;
+        }
+        float rest = 1.0f - progress;
+        float eased = 1.0f - rest * rest * rest;
+        return -360.0f * active.action.turns() * eased;
+    }
+
+    // (corriendo, solo la espada tiene su propia pose; el hacha y la patada usan la de andar, que deja las piernas libres)
+    private static KeyframeAnimation chargeMoveOf(SpinAction action, boolean running) {
+        return running && action == SpinAction.CHARGE_START ? SpinAnimations.chargeRun() : action.isKick() ? SpinAnimations.kickChargeWalk() : action.isAxe() ? SpinAnimations.axeChargeWalk() : SpinAnimations.chargeWalk();
     }
 
     // ¿Se está desplazando? (lo que avanzó en el último tick; vale igual para el jugador propio que para los demás)
@@ -97,8 +150,13 @@ public final class SpinAnimator {
 
     // Cargando: pasa de la pose de quieto a la de andar (o al revés) cuando el cambio dura unos ticks, con un fundido suave
     private static void updateChargeVariant(AbstractClientPlayer player, Active active) {
+        if (active.action.isChargeUp()) {
+            // (la pose de apuntar hacia arriba no tiene variante andando)
+            return;
+        }
         boolean walking = isWalking(player);
-        if (walking == active.walking) {
+        boolean running = walking && player.isSprinting();
+        if (walking == active.walking && running == active.running) {
             active.switchTicks = 0;
             return;
         }
@@ -110,8 +168,9 @@ public final class SpinAnimator {
             return;
         }
         active.walking = walking;
+        active.running = running;
         active.switchTicks = 0;
-        KeyframeAnimation animation = walking ? chargeWalkOf(active.action) : SpinAnimations.get(active.action);
+        KeyframeAnimation animation = walking ? chargeMoveOf(active.action, running) : SpinAnimations.get(active.action);
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(SWITCH_FADE_TICKS, Ease.INOUTSINE),
                 new KeyframeAnimationPlayer(animation));
     }
@@ -128,27 +187,123 @@ public final class SpinAnimator {
             }
             if (HIDDEN.contains(player)) {
                 // Oculta durante un esquive o un dash: no se toca la animación (ni se cambia de pose) hasta que termine
-                if (!active.action.isChargeStart() && ticks - active.startTick >= SpinAnimations.lengthTicks(active.action)) {
+                if (!active.action.isChargeStart() && ticks - active.startTick >= active.length) {
                     ACTIVE.remove(player);
                 }
                 continue;
             }
+            if (active.action.isAirSpin() && player.onGround()) {
+                active = land(player, active);
+            }
             if (active.action.isChargeStart()) {
                 updateChargeVariant(player, active);
-            } else if (ticks - active.startTick >= SpinAnimations.lengthTicks(active.action) - FADE_OUT_TICKS) {
+            } else if (finishInterrupted(player, active)) {
+                stop(player);
+            } else if (ticks - active.startTick >= active.length - FADE_OUT_TICKS) {
                 stop(player);
             }
         }
     }
 
-    // ¿Tiene ahora mismo una animación del giro puesta (contando el fundido de salida)? Lo pregunta EmfCompat
+    // El giro en el aire toca el suelo: sigue por el mismo tick con el giro del suelo (la vuelta es la misma, solo cambia la postura) y acaba en
+    // su pose final. El tick sale de la animación, que es la que se congela en las pausas de impacto
+    private static Active land(AbstractClientPlayer player, Active active) {
+        ModifierLayer<IAnimation> layer = layerOf(player);
+        if (layer == null || !(layer.getAnimation() instanceof KeyframeAnimationPlayer current)) {
+            return active;
+        }
+        SpinAction action = active.action.isGreat() ? SpinAction.GREAT_SPIN : SpinAction.SPIN;
+        double slowness = SpinAnimations.slownessOf(player, action);
+        layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(LAND_FADE_TICKS, Ease.INOUTSINE),
+                new KeyframeAnimationPlayer(SpinAnimations.get(action, slowness), current.getCurrentTick()));
+        Active landed = new Active(action, active.startTick, false, SpinAnimations.lengthTicks(action, slowness));
+        landed.spinTicks = action.spinTicks(slowness);
+        ACTIVE.put(player, landed);
+        return landed;
+    }
+
+    // La pose final del giro de espada es un adorno: se deja en cuanto el jugador anda, salta o vuelve a golpear
+    private static boolean finishInterrupted(AbstractClientPlayer player, Active active) {
+        if (!active.action.isSpin() || active.action.isKick() || ticks - active.startTick < active.spinTicks + 2) {
+            return false;
+        }
+        double dx = player.getX() - player.xo;
+        double dz = player.getZ() - player.zo;
+        boolean moving = !active.action.isAirSpin() && (!player.onGround() || dx * dx + dz * dz > FINISH_WALK_SPEED * FINISH_WALK_SPEED);
+        return moving || player.swinging || FistAnimator.isStriking(player);
+    }
+
+    // Ticks que lleva la ráfaga ascendente de este jugador (contando las pausas de impacto), o -1 si no la está haciendo. Lo usa
+    // SpinController para el saltito del último tajo
+    static int flurryElapsed(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action.isFlurry() && !HIDDEN.contains(player) ? (int) (ticks - active.startTick) : -1;
+    }
+
+    // (pruebas) Lo que está animando ahora, o null
+    static SpinAction currentAction(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active == null ? null : active.action;
+    }
+
+    // Ticks que lleva el tajazo a la carrera de este jugador (contando las pausas de impacto), o -1 si no lo está haciendo
+    static int runSlashElapsed(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action.isRunSlash() && !HIDDEN.contains(player) ? (int) (ticks - active.startTick) : -1;
+    }
+
+    static boolean runSlashGreat(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action == SpinAction.RUN_GREAT_SLASH;
+    }
+
+    static boolean flurryGreat(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action == SpinAction.UP_GREAT_FLURRY;
+    }
+
+    // La ráfaga ascendente en PRIMERA PERSONA. El encuadre de Comfy's First Person le suma la mirada al brazo de la espada: está bien en los
+    // golpes que van hacia donde miras, pero la ráfaga ya va hacia el cielo ella sola y solo sale mirando arriba. Sumándola, el brazo se pasaba
+    // de la vertical (por detrás de la cabeza), el primer tajo no se veía y los lados salían al revés. Aquí se le quita antes esa mirada, y el
+    // brazo queda donde está en tercera persona: delante de los ojos. Entra al cargar el primer tajo y se va al aterrizar
+    private static final class FlurryFirstPerson extends AbstractModifier {
+        private final AbstractClientPlayer player;
+
+        FlurryFirstPerson(AbstractClientPlayer player) {
+            this.player = player;
+        }
+
+        @Override
+        public Vec3f get3DTransform(String modelName, TransformType type, float tickDelta, Vec3f value0) {
+            Vec3f value = super.get3DTransform(modelName, type, tickDelta, value0);
+            if (type != TransformType.ROTATION || !"rightArm".equals(modelName) || !FirstPersonMode.isFirstPersonPass()) {
+                return value;
+            }
+            Active active = ACTIVE.get(player);
+            if (active == null || !active.action.isFlurry()) {
+                return value;
+            }
+            float elapsed = ticks - active.startTick + tickDelta;
+            float end = active.length - FADE_OUT_TICKS;
+            float weight = Mth.clamp(Math.min(elapsed, (end - elapsed) / 3.0f), 0.0f, 1.0f);
+            return new Vec3f(value.getX() - player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD * weight, value.getY(), value.getZ());
+        }
+    }
+
+    // ¿Está cargando o lanzando una patada giratoria (no un giro de espada)? Lo usa FistAnimator.usesLegs
+    static boolean isKicking(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action.isKick() && !HIDDEN.contains(player);
+    }
+
+    // ¿Tiene ahora mismo una animación del giro puesta (contando el fundido de salida)? Lo pregunta la compatibilidad con EMF de Comfy's Core
     public static boolean isAnimating(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> layer = layerOf(player);
         return layer != null && layer.isActive();
     }
 
     // Jugadores cuya animación del giro está oculta ahora mismo (ver suspend)
-    private static final java.util.Set<AbstractClientPlayer> HIDDEN = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+    private static final java.util.Set<AbstractClientPlayer> HIDDEN = ByIdentity.set();
 
     // Oculta (hide = true) o repone (false) la animación de carga SIN cortar la carga. Se usa mientras dura un esquive o un dash de
     // Comfy's Movements: nuestra capa va por encima de la suya (1100 contra 900) y taparía su animación, pero la carga sigue por
@@ -168,7 +323,7 @@ public final class SpinAnimator {
         HIDDEN.remove(player);
         Active active = ACTIVE.get(player);
         if (layer != null && active != null && active.action.isChargeStart()) {
-            KeyframeAnimation animation = active.walking ? chargeWalkOf(active.action) : SpinAnimations.get(active.action);
+            KeyframeAnimation animation = active.walking ? chargeMoveOf(active.action, active.running) : SpinAnimations.get(active.action);
             layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_IN_TICKS, Ease.OUTQUAD),
                     new KeyframeAnimationPlayer(animation));
         }

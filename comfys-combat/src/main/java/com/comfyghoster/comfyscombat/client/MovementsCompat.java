@@ -19,6 +19,8 @@ final class MovementsCompat {
     private static KeyMapping dashKey;
     private static Method isStunned;
     private static Method isAnimating;
+    private static Method isActing;
+    private static Method isOnAllFours;
     private static Method[] busyChecks;
     private static Field diving;
 
@@ -40,7 +42,14 @@ final class MovementsCompat {
             isStunned = controller.getMethod("isStunned");
             isAnimating = Class.forName("com.comfyghoster.comfysmovements.client.MoveAnimator")
                     .getMethod("isAnimating", AbstractClientPlayer.class);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+            try {
+                isActing = Class.forName("com.comfyghoster.comfysmovements.client.MoveAnimator")
+                        .getMethod("isActing", AbstractClientPlayer.class);
+            } catch (NoSuchMethodException e) {
+                // (versión de Movements sin ella: se usa isAnimating)
+                isActing = isAnimating;
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             ComfysCombat.LOGGER.warn("Comfy's Movements is installed but could not be reached; dodging will not cancel punch combos", e);
         }
         try {
@@ -57,12 +66,264 @@ final class MovementsCompat {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             ComfysCombat.LOGGER.warn("Could not read Comfy's Movements wall states; the air smash will not check them", e);
         }
+        try {
+            isOnAllFours = Class.forName("com.comfyghoster.comfysmovements.client.CrawlAnimator")
+                    .getMethod("isAnimating", AbstractClientPlayer.class);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            // Versión de Movements sin gateo a cuatro patas: el derribado solo se desliza al empujarse
+            isOnAllFours = null;
+        }
+        try {
+            Class<?> controller = Class.forName("com.comfyghoster.comfysmovements.client.MovementController");
+            airDashedRecently = controller.getMethod("airDashedRecently");
+            consumeAirDash = controller.getMethod("consumeAirDash");
+            isBackflipping = controller.getMethod("isBackflipping");
+            consumeBackflip = controller.getMethod("consumeBackflip");
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            // Versión de Movements sin estos avisos: ni barrido tras el dash en el aire ni giro tras el mortal
+            airDashedRecently = null;
+            isBackflipping = null;
+        }
+    }
+
+    private static Method slidingCheck;
+    private static Method slideEnd;
+    private static Method swimDashReady;
+    private static Method swimDashConsume;
+    private static Method doubleJumpReady;
+    private static Method doubleJumpConsume;
+    private static Method backflipStart;
+    private static Method bounceFlipStart;
+    private static boolean slideResolved;
+
+    private static void resolveSlide() {
+        if (slideResolved) {
+            return;
+        }
+        slideResolved = true;
+        if (!ModList.get().isLoaded("comfysmovements")) {
+            return;
+        }
+        try {
+            Class<?> controller = Class.forName("com.comfyghoster.comfysmovements.client.MovementController");
+            slidingCheck = controller.getMethod("isSliding");
+            slideEnd = controller.getMethod("endSlideForAttack");
+            doubleJumpReady = controller.getMethod("doubleJumpAttackReady");
+            doubleJumpConsume = controller.getMethod("consumeDoubleJumpAttack");
+            backflipStart = controller.getMethod("startBackflipFromCombat", double.class, double.class);
+            try {
+                bounceFlipStart = controller.getMethod("startBounceFlipFromCombat", double.class, double.class);
+            } catch (ReflectiveOperationException e) {
+                // (versión de Movements sin la pirueta que bloquea: se usa el mortal normal)
+                bounceFlipStart = null;
+            }
+            try {
+                swimDashReady = controller.getMethod("swimDashedRecently");
+                swimDashConsume = controller.getMethod("consumeSwimDash");
+            } catch (ReflectiveOperationException e) {
+                // (versión de Movements sin el dash del agua: no hay enganche)
+                swimDashReady = null;
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            // Versión de Movements sin estos avisos: ni barrida deslizándose ni patada tras el doble salto
+            slidingCheck = null;
+            doubleJumpReady = null;
+        }
+    }
+
+    // ¿Se está deslizando? (el clic entonces es la barrida de patada)
+    static boolean isSliding() {
+        resolveSlide();
+        try {
+            return slidingCheck != null && (boolean) slidingCheck.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            slidingCheck = null;
+            return false;
+        }
+    }
+
+    // Corta el deslizamiento (conservando la velocidad) para hacer la barrida
+    static void endSlide() {
+        resolveSlide();
+        try {
+            if (slideEnd != null) {
+                slideEnd.invoke(null);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            slideEnd = null;
+        }
+    }
+
+    // Un mortal hacia atrás con un pequeño impulso hacia atrás (Movements pone el salto y la animación)
+    static boolean startBackflip(double back, double up) {
+        resolveSlide();
+        try {
+            if (backflipStart != null) {
+                backflipStart.invoke(null, back, up);
+                return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            backflipStart = null;
+        }
+        return false;
+    }
+
+    // El mortal hacia atrás del rebote (pisada en diagonal y martillazos): el mismo, pero Movements no deja andar, saltar, hacer dash ni
+    // esquivar hasta que acabe. Devuelve cuántos ticks dura la pirueta (0 = no se hizo: sin Movements o sin poder moverse)
+    static int startBounceFlip(double back, double up) {
+        resolveSlide();
+        try {
+            if (bounceFlipStart != null) {
+                return (int) bounceFlipStart.invoke(null, back, up);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            bounceFlipStart = null;
+        }
+        // (Movements antiguo: el mortal de siempre, sin bloquear el movimiento; se cuenta lo que suele durar)
+        return startBackflip(back, up) ? 12 : 0;
+    }
+
+    // ¿Acaba de hacer un dash nadando? (el golpe en el agua engancha al enemigo). Lo gasta: uno por dash
+    static boolean takeSwimDash() {
+        resolveSlide();
+        return take(swimDashReady, swimDashConsume);
+    }
+
+    // ¿Acaba de hacer el doble salto? (el clic es la patada en picado). Lo gasta: una por doble salto
+    static boolean takeDoubleJump() {
+        resolveSlide();
+        return take(doubleJumpReady, doubleJumpConsume);
+    }
+
+    private static Method airDashedRecently;
+    private static Method consumeAirDash;
+    private static Method isBackflipping;
+    private static Method consumeBackflip;
+
+    // ¿Acaba de hacer un dash en el aire? (con espada, el clic es el barrido horizontal). Lo gasta: uno por dash
+    static boolean takeAirDash() {
+        resolve();
+        return take(airDashedRecently, consumeAirDash);
+    }
+
+    // Lo mismo sin gastarlo
+    static boolean peekBackflip() {
+        resolve();
+        try {
+            return isBackflipping != null && (boolean) isBackflipping.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            isBackflipping = null;
+            return false;
+        }
+    }
+
+    private static boolean take(Method check, Method consume) {
+        if (check == null || consume == null) {
+            return false;
+        }
+        try {
+            if ((boolean) check.invoke(null)) {
+                consume.invoke(null);
+                return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ComfysCombat.LOGGER.warn("Asking Comfy's Movements about air moves failed", e);
+            // (todas: si no, la que falla volvería a avisar en cada clic)
+            airDashedRecently = null;
+            isBackflipping = null;
+            doubleJumpReady = null;
+            swimDashReady = null;
+        }
+        return false;
+    }
+
+    // ¿Le está dibujando Comfy's Movements a cuatro patas (gateando)? La voltereta del derribado empieza y acaba en esa pose
+    static boolean isOnAllFours(AbstractClientPlayer player) {
+        resolve();
+        if (isOnAllFours == null) {
+            return false;
+        }
+        try {
+            return (boolean) isOnAllFours.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            isOnAllFours = null;
+            return false;
+        }
+    }
+
+    private static Method fastSprintCheck;
+    private static boolean fastSprintResolved;
+
+    // ¿Corre rápido (Comfy's Movements: la tecla de correr sostenida)? Sin Movements (o una versión sin correr rápido) vale correr normal:
+    // así la embestida cargada sigue existiendo
+    static boolean isFastSprinting(AbstractClientPlayer player) {
+        if (!fastSprintResolved) {
+            fastSprintResolved = true;
+            if (ModList.get().isLoaded("comfysmovements")) {
+                try {
+                    fastSprintCheck = Class.forName("com.comfyghoster.comfysmovements.client.FastSprint")
+                            .getMethod("isFast", AbstractClientPlayer.class);
+                } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                    fastSprintCheck = null;
+                }
+            }
+        }
+        if (fastSprintCheck == null) {
+            return player.isSprinting();
+        }
+        try {
+            return (boolean) fastSprintCheck.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            fastSprintCheck = null;
+            return player.isSprinting();
+        }
     }
 
     // ¿Está pulsando esquivar o dash?
+    // Se "come" las pulsaciones pendientes de la tecla de ESQUIVAR de Movements (E por defecto) y dice si hubo alguna. Lo usa la
+    // recuperación al caer derribado (TumbleClient): así, derribado, la tecla no hace también la esquiva de Movements. Sin Movements, false
+    static boolean consumeDodgeClick() {
+        resolve();
+        if (dodgeKey == null) {
+            return false;
+        }
+        boolean pressed = false;
+        while (dodgeKey.consumeClick()) {
+            pressed = true;
+        }
+        return pressed;
+    }
+
     static boolean isEvadePressed() {
         resolve();
         return (dodgeKey != null && dodgeKey.isDown()) || (dashKey != null && dashKey.isDown());
+    }
+
+    private static boolean hungrySprintResolved;
+    private static Method hungrySprint;
+
+    // ¿Deja Movements correr con hambre? (sin Movements, o una versión sin ello, no: como en Minecraft)
+    static boolean canSprintHungry(net.minecraft.client.player.LocalPlayer player) {
+        if (!hungrySprintResolved) {
+            hungrySprintResolved = true;
+            if (ModList.get().isLoaded("comfysmovements")) {
+                try {
+                    hungrySprint = Class.forName("com.comfyghoster.comfysmovements.client.MovementsClientApi").getMethod("canSprintHungry",
+                            net.minecraft.client.player.LocalPlayer.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    hungrySprint = null;
+                }
+            }
+        }
+        if (hungrySprint == null) {
+            return false;
+        }
+        try {
+            return (boolean) hungrySprint.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            hungrySprint = null;
+            return false;
+        }
     }
 
     static boolean isStunned() {
@@ -94,6 +355,20 @@ final class MovementsCompat {
             return diving != null && diving.getBoolean(null);
         } catch (ReflectiveOperationException | RuntimeException e) {
             busyChecks = null;
+            return false;
+        }
+    }
+
+    // ¿Está esquivando o haciendo una acción de Movements? (sin contar las poses de caer y aterrizar)
+    static boolean isEvading(AbstractClientPlayer player) {
+        resolve();
+        if (isActing == null) {
+            return false;
+        }
+        try {
+            return (boolean) isActing.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            isActing = null;
             return false;
         }
     }

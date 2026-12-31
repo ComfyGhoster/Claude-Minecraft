@@ -7,13 +7,18 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
 description='''
-Zelda style spin attack: hold the attack button with a sword to charge it and release it to spin around, hitting
-everything nearby. Charge it longer for the great spin. Works together with Better Combat. Part of the Comfy's series.
+Melee combat made fun: punch and kick combos with an empty hand, and combos of their own for swords, axes, tools, shields
+and the mace, with guards, parries, counters, knockdowns and a charged spin attack. Attacks follow your camera
+(look up, down, flick to the side), work in the air and underwater, and chain into juggles, plunges and hammer bounces.
+Zombies can duel you with the same moves, and downed players can be revived. Two hand to hand styles: default (punches) and
+agile (kicks). Almost everything can be changed or turned off in the config. Part of the Comfy's series; requires Comfy's Core.
 '''
 
-# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno solo, en el cliente: al terminar de
-# colocar las piezas del jugador, comparte la pose del giro con EMF Compat (ver client/EmfCompat)
+# (La opción de Sodium que deja ver los dobleces de codos y rodillas la pone ahora Comfy's Core, para todos los mods Comfy's)
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft (pose de los zombis, clics de ataque, arco a caballo...)
 [[mixins]]
 config="${mod_id}.mixins.json"
 
@@ -38,6 +43,22 @@ config="${mod_id}.mixins.json"
     versionRange="[2.0,)"
     ordering="AFTER"
     side="CLIENT"
+
+# bendy-lib (KosmX): dobla codos y rodillas. Solo en el cliente (Emotecraft ya la trae dentro)
+[[dependencies.${mod_id}]]
+    modId="bendylib"
+    type="required"
+    versionRange="[5.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería común de los mods Comfy's (dobleces, brazos en primera persona, compatibilidad con EMF)
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.2,)"
+    ordering="AFTER"
+    side="BOTH"
 
 # Better Combat no es obligatorio: si está, se le pide que no ataque mientras se carga el giro
 [[dependencies.${mod_id}]]

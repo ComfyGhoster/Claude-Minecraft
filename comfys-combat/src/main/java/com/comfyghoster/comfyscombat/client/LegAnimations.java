@@ -304,6 +304,18 @@ public final class LegAnimations {
             stanceArms(a, 0, Ease.LINEAR);
             key(a.body.pitch, 0, STANCE_LEAN, Ease.LINEAR);
             moves.define(a);
+            // Taijutsu: los brazos libres se abren para el equilibrio, los codos de la guardia se abren algo y la rodilla carga la patada
+            if (Taijutsu.free(a.rightArm)) {
+                Taijutsu.counter(a.rightArm, 1, strike, STANCE_ARM_PITCH, -STANCE_ARM_YAW, 0.8);
+            }
+            if (Taijutsu.free(a.leftArm)) {
+                Taijutsu.counter(a.leftArm, -1, strike, STANCE_ARM_PITCH, STANCE_ARM_YAW, 0.8);
+            }
+            Taijutsu.elbows(a.rightArm, strike, false, FistAnimations.GUARD_ELBOW);
+            Taijutsu.elbows(a.leftArm, strike, false, FistAnimations.GUARD_ELBOW);
+            if (strike == Strike.FRONT_KICK || strike == Strike.ROUNDHOUSE || strike == Strike.LOW_SWEEP || strike == Strike.SPIN_SWEEP) {
+                Taijutsu.kickKnees(a.rightLeg, a.leftLeg, strike);
+            }
             // Y el cuerpo entero acompaña al golpe (cabeza, pies, cadera, inclinación y paso)
             BodyMotion.apply(a, strike, BodyMotion.specOf(combo, step), 1.0);
             stretchLeg(a, strike, false);
@@ -318,9 +330,9 @@ public final class LegAnimations {
     // del aire usa las dos piernas, algo menos estiradas
     private static void stretchLeg(AnimationBuilder a, Strike strike, boolean both) {
         double length = both ? LimbStretch.STOMP_LENGTH : LimbStretch.LEG_LENGTH;
-        LimbStretch.apply(a.rightLeg, strike, length);
+        LimbStretch.apply(a.rightLeg, strike, length, -LimbStretch.OUT);
         if (both) {
-            LimbStretch.apply(a.leftLeg, strike, length);
+            LimbStretch.apply(a.leftLeg, strike, length, LimbStretch.OUT);
         }
     }
 
@@ -329,5 +341,7 @@ public final class LegAnimations {
         key(a.rightArm.yaw, tick, -STANCE_ARM_YAW, ease);
         key(a.leftArm.pitch, tick, STANCE_ARM_PITCH, ease);
         key(a.leftArm.yaw, tick, STANCE_ARM_YAW, ease);
+        key(a.rightArm.bend, tick, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND, ease);
+        key(a.leftArm.bend, tick, FistAnimations.GUARD_ELBOW * Taijutsu.ARM_BEND, ease);
     }
 }
