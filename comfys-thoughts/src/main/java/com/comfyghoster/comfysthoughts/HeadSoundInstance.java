@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-// Un pensamiento: suena en el mundo (a la altura de la cabeza del jugador) y SIGUE al jugador cada tick. Al ser un sonido
+// Un pensamiento: suena en el mundo, pegado a la CÁMARA (el oído del jugador), y la SIGUE cada tick. Al ser un sonido
 // posicional normal, mods como Sound Physics Remastered le aplican reverb y oclusión según el entorno (una cueva...).
 // Como la fuente está pegada al oído, el volumen no baja por distancia
 public class HeadSoundInstance extends AbstractTickableSoundInstance {
@@ -25,11 +25,11 @@ public class HeadSoundInstance extends AbstractTickableSoundInstance {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null) {
-            Vec3 eyes = player.getEyePosition();
-            // El oído del juego es la CÁMARA: en una cinemática (Absolute AFK Cinema, Comfy's Cinematics...) está lejos del jugador y la voz,
-            // pegada a su cabeza, sonaba lejana y baja. Si la cámara está apartada, la voz se pega a la cámara y suena clara y a su volumen
-            Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-            Vec3 at = mc.gameRenderer.getMainCamera().isInitialized() && camera.distanceToSqr(eyes) > 6.0 * 6.0 ? camera : eyes;
+            // El oído del juego es la CÁMARA: en una cinemática o en tercera persona está lejos de la cabeza. La voz va siempre pegada a la
+            // cámara y suena a su volumen. Antes solo si estaba a más de 6 bloques: en las tomas medias se oía baja y subía al acercarse la
+            // cámara (2026-12-31)
+            net.minecraft.client.Camera camera = mc.gameRenderer.getMainCamera();
+            Vec3 at = camera.isInitialized() ? camera.getPosition() : player.getEyePosition();
             this.x = at.x;
             this.y = at.y;
             this.z = at.z;
