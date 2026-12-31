@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Animals with personality for the Comfy's mods (Comfy's Tales). First piece: animals you can stand on. Jump on a pig and stay on
+top: it squashes and bounces you back with a squeal, it carries you as it walks and it cushions your fall.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft (la cámara, la mira, el giro del ratón...)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

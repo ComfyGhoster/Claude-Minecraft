@@ -1,0 +1,11 @@
+{
+  "comfysfauna.configuration.title": "Comfy's Fauna",
+  "comfysfauna.configuration.standablePigs": "Animales pisables",
+  "comfysfauna.configuration.standablePigs.tooltip": "Salta sobre un cerdo y quédate encima: se aplasta, te hace rebotar, te lleva al andar y amortigua la caída",
+  "comfysfauna.configuration.bounceStrength": "Fuerza del rebote",
+  "comfysfauna.configuration.bounceStrength.tooltip": "Lo alto que te hace rebotar el animal al caer encima (0 = solo quedarse de pie)",
+  "comfysfauna.configuration.pigSound": "Gruñido al pisarlo",
+  "comfysfauna.configuration.pigSound.tooltip": "El animal gruñe cuando caes encima",
+  "comfysfauna.configuration.standableForMobs": "También las criaturas",
+  "comfysfauna.configuration.standableForMobs.tooltip": "Otras criaturas también pueden subirse a estos animales (puede bloquear sus caminos)"
+}

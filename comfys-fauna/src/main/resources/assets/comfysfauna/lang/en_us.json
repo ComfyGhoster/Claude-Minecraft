@@ -1,0 +1,11 @@
+{
+  "comfysfauna.configuration.title": "Comfy's Fauna",
+  "comfysfauna.configuration.standablePigs": "Standable animals",
+  "comfysfauna.configuration.standablePigs.tooltip": "Jump on a pig and stay on top: it squashes, bounces you, carries you and cushions your fall",
+  "comfysfauna.configuration.bounceStrength": "Bounce strength",
+  "comfysfauna.configuration.bounceStrength.tooltip": "How high the animal bounces you when you land on it (0 = just stand)",
+  "comfysfauna.configuration.pigSound": "Squeal when stepped on",
+  "comfysfauna.configuration.pigSound.tooltip": "The animal squeals when you land on it",
+  "comfysfauna.configuration.standableForMobs": "Mobs can stand too",
+  "comfysfauna.configuration.standableForMobs.tooltip": "Other creatures can also stand on these animals (can block their paths)"
+}
