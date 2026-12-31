@@ -64,6 +64,15 @@ public record Face(boolean custom, int eyeStyle, int eyeColor, boolean lashes, i
     }, buf -> new Face(buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(),
             buf.readBoolean(), buf.readByte()).sanitized());
 
+    // Una al azar (botón "Aleatorio" de la creación): la de su skin, una de Minecraft o una propia, todas igual de probables. Los gestos
+    // (parpadear y hablar) se quedan como estén: son un ajuste, no un rasgo. Los ojos rojos (el último color, de fantasía) no salen
+    public static Face random(net.minecraft.util.RandomSource random, boolean expressions) {
+        int pick = random.nextInt(MINECRAFT.length + 2);
+        return new Face(pick > MINECRAFT.length, random.nextInt(EYE_STYLES.length), random.nextInt(EYE_COLORS.length - 1), random.nextBoolean(),
+                random.nextInt(BROW_STYLES.length), random.nextInt(MOUTH_STYLES.length), random.nextInt(LIP_COLORS.length), expressions,
+                pick).sanitized();
+    }
+
     public Face sanitized() {
         return new Face(custom, Mth.clamp(eyeStyle, 0, EYE_STYLES.length - 1), Mth.clamp(eyeColor, 0, EYE_COLORS.length - 1), lashes,
                 Mth.clamp(brows, 0, BROW_STYLES.length - 1), Mth.clamp(mouthStyle, 0, MOUTH_STYLES.length - 1),

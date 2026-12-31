@@ -962,6 +962,7 @@ public final class CharacterScreen extends Screen {
 
     private void randomize() {
         draft = Appearance.random(RandomSource.create());
+        face = com.comfyghoster.comfystales.Face.random(RandomSource.create(), face.expressions());
         hairReveal = true;
         click();
         syncPreview();

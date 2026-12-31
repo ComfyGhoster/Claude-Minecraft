@@ -135,7 +135,7 @@ public final class DevMinecraftFaceTest {
                 }
             }
             case 1 -> {
-                int n = t / 12;
+                int n = random(mc) ? sheets.size() : t / 12;
                 if (n >= sheets.size()) {
                     ClientFaces.devBlink = false;
                     mc.setScreen(new CharacterScreen(true));
@@ -155,6 +155,19 @@ public final class DevMinecraftFaceTest {
                 Appearance own = look(alex, -1, 0, 3, 0, 0);
                 Appearance hair = look(alex, -1, style("messy"), 4, 0, 0);
                 Face custom = new Face(true, 0, 4, true, 1, 0, 0, true);
+                if (random(mc)) {
+                    // Con la palabra "azar" en el archivo: solo el botón "Aleatorio", pulsado de verdad ocho veces
+                    if (t == 2) {
+                        creator(screen, own, Face.DEFAULT, "FACE", null);
+                    } else if (t >= 10 && t % 10 == 0 && t <= 80) {
+                        ComfysTales.LOGGER.info("[CARAS] pulsado: {}", screen.mouseClicked(screen.width / 2.0 - 102.0, screen.height - 20.0, 0));
+                    } else if (t > 10 && t % 10 == 8 && t <= 88) {
+                        shot(mc, "azar-" + t / 10);
+                    } else if (t == 95) {
+                        mc.stop();
+                    }
+                    return;
+                }
                 if (t == 2) {
                     creator(screen, own, Face.DEFAULT, "FACE", "creador-skin");
                 } else if (t == 14) {
@@ -207,6 +220,14 @@ public final class DevMinecraftFaceTest {
     }
 
     private static String pending;
+
+    private static boolean random(Minecraft mc) {
+        try {
+            return java.nio.file.Files.readString(new File(mc.gameDirectory, "comfystales-caras-mc.txt").toPath()).contains("azar");
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
 
     private static void creator(CharacterScreen screen, Appearance look, Face face, String tab, String name) {
         screen.devSet(look, Races.byId("human"), tab, 0, 195.0f);
