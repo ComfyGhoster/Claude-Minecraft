@@ -24,6 +24,15 @@ public class Config {
             .comment("Small hop of the short dash, so the ground friction does not stop it at once")
             .defineInRange("sideDashHop", 0.22, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue DASH_HOP = COMMON_BUILDER
+            .comment("If there is a low fence, wall or fence gate ahead (up to 1 block high), the dash on the ground hops over it. Vanilla fences are 1.5 high: install Comfy's Behaviours, which makes them 1 high for players, to use it")
+            .define("dashHop", true);
+
+    public static final ModConfigSpec.BooleanValue FENCE_VAULT = COMMON_BUILDER
+            .comment("Sprinting into a low fence, wall or closed fence gate (up to ~1.25 high) jumps it automatically with a parkour vault: a hand on top",
+                    "and the legs over to the side, keeping your speed. Vanilla fences are 1.5 high: install Comfy's Behaviours, which makes them 1 high for players, to use it")
+            .define("fenceVault", true);
+
     public static final ModConfigSpec.BooleanValue BACK_HANDSPRING = COMMON_BUILDER
             .comment("Dashing backward on the ground does a back handspring (hands on the floor, then a push) instead of the short dash")
             .define("backHandspring", true);
@@ -37,7 +46,7 @@ public class Config {
             .defineInRange("handspringPush", 0.75, 0.0, 3.0);
 
     public static final ModConfigSpec.DoubleValue LONG_JUMP_SPEED = COMMON_BUILDER
-            .comment("Forward push of the long jump (dash while sprinting on the ground, like Mario 64)")
+            .comment("Forward push of the long jump (dash while sprinting on the ground)")
             .defineInRange("longJumpSpeed", 0.85, 0.1, 3.0);
 
     public static final ModConfigSpec.DoubleValue LONG_JUMP_LIFT = COMMON_BUILDER
@@ -63,7 +72,7 @@ public class Config {
             .defineInRange("cliffDiveHeight", 6, 2, 64);
 
     public static final ModConfigSpec.BooleanValue DOUBLE_JUMP = COMMON_BUILDER
-            .comment("Press jump again in the air to jump once more (with a front flip). It also resets the fall distance")
+            .comment("Press jump again in the air to jump once more. It also resets the fall distance")
             .define("doubleJump", true);
 
     public static final ModConfigSpec.DoubleValue DOUBLE_JUMP_POWER = COMMON_BUILDER
@@ -72,7 +81,7 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue DODGE_COOLDOWN_SECONDS = COMMON_BUILDER
             .comment("Seconds before the dodge (E) can be used again. The landing roll uses the same cooldown")
-            .defineInRange("dodgeCooldownSeconds", 2.5, 0.2, 30.0);
+            .defineInRange("dodgeCooldown", 1.6, 0.2, 30.0);
 
     public static final ModConfigSpec.DoubleValue DODGE_SPEED = COMMON_BUILDER
             .comment("Push of the dodge (it fades over half a second). About 3.5 blocks with the default")
@@ -85,11 +94,13 @@ public class Config {
     public static final ModConfigSpec.IntValue DODGE_INVULNERABLE_TICKS = COMMON_BUILDER
             .comment("Ticks (20 = 1 second) at the start of the dodge in which hits and projectiles do not touch you. "
                     + "Explosions, falls, fire, lava, potions and the void still hurt")
-            .defineInRange("dodgeInvulnerableTicks", 7, 0, 20);
+            .defineInRange("dodgeInvulnerability", 11, 0, 20);
 
+    // (estas tres opciones cambiaron de nombre al hacer el esquive más fácil: así los valores nuevos llegan también a quien ya
+    // tenía el archivo de configuración. Antes: dodgeCooldownSeconds 2,5, dodgeInvulnerableTicks 7, perfectDodgeTicks 3)
     public static final ModConfigSpec.IntValue PERFECT_DODGE_TICKS = COMMON_BUILDER
-            .comment("If a hit arrives in the first ticks of the dodge, it is a perfect dodge: the slow motion zone appears")
-            .defineInRange("perfectDodgeTicks", 3, 0, 20);
+            .comment("If a hit arrives in the first ticks of the dodge (you pressed the key just before it), it is a perfect dodge: the slow motion zone appears and the dodge cooldown resets, so you can dodge endlessly")
+            .defineInRange("perfectDodgeTime", 9, 0, 20);
 
     public static final ModConfigSpec.DoubleValue SLOW_ZONE_RADIUS = COMMON_BUILDER
             .comment("Radius in blocks of the slow motion zone of a perfect dodge")
@@ -140,12 +151,20 @@ public class Config {
             .define("slide", true);
 
     public static final ModConfigSpec.DoubleValue SLIDE_SPEED = COMMON_BUILDER
-            .comment("Speed at the start of the slide (sprinting is about 0.28). It slows down little by little")
-            .defineInRange("slideSpeed", 0.55, 0.1, 2.0);
+            .comment("Speed at the start of the slide on flat ground (sprinting is about 0.28). It slows down quickly on flat ground; going downhill it gains speed")
+            .defineInRange("slideFlatLaunchSpeed", 0.5, 0.1, 2.0);
+
+    public static final ModConfigSpec.DoubleValue SLIDE_JUMP_BOOST = COMMON_BUILDER
+            .comment("Small forward push when jumping out of a slide (blocks per tick added to the speed). 0 = none")
+            .defineInRange("slideJumpBoost", 0.18, 0.0, 0.6);
 
     public static final ModConfigSpec.DoubleValue SLIDE_MAX_SECONDS = COMMON_BUILDER
-            .comment("Longest slide, in seconds. It also ends when you release the key, hit a wall or lose the speed")
-            .defineInRange("slideMaxSeconds", 1.0, 0.2, 5.0);
+            .comment("Longest slide on flat ground, in seconds (downhill it lasts while you keep going down). Releasing the key does not stop it: it ends when you jump, hit a wall or lose the speed")
+            .defineInRange("slideFlatDuration", 0.7, 0.2, 5.0);
+
+    public static final ModConfigSpec.DoubleValue SLIDE_BRAKE_SECONDS = COMMON_BUILDER
+            .comment("At the end of a slide you keep sliding a bit more while losing speed, and then stand up. Seconds of that braking. 0 = stand up at once")
+            .defineInRange("slideBrakeSeconds", 0.5, 0.0, 2.0);
 
     public static final ModConfigSpec.DoubleValue SLIDE_COOLDOWN_SECONDS = COMMON_BUILDER
             .comment("Seconds after a slide before you can slide again")
@@ -171,23 +190,30 @@ public class Config {
             .comment("How many blocks you run up a wall (it takes about 0.8 seconds with the default)")
             .defineInRange("verticalWallRunBlocks", 3.0, 1.0, 10.0);
 
-    public static final ModConfigSpec.IntValue WALL_JUMPS = COMMON_BUILDER
-            .comment("Jumps off walls per flight (touching the ground resets it). Turn away from the wall and press jump to kick off"
-                    + " it in the direction you look; after each one you can grab or run a wall again, the same one included")
-            .defineInRange("wallJumpsPerAir", 3, 1, 10);
+    // Saltos entre paredes por vuelo. 0 = SIN LÍMITE (por defecto desde nov. 2026: se puede ir de pared en pared sin fin)
+    public static final ModConfigSpec.IntValue WALL_JUMP_LIMIT = COMMON_BUILDER
+            .comment("Jumps off walls per flight (0 = unlimited). Turn away from the wall and press jump to kick off it in the direction you"
+                    + " look; after each one you can grab or run a wall again, the same one included")
+            .defineInRange("wallJumpLimit", 0, 0, 50);
+
+    // CORRER POR LA PARED solo con la cámara ESTABLE: hay que mirar a lo largo de la pared (como mucho este ángulo de desvío) durante
+    // este tiempo antes de que empiece a correr; mirando hacia fuera, Espacio salta en esa dirección en vez de correr
+    public static final ModConfigSpec.DoubleValue WALL_RUN_STEADY_SECONDS = COMMON_BUILDER
+            .comment("Seconds you must keep the camera looking along the wall before a wall run starts (so you do not start running by accident)")
+            .defineInRange("wallRunSteadySeconds", 0.25, 0.0, 2.0);
+
+    public static final ModConfigSpec.DoubleValue WALL_RUN_STEADY_ANGLE = COMMON_BUILDER
+            .comment("How far (degrees) the camera may point away from the wall direction and still count as steady for a wall run")
+            .defineInRange("wallRunSteadyAngle", 28.0, 5.0, 60.0);
+
+    public static final ModConfigSpec.BooleanValue WALL_BACKFLIP = COMMON_BUILDER
+            .comment("Double jumping while holding back (S) does a backflip that throws you backwards (also right after jumping off "
+                    + "a wall), instead of the normal double jump. In first person the camera flips with it")
+            .define("wallBackflip", true);
 
     public static final ModConfigSpec.BooleanValue CLIMB = COMMON_BUILDER
-            .comment("While running up a wall (or just after), right click to grab it and climb, Assassin's Creed style")
+            .comment("Hang on walls: while sliding down a wall (right click), left click to cling to it; move sideways with A/D and jump in any direction")
             .define("climb", true);
-
-    public static final ModConfigSpec.DoubleValue CLIMB_GRIP_SECONDS = COMMON_BUILDER
-            .comment("Seconds you can keep moving while hanging on a wall before you fall. The grip only drains while moving "
-                    + "(and a bit with each climb jump)")
-            .defineInRange("climbGripSeconds", 6.0, 1.0, 60.0);
-
-    public static final ModConfigSpec.DoubleValue CLIMB_GRIP_REGEN_SECONDS = COMMON_BUILDER
-            .comment("Seconds it takes to recover the full grip while hanging still")
-            .defineInRange("climbGripRegenSeconds", 10.0, 1.0, 120.0);
 
     public static final ModConfigSpec.DoubleValue CLIMB_SHIMMY_SPEED = COMMON_BUILDER
             .comment("Speed when moving sideways (or down) while hanging on a wall")
@@ -197,32 +223,21 @@ public class Config {
             .comment("Upward push of each climb jump (0.5 = about 1.7 blocks)")
             .defineInRange("climbJumpPower", 0.5, 0.2, 1.5);
 
-    public static final ModConfigSpec.DoubleValue CLIMB_BAR_SECONDS = COMMON_BUILDER
-            .comment("Seconds the cursor of the climbing minigame takes to cross the bar")
-            .defineInRange("climbBarSeconds", 1.2, 0.3, 5.0);
-
-    public static final ModConfigSpec.DoubleValue CLIMB_ZONE_START = COMMON_BUILDER
-            .comment("Width of the good zone of the minigame on the first jump (part of the bar, 0.3 = 30 %)")
-            .defineInRange("climbZoneStart", 0.3, 0.05, 0.6);
-
-    public static final ModConfigSpec.DoubleValue CLIMB_ZONE_SHRINK = COMMON_BUILDER
-            .comment("After each good jump the zone keeps this part of its width (0.8 = 20 % narrower)")
-            .defineInRange("climbZoneShrink", 0.8, 0.3, 1.0);
-
-    public static final ModConfigSpec.DoubleValue CLIMB_ZONE_MIN = COMMON_BUILDER
-            .comment("The zone never gets narrower than this (part of the bar)")
-            .defineInRange("climbZoneMin", 0.08, 0.02, 0.6);
-
     public static final ModConfigSpec.BooleanValue WALL_SLIDE = COMMON_BUILDER
-            .comment("Hold the sneak key in the air facing a wall to slide down it with your hands (no fall damage while sliding)")
+            .comment("Right click in the air next to a wall to slide down it with one hand on the wall (no fall damage). Left click while sliding to cling")
             .define("wallSlide", true);
 
     public static final ModConfigSpec.DoubleValue WALL_SLIDE_SPEED = COMMON_BUILDER
             .comment("Highest speed (blocks per tick) when sliding down a wall. Falling freely reaches about 3.9")
             .defineInRange("wallSlideSpeed", 0.12, 0.02, 1.0);
 
+    public static final ModConfigSpec.DoubleValue SAFE_FALL_EXTRA = COMMON_BUILDER
+            .comment("Extra blocks you can fall without damage (vanilla: damage from 4 blocks; with 1.0, from 5). Movements makes it easier "
+                    + "to fall from high places, so falls hurt a little less")
+            .defineInRange("safeFallExtraBlocks", 1.0, 0.0, 10.0);
+
     public static final ModConfigSpec.BooleanValue HARD_LANDING = COMMON_BUILDER
-            .comment("After a very high fall the character lands crouched and stays stunned for a moment, like in Ocarina of Time. "
+            .comment("After a very high fall the character lands crouched and stays stunned for a moment. "
                     + "The landing roll avoids it")
             .define("hardLanding", true);
 
@@ -234,15 +249,144 @@ public class Config {
             .comment("Seconds the character stays stunned after a hard landing (cannot walk, jump, dash or dodge; can look around)")
             .defineInRange("hardLandingSeconds", 1.2, 0.1, 5.0);
 
+    public static final ModConfigSpec.BooleanValue LANDING_SLOWDOWN = COMMON_BUILDER
+            .comment("After landing from some height (3+ blocks) the character absorbs the fall and is slower for a moment (more from 6+ blocks)")
+            .define("landingSlowdown", true);
+
+    public static final ModConfigSpec.BooleanValue CANNONBALL = COMMON_BUILDER
+            .comment("Falling from high places (8+ blocks) you curl into a cannonball on your own and, into water, make a big splash. In smaller falls, "
+                    + "press jump (with the double jump already used) to do it; that one also falls a bit faster")
+            .define("cannonball", true);
+
+    public static final ModConfigSpec.BooleanValue HAY_LANDING = COMMON_BUILDER
+            .comment("Falling from 3+ blocks onto a hay bale: you flop on your back, bounce and get up (you can't move for a moment) "
+                    + "and take no fall damage")
+            .define("hayLanding", true);
+
     public static final ModConfigSpec.BooleanValue CRAWL = COMMON_BUILDER
             .comment("Press the crawl key (V) to lie down and crawl, fitting through 1-block gaps")
             .define("crawl", true);
+
+    public static final ModConfigSpec.BooleanValue DOOR_BASH = COMMON_BUILDER
+            .comment("Running (sprinting) into a closed wooden door bashes it open with the shoulder. Glass blocks and panes in the way are smashed too (and drop themselves). Not in adventure mode or protected areas")
+            .define("doorBash", true);
+
+    // Correr con hambre (client/HungrySprint)
+    public static final ModConfigSpec.BooleanValue HUNGRY_SPRINT = COMMON_BUILDER
+            .comment("You can keep sprinting with 3 drumsticks of food or less (vanilla does not let you), but slower, limping and with a small",
+                    "chance of tripping")
+            .define("hungrySprint", true);
+
+    public static final ModConfigSpec.DoubleValue HUNGRY_SPRINT_MULTIPLIER = COMMON_BUILDER
+            .comment("Sprint speed while hungry compared to normal sprinting (0.87 = 13 % slower; walking is about 0.77)")
+            .defineInRange("hungrySprintMultiplier", 0.87, 0.5, 1.0);
+
+    public static final ModConfigSpec.DoubleValue HUNGRY_TRIP_CHANCE = COMMON_BUILDER
+            .comment("Chance of tripping for each second sprinted while hungry (0.01 = 1 %: about once every minute and a half). 0 = never")
+            .defineInRange("hungryTripChance", 0.01, 0.0, 1.0);
+
+    public static final ModConfigSpec.BooleanValue FAST_SPRINT = COMMON_BUILDER
+            .comment("Fast sprint: while already sprinting, release the sprint key and then HOLD it again to run faster (cartoon-style arms).",
+                    "Releasing it goes back to normal sprinting")
+            .define("fastSprint", true);
+
+    public static final ModConfigSpec.DoubleValue FAST_SPRINT_MULTIPLIER = COMMON_BUILDER
+            .comment("Fast sprint speed compared to normal sprinting (1.25 = 25 % faster)")
+            .defineInRange("fastSprintMultiplier", 1.25, 1.0, 2.5);
+
+    public static final ModConfigSpec.DoubleValue FAST_SPRINT_DASH_MULTIPLIER = COMMON_BUILDER
+            .comment("Boosted dash: using the dash (Q) while fast sprinting pushes you this much further than a normal dash "
+                    + "(1.45 = 45 % more speed). 1 = no boost")
+            .defineInRange("fastSprintDashMultiplier", 1.45, 1.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue FAST_SPRINT_EXHAUSTION = COMMON_BUILDER
+            .comment("Extra hunger (exhaustion) per block run while fast sprinting, on top of normal sprinting (vanilla sprinting costs 0.1 per "
+                    + "block: 0.05 = 50 % more). 0 = no extra cost")
+            .defineInRange("fastSprintExhaustion", 0.05, 0.0, 0.5);
+
+    public static final ModConfigSpec.BooleanValue FAST_ROW = COMMON_BUILDER
+            .comment("Fast rowing: in a boat, hold the sprint key while rowing forward to row faster (the oars move faster too). "
+                    + "Costs some hunger, and needs more than 3 hunger shanks, like sprinting")
+            .define("fastRow", true);
+
+    public static final ModConfigSpec.DoubleValue FAST_ROW_MULTIPLIER = COMMON_BUILDER
+            .comment("Fast rowing speed compared to normal rowing, on water (1.3 = 30 % faster). The oars move this much faster too")
+            .defineInRange("fastRowMultiplier", 1.3, 1.0, 2.0);
+
+    public static final ModConfigSpec.DoubleValue FAST_ROW_EXHAUSTION = COMMON_BUILDER
+            .comment("Hunger (exhaustion) per block travelled while fast rowing (normal rowing costs nothing; swimming costs 0.01 and "
+                    + "sprinting 0.1 per block). 0 = free")
+            .defineInRange("fastRowExhaustion", 0.02, 0.0, 0.5);
+
+    public static final ModConfigSpec.BooleanValue SWIM_SPRINT_ONCE = COMMON_BUILDER
+            .comment("Press the sprint key once while in the water to start fast swimming (also at the surface, where vanilla needs the head "
+                    + "under water). It lasts while you keep moving forward and stops when you stop, sneak or leave the water")
+            .define("swimSprintOnce", true);
+
+    public static final ModConfigSpec.DoubleValue SWIM_FAST_MULTIPLIER = COMMON_BUILDER
+            .comment("Fast swimming speed compared to vanilla fast swimming (1 = the same, 1.6 = 60 % faster)")
+            .defineInRange("swimFastMultiplier", 1.6, 1.0, 4.0);
+
+    public static final ModConfigSpec.BooleanValue SWIM_DASH = COMMON_BUILDER
+            .comment("Press jump (Space) while swimming to dash where the camera points, up and down included")
+            .define("swimDash", true);
+
+    public static final ModConfigSpec.DoubleValue SWIM_DASH_SPEED = COMMON_BUILDER
+            .comment("Push of the swim dash (blocks per tick). The water slows it down quickly: about 5 blocks with the default")
+            .defineInRange("swimDashSpeed", 0.75, 0.1, 3.0);
+
+    public static final ModConfigSpec.DoubleValue SWIM_DASH_COOLDOWN_SECONDS = COMMON_BUILDER
+            .comment("Seconds before the swim dash can be used again (it resets when a dolphin jump leaves the water)")
+            .defineInRange("swimDashCooldownSeconds", 1.5, 0.2, 30.0);
+
+    public static final ModConfigSpec.BooleanValue SWIM_DASH_USES_JUMP = COMMON_BUILDER
+            .comment("Swim dash with Space instead of the dash key (Q). Off: Q dashes in the water like on land and Space always swims up")
+            .define("swimDashWithSpace", false);
+
+    public static final ModConfigSpec.BooleanValue SWIM_DOLPHIN = COMMON_BUILDER
+            .comment("Dashing upwards near the surface throws you out of the water like a dolphin, and the dash cooldown resets when you leave the water so you can chain jumps")
+            .define("swimDolphinJump", true);
+
+    public static final ModConfigSpec.DoubleValue SWIM_DOLPHIN_LAUNCH = COMMON_BUILDER
+            .comment("Upward speed (blocks per tick) with which the dolphin jump leaves the water. A normal jump is 0.42; about 3 blocks high with the default")
+            .defineInRange("swimDolphinLaunchSpeed", 0.75, 0.3, 1.6);
+
+    public static final ModConfigSpec.DoubleValue SWIM_DOLPHIN_REACH = COMMON_BUILDER
+            .comment("Highest distance (in blocks) from your eyes to the water surface for the dash to become a dolphin jump")
+            .defineInRange("swimDolphinReach", 3.0, 0.5, 8.0);
+
+    public static final ModConfigSpec.BooleanValue SWIM_SURFACE_FLOAT = COMMON_BUILDER
+            .comment("At the water surface you float with your head out (you can breathe) and do not sink. You only dive by swimming fast",
+                    "(sprint key) while looking down at least swimDiveAngle degrees; otherwise fast swimming skims along the surface")
+            .define("swimSurfaceFloat", true);
+
+    public static final ModConfigSpec.DoubleValue SWIM_DIVE_ANGLE = COMMON_BUILDER
+            .comment("Degrees you must look down, while swimming fast at the surface, to dive")
+            .defineInRange("swimDiveAngle", 20.0, 5.0, 80.0);
 
     public static final ModConfigSpec.BooleanValue CLIMBABLE_BLOCKS = COMMON_BUILDER
             .comment("Players can climb fences, bamboo, chains, iron bars... like a ladder (walk into them or jump; sneak to hold on).",
                     "Only players: animals and monsters do not. The blocks are in the block tag comfysmovements:player_climbable,",
                     "which a datapack can change")
             .define("climbableBlocks", true);
+
+    public static final ModConfigSpec.BooleanValue BETTER_CLIMBING = CLIENT_BUILDER
+            .comment("Better ladders (like the mod Better Climbing): climbing speeds up the longer you keep going up, looking down makes you",
+                    "go down faster, you can jump off a ladder and bumping into one without pushing does not make you climb.",
+                    "Applies to everything vanilla lets you climb (ladders, vines, scaffolding...). Off automatically if the mod better_climbing is installed")
+            .define("betterClimbing", true);
+
+    public static final ModConfigSpec.DoubleValue BETTER_CLIMBING_UP_BOOST = CLIENT_BUILDER
+            .comment("Climbing-up speed multiplier after a full 3 seconds of nonstop climbing (1 = no acceleration; the base is always 1.25x)")
+            .defineInRange("betterClimbingUpBoost", 2.0, 1.0, 4.0);
+
+    public static final ModConfigSpec.DoubleValue BETTER_CLIMBING_LOOK_ANGLE = CLIENT_BUILDER
+            .comment("Degrees you must look down to go down a ladder faster than normal (90 = straight down gives the top speed)")
+            .defineInRange("betterClimbingLookAngle", 20.0, 0.0, 85.0);
+
+    public static final ModConfigSpec.DoubleValue BETTER_CLIMBING_MAX_DOWN = CLIENT_BUILDER
+            .comment("Top speed (blocks per tick) going down a ladder while looking straight down (vanilla is 0.15)")
+            .defineInRange("betterClimbingMaxDownSpeed", 0.4, 0.15, 1.0);
 
     public static final ModConfigSpec.BooleanValue SHOW_COOLDOWN_HUD = CLIENT_BUILDER
             .comment("Show the grey cooldown circles next to the crosshair")
@@ -257,7 +401,7 @@ public class Config {
             .defineInRange("hudOpacity", 0.85, 0.1, 1.0);
 
     public static final ModConfigSpec.DoubleValue SLOW_MOTION_SCREEN_EFFECT = CLIENT_BUILDER
-            .comment("Strength of the blue tint and dark vignette during the slow motion (0 = off, 1 = normal)")
+            .comment("Strength of the screen effect during the slow motion (cold veil, glowing edges and ripples) (0 = off, 1 = normal)")
             .defineInRange("slowMotionScreenEffect", 1.0, 0.0, 1.0);
 
     public static final ModConfigSpec.BooleanValue SHOW_DODGED_TEXT = CLIENT_BUILDER
@@ -270,8 +414,8 @@ public class Config {
             .define("cameraEffects", false);
 
     public static final ModConfigSpec.BooleanValue DIVE_ROLL_CAMERA = CLIENT_BUILDER
-            .comment("In first person, the camera does a full vertical 360 with the landing rolls (the one at the end of a dive and "
-                    + "the landing roll of the dodge key). This one is separate from cameraEffects and is on by default")
+            .comment("In first person, the camera does a full vertical 360 with the forward rolls (the one at the end of a dive, "
+                    + "the landing roll of the dodge key and the forward dodge). This one is separate from cameraEffects and is on by default")
             .define("diveRollCamera", true);
 
     public static final ModConfigSpec.DoubleValue WALL_RUN_CAMERA_TILT = CLIENT_BUILDER
@@ -282,8 +426,156 @@ public class Config {
             .comment("The crawl key switches crawling on and off (false = crawl only while holding the key)")
             .define("crawlToggle", true);
 
+    public static final ModConfigSpec.DoubleValue DOOR_BASH_CAMERA_SHAKE = CLIENT_BUILDER
+            .comment("How much the camera shakes when you bash a door open, in first and third person (1 = normal, 0 = off)")
+            .defineInRange("doorBashCameraShake", 1.0, 0.0, 2.0);
+
+    public static final ModConfigSpec.BooleanValue SLIDE_WIND_HUD = CLIENT_BUILDER
+            .comment("Wind effect on the screen (light vignette and speed lines) while you slide")
+            .define("slideWindHud", true);
+
+    public static final ModConfigSpec.BooleanValue DASH_WIND = CLIENT_BUILDER
+            .comment("Wind when you dash (Q): air rings when you start, wind streaks and low mist along the way (HD trails, not particles)")
+            .define("dashWind", true);
+
+    public static final ModConfigSpec.DoubleValue BOOSTED_DASH_FOV = CLIENT_BUILDER
+            .comment("Boosted dash (dash while fast sprinting): how many degrees the field of view widens for an instant (0 = off)")
+            .defineInRange("boostedDashFov", 7.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.BooleanValue DASH_AFTERIMAGES = CLIENT_BUILDER
+            .comment("Afterimages when you dash: translucent copies of the body left behind along the way, which fade away")
+            .define("dashAfterimages", true);
+
+    public static final ModConfigSpec.BooleanValue CRAWL_ALL_FOURS = CLIENT_BUILDER
+            .comment("Draw crawling players on all fours (hands and knees on the ground, with bent elbows and",
+                    "knees) instead of the stiff vanilla pose. Only changes how it looks: crawling still fits through 1-block gaps")
+            .define("crawlAllFours", true);
+
+    public static final ModConfigSpec.BooleanValue CRAWL_INTERRUPT = CLIENT_BUILDER
+            .comment("Stop crawling when you do something with your hands (attack, mine, place...), use an item (eat, drink, draw a "
+                    + "bow, block...) or get hit")
+            .define("crawlInterrupt", true);
+
+    public static final ModConfigSpec.BooleanValue CRAWL_CANCEL_ON_MOVE = CLIENT_BUILDER
+            .comment("Stop crawling when you start sprinting or jump")
+            .define("crawlCancelOnMove", true);
+
+    // CAMINAR LENTO (ver client/SlowWalk)
+    public static final ModConfigSpec.BooleanValue SLOW_WALK = CLIENT_BUILDER
+            .comment("The slow walk key (Caps Lock by default) switches between walking slowly and walking normally. You can still sprint;",
+                    "when you stop sprinting you walk slowly again. It only changes when you press the key")
+            .define("slowWalk", true);
+
+    public static final ModConfigSpec.DoubleValue SLOW_WALK_SPEED = CLIENT_BUILDER
+            .comment("How fast you walk in slow walk mode (1 = normal speed)")
+            .defineInRange("slowWalkSpeed", 0.45, 0.15, 0.85);
+
+    public static final ModConfigSpec.BooleanValue SWIM_ANIMATIONS = CLIENT_BUILDER
+            .comment("Draw the new swimming animations (arm strokes, kicks, dash glide and dolphin jump) on all players.",
+                    "Off = Minecraft's normal swimming pose")
+            .define("swimAnimations", true);
+
+    public static final ModConfigSpec.BooleanValue SWIM_EFFECTS = CLIENT_BUILDER
+            .comment("Water trails behind the hands and feet while swimming fast, the rings and streaks of the swim dash and a few bubbles")
+            .define("swimEffects", true);
+
+    public static final ModConfigSpec.BooleanValue SWIM_COOLDOWN_BAR = CLIENT_BUILDER
+            .comment("Show the thin swim dash cooldown bar above the air bar while swimming")
+            .define("swimCooldownBar", true);
+
+    public static final ModConfigSpec.BooleanValue DASH_ANIMATIONS = CLIENT_BUILDER
+            .comment("Animations of the dash, long jump, air and cliff dives, double jump, backflips, back handspring, door bash and "
+                    + "cannonball. Off = the moves still work, without their animation (so other mods can animate the player)")
+            .define("dashAnimations", true);
+
+    public static final ModConfigSpec.BooleanValue DODGE_ANIMATIONS = CLIENT_BUILDER
+            .comment("Animations of the dodges, backstep and rolls (landing roll, dive roll). Off = the moves still work, without animation")
+            .define("dodgeAnimations", true);
+
+    public static final ModConfigSpec.BooleanValue WALL_ANIMATIONS = CLIENT_BUILDER
+            .comment("Animations of wall running, wall jumping, wall sliding, climbing and mantling ledges. Off = the moves still work, "
+                    + "without animation")
+            .define("wallAnimations", true);
+
+    public static final ModConfigSpec.BooleanValue SLIDE_ANIMATION = CLIENT_BUILDER
+            .comment("Animation (and dust) of the slide. Off = the slide still works, without animation")
+            .define("slideAnimation", true);
+
+    public static final ModConfigSpec.BooleanValue JUMP_ANIMATIONS = CLIENT_BUILDER
+            .comment("Normal jumps have their own animation: standing, walking and running jumps (and sometimes a front flip)")
+            .define("jumpAnimations", true);
+
+    public static final ModConfigSpec.DoubleValue JUMP_FLIP_CHANCE = CLIENT_BUILDER
+            .comment("Chance that a normal jump is a front flip (never two in a row). 0 = never")
+            .defineInRange("jumpFlipChance", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.BooleanValue JUMP_PUNCHY_VARIANT = CLIENT_BUILDER
+            .comment("With Punchy Moves installed, its own jump animation is one more random variant of the jumps (as likely as the "
+                    + "ninja jump, never twice in a row). Off = only this mod's jumps")
+            .define("jumpPunchyVariant", true);
+
+    public static final ModConfigSpec.BooleanValue FALL_ANIMATIONS = CLIENT_BUILDER
+            .comment("Flailing arms and legs while falling from very high, and the landing animations (soft from 3+ blocks, heavy from 6+)")
+            .define("fallAnimations", true);
+
+    // (Las opciones de primera persona, firstPersonAnimations y firstPersonYieldToPunchy, y la de los dobleces, limbBends, están ahora en
+    // Comfy's Core: config/comfyscore-client.toml. Core copió los valores que había aquí la primera vez que arrancó)
+    // (Las del CUERPO VIVO, proceduralWalk, walkBodyDrop, handReach, containerHands, lookReach, sunShade, edgeBalance, hungerLimp,
+    // ladderBodyLock, stealthCrouch, eatAnimation y ladderAnimation, están ahora en Comfy's Animations: config/comfysanimations-client.toml.
+    // Animations copia los valores que había aquí la primera vez que arranca)
+
+    // Salto de pared "suelto" (en el aire junto a una pared): solo con un giro brusco de cámara de al menos estos grados en el último
+    // instante (0 = sin exigirlo, como antes)
+    public static final ModConfigSpec.DoubleValue WALL_JUMP_FLICK_ANGLE = CLIENT_BUILDER
+            .comment("Free wall jump (in the air next to a wall, not wall-running or sliding): only after a sharp camera turn of at least",
+                    "these degrees in the last 0.4 s. Stops accidental wall jumps on hilly terrain. 0 = always allowed")
+            .defineInRange("wallJumpFlickAngle", 35.0, 0.0, 180.0);
+
+    // ---- FLOTAR EN LO ALTO DEL SALTO (client/JumpHang, 2026-12-22): el salto no se siente tan rápido
+    public static final ModConfigSpec.BooleanValue JUMP_HANG = CLIENT_BUILDER
+            .comment("Hang time: at the top of a jump the character floats for a moment (low gravity that eases back to normal), so jumps do",
+                    "not feel so fast. The jump height does not change (still 1.25 blocks). Not in water, on ladders, with elytra, levitation",
+                    "or slow falling, while riding, or during a dash, dodge, slide, vault or wall move")
+            .define("jumpHang", true);
+
+    public static final ModConfigSpec.IntValue JUMP_HANG_MILLIS = CLIENT_BUILDER
+            .comment("How long the float at the top of the jump lasts (milliseconds; 50 = one tick). The jump stays in the air about half",
+                    "of this longer")
+            .defineInRange("jumpHangMillis", 200, 50, 400);
+
+    public static final ModConfigSpec.DoubleValue JUMP_HANG_GRAVITY = CLIENT_BUILDER
+            .comment("Gravity at the start of the float (1 = normal, 0 = none). It eases back to normal by the end of the float")
+            .defineInRange("jumpHangGravity", 0.1, 0.0, 1.0);
+
+    // (jumpHangDoubleJump se quitó el 2026-12-24: el doble salto ya nunca flota, solo el primer salto)
+
+    public static final ModConfigSpec.BooleanValue JUMP_HANG_KEEP_DISTANCE = CLIENT_BUILDER
+            .comment("While floating the air slows you down a little, so a sprint jump reaches as far as in vanilla (parkour gaps stay the",
+                    "same). Off = the float also carries you a bit further")
+            .define("jumpHangKeepDistance", true);
+
     public static final ModConfigSpec COMMON_SPEC = COMMON_BUILDER.build();
     public static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
+
+    // ¿Se dibuja la animación de este movimiento? (los ajustes de Animaciones: cada grupo se puede apagar para usar las de otros mods)
+    public static boolean animationEnabled(Move move) {
+        if (!CLIENT_SPEC.isLoaded()) {
+            return true;
+        }
+        return switch (move) {
+            case JUMP_STAND, JUMP_WALK, JUMP_RUN, JUMP_FLIP, JUMP_STAND_MIRROR, JUMP_WALK_MIRROR, JUMP_RUN_MIRROR, JUMP_MARIO, JUMP_STAR,
+                    JUMP_CHEER -> JUMP_ANIMATIONS.get();
+            case FALLING, FALL_GLIDE, LAND_LIGHT, LAND_SOFT, LAND_HEAVY, LAND_LIGHT_EARLY, LAND_SOFT_EARLY, LAND_HEAVY_EARLY, HARD_LANDING,
+                    HAY_LANDING -> FALL_ANIMATIONS.get();
+            case DASH_FORWARD, DASH_BACK, DASH_LEFT, DASH_RIGHT, LONG_JUMP, AIR_DIVE, CLIFF_DIVE, DOUBLE_JUMP, BACK_HANDSPRING,
+                    WALL_BACKFLIP, DOOR_BASH, CANNONBALL, FENCE_VAULT -> DASH_ANIMATIONS.get();
+            case DODGE_FORWARD, DODGE_LEFT, DODGE_RIGHT, DODGE_BACK, BACKSTEP, BREAKFALL, DIVE_ROLL -> DODGE_ANIMATIONS.get();
+            case WALL_RUN_LEFT, WALL_RUN_RIGHT, WALL_RUN_UP, WALL_JUMP, WALL_SLIDE, CLIMB_HANG, CLIMB_SHIMMY_LEFT, CLIMB_SHIMMY_RIGHT,
+                    CLIMB_UP, LEDGE_MANTLE, CLING_JUMP, WALL_JUMP_ALT, LEDGE_HANG, LEDGE_SHIMMY_LEFT, LEDGE_SHIMMY_RIGHT -> WALL_ANIMATIONS.get();
+            case SLIDE -> SLIDE_ANIMATION.get();
+            default -> true;
+        };
+    }
 
     // Segundos de config pasados a ticks de juego
     public static int dashCooldownTicks() {
@@ -292,6 +584,10 @@ public class Config {
 
     public static int dodgeCooldownTicks() {
         return toTicks(DODGE_COOLDOWN_SECONDS.get());
+    }
+
+    public static int swimDashCooldownTicks() {
+        return toTicks(SWIM_DASH_COOLDOWN_SECONDS.get());
     }
 
     public static int toTicks(double seconds) {

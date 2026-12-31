@@ -11,7 +11,10 @@ public final class ModNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        // Versión del "idioma" de red: cliente y servidor tienen que llevar la misma. "2": movimientos nuevos (subirse a la
+        // orilla y abrir puertas de un golpe). "3": correr rápido. "4": hambre de los demás (cojera). "5": salto de valla (FENCE_VAULT). "6": salto libre desde la pared (CLING_JUMP)
+        // "8": tropezar corriendo con hambre (TRIP)
+        PayloadRegistrar registrar = event.registrar("8");
         // Cliente -> servidor: el jugador hizo un movimiento (dash, doble salto, esquive, deslizamiento...)
         registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
@@ -27,5 +30,8 @@ public final class ModNetwork {
         // Servidor -> jugadores cercanos: alguien hizo un esquive perfecto (texto flotante, zona lenta y efecto de pantalla)
         registrar.playToClient(PerfectDodgePayload.TYPE, PerfectDodgePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.onPerfectDodge(payload)));
+        // Servidor -> quien ve a un jugador: si tiene hambre (para que Comfy's Animations dibuje su cojera)
+        registrar.playToClient(HungerPayload.TYPE, HungerPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfysmovements.client.OtherPlayersHunger.set(payload.playerId(), payload.hungry())));
     }
 }

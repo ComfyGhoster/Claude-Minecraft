@@ -2,12 +2,20 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.comfyghoster.comfysmovements.mixin",
+  "plugin": "com.comfyghoster.comfysmovements.mixin.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityClimbMixin"
+    "LivingEntityClimbMixin",
+    "PlayerPoseMixin",
+    "BoatRowMixin"
   ],
   "client": [
-    "PlayerModelMixin"
+    "LivingEntitySwimMixin",
+    "LivingEntityBetterClimbMixin",
+    "PunchySwimMixin",
+    "PunchySwimLeanMixin",
+    "LocalPlayerSlowWalkMixin",
+    "LocalPlayerHungrySprintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

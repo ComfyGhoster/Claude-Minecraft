@@ -32,10 +32,25 @@ repositories {
         name = 'KosmX maven'
         url = 'https://maven.kosmx.dev/'
     }
+    // Comfy's Core (la librería de los mods Comfy's): se publica aquí con '.\gradlew.bat publishToMavenLocal' desde comfys-core
+    mavenLocal()
 }
 
 base {
     archivesName = mod_id
+}
+
+// LAS PRUEBAS AUTOMÁTICAS (src/dev/java): un "sourceSet" aparte. Se cargan al probar con runClient/runServer (y ven todo el código del mod,
+// como si fueran parte de él) pero NO entran en el jar publicado (que solo lleva src/main). El mod las arranca por su nombre, si están
+sourceSets {
+    dev {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    devImplementation.extendsFrom implementation
+    devRuntimeOnly.extendsFrom runtimeOnly
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
@@ -87,6 +102,8 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // Las pruebas (src/dev/java) también se cargan al probar
+            sourceSet = sourceSets.dev
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
@@ -107,9 +124,13 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.dev)
         }
     }
 }
+
+// Minecraft y NeoForge también para las pruebas
+neoForge.addModdingDependenciesTo(sourceSets.dev)
 
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
@@ -117,11 +138,15 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    devRuntimeClasspath.extendsFrom localRuntime
 }
 
 dependencies {
     // Player Animator: obligatoria. No se incluye dentro de nuestro jar (ya está instalada en el modpack)
     implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}"
+    // Comfy's Core: obligatoria (dobleces, brazos en primera persona, compatibilidad con EMF). Tampoco va dentro de nuestro jar:
+    // se instala aparte. Con implementation también se carga al probar con runClient/runServer
+    implementation "com.comfyghoster.comfyscore:comfyscore:${comfyscore_version}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

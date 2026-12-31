@@ -16,11 +16,23 @@ public final class ClientPayloadHandler {
     // Otro jugador ha hecho un movimiento: se anima su personaje en tu pantalla
     public static void onMoveAnim(MoveAnimPayload payload) {
         Minecraft mc = Minecraft.getInstance();
-        Move move = Move.byId(payload.move());
-        if (mc.level == null || move == null) {
+        if (mc.level == null) {
             return;
         }
+        Move move = Move.byId(payload.move());
         Entity entity = mc.level.getEntity(payload.entityId());
+        // Un mob que se mueve como el jugador (MobMoves: Asha, de Comfy's Companions). Movimiento -1 = quitar el que tenga
+        if (entity instanceof net.minecraft.world.entity.Mob mob) {
+            if (move == null) {
+                MobMoveAnimator.stop(mob);
+            } else {
+                MobMoveAnimator.play(mob, move);
+            }
+            return;
+        }
+        if (move == null) {
+            return;
+        }
         if (!(entity instanceof AbstractClientPlayer player)) {
             return;
         }
@@ -30,6 +42,16 @@ public final class ClientPayloadHandler {
                 MovementController.startStun(mc.player);
                 MoveAnimator.play(player, move);
             }
+            return;
+        }
+        // Otro jugador empieza o deja de correr rápido: sus brazos de dibujo animado (StepAnimator)
+        if (move == Move.FAST_SPRINT_START || move == Move.FAST_SPRINT_END) {
+            FastSprint.onRemote(player, move == Move.FAST_SPRINT_START);
+            return;
+        }
+        // Otro jugador empieza o deja de remar rápido: sus remos (y sus brazos) van más rápido
+        if (move == Move.FAST_ROW_START || move == Move.FAST_ROW_END) {
+            com.comfyghoster.comfysmovements.BoatRowing.setRemote(player, move == Move.FAST_ROW_START);
             return;
         }
         MoveAnimator.play(player, move);

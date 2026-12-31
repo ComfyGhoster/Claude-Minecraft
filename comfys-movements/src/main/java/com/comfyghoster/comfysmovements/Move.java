@@ -20,8 +20,8 @@ public enum Move {
     // por el suelo y con un segundo empujón al impulsarse con las manos
     BACK_HANDSPRING(true, false),
 
-    // Esquivar (E), en el suelo o una vez por salto en el aire. Hacia delante: zancada (brazo derecho delante, izquierdo atrás, pierna derecha
-    // adelantada y la izquierda estirada atrás)
+    // Esquivar (E), en el suelo o una vez por salto en el aire. Hacia delante: voltereta en plancha (se tira con las dos manos al
+    // frente, las apoya y rueda por el suelo)
     DODGE_FORWARD(false, false),
     // De lado: rodar por el suelo
     DODGE_LEFT(false, false),
@@ -72,7 +72,87 @@ public enum Move {
     WALL_SLIDE_END(false, false),
 
     // Al aterrizar de la zambullida: voltereta hacia delante por el suelo, hecho una bola, aprovechando el impulso
-    DIVE_ROLL(false, false);
+    DIVE_ROLL(false, false),
+
+    // Subirse a la orilla (colgado de ella, Espacio; o al acabarse la pared escalando): apoya las dos manos arriba, tira,
+    // se empuja con los brazos estirados y sube una rodilla. La pose final se queda hasta que llega arriba (CLIMB_END)
+    LEDGE_MANTLE(false, true),
+
+    // Abrir una puerta de madera de un golpe al llegar corriendo (como en Fortnite): la golpea con el brazo sin dejar de correr
+    DOOR_BASH(false, false),
+    // Mortal hacia atrás: el doble salto yendo hacia atrás (S), también tras saltar de una pared
+    WALL_BACKFLIP(false, false),
+
+    // Nado (ver SwimController y SwimAnimator). Ninguno gasta el cooldown del dash de Q: el del agua es aparte.
+    // Dash en el agua (Espacio): impulso hacia donde apunta la cámara, con un anillo que sale de los pies
+    SWIM_DASH(false, false),
+    // Dash hacia arriba cerca de la superficie: sale disparado del agua como un delfín (la pose arqueada dura hasta volver al agua)
+    DOLPHIN_LEAP(false, false),
+    // No son animaciones: empieza / termina el nado rápido (el servidor lo necesita para que, en la superficie, también cuente como
+    // "nadando": Minecraft solo deja empezar a nadar rápido con la cabeza bajo el agua)
+    SWIM_FAST_START(false, false),
+    SWIM_FAST_END(false, false),
+
+    // Saltos normales (Espacio en el suelo), cada uno con su animación según cómo se salta (ver client/JumpController): parado,
+    // andando, corriendo y, a veces, con una voltereta hacia delante
+    JUMP_STAND(false, false),
+    JUMP_WALK(false, false),
+    JUMP_RUN(false, false),
+    JUMP_FLIP(false, false),
+    // Cayendo desde muy alto con la bomba apagada en los ajustes (si no, sale CANNONBALL): agita brazos y piernas (en bucle) hasta tocar el suelo o el agua
+    FALLING(false, true),
+    // Aterrizajes: desde algo de altura (amortigua flexionando) y desde bastante (casi a ras de suelo, con una mano apoyada)
+    LAND_SOFT(false, false),
+    LAND_HEAVY(false, false),
+    // Bomba: al caer de lugares altos (sola), o con Espacio cayendo, con el doble salto ya gastado: hecho una bola, abrazado a las piernas, hasta caer
+    CANNONBALL(false, true),
+    // No es una animación: la bomba llegó al agua (una gran salpicadura que ven todos)
+    CANNONBALL_SPLASH(false, false),
+    // Caer desde alto en una bala de heno: se deja caer de espaldas, rebota un poco y se incorpora
+    HAY_LANDING(false, false),
+    // Los saltos normales en espejo (con el pie izquierdo delante): se alternan con los de arriba en cada salto
+    JUMP_STAND_MIRROR(false, false),
+    JUMP_WALK_MIRROR(false, false),
+    JUMP_RUN_MIRROR(false, false),
+    // Más saltos para variar (se eligen al azar): tipo Mario (brazo derecho arriba, el izquierdo abajo), en estrella (brazos y piernas
+    // abiertos en X) y de celebración (los dos brazos arriba)
+    JUMP_MARIO(false, false),
+    JUMP_STAR(false, false),
+    JUMP_CHEER(false, false),
+
+    // No son animaciones: empieza / termina el CORRER RÁPIDO (ver client/FastSprint). El servidor se lo cuenta a los demás jugadores, que
+    // dibujan sus brazos de dibujo animado (StepAnimator)
+    FAST_SPRINT_START(false, false),
+    FAST_SPRINT_END(false, false),
+
+    // (Al final para no cambiar los números de los de arriba: van por la red)
+    // Cayendo desde cualquier altura: los brazos abiertos hacia abajo en V invertida y las piernas algo recogidas, preparándose para
+    // tocar el suelo (en bucle, con un leve vaivén, hasta aterrizar). Desde muy alto sale CANNONBALL (hecho una bola)
+    FALL_GLIDE(false, true),
+    // Aterrizaje de un salto o de una caída pequeña: flexiona un poco las rodillas con un rebote suave y se levanta
+    LAND_LIGHT(false, false),
+    // Los mismos aterrizajes, ANTICIPADOS: empiezan unos ticks antes de tocar el suelo (preparándose para recibirlo) y siguen con el
+    // aterrizaje sin corte (ver client/JumpController y MoveAnimations.PREP_TICKS)
+    LAND_LIGHT_EARLY(false, false),
+    LAND_SOFT_EARLY(false, false),
+    LAND_HEAVY_EARLY(false, false),
+    // SALTO DE VALLA DE PARKOUR ("speed vault"): corriendo contra una valla, muro u obstáculo de ~1 bloque, apoya una mano encima y pasa
+    // las piernas de lado por encima sin perder velocidad (ver client/ObstacleMoves.tryFenceVault)
+    FENCE_VAULT(false, false),
+    // SALTO LIBRE desde la pared estando enganchado (Espacio): arriba, a los lados, en diagonal o hacia fuera (ClimbController)
+    CLING_JUMP(false, false),
+    // Salto entre paredes, al otro lado (se alterna con WALL_JUMP al encadenarlos)
+    WALL_JUMP_ALT(false, false),
+    // COLGADO DE UNA ORILLA (no de una pared lisa): brazos estirados arriba en V sobre el borde, cuerpo recto colgando; y moviéndose de lado
+    LEDGE_HANG(false, true),
+    LEDGE_SHIMMY_LEFT(false, true),
+    LEDGE_SHIMMY_RIGHT(false, true),
+    // No son animaciones: empieza / termina el REMO RÁPIDO en barca (mantener la tecla de correr, ver client/FastRow). El servidor lo
+    // necesita para gastar comida y se lo cuenta a los demás, que ven los remos (y los brazos) ir más rápido
+    FAST_ROW_START(false, false),
+    FAST_ROW_END(false, false),
+    // TROPEZAR corriendo con hambre (client/HungrySprint): cae de bruces y se levanta
+    TRIP(false, false);
 
     // ¿Gasta el cooldown del dash?
     private final boolean dash;
@@ -93,6 +173,23 @@ public enum Move {
         return this == DODGE_FORWARD || this == DODGE_LEFT || this == DODGE_RIGHT || this == DODGE_BACK || this == BACKSTEP;
     }
 
+    // ¿Es uno de los saltos normales? (su animación se corta al aterrizar, aunque no haya terminado)
+    public boolean isJump() {
+        return this == JUMP_STAND || this == JUMP_WALK || this == JUMP_RUN || this == JUMP_FLIP || this == JUMP_STAND_MIRROR
+                || this == JUMP_WALK_MIRROR || this == JUMP_RUN_MIRROR || this == JUMP_MARIO || this == JUMP_STAR || this == JUMP_CHEER;
+    }
+
+    // ¿Es uno de los aterrizajes (normales o anticipados)?
+    public boolean isLanding() {
+        return this == LAND_LIGHT || this == LAND_SOFT || this == LAND_HEAVY || this == LAND_LIGHT_EARLY || this == LAND_SOFT_EARLY
+                || this == LAND_HEAVY_EARLY;
+    }
+
+    // ¿Es un aterrizaje anticipado?
+    public boolean isEarlyLanding() {
+        return this == LAND_LIGHT_EARLY || this == LAND_SOFT_EARLY || this == LAND_HEAVY_EARLY;
+    }
+
     public boolean holdsUntilLanding() {
         return holdUntilLanding;
     }
@@ -102,7 +199,8 @@ public enum Move {
     }
 
     public boolean isClimb() {
-        return this == CLIMB_HANG || this == CLIMB_SHIMMY_LEFT || this == CLIMB_SHIMMY_RIGHT || this == CLIMB_UP;
+        return this == CLIMB_HANG || this == CLIMB_SHIMMY_LEFT || this == CLIMB_SHIMMY_RIGHT || this == CLIMB_UP
+                || this == LEDGE_MANTLE || this == LEDGE_HANG || this == LEDGE_SHIMMY_LEFT || this == LEDGE_SHIMMY_RIGHT;
     }
 
     // El movimiento con ese número, o null si el número no existe (mensaje de una versión distinta del mod)

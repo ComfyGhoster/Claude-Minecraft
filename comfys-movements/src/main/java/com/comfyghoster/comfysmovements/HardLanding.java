@@ -3,6 +3,7 @@ package com.comfyghoster.comfysmovements;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -15,9 +16,14 @@ final class HardLanding {
     }
 
     static void onLanding(ServerPlayer player, LivingFallEvent event) {
+        // En una bala de heno, sin daño (se deja caer de espaldas sobre ella: ver client/JumpController)
+        if (Config.HAY_LANDING.get() && player.getBlockStateOn().is(Blocks.HAY_BLOCK)) {
+            event.setDamageMultiplier(0.0f);
+            return;
+        }
         // Un multiplicador menor que 1 es que cae en algo blando (heno, cama...) o que rebota (slime, que da 0): ahí no hay golpe.
         // En el agua, la nieve polvo o con caída lenta no llega a haber caída que contar
-        if (!Config.HARD_LANDING.get() || event.getDistance() < Config.HARD_LANDING_BLOCKS.get() || event.getDamageMultiplier() < 1.0f
+        if (!Config.HARD_LANDING.get() || event.getDistance() + Config.SAFE_FALL_EXTRA.get() < Config.HARD_LANDING_BLOCKS.get() || event.getDamageMultiplier() < 1.0f
                 || player.isFallFlying() || player.isInWater() || player.isSpectator()) {
             return;
         }
@@ -28,7 +34,7 @@ final class HardLanding {
             player.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), player.getX(), player.getY() + 0.05,
                     player.getZ(), 40, 0.7, 0.05, 0.7, 0.2);
         }
-        player.serverLevel().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(), 10, 0.5, 0.05, 0.5, 0.02);
+        player.serverLevel().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.1, player.getZ(), 4, 0.5, 0.05, 0.5, 0.01);
         VoiceCompat.hardLanding(player);
     }
 }

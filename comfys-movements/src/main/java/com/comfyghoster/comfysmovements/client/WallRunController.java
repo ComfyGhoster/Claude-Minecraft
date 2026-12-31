@@ -64,7 +64,9 @@ public final class WallRunController {
     static final double AWAY_LOOK_FRONT = -0.4;
     private static final double AWAY_LOOK_SIDE = 0.35;
     // Tras saltar de una pared, ticks antes de poder engancharse a otra (o a la misma): si no, se pegaría al instante
-    private static final int REATTACH_TICKS = 6;
+    private static final int REATTACH_TICKS = 5;
+    // Salto de pared desde el aire (sin correr ni engancharse): hasta esta distancia del centro del jugador se busca la pared
+    private static final double AIR_KICK_PROBE = 0.95;
 
     private enum Mode { NONE, HORIZONTAL, VERTICAL }
 
@@ -82,6 +84,9 @@ public final class WallRunController {
     // puede volver a engancharse
     private static int wallJumpsUsed;
     private static long reattachAt;
+    // Cámara estable antes de correr por la pared: la pared candidata y cuántos ticks seguidos lleva mirando a lo largo de ella
+    private static long steadyWall = Long.MIN_VALUE;
+    private static int steadyTicks;
     // Inclinación de la cámara (grados), la del tick anterior y la de este, para suavizar entre fotogramas
     private static float tiltOld;
     private static float tilt;
@@ -91,11 +96,6 @@ public final class WallRunController {
 
     public static boolean isRunning() {
         return mode != Mode.NONE;
-    }
-
-    // ¿Está subiendo corriendo por una pared? (desde ahí se puede agarrar para escalar)
-    static boolean isRunningUp() {
-        return mode == Mode.VERTICAL;
     }
 
     static void reset() {
@@ -108,8 +108,41 @@ public final class WallRunController {
         tilt = 0.0f;
     }
 
+    // GIRO BRUSCO DE CÁMARA: el salto de pared "suelto" (en el aire junto a una pared, sin correr ni deslizarse) solo vale si en el último
+    // instante se movió la cámara de golpe (como al girarse para saltar a otro lado). Así, al andar por terreno con cuestas, saltar cerca
+    // de un desnivel ya no hace el salto de pared sin querer. Historial de la orientación de la cámara de los últimos FLICK_WINDOW ticks
+    private static final int FLICK_WINDOW = 8;
+    private static final float[] YAW_HISTORY = new float[FLICK_WINDOW];
+    private static int yawIndex;
+    private static boolean yawFilled;
+
+    private static void recordYaw(LocalPlayer player) {
+        YAW_HISTORY[yawIndex] = player.getYRot();
+        yawIndex = (yawIndex + 1) % FLICK_WINDOW;
+        if (yawIndex == 0) {
+            yawFilled = true;
+        }
+    }
+
+    // ¿Giró la cámara de golpe hace poco? (diferencia entre la orientación de ahora y la más lejana de la ventana)
+    static boolean recentCameraFlick(LocalPlayer player) {
+        float threshold = Config.WALL_JUMP_FLICK_ANGLE.get().floatValue();
+        if (threshold <= 0.0f) {
+            return true;
+        }
+        int count = yawFilled ? FLICK_WINDOW : yawIndex;
+        float now = player.getYRot();
+        for (int i = 0; i < count; i++) {
+            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(now - YAW_HISTORY[i])) >= threshold) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Cada tick, después de los demás movimientos
     static void tick(Minecraft mc, LocalPlayer player, long ticks) {
+        recordYaw(player);
         if (player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable()) {
             if (isRunning()) {
                 stop(player);
@@ -137,7 +170,7 @@ public final class WallRunController {
 
     private static void tryStart(LocalPlayer player, long ticks) {
         // Sin saltos de pared por gastar, o recién despegado de una: no se engancha
-        if (wallJumpsUsed >= Config.WALL_JUMPS.get() || ticks < reattachAt) {
+        if (jumpsExhausted() || ticks < reattachAt) {
             return;
         }
         Vec3 forward = MovementController.forward(player);
@@ -161,6 +194,23 @@ public final class WallRunController {
             if (wall == null || facing(forward, wall) > FACING_WALL || USED_WALLS.contains(wallKey(player, wall))) {
                 continue;
             }
+            // CÁMARA ESTABLE: solo empieza a correr si la vista va a lo largo de la pared (desvío <= wallRunSteadyAngle) durante
+            // wallRunSteadySeconds seguidos al tocarla. Si al llegar mira hacia fuera (a donde quiere ir), no corre: se queda en el aire
+            // junto a la pared y ESPACIO salta en esa dirección (tryAirWallJump). La cámara nunca hace saltar por sí sola, solo decide
+            double maxOff = Math.sin(Math.toRadians(Config.WALL_RUN_STEADY_ANGLE.get()));
+            if (Math.abs(forward.dot(Vec3.atLowerCornerOf(wall.getNormal()))) > maxOff) {
+                steadyTicks = 0;
+                continue;
+            }
+            long key = wallKey(player, wall);
+            if (key != steadyWall) {
+                steadyWall = key;
+                steadyTicks = 0;
+            }
+            if (++steadyTicks < Config.toTicks(Config.WALL_RUN_STEADY_SECONDS.get())) {
+                return;
+            }
+            steadyTicks = 0;
             // A lo largo de la pared, en el sentido en que iba (o hacia donde mira)
             Vec3 normal = Vec3.atLowerCornerOf(wall.getNormal());
             Vec3 motion = player.getDeltaMovement();
@@ -233,6 +283,54 @@ public final class WallRunController {
         player.resetFallDistance();
     }
 
+    // La animación del salto de pared: alterna lado si se encadenan (uno con la pierna derecha y giro a un lado, el otro al revés)
+    private static boolean mirrorNext;
+
+    static Move nextWallJumpMove() {
+        mirrorNext = !mirrorNext;
+        return mirrorNext ? Move.WALL_JUMP : Move.WALL_JUMP_ALT;
+    }
+
+    // ¿Ya no le quedan saltos de pared en este vuelo? Con wallJumpLimit = 0 (por defecto) nunca: son infinitos
+    private static boolean jumpsExhausted() {
+        int limit = Config.WALL_JUMP_LIMIT.get();
+        return limit > 0 && wallJumpsUsed >= limit;
+    }
+
+    // SALTO DE PARED SIN ESTAR CORRIENDO NI ENGANCHADO: en el aire, tocando (o casi) una pared, Espacio salta desde ella hacia donde mira.
+    // Ventana generosa: vale con la pared a menos de AIR_KICK_PROBE bloques del centro, a la altura del cuerpo o de los pies.
+    // True si saltó (así no cuenta como doble salto)
+    static boolean tryAirWallJump(LocalPlayer player) {
+        if (!Config.WALL_RUN.get() || player.onGround() || !MovementController.canMove(player) || ClimbController.isClimbing()
+                || jumpsExhausted() || MovementController.now() < reattachAt
+                || !recentCameraFlick(player)) {
+            return false;
+        }
+        Vec3 look = MovementController.forward(player);
+        Direction best = null;
+        double bestAway = -2.0;
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            Vec3 probe = Vec3.atLowerCornerOf(dir.getNormal());
+            for (double height : new double[] { WALL_PROBE_HEIGHT, LEDGE_PROBE_HEIGHT }) {
+                Direction wall = wallAtDistance(player.level(), player, probe, height, AIR_KICK_PROBE);
+                if (wall != null) {
+                    // La pared de la que más se aleja mirando hacia donde mira
+                    double away = look.dot(Vec3.atLowerCornerOf(wall.getNormal()));
+                    if (away > bestAway) {
+                        bestAway = away;
+                        best = wall;
+                    }
+                    break;
+                }
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+        jumpAway(player, best);
+        return true;
+    }
+
     // Saltar mientras corre por la pared. Devuelve true si el salto era para esto (y así no cuenta como doble salto)
     static boolean onJumpPressed(LocalPlayer player) {
         if (mode == Mode.NONE) {
@@ -258,14 +356,14 @@ public final class WallRunController {
         player.resetFallDistance();
         MovementController.restoreDoubleJump();
         // El salto corta la pose de la pared y pone la suya
-        MovementController.perform(player, Move.WALL_JUMP);
+        MovementController.perform(player, nextWallJumpMove());
         return true;
     }
 
     // ¿Quiere despegarse de la pared hacia fuera? Sí si mira lo bastante lejos de ella (lookLimit, ver AWAY_LOOK_*) y aún le
     // quedan saltos de pared en este vuelo
     static boolean wantsJumpAway(LocalPlayer player, Direction wall, double lookLimit) {
-        if (wallJumpsUsed >= Config.WALL_JUMPS.get()) {
+        if (jumpsExhausted()) {
             return false;
         }
         return MovementController.forward(player).dot(Vec3.atLowerCornerOf(wall.getNormal())) > lookLimit;
@@ -281,8 +379,8 @@ public final class WallRunController {
         direction = direction.normalize();
         player.setDeltaMovement(direction.x * AWAY_JUMP_SPEED, AWAY_JUMP_UP, direction.z * AWAY_JUMP_SPEED);
         countWallJump(player);
-        // El salto corta la pose de la pared y pone la suya
-        MovementController.perform(player, Move.WALL_JUMP);
+        // El salto corta la pose de la pared y pone la suya (alternando el lado si se encadenan)
+        MovementController.perform(player, nextWallJumpMove());
     }
 
     // Gasta un salto de pared. Tras él se puede volver a correr por una pared, también la misma y la subida vertical, pasado un
@@ -301,10 +399,6 @@ public final class WallRunController {
         if (mode == Mode.NONE) {
             return;
         }
-        if (mode == Mode.VERTICAL) {
-            // Al terminar de subir aún queda un momento para agarrarse a la pared con clic derecho
-            ClimbController.openGrabWindow(MovementController.now());
-        }
         mode = Mode.NONE;
         MovementController.restoreDoubleJump();
         MovementController.perform(player, Move.WALL_RUN_END);
@@ -312,8 +406,13 @@ public final class WallRunController {
 
     // La cara de la pared (la que mira al jugador) si en esa dirección hay un bloque válido para correr por él
     static Direction wallAt(Level level, LocalPlayer player, Vec3 direction, double height) {
+        return wallAtDistance(level, player, direction, height, WALL_PROBE);
+    }
+
+    // Igual, buscando a otra distancia
+    static Direction wallAtDistance(Level level, LocalPlayer player, Vec3 direction, double height, double distance) {
         Vec3 center = player.position();
-        BlockPos pos = BlockPos.containing(center.x + direction.x * WALL_PROBE, center.y + height, center.z + direction.z * WALL_PROBE);
+        BlockPos pos = BlockPos.containing(center.x + direction.x * distance, center.y + height, center.z + direction.z * distance);
         if (!isWallBlock(level, pos)) {
             return null;
         }

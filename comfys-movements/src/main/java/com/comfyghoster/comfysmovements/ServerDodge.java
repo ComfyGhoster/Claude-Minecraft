@@ -71,7 +71,9 @@ public final class ServerDodge {
     // El esquive del jugador si todavía es invulnerable, o null
     private static Dodge activeDodge(ServerPlayer player) {
         Dodge dodge = DODGES.get(player);
-        if (dodge == null || player.server.getTickCount() - dodge.startTick > Config.DODGE_INVULNERABLE_TICKS.get()) {
+        int ticks = Config.DODGE_INVULNERABLE_TICKS.get();
+        // (con la opción a 0 no hay invulnerabilidad, ni siquiera en el tick en que empieza)
+        if (dodge == null || ticks <= 0 || player.server.getTickCount() - dodge.startTick > ticks) {
             return null;
         }
         return dodge;
@@ -87,6 +89,9 @@ public final class ServerDodge {
         if (dodge != null && isDodgeable(event.getSource())) {
             event.setCanceled(true);
             dodged(player, dodge);
+        } else if (dodge != null && event.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
+            // Una explosión no se esquiva del todo: esquivando solo se reduce un 10 % de su daño
+            event.setAmount(event.getAmount() * 0.9f);
         }
     }
 
@@ -119,6 +124,8 @@ public final class ServerDodge {
         int age = player.server.getTickCount() - dodge.startTick;
         if (!dodge.perfectDone && age <= Config.PERFECT_DODGE_TICKS.get()) {
             dodge.perfectDone = true;
+            // Esquive perfecto: el cooldown desaparece (esquivar sin fin si cada pulsación llega justo antes del golpe)
+            LAST_USE.remove(player);
             SlowMotion.perfectDodge(player);
         }
     }
@@ -141,6 +148,10 @@ public final class ServerDodge {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        // Se puede caer un poco más sin hacerse daño: se le restan bloques a la caída (el daño de Minecraft es 1 por cada bloque
+        // que pasa de 3). La caída fuerte mira la distancia de verdad
+        float realDistance = event.getDistance();
+        event.setDistance(Math.max(0.0f, realDistance - Config.SAFE_FALL_EXTRA.get().floatValue()));
         Integer until = BREAKFALL_UNTIL.remove(player);
         if (until == null || player.server.getTickCount() > until || !Config.BREAKFALL.get()) {
             // Sin voltereta: si la caída fue muy alta, aterriza agachado y aturdido
@@ -150,9 +161,22 @@ public final class ServerDodge {
         event.setDamageMultiplier(event.getDamageMultiplier() * (1.0f - Config.BREAKFALL_REDUCTION.get().floatValue()));
         player.serverLevel().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.1, player.getZ(),
                 8, 0.45, 0.05, 0.45, 0.01);
-        // El golpe fuerte de caer desde alto de Minecraft, para que la voltereta se note (como la del final de la zambullida)
+        // Un anillo de humo de hoguera que sale disparado hacia fuera desde los pies, a ras de suelo (como la onda de un golpe)
+        for (int i = 0; i < 18; i++) {
+            double angle = i * (Math.PI * 2.0 / 18.0);
+            double dx = Math.cos(angle);
+            double dz = Math.sin(angle);
+            player.serverLevel().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX() + dx * 0.4, player.getY() + 0.1,
+                    player.getZ() + dz * 0.4, 0, dx * 0.12, 0.01, dz * 0.12, 1.0);
+        }
+        // El impacto, en tres capas para que se note que se ha amortiguado: el golpe grave de caer desde alto, el golpe seco contra el
+        // suelo (el de la maza) y una ráfaga de aire
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BIG_FALL,
-                SoundSource.PLAYERS, 1.0f, 1.0f);
+                SoundSource.PLAYERS, 1.2f, 0.8f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND,
+                SoundSource.PLAYERS, 0.9f, 1.15f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(),
+                SoundSource.PLAYERS, 0.5f, 1.4f);
         PacketDistributor.sendToPlayersTrackingEntity(player, new MoveAnimPayload(player.getId(), Move.BREAKFALL.ordinal()));
     }
 }

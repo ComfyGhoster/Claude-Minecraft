@@ -9,9 +9,23 @@ public final class MovementsApi {
     private MovementsApi() {
     }
 
+    // Comfy's Combat: un bloqueo perfecto (el golpe llega justo al levantar la guardia) congela el entorno como un esquive perfecto
+    // (zona lenta y "¡Esquivado!", con el mismo cooldown de la zona), SIN mover al jugador
+    public static void perfectBlock(ServerPlayer player) {
+        SlowMotion.perfectDodge(player);
+    }
+
     // Algo "golpea" al jugador sin hacer daño normal (p. ej. un zombi que se le tira encima). Si el jugador está esquivando
     // en ese momento, devuelve true (y si es justo a tiempo, cuenta como esquive perfecto: cámara lenta y "¡Esquivado!")
     public static boolean tryDodge(ServerPlayer player) {
         return ServerDodge.tryDodge(player);
+    }
+
+    // Comfy's Thoughts (solo cliente) lo pregunta por reflexión: píxeles de interfaz que ocupa una barra de Movements desde el borde de
+    // abajo de la pantalla, para subir sus subtítulos y no taparla. La única que había (el agarre de la escalada) se quitó: siempre 0.
+    // Se conserva para que las versiones de Thoughts que lo buscan sigan funcionando (y sin llamar a nada del cliente: esta clase
+    // también se carga en el servidor)
+    public static int hudBarHeight() {
+        return 0;
     }
 }

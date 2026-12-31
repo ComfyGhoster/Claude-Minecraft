@@ -7,13 +7,17 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
 description='''
-A full movement system: dashes, Mario 64 style long jumps and dives, double jump and, coming soon, dodge rolls,
-wall running and climbing. Part of the Comfy's series.
+A full movement system with its own animations: dash (Q), dodges and landing rolls (E), double jump, long jumps and dives,
+slides, wall running, wall jumps and wall sliding, hanging on walls and ledges, crawling (V), fast sprint, fast rowing,
+better ladders and a swimming dash. Every move can be turned off or tuned in the config, and the keys can be changed.
+Must be installed on both the client and the server. Part of the Comfy's series.
 '''
 
-# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno solo, en el cliente: al terminar de
-# colocar las piezas del jugador, comparte la pose de nuestras animaciones con EMF Compat (ver client/EmfCompat)
+# (La opción de Sodium que deja ver los dobleces de codos y rodillas la pone ahora Comfy's Core, para todos los mods Comfy's)
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft (trepar, nadar, remar, Punchy...)
 [[mixins]]
 config="${mod_id}.mixins.json"
 
@@ -38,3 +42,19 @@ config="${mod_id}.mixins.json"
     versionRange="[2.0,)"
     ordering="AFTER"
     side="CLIENT"
+
+# bendy-lib (KosmX): dobla codos y rodillas. Solo en el cliente (Emotecraft ya la trae dentro)
+[[dependencies.${mod_id}]]
+    modId="bendylib"
+    type="required"
+    versionRange="[5.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería común de los mods Comfy's (dobleces, brazos en primera persona, compatibilidad con EMF)
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.2,)"
+    ordering="AFTER"
+    side="BOTH"
