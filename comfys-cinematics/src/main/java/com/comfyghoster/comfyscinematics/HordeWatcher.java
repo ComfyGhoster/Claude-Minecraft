@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-// Vigila si hay una horda de zombis cerca (hordeSize o más a menos de 20 bloques) y, si es así, lanza la cinemática de la horda
-// (sin franjas): la cámara se acerca a ellos y el jugador dice una frase. Hay un tiempo de espera entre una y otra
+// Vigila si hay una horda de zombis cerca (hordeSize o más a menos de 20 bloques) y, si es así, lanza la toma de la horda (HordeShot):
+// un golpe de vista hacia ellos, y el jugador dice una frase. Hay un tiempo de espera entre una y otra
 public final class HordeWatcher {
     private static final double RANGE = 20.0;
     private static long nextAllowed;
@@ -35,6 +35,12 @@ public final class HordeWatcher {
         if (zombies.size() < Config.HORDE_SIZE.get()) {
             return;
         }
+        // La toma tiene que ENSEÑARLOS: se mira hacia los que tienes a la vista. Si todos están tras una pared (o en una cueva debajo de ti),
+        // se espera a que asome alguno
+        zombies.removeIf(z -> !player.hasLineOfSight(z));
+        if (zombies.isEmpty()) {
+            return;
+        }
         double x = 0.0;
         double y = 0.0;
         double z = 0.0;
@@ -44,10 +50,10 @@ public final class HordeWatcher {
             z += zombie.getZ();
         }
         Vec3 center = new Vec3(x / zombies.size(), y / zombies.size(), z / zombies.size());
-        if (CinematicDirector.play(Cinematics.horde(player.position(), center, player.getYRot(), player.getXRot()))) {
+        if (CinematicDirector.playHorde(center.add(0.0, 1.1, 0.0))) {
             nextAllowed = tick + Config.HORDE_COOLDOWN_SECONDS.get() * 20L;
             // la frase del jugador (de Comfy's Thoughts, si está)
-            ThoughtsCompat.say(Component.translatable("comfyscinematics.horde.line"), 100);
+            ThoughtsCompat.say(Component.translatable("comfyscinematics.horde.line"), 60);
         }
     }
 }

@@ -9,13 +9,15 @@ import net.minecraft.util.Mth;
 // "Cargando.." abajo), el fundido desde negro al empezar y las franjas negras de las cinemáticas que las llevan. Al ser un
 // "Overlay" de Minecraft (como la pantalla de carga del juego al arrancar) se dibuja después de cualquier pantalla
 public class CinematicOverlay extends Overlay {
-    private static final int BAR_SLIDE_TICKS = 14;
+    // El color del destello de Comfy's Tales (el mismo que usa su pantalla de entrada: así no se nota el relevo)
+    private static final int FLASH_COLOR = 0xF2FFFB;
 
-    // Un "Overlay" para el juego (en un mundo de un jugador) mientras se ve, como un menú. Salvo en las del teletransporte: tapado por
-    // la luz, el mundo tiene que seguir funcionando para que llegue el terreno del destino, y las hojas y la luz tienen que moverse
+    // Un "Overlay" para el juego (en un mundo de un jugador) mientras se ve, como un menú. Salvo en las del teletransporte (tapado por
+    // la luz, el mundo tiene que seguir funcionando para que llegue el terreno del destino, y las hojas y la luz tienen que moverse) y en
+    // la caída del cielo (el jugador cae de verdad: en pausa se vería a tirones y no gritaría)
     @Override
     public boolean isPauseScreen() {
-        return !Cinematics.isTeleport(CinematicDirector.current());
+        return !Cinematics.isTeleport(CinematicDirector.current()) && !CinematicDirector.isFallState();
     }
 
     @Override
@@ -31,34 +33,29 @@ public class CinematicOverlay extends Overlay {
             }
             case PLAYING, FALLING, LANDED, GETUP, RUSH -> {
                 Cinematic cinematic = CinematicDirector.current();
-                double t = CinematicDirector.time(partialTick);
+                double t = CinematicDirector.frameTime();
                 if (cinematic == null) {
                     return;
                 }
                 if (t < 0.0) {
-                    // (la caída espera en negro a que el servidor suba al jugador al cielo)
+                    // (la caída espera en negro, o en el destello de Comfy's Tales, a que el servidor suba al jugador al cielo)
                     if (CinematicDirector.state() == CinematicDirector.State.FALLING) {
-                        graphics.fill(0, 0, width, height, 0xFF000000);
+                        graphics.fill(0, 0, width, height, CinematicDirector.flashOpacity(true) > 0.0 ? FLASH_COLOR | 0xFF000000 : 0xFF000000);
                     }
                     return;
                 }
-                if (cinematic.bars()) {
-                    double length = cinematic.lengthTicks();
-                    double slide = Math.min(Mth.clamp(t / BAR_SLIDE_TICKS, 0.0, 1.0), Mth.clamp((length - t) / BAR_SLIDE_TICKS, 0.0, 1.0));
-                    double eased = slide * slide * (3.0 - 2.0 * slide) * CinematicDirector.barOpenness();
-                    int bar = (int) Math.round(height * Config.BAR_PERCENT.get() / 100.0 * eased);
-                    if (bar > 0) {
-                        graphics.fill(0, 0, width, bar, 0xFF000000);
-                        graphics.fill(0, height - bar, width, height, 0xFF000000);
-                    }
-                }
+                drawBars(graphics, CinematicDirector.barOpenness());
                 // fundido a negro al final (la muerte)
                 double fadeStart = cinematic.lengthTicks() - cinematic.fadeOutTicks();
                 if (cinematic.fadeOutTicks() > 0 && t > fadeStart) {
                     int alpha = (int) Math.round(255.0 * Mth.clamp((t - fadeStart) / cinematic.fadeOutTicks(), 0.0, 1.0));
                     graphics.fill(0, 0, width, height, alpha << 24);
                 }
-                if (cinematic.fadeInTicks() > 0 && t < cinematic.fadeInTicks()) {
+                // El destello de Comfy's Tales, por encima de todo (con él no hace falta el fundido desde negro)
+                double flash = CinematicDirector.flashOpacity(false);
+                if (flash > 0.0) {
+                    graphics.fill(0, 0, width, height, (int) Math.round(255.0 * flash) << 24 | FLASH_COLOR);
+                } else if (cinematic.fadeInTicks() > 0 && t < cinematic.fadeInTicks()) {
                     int alpha = (int) Math.round(255.0 * (1.0 - t / cinematic.fadeInTicks()));
                     graphics.fill(0, 0, width, height, alpha << 24);
                 }
@@ -66,5 +63,22 @@ public class CinematicOverlay extends Overlay {
             default -> {
             }
         }
+    }
+
+    // Las franjas negras, en píxeles de verdad (no en los de la interfaz, que son de 2x2, 3x3...): así se deslizan sin escalones
+    private static void drawBars(GuiGraphics graphics, double open) {
+        var window = Minecraft.getInstance().getWindow();
+        int width = window.getWidth();
+        int height = window.getHeight();
+        int bar = (int) Math.round(height * Config.BAR_PERCENT.get() / 100.0 * open);
+        if (bar <= 0) {
+            return;
+        }
+        float pixel = (float) (1.0 / window.getGuiScale());
+        graphics.pose().pushPose();
+        graphics.pose().scale(pixel, pixel, 1.0f);
+        graphics.fill(0, 0, width, bar, 0xFF000000);
+        graphics.fill(0, height - bar, width, height, 0xFF000000);
+        graphics.pose().popPose();
     }
 }

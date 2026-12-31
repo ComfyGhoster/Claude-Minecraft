@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -49,6 +51,13 @@ public final class CinematicDirector {
     private static int readyStreak;
     // Comfy's Tales está haciendo (o hizo) su entrada al mundo: nuestra cinemática va justo después
     private static boolean talesEntry;
+    // El destello con el que Comfy's Tales acaba su entrada: cuando tapa toda la pantalla se le releva, y desde ahí lo dibuja (y lo
+    // desvanece) nuestra capa, con la cinemática ya en marcha debajo. En milisegundos de verdad: FLASH_NONE = no hay, FLASH_FULL = opaco
+    // hasta que se dibuje su primer fotograma; si no, cuándo empezó a desvanecerse
+    private static final long FLASH_NONE = -1L;
+    private static final long FLASH_FULL = 0L;
+    private static final double FLASH_MILLIS = 900.0;
+    private static long flash = FLASH_NONE;
     // Inclinación de lado de la cámara (grados) en este fotograma
     private static double roll;
     private static Vec3 landSpot = Vec3.ZERO;
@@ -73,8 +82,25 @@ public final class CinematicDirector {
     private static Cinematic current;
     private static long playTicks;
     private static int loadingTicks;
-    private static boolean joinPending;
     private static ArmorStand camera;
+    // Hasta dónde puede alejarse la cámara sin meterse en los bloques (null = no hace falta)
+    private static ClearPath clearPath;
+    // La toma de la horda en marcha (null = no hay): calcula ella la cámara y las franjas
+    private static HordeShot horde;
+    // ¿Ha estado suelta la tecla de omitir desde que empezó la de la horda? (si la tenías pulsada para saltar, no cuenta)
+    private static boolean skipReleased;
+    // La fracción de tick DE VERDAD de este fotograma. En un mundo de un jugador el juego se pausa durante las cinemáticas y Minecraft
+    // congela la suya: con ella, la cámara avanzaba a 20 pasos por segundo por muchos FPS que hubiera
+    private static float realPartial;
+    // Si una cinemática corta a otra (mueres en plena toma de la horda): desde dónde se funde la cámara y cuánto asomaban las franjas
+    private static final double BLEND_TICKS = 6.0;
+    private static HordeShot.View blendFrom;
+    private static double barsFrom;
+    // Las franjas de las demás cinemáticas tardan esto en entrar y en salir
+    private static final double BAR_SLIDE_TICKS = 14.0;
+    // La caída del cielo: dónde está el jugador en ella (null = aún no ha empezado a caer) y dónde espera a que cargue el terreno
+    private static Vec3 fallPos;
+    private static Vec3 aloft;
     private static boolean oldHideGui;
     private static float lastYaw;
     private static double fovScale = 1.0;
@@ -113,7 +139,31 @@ public final class CinematicDirector {
         return state == State.PLAYING || falling ? playTicks + partial : -1.0;
     }
 
-    private static boolean isFallState() {
+    // Lo mismo en este fotograma, suave aunque el juego esté en pausa
+    public static double frameTime() {
+        return time(realPartial);
+    }
+
+    // Cuánto tapa el destello en este fotograma (1 = del todo). hold = que siga opaco (la caída espera a que el servidor suba al jugador)
+    static double flashOpacity(boolean hold) {
+        if (flash == FLASH_NONE) {
+            return 0.0;
+        }
+        if (flash == FLASH_FULL) {
+            if (!hold) {
+                flash = net.minecraft.Util.getMillis();
+            }
+            return 1.0;
+        }
+        double gone = (net.minecraft.Util.getMillis() - flash) / FLASH_MILLIS;
+        if (gone >= 1.0) {
+            flash = FLASH_NONE;
+            return 0.0;
+        }
+        return 1.0 - HordeShot.smooth(gone);
+    }
+
+    static boolean isFallState() {
         return state == State.FALLING || state == State.LANDED || state == State.GETUP || state == State.RUSH;
     }
 
@@ -123,7 +173,11 @@ public final class CinematicDirector {
     }
 
     private static void sendStage(int mode) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new FallStagePayload(mode));
+        // (al salir del mundo ya no hay conexión)
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection != null && connection.hasChannel(FallStagePayload.TYPE)) {
+            connection.send(new FallStagePayload(mode));
+        }
     }
 
     // Pone una pose de la caída (a ti y, por el servidor, a los demás)
@@ -132,12 +186,20 @@ public final class CinematicDirector {
         sendStage(mode);
     }
 
-    // Cuánto asoman las franjas negras (1 = del todo, 0 = fuera): al acabar la cinemática de la caída se retiran despacio
+    // Cuánto asoman las franjas negras en este fotograma (1 = del todo, 0 = fuera). Entran y salen deslizándose; al acabar la cinemática
+    // de la caída se retiran despacio
     public static double barOpenness() {
-        if (state == State.RUSH) {
-            return Mth.clamp(1.0 - (rushTicks - (rushLength() - 14)) / 14.0, 0.0, 1.0);
+        double t = frameTime();
+        if (current == null || !current.bars() || t < 0.0) {
+            return 0.0;
         }
-        return 1.0;
+        if (horde != null) {
+            return horde.bars(t);
+        }
+        double open = Mth.lerp(HordeShot.smooth(t / BAR_SLIDE_TICKS), barsFrom, 1.0);
+        double close = HordeShot.smooth((current.lengthTicks() - t) / BAR_SLIDE_TICKS);
+        double rush = state == State.RUSH ? Mth.clamp(1.0 - (rushTicks + realPartial - (rushLength() - 14)) / 14.0, 0.0, 1.0) : 1.0;
+        return Math.min(open, close) * rush;
     }
 
     // Lo que dura el final de la caída: con Comfy's Camera solo se retiran las franjas (luego vuela Camera); sin ella, el lanzamiento
@@ -152,7 +214,6 @@ public final class CinematicDirector {
         Minecraft mc = Minecraft.getInstance();
         reset(mc);
         if (Config.JOIN_CINEMATIC.get()) {
-            joinPending = true;
             state = State.WAIT_TERRAIN;
         }
     }
@@ -171,6 +232,10 @@ public final class CinematicDirector {
             return false;
         }
         current = cinematic;
+        horde = null;
+        blendFrom = null;
+        barsFrom = 0.0;
+        roll = 0.0;
         playTicks = 0;
         lastYaw = Float.NaN;
         healthAtStart = mc.player.getHealth();
@@ -178,9 +243,55 @@ public final class CinematicDirector {
         // (tras la muerte hay un jugador nuevo: la cámara vieja ya no sirve)
         camera = null;
         takeCamera(mc);
+        // (la de la horda ya lo mira ella, y el vuelo del teletransporte baja a cielo abierto)
+        Vec3 head = cinematic.origin().add(0.0, mc.player.getEyeHeight(), 0.0);
+        clearPath = cinematic.id().equals("horde") || Cinematics.isTeleport(cinematic) ? null
+                : new ClearPath(mc.level, head, cinematic.lengthTicks(), t -> cameraAt(cinematic, sample(cinematic, t)));
         state = State.PLAYING;
         mc.setOverlay(OVERLAY);
         return true;
+    }
+
+    // Dónde está la cámara (valores de sample), en el mundo
+    private static Vec3 cameraAt(Cinematic c, double[] v) {
+        float yawRad = c.yaw() * Mth.DEG_TO_RAD;
+        double fx = -Math.sin(yawRad);
+        double fz = Math.cos(yawRad);
+        return new Vec3(c.origin().x + fx * v[0] - fz * v[1], c.origin().y + v[2], c.origin().z + fz * v[0] + fx * v[1]);
+    }
+
+    // La toma de la horda (HordeWatcher). center = el centro de los zombis, a la altura del pecho
+    static boolean playHorde(Vec3 center) {
+        Minecraft mc = Minecraft.getInstance();
+        if (state != State.IDLE || mc.player == null || mc.getCameraEntity() != mc.player) {
+            return false;
+        }
+        HordeShot shot = new HordeShot(mc, center);
+        if (!play(Cinematics.horde(mc.player.position(), mc.player.getYRot(), shot.lengthTicks()))) {
+            return false;
+        }
+        horde = shot;
+        skipReleased = false;
+        return true;
+    }
+
+    // Omitir lo que se esté viendo: la de la horda vuelve deprisa a tu vista; las demás se acaban
+    static void skip() {
+        if (horde != null) {
+            horde.cut(playTicks);
+        } else {
+            finish();
+        }
+    }
+
+    // ¿Hay que esconder tu personaje en este fotograma? En la toma de la horda en primera persona, y en las demás mientras la cámara sale
+    // de tu cabeza o entra en ella (se veía la cara por dentro)
+    static boolean hidesPlayer() {
+        if (horde != null) {
+            return horde.hidesPlayer();
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        return state == State.PLAYING && camera != null && player != null && camera.getEyePosition().distanceToSqr(player.getEyePosition()) < 0.3;
     }
 
     // Cambia la cinemática en marcha por otra SIN devolver la cámara al jugador ni enseñar la interfaz: la del teletransporte espera
@@ -190,6 +301,7 @@ public final class CinematicDirector {
             return false;
         }
         current = next;
+        clearPath = null;
         playTicks = 0;
         lastYaw = Float.NaN;
         return true;
@@ -197,7 +309,16 @@ public final class CinematicDirector {
 
     private static void takeCamera(Minecraft mc) {
         if (camera == null) {
-            camera = new ArmorStand(mc.level, mc.player.getX(), mc.player.getY(), mc.player.getZ());
+            // (con los ojos a la altura de los del jugador: Minecraft pasa poco a poco de una altura a otra y la vista daba un saltito de
+            // 16 centímetros al empezar y al acabar)
+            float eyes = mc.player.getEyeHeight();
+            camera = new ArmorStand(mc.level, mc.player.getX(), mc.player.getY(), mc.player.getZ()) {
+                @Override
+                public EntityDimensions getDefaultDimensions(Pose pose) {
+                    return EntityDimensions.fixed(0.5f, 1.975f).withEyeHeight(eyes);
+                }
+            };
+            camera.refreshDimensions();
             camera.setInvisible(true);
         }
         // Se guarda la vista del jugador (una sola vez por secuencia: la muerte y la reaparición son dos cinemáticas seguidas) y la
@@ -237,6 +358,7 @@ public final class CinematicDirector {
     public static void finish() {
         Minecraft mc = Minecraft.getInstance();
         boolean wasPlaying = state == State.PLAYING;
+        boolean wasHorde = horde != null;
         // Dónde acabó la cámara (para que el traspaso de Comfy's Camera salga justo de ahí)
         boolean fromCamera = camera != null && mc.player != null && mc.player.isAlive() && mc.getCameraEntity() == camera;
         Vec3 from = fromCamera ? camera.getEyePosition() : null;
@@ -248,7 +370,12 @@ public final class CinematicDirector {
         // (aquí la cámara vuelve al jugador y se devuelve la vista de antes)
         reset(mc);
         if (target != null && mc.player != null) {
-            handOff(mc, fromCamera, from, fromYaw, fromPitch, fromRoll, fromFov, target);
+            handOff(mc, fromCamera, from, fromYaw, fromPitch, fromRoll, fromFov, target, wasHorde);
+        }
+        // Con Esc (o al cambiar de ventana), Minecraft para los sonidos creyendo que abre el menú de pausa, que aquí no se abre: sin esto
+        // se quedaban mudos hasta abrir y cerrar otro menú
+        if (mc.screen == null) {
+            mc.getSoundManager().resume();
         }
         if (wasPlaying) {
             ComfysCinematics.LOGGER.info("Cinematic finished");
@@ -258,11 +385,13 @@ public final class CinematicDirector {
 
     // El traspaso al jugador: con Comfy's Camera, la cámara vuela suave (como un dron, sin tirones) desde la última toma hasta su vista:
     // sus ojos (y entonces primera persona, sin salto) o el hombro de la tercera persona. Sin Camera, se pone la vista directamente
-    private static void handOff(Minecraft mc, boolean fromCamera, Vec3 from, float yaw, float pitch, float roll, double fov, String target) {
+    private static void handOff(Minecraft mc, boolean fromCamera, Vec3 from, float yaw, float pitch, float roll, double fov, String target,
+            boolean alreadyThere) {
         if (fromCamera) {
             double distance = from.distanceTo(mc.player.getEyePosition());
             // Más lejos, algo más largo (entre 0,7 y 2 segundos)
-            int ticks = (int) Mth.clamp(14 + distance * 4.0, 14, 40);
+            // (la de la horda ya acaba justo en tu vista: no hay nada que recorrer)
+            int ticks = alreadyThere ? 2 : (int) Mth.clamp(14 + distance * 4.0, 14, 40);
             if (CameraCompat.begin(from.x, from.y, from.z, yaw, pitch, roll, fov, target, ticks)) {
                 return;
             }
@@ -301,8 +430,17 @@ public final class CinematicDirector {
             return state == State.RESPAWN_WAIT || (state == State.PLAYING && current != null && current.id().equals("death"));
         }
         if (state == State.PLAYING) {
-            // una cinemática en marcha (la de la horda): se corta en seco
+            // una cinemática en marcha (la de la horda): sigue la de la muerte, con la cámara y las franjas desde donde estaban
+            HordeShot.View from = camera == null ? null : new HordeShot.View(camera.getEyePosition(), camera.getYRot(), camera.getXRot(), fovScale);
+            double bars = barOpenness();
+            horde = null;
             state = State.IDLE;
+            if (!play(Cinematics.death(mc.player.position(), mc.player.getYRot(), mc.player.getXRot()))) {
+                return false;
+            }
+            blendFrom = from;
+            barsFrom = bars;
+            return true;
         }
         return play(Cinematics.death(mc.player.position(), mc.player.getYRot(), mc.player.getXRot()));
     }
@@ -345,11 +483,17 @@ public final class CinematicDirector {
         }
         state = State.IDLE;
         current = null;
+        clearPath = null;
+        horde = null;
+        blendFrom = null;
+        barsFrom = 0.0;
+        fallPos = null;
+        aloft = null;
         camera = null;
-        joinPending = false;
         loadingTicks = 0;
         fovScale = 1.0;
         roll = 0.0;
+        flash = FLASH_NONE;
         talesEntry = false;
     }
 
@@ -359,10 +503,14 @@ public final class CinematicDirector {
         if (mc.player == null || mc.level == null) {
             return;
         }
+        if (pendingFall != null) {
+            holdAloft(mc.player, pendingFall.y());
+        }
         switch (state) {
             case WAIT_TERRAIN -> {
-                // Comfy's Tales hace su entrada (carga con portal, cruce y destello, en primera persona): se espera sin tapar nada
-                // (solo se esconde la interfaz) y, al acabar, el terreno ya está listo y la cinemática arranca desde los ojos
+                // Comfy's Tales hace su entrada (carga con portal, cruce y destello): se espera sin tapar nada (solo se esconde la
+                // interfaz). Cuando su destello tapa toda la pantalla, el terreno ya está listo y se le releva: su pantalla se cierra y la
+                // cinemática empieza debajo del destello, sin que llegue a verse la vista del jugador
                 if (TalesCompat.entryActive()) {
                     talesEntry = true;
                     hideGui(mc);
@@ -370,16 +518,22 @@ public final class CinematicDirector {
                 }
                 if (talesEntry && !(mc.screen instanceof ReceivingLevelScreen) && !(mc.screen instanceof ProgressScreen)
                         && !TalesCompat.creatingCharacter()) {
+                    // (si entró muerto, Tales acaba sola y se abre la ventana de morir: handleDeath)
+                    if (!mc.player.isAlive()) {
+                        return;
+                    }
+                    boolean underFlash = mc.screen != null && TalesCompat.isEntryScreen(mc.screen);
                     talesEntry = false;
-                    joinPending = false;
                     state = State.IDLE;
                     if (pendingFall != null && startFirstFall(mc)) {
+                        takeOverFlash(mc, underFlash);
                         return;
                     }
                     if (play(Cinematics.joinWorldAfterTales(mc.player.position(), mc.player.getYRot(), mc.player.getXRot(),
                             CameraCompat.available()))) {
                         // al acabar, la cámara vuela a la vista que tenía el jugador la última vez (Comfy's Camera)
                         handoffView = CameraCompat.takeSavedView();
+                        takeOverFlash(mc, underFlash);
                         ThoughtsCompat.joinWorld();
                     } else {
                         finish();
@@ -403,7 +557,6 @@ public final class CinematicDirector {
                 // Se espera (en negro) a que el terreno esté cargado y dibujado: lo que tarde, tarda
                 if (terrainReady(mc, loadingTicks) && mc.screen == null) {
                     LocalPlayer p = mc.player;
-                    joinPending = false;
                     if (pendingFall != null && startFirstFall(mc)) {
                         return;
                     }
@@ -420,9 +573,13 @@ public final class CinematicDirector {
             }
             case PLAYING -> {
                 playTicks++;
+                if (horde != null) {
+                    tickHorde(mc);
+                    return;
+                }
                 boolean skip = current.skippable() && playTicks > 20 && (isDown(mc, 32) || isDown(mc, 256));
-                // (la de la horda y la del teletransporte se cortan si te hacen daño: no te pueden pegar sin que lo veas)
-                boolean hurt = (current.id().equals("horde") || Cinematics.isTeleport(current)) && mc.player.getHealth() < healthAtStart;
+                // (la del teletransporte se corta si te hacen daño: no te pueden pegar sin que lo veas)
+                boolean hurt = Cinematics.isTeleport(current) && mc.player.getHealth() < healthAtStart;
                 if (skip || hurt || playTicks >= current.lengthTicks()) {
                     if (current.id().equals("death")) {
                         beginRespawn(mc);
@@ -464,6 +621,45 @@ public final class CinematicDirector {
                     startFirstFall(mc);
                 }
             }
+        }
+    }
+
+    // Con nuestra capa ya puesta: el destello pasa a ser nuestro, se cierra la pantalla de Tales y la cámara se coloca ya en su sitio
+    private static void takeOverFlash(Minecraft mc, boolean underFlash) {
+        if (!underFlash) {
+            return;
+        }
+        flash = FLASH_FULL;
+        mc.setScreen(null);
+        if (state == State.PLAYING) {
+            frameCinematic(0.0);
+        }
+    }
+
+    // La toma de la horda, cada tick: se corta (volviendo deprisa a tu vista) si te hacen daño o si pulsas Espacio o Esc
+    private static void tickHorde(Minecraft mc) {
+        boolean pressed = isDown(mc, 32) || isDown(mc, 256);
+        if (mc.player.getHealth() < healthAtStart || pressed && skipReleased) {
+            horde.cut(playTicks);
+        }
+        skipReleased |= !pressed;
+        // (si algo le quitó la cámara, p. ej. un cambio de dimensión, se acaba)
+        if (playTicks >= horde.lengthTicks() || mc.getCameraEntity() != camera || camera.level() != mc.level) {
+            finish();
+        }
+    }
+
+    // Subido al cielo y esperando a que cargue el terreno: se queda quieto arriba (en un servidor el juego no se pausa y, si no, la caída
+    // empezaba detrás de la pantalla de carga)
+    private static void holdAloft(LocalPlayer p, double groundY) {
+        if (aloft == null && p.getY() > groundY + 30.0) {
+            aloft = p.position();
+        }
+        if (aloft != null) {
+            p.setPos(aloft);
+            p.setOldPosAndRot();
+            p.setDeltaMovement(Vec3.ZERO);
+            p.resetFallDistance();
         }
     }
 
@@ -522,9 +718,11 @@ public final class CinematicDirector {
         switch (state) {
             case FALLING -> {
                 if (!fallTeleported) {
+                    holdAloft(p, landSpot.y);
                     // Esperando a que el servidor lo suba al cielo (todo sigue en negro)
                     if (p.getY() > landSpot.y + 30.0) {
                         fallTeleported = true;
+                        fallPos = p.position();
                         playTicks = 0;
                         setPose(p, 1);
                     } else if (++fallWait > 200) {
@@ -549,11 +747,15 @@ public final class CinematicDirector {
                 }
                 steerX += (wantX * STEER_SPEED - steerX) * 0.18;
                 steerZ += (wantZ * STEER_SPEED - steerZ) * 0.18;
-                // (con la cámara fuera del jugador, Minecraft no le aplica su física: se le mueve aquí, con colisiones, y sigue enviando su
-                // posición al servidor. Y se actualiza su posición anterior: si no, se dibuja con la de hace muchos ticks y se queda atrás)
+                // (con la cámara fuera del jugador, Minecraft no le aplica su física: se le mueve aquí, con colisiones, y se envía su
+                // posición al servidor: si no, el servidor lo expulsa por "volar", y los demás no lo ven caer. Se parte siempre de donde lo
+                // dejó este código, por si Minecraft también lo movió con su inercia. Y se actualiza su posición anterior: si no, se dibuja con la de hace muchos ticks y se queda atrás)
+                p.setPos(fallPos);
                 p.setOldPosAndRot();
                 p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(steerX, fall, steerZ));
                 p.setDeltaMovement(steerX, fall, steerZ);
+                fallPos = p.position();
+                p.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), p.onGround()));
                 for (int i = 0; i < LINE_TICKS.length; i++) {
                     if (playTicks == LINE_TICKS[i]) {
                         ThoughtsCompat.say(Component.translatable("comfyscinematics.fall." + (i + 1)), LINE_DURATION_TICKS);
@@ -563,6 +765,7 @@ public final class CinematicDirector {
                     // Aterriza: queda tumbado. El sonido de la caída alta lo pone Comfy's Voice con el aterrizaje
                     state = State.LANDED;
                     landedTicks = 0;
+                    p.setDeltaMovement(Vec3.ZERO);
                     setPose(p, 2);
                 } else if (playTicks > 20 * 60) {
                     finish();
@@ -611,7 +814,7 @@ public final class CinematicDirector {
             return;
         }
         if (state == State.RUSH) {
-            double s = Mth.clamp((rushTicks + partial) / RUSH_TICKS, 0.0, 1.0);
+            double s = Mth.clamp((rushTicks + realPartial) / RUSH_TICKS, 0.0, 1.0);
             double e = Math.pow(s, 2.2);
             Vec3 eye = p.getEyePosition(partial);
             Vec3 view = Vec3.directionFromRotation(landPitch, landYaw);
@@ -631,7 +834,7 @@ public final class CinematicDirector {
         Vec3 look;
         double fov;
         if (state == State.FALLING) {
-            double t = playTicks + partial;
+            double t = playTicks + realPartial;
             int shot = (int) (t / SHOT_TICKS) % 5;
             double angle;
             switch (shot) {
@@ -670,14 +873,14 @@ public final class CinematicDirector {
             }
         } else if (state == State.LANDED) {
             // plano bajo, a ras de suelo, que se acerca despacio al jugador tumbado
-            double s = Mth.clamp((landedTicks + partial) / LIE_TICKS, 0.0, 1.0);
+            double s = Mth.clamp((landedTicks + realPartial) / LIE_TICKS, 0.0, 1.0);
             double distance = Mth.lerp(s, 3.6, 2.5);
             camera = pos.add(fx * distance, 0.45, fz * distance);
             look = pos.add(0.0, 0.3, 0.0);
             fov = 0.9;
         } else {
             // levantándose: plano medio que gira un poco y sube con él
-            double s = Mth.clamp((getUpTicks + partial) / FallPose.GET_UP_TICKS, 0.0, 1.0);
+            double s = Mth.clamp((getUpTicks + realPartial) / FallPose.GET_UP_TICKS, 0.0, 1.0);
             double angle = s * 0.6;
             camera = pos.add(fx * Math.cos(angle) * 3.0 + rx * Math.sin(angle) * 3.0, Mth.lerp(s, 0.8, 1.4),
                     fz * Math.cos(angle) * 3.0 + rz * Math.sin(angle) * 3.0);
@@ -716,6 +919,7 @@ public final class CinematicDirector {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onFrame(RenderFrameEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
+        updateRealPartial(mc, event.getPartialTick());
         if (isFallState() && camera != null && mc.player != null) {
             frameFall(mc, event.getPartialTick().getGameTimeDeltaPartialTick(false));
             return;
@@ -723,7 +927,17 @@ public final class CinematicDirector {
         if (state != State.PLAYING || camera == null || mc.player == null || current == null) {
             return;
         }
-        double t = Mth.clamp(playTicks + event.getPartialTick().getGameTimeDeltaPartialTick(false), 0.0, current.lengthTicks());
+        if (horde != null) {
+            HordeShot.View view = horde.view(mc.player, frameTime(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
+            fovScale = view.fov();
+            setCamera(view.pos(), view.yaw(), view.pitch());
+            return;
+        }
+        frameCinematic(Mth.clamp(frameTime(), 0.0, current.lengthTicks()));
+    }
+
+    // La cámara de la cinemática en marcha en el momento t
+    private static void frameCinematic(double t) {
         double[] v = sample(current, t);
         float yawRad = current.yaw() * Mth.DEG_TO_RAD;
         double fx = -Math.sin(yawRad);
@@ -731,7 +945,11 @@ public final class CinematicDirector {
         double rx = -Math.cos(yawRad);
         double rz = -Math.sin(yawRad);
         Vec3 o = current.origin();
-        Vec3 pos = new Vec3(o.x + fx * v[0] + rx * v[1], o.y + v[2], o.z + fz * v[0] + rz * v[1]);
+        Vec3 pos = cameraAt(current, v);
+        if (clearPath != null) {
+            Vec3 head = o.add(0.0, camera.getEyeHeight(), 0.0);
+            pos = head.lerp(pos, clearPath.at(t));
+        }
         Vec3 look = new Vec3(o.x + fx * v[3] + rx * v[4], o.y + v[5], o.z + fz * v[3] + rz * v[4]);
         Vec3 d = look.subtract(pos);
         double horizontal = Math.sqrt(d.x * d.x + d.z * d.z);
@@ -749,7 +967,24 @@ public final class CinematicDirector {
         lastYaw = yaw;
         fovScale = v[6];
         roll = v[7];
+        if (blendFrom != null && t < BLEND_TICKS) {
+            float w = (float) HordeShot.smooth(t / BLEND_TICKS);
+            pos = blendFrom.pos().lerp(pos, w);
+            yaw = blendFrom.yaw() + Mth.wrapDegrees(yaw - blendFrom.yaw()) * w;
+            pitch = Mth.lerp(w, blendFrom.pitch(), pitch);
+            fovScale = Mth.lerp(w, blendFrom.fov(), fovScale);
+        }
         setCamera(pos, yaw, pitch);
+    }
+
+    // Con el juego en pausa, Minecraft sigue contando los ticks pero no dice por qué fracción va: se lleva la cuenta aquí, igual que él
+    private static void updateRealPartial(Minecraft mc, net.minecraft.client.DeltaTracker timer) {
+        if (mc.isPaused()) {
+            float next = realPartial + timer.getGameTimeDeltaTicks();
+            realPartial = next - (int) next;
+        } else {
+            realPartial = timer.getGameTimeDeltaPartialTick(true);
+        }
     }
 
     // Menos de esto entre dos claves = cambio de toma

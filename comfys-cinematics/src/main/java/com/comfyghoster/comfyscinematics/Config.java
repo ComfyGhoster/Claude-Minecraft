@@ -16,7 +16,7 @@ public final class Config {
             .define("deathCinematic", true);
 
     public static final ModConfigSpec.BooleanValue HORDE_CINEMATIC = BUILDER
-            .comment("Play a short cinematic when a horde of zombies is near")
+            .comment("A quick look at the zombies (1.2 seconds, with black bars) when a horde is near and in sight")
             .define("hordeCinematic", true);
 
     public static final ModConfigSpec.IntValue HORDE_SIZE = BUILDER
@@ -35,10 +35,6 @@ public final class Config {
             .comment("Least time (ticks, 20 = 1 second) the loading screen stays before the cinematic, so the world and its chunks",
                     "are fully drawn and nothing stutters")
             .defineInRange("minLoadingTicks", 60, 0, 600);
-
-    public static final ModConfigSpec.BooleanValue FIRST_JOIN_CINEMATIC = BUILDER
-            .comment("Only the first time you enter a brand new world: you fall from the sky above the clouds, land, and the camera goes into your head")
-            .define("firstJoinCinematic", true);
 
     public static final ModConfigSpec.IntValue TERRAIN_READY_PERCENT = BUILDER
             .comment("The cinematics wait (in black, with Loading..) until this percentage of the chunks around you is loaded and drawn,",

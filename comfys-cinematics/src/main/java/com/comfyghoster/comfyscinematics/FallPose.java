@@ -115,7 +115,7 @@ final class FallPose {
             KeyframeAnimation.AnimationBuilder b = builder("first_fall_lie", 2, true);
             for (int tick : new int[] { 0, 2 }) {
                 key(b.body.pitch, tick, -88, Ease.LINEAR);
-                key(b.body.y, tick, -1.3, Ease.LINEAR);
+                key(b.body.y, tick, -0.5, Ease.LINEAR);
                 key(b.rightArm.pitch, tick, -6, Ease.LINEAR);
                 key(b.rightArm.roll, tick, 86, Ease.LINEAR);
                 key(b.leftArm.pitch, tick, -6, Ease.LINEAR);
@@ -143,10 +143,10 @@ final class FallPose {
             key(b.body.pitch, 26, -14, Ease.INOUTSINE);
             key(b.body.pitch, end, 0, Ease.OUTSINE);
             // altura del cuerpo (negativo = más bajo)
-            key(b.body.y, 0, -1.3, Ease.LINEAR);
-            key(b.body.y, 9, -0.95, Ease.INOUTSINE);
-            key(b.body.y, 18, -0.5, Ease.INOUTSINE);
-            key(b.body.y, 26, -0.1, Ease.INOUTSINE);
+            key(b.body.y, 0, -0.5, Ease.LINEAR);
+            key(b.body.y, 9, -0.3, Ease.INOUTSINE);
+            key(b.body.y, 18, -0.15, Ease.INOUTSINE);
+            key(b.body.y, 26, -0.05, Ease.INOUTSINE);
             key(b.body.y, end, 0, Ease.OUTSINE);
             // brazos: en cruz -> apoyados hacia abajo (empujando) -> sueltos -> a los lados
             key(b.rightArm.pitch, 0, -6, Ease.LINEAR);

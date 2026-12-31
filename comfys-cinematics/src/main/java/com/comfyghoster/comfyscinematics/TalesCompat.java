@@ -76,8 +76,8 @@ final class TalesCompat {
         return screen.getClass().getName().equals("com.comfyghoster.comfystales.client.loading.WorldEntryScreen");
     }
 
-    // Cliente: ¿está Tales haciendo su entrada al mundo (pantalla de carga con portal, cruce y destello)? Mientras, se espera; al
-    // acabar, el mundo ya se ve en primera persona y nuestra cinemática arranca desde ahí
+    // Cliente: ¿está Tales haciendo su entrada al mundo (pantalla de carga con portal, cruce y destello)? Mientras, se espera.
+    // Deja de estarlo en cuanto el destello tapa toda la pantalla (aún abierta): ahí la releva nuestra cinemática (takeOverFlash)
     static boolean entryActive() {
         if (!entryResolved) {
             entryResolved = true;

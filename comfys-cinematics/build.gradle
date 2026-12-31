@@ -26,6 +26,16 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Las pruebas de desarrollo (Dev*Test) viven aparte, en src/dev/java: se cargan al probar con runClient pero NO entran en el jar que
+// genera 'gradlew build' (el que se publica). Ven todo el código del mod (mismo paquete)
+sourceSets {
+    dev {
+        java.srcDir 'src/dev/java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 repositories {
     // Player Animator (KosmX): la librería de animaciones del jugador (la pose de la caída)
     maven {
@@ -49,6 +59,8 @@ neoForge {
         mappingsVersion = project.parchment_mappings_version
         minecraftVersion = project.parchment_minecraft_version
     }
+
+    addModdingDependenciesTo sourceSets.dev
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -92,6 +104,9 @@ neoForge {
             // "SCAN": For mods scan.
             // "REGISTRIES": For firing of registry events.
             // "REGISTRYDUMP": For getting the contents of all registries.
+            // Las pruebas de desarrollo (src/dev/java) también se cargan al probar
+            sourceSet = sourceSets.dev
+
             systemProperty 'forge.logging.markers', 'REGISTRIES'
 
             // Recommended logging level for the console
@@ -107,6 +122,7 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.dev)
         }
     }
 }
@@ -117,6 +133,9 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    devImplementation.extendsFrom implementation
+    devCompileOnly.extendsFrom compileOnly
+    devRuntimeClasspath.extendsFrom localRuntime
 }
 
 dependencies {

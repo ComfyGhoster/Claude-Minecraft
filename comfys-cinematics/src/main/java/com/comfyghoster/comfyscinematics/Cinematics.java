@@ -41,7 +41,8 @@ public final class Cinematics {
             double fov = r[0] >= 105 ? 1.08 : 0.9;
             keys.add(new Keyframe(r[0], r[1], 0, r[2], r[3], 0, EYE - Math.tan(Math.toRadians(pitch)) * r[3], r[3] == 0.0 ? 0.85 : fov));
         }
-        keys.set(keys.size() - 1, new Keyframe(107, 0, 0, EYE, far, 0, EYE - Math.tan(Math.toRadians(pitch)) * far, 1.0));        return new Cinematic("join_world", keys, true, 10, 0, true, feet, yaw);
+        keys.set(keys.size() - 1, new Keyframe(107, 0, 0, EYE, far, 0, EYE - Math.tan(Math.toRadians(pitch)) * far, 1.0));
+        return new Cinematic("join_world", keys, true, 10, 0, true, feet, yaw);
     }
 
     // ENTRAR AL MUNDO DESPUÉS DE COMFY'S TALES: Tales acaba su entrada con el destello del portal y, en ese corte, la cámara ya es un
@@ -83,27 +84,11 @@ public final class Cinematics {
         return new Cinematic("join_world", keys, true, 0, 0, true, feet, yaw);
     }
 
-    // HORDA (tipo 2, sin franjas, 6 s): la cámara sale de la vista del jugador, pasa por encima de su hombro y se acerca a la
-    // horda, mantiene un instante el plano cerrado y vuelve a su vista. Su marco mira hacia el centro de la horda
-    public static Cinematic horde(Vec3 feet, Vec3 hordeCenter, float playerYaw, float playerPitch) {
-        double dx = hordeCenter.x - feet.x;
-        double dz = hordeCenter.z - feet.z;
-        // en Minecraft, "adelante" con yaw es (-sen, cos)
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        double distance = Math.max(4.0, Math.sqrt(dx * dx + dz * dz));
-        double lookUp = hordeCenter.y - feet.y + 1.1;
-        // hacia dónde mira el jugador, en ese marco (para volver a su vista al final)
-        double rel = Math.toRadians(playerYaw - yaw);
-        double endLookF = Math.cos(rel) * 40.0;
-        double endLookR = -Math.sin(rel) * 40.0;
-        double endLookUp = EYE - Math.tan(Math.toRadians(playerPitch)) * 40.0;
-        List<Keyframe> keys = new ArrayList<>();
-        keys.add(new Keyframe(0, 0, 0, EYE, distance, 0, lookUp, 1.0));
-        keys.add(new Keyframe(28, -2.3, 1.2, 2.5, distance, 0, lookUp, 0.9));
-        keys.add(new Keyframe(72, Math.min(distance * 0.35, 4.0), 1.7, 2.1, distance, 0, lookUp, 0.72));
-        keys.add(new Keyframe(98, Math.min(distance * 0.35, 4.0) + 0.6, 1.7, 2.1, distance, 0, lookUp, 0.68));
-        keys.add(new Keyframe(124, 0, 0, EYE, endLookF, endLookR, endLookUp, 1.0));
-        return new Cinematic("horde", keys, false, 0, 0, true, feet, yaw);
+    // HORDA (con franjas, 1,2 s): solo la ficha. La cámara y las franjas las calcula HordeShot en cada fotograma (parte de tu vista y
+    // vuelve a ella), así que aquí no hay camino: dos claves para saber lo que dura
+    static Cinematic horde(Vec3 feet, float yaw, double lengthTicks) {
+        Keyframe start = new Keyframe(0, 0, 0, EYE, 1, 0, EYE, 1.0);
+        return new Cinematic("horde", List.of(start, new Keyframe(lengthTicks, 0, 0, EYE, 1, 0, EYE, 1.0)), true, 0, 0, true, feet, yaw);
     }
 
     // MORIR (con franjas, 2,5 s): la cámara sale de los ojos del personaje, se eleva y se aleja mirando su cuerpo caído, y se

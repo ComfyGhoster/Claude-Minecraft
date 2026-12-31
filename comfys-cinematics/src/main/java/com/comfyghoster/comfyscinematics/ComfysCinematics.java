@@ -21,7 +21,7 @@ public class ComfysCinematics {
         modEventBus.addListener(FirstFallNetwork::register);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             // (en otra clase para que el servidor no cargue nada del cliente)
-            ClientInit.init(modEventBus);
+            ClientInit.init(modEventBus, container);
         }
     }
 }

@@ -17,7 +17,6 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 // Detecta en el SERVIDOR cuándo un jugador se teletransporta y avisa (TeleportPayload) a él y a los que estaban cerca, para que
 // sus pantallas pongan el efecto (TeleportFx). Dos pistas:
@@ -139,7 +138,7 @@ public final class TeleportWatcher {
     // Se lo cuenta a él (todo el efecto) y a los que estaban cerca de la salida o de la llegada (solo las hojas y la luz)
     private static void announce(ServerPlayer player, int kind, Spot from, Spot to, boolean otherWorld) {
         int own = TeleportPayload.SELF | TeleportPayload.ARRIVAL | (otherWorld ? TeleportPayload.OTHER_WORLD : TeleportPayload.DEPARTURE);
-        PacketDistributor.sendToPlayer(player, new TeleportPayload(player.getId(), kind, own, from.pos(), to.pos()));
+        FirstFallNetwork.send(player, new TeleportPayload(player.getId(), kind, own, from.pos(), to.pos()));
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
             if (other == player) {
                 continue;
@@ -155,7 +154,7 @@ public final class TeleportWatcher {
                 parts |= TeleportPayload.OTHER_WORLD;
             }
             if ((parts & (TeleportPayload.DEPARTURE | TeleportPayload.ARRIVAL)) != 0) {
-                PacketDistributor.sendToPlayer(other, new TeleportPayload(player.getId(), kind, parts, from.pos(), to.pos()));
+                FirstFallNetwork.send(other, new TeleportPayload(player.getId(), kind, parts, from.pos(), to.pos()));
             }
         }
     }

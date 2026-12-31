@@ -16,7 +16,7 @@ hasta que exista.
 1. Comfy's Core
 2. Los que no dependen de Core: mira *Relations* en la ficha de cada uno (HUD, Atmosphere, Mod Menu...)
 3. Comfy's Animations, Comfy's Movements, Comfy's Combat y Comfy's Scary Monsters (dependen de Core)
-4. Comfy's Melodies, Comfy's Voice, Comfy's First Person y Comfy's Camera, según las dependencias de su ficha
+4. Comfy's Melodies, Comfy's Voice, Comfy's First Person, Comfy's Camera y Comfy's Cinematics, según las dependencias de su ficha
 
 ## Pasos para cada mod
 

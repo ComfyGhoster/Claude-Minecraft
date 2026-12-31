@@ -15,7 +15,6 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 // La caída del cielo de quien entra POR PRIMERA VEZ a un mundo (o servidor), en el servidor para que todos lo vean en tiempo real:
 // al entrar por primera vez se le sube a lo más alto del mundo (por encima de las nubes) y se le hace invulnerable; su cliente
@@ -24,6 +23,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = ComfysCinematics.MODID)
 public final class FirstFallServer {
     private static final String KEY = "comfyscinematics_first_fall";
+    private static final String KEY_ACTIVE = "comfyscinematics_falling";
+    // Dónde estaba en el suelo antes de subirlo
+    private static final String KEY_X = "comfyscinematics_fall_x";
+    private static final String KEY_Y = "comfyscinematics_fall_y";
+    private static final String KEY_Z = "comfyscinematics_fall_z";
     // Si la caída no acaba en este tiempo (se cayó la conexión...), se le devuelve la normalidad
     private static final int MAX_TICKS = 20 * 120;
     // Cada cuántos ticks vuelve a gritar mientras cae
@@ -53,10 +57,20 @@ public final class FirstFallServer {
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !Config.FIRST_FALL.get()) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         CompoundTag data = player.getPersistentData();
+        if (data.getBoolean(KEY_ACTIVE)) {
+            // (el servidor se cerró de golpe en plena caída)
+            protect(player, false);
+            player.teleportTo(data.getDouble(KEY_X), data.getDouble(KEY_Y), data.getDouble(KEY_Z));
+            player.resetFallDistance();
+        }
+        // (sin el mod en su juego no hay cinemática: no se le sube al cielo)
+        if (!Config.FIRST_FALL.get() || !player.connection.hasChannel(StartFallPayload.TYPE)) {
+            return;
+        }
         boolean already = data.getBoolean(KEY);
         long played = player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
         ServerLevel level = player.serverLevel();
@@ -71,6 +85,15 @@ public final class FirstFallServer {
             return;
         }
         startFall(player);
+    }
+
+    // Mientras cae (y espera arriba a que cargue su terreno): ni recibe daño ni tiene gravedad. Lo segundo, porque el servidor expulsa a
+    // quien lleva 4 segundos en el aire creyendo que vuela con trampas. Se apunta en sus datos por si el servidor se cierra de golpe a
+    // media caída: al volver a entrar se le quita
+    private static void protect(ServerPlayer player, boolean on) {
+        player.setInvulnerable(on);
+        player.setNoGravity(on);
+        player.getPersistentData().putBoolean(KEY_ACTIVE, on);
     }
 
     // Cada poco: los que esperaban y ya tienen personaje, a caer
@@ -97,11 +120,15 @@ public final class FirstFallServer {
         double x = player.getX();
         double y = player.getY();
         double z = player.getZ();
-        player.setInvulnerable(true);
+        CompoundTag data = player.getPersistentData();
+        data.putDouble(KEY_X, x);
+        data.putDouble(KEY_Y, y);
+        data.putDouble(KEY_Z, z);
+        protect(player, true);
         player.teleportTo(level, x, top, z, yaw, pitch);
         player.resetFallDistance();
         FALLING.put(player.getUUID(), new Fall(player.server.getTickCount()));
-        PacketDistributor.sendToPlayer(player, new StartFallPayload(x, y, z, yaw, pitch));
+        FirstFallNetwork.send(player, new StartFallPayload(x, y, z, yaw, pitch));
     }
 
     // ¿Está en plena caída? (TeleportWatcher no debe tomar su subida al cielo por un teletransporte)
@@ -113,7 +140,13 @@ public final class FirstFallServer {
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         WAITING.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer player && FALLING.remove(player.getUUID()) != null) {
-            player.setInvulnerable(false);
+            protect(player, false);
+            // Sale en plena caída: se le guarda en el suelo (si no, al volver caería de verdad desde el cielo). Este aviso llega antes de que
+            // Minecraft guarde al jugador
+            CompoundTag data = player.getPersistentData();
+            player.setPos(data.getDouble(KEY_X), data.getDouble(KEY_Y), data.getDouble(KEY_Z));
+            player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            player.resetFallDistance();
         }
     }
 
@@ -123,7 +156,7 @@ public final class FirstFallServer {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher) {
             Fall fall = FALLING.get(target.getUUID());
             if (fall != null && fall.mode != 0) {
-                PacketDistributor.sendToPlayer(watcher, new FallPosePayload(target.getId(), fall.mode));
+                FirstFallNetwork.send(watcher, new FallPosePayload(target.getId(), fall.mode));
             }
         }
     }
@@ -164,14 +197,18 @@ public final class FirstFallServer {
             // Empieza a caer: el primer grito enseguida
             fall.nextScream = player.server.getTickCount() + 12;
         }
+        if (mode >= 2) {
+            // Ya está en el suelo: vuelve a pesar
+            player.setNoGravity(false);
+        }
         fall.mode = mode;
-        PacketDistributor.sendToPlayersTrackingEntity(player, new FallPosePayload(player.getId(), mode));
+        FirstFallNetwork.sendToOthers(player, new FallPosePayload(player.getId(), mode));
     }
 
     private static void finish(ServerPlayer player) {
         if (FALLING.remove(player.getUUID()) != null) {
-            player.setInvulnerable(false);
-            PacketDistributor.sendToPlayersTrackingEntity(player, new FallPosePayload(player.getId(), 0));
+            protect(player, false);
+            FirstFallNetwork.sendToOthers(player, new FallPosePayload(player.getId(), 0));
         }
     }
 
