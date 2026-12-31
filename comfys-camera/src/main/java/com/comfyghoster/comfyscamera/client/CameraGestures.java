@@ -1,7 +1,5 @@
 package com.comfyghoster.comfyscamera.client;
 
-import com.comfyghoster.comfyscamera.Config;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
@@ -17,6 +15,11 @@ public final class CameraGestures {
         UP, DOWN, LEFT, RIGHT
     }
 
+    // Cuántos grados hay que girar, en cuántos ticks, y durante cuántos ticks vale después. Sin ajustes en el menú mientras ningún mod use
+    // los gestos (2026-12-31): si algún día se usan, vuelven a Config
+    private static final float DEGREES = 30.0f;
+    private static final int WINDOW_TICKS = 4;
+    private static final int VALID_TICKS = 10;
     private static final int HISTORY = 20;
     private static final float[] YAW = new float[HISTORY];
     private static final float[] PITCH = new float[HISTORY];
@@ -75,7 +78,7 @@ public final class CameraGestures {
     }
 
     private static boolean valid() {
-        return ticks - lastTick <= Config.GESTURE_VALID_TICKS.get();
+        return ticks - lastTick <= VALID_TICKS;
     }
 
     // Cada tick del cliente
@@ -106,7 +109,7 @@ public final class CameraGestures {
         head = (head + 1) % HISTORY;
         filled = Math.min(HISTORY, filled + 1);
         // La suma de lo girado en los últimos N ticks: si pasa del umbral, es un tirón
-        int window = Math.min(filled, Config.GESTURE_WINDOW_TICKS.get());
+        int window = Math.min(filled, WINDOW_TICKS);
         float sumYaw = 0.0f;
         float sumPitch = 0.0f;
         for (int i = 1; i <= window; i++) {
@@ -114,12 +117,11 @@ public final class CameraGestures {
             sumYaw += YAW[index];
             sumPitch += PITCH[index];
         }
-        float threshold = Config.GESTURE_DEGREES.get().floatValue();
         Gesture found = null;
         // (gana el eje en el que más se giró)
-        if (Math.abs(sumPitch) >= threshold && Math.abs(sumPitch) >= Math.abs(sumYaw)) {
+        if (Math.abs(sumPitch) >= DEGREES && Math.abs(sumPitch) >= Math.abs(sumYaw)) {
             found = sumPitch < 0.0f ? Gesture.UP : Gesture.DOWN;
-        } else if (Math.abs(sumYaw) >= threshold) {
+        } else if (Math.abs(sumYaw) >= DEGREES) {
             found = sumYaw < 0.0f ? Gesture.LEFT : Gesture.RIGHT;
         }
         if (found != null) {

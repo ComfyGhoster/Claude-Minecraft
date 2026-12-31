@@ -15,7 +15,6 @@
   "comfyscamera.configuration.title": "Comfy's Camera",
   "comfyscamera.configuration.camera": "Cámara",
   "comfyscamera.configuration.movement": "Movimiento",
-  "comfyscamera.configuration.gestures": "Gestos de cámara",
   "comfyscamera.configuration.shoulderCamera": "Cámara al hombro",
   "comfyscamera.configuration.shoulderCamera.tooltip": "La cámara en tercera persona (F5) va por encima de tu hombro, con la mira en el centro",
   "comfyscamera.configuration.extraF5Mode": "Un paso más en F5",
@@ -89,11 +88,5 @@
   "comfyscamera.configuration.turnSpeed": "Velocidad de giro",
   "comfyscamera.configuration.turnSpeed.tooltip": "Lo rápido que se gira tu personaje hacia donde anda",
   "comfyscamera.configuration.aimHoldTicks": "Seguir mirando a la mira",
-  "comfyscamera.configuration.aimHoldTicks.tooltip": "Tras atacar o usar algo, ticks que tu personaje sigue mirando hacia la mira (20 = 1 segundo)",
-  "comfyscamera.configuration.gestureDegrees": "Ángulo del gesto",
-  "comfyscamera.configuration.gestureDegrees.tooltip": "Cuántos grados hay que mover la cámara de golpe para que cuente como gesto (arriba, abajo, izquierda, derecha). Solo sirve con un mod que lea estos gestos",
-  "comfyscamera.configuration.gestureWindowTicks": "Rapidez del gesto",
-  "comfyscamera.configuration.gestureWindowTicks.tooltip": "En cuántos ticks tiene que hacerse el tirón (menos = tiene que ser más rápido)",
-  "comfyscamera.configuration.gestureValidTicks": "Memoria del gesto",
-  "comfyscamera.configuration.gestureValidTicks.tooltip": "Durante cuántos ticks se puede usar un gesto después de hacerlo"
+  "comfyscamera.configuration.aimHoldTicks.tooltip": "Tras atacar o usar algo, ticks que tu personaje sigue mirando hacia la mira (20 = 1 segundo)"
 }

@@ -15,7 +15,6 @@
   "comfyscamera.configuration.title": "Comfy's Camera",
   "comfyscamera.configuration.camera": "Camera",
   "comfyscamera.configuration.movement": "Movement",
-  "comfyscamera.configuration.gestures": "Camera gestures",
   "comfyscamera.configuration.shoulderCamera": "Over-the-shoulder camera",
   "comfyscamera.configuration.shoulderCamera.tooltip": "The third-person camera (F5) goes over your shoulder, with the crosshair in the center",
   "comfyscamera.configuration.extraF5Mode": "One more F5 step",
@@ -89,11 +88,5 @@
   "comfyscamera.configuration.turnSpeed": "Turn speed",
   "comfyscamera.configuration.turnSpeed.tooltip": "How quickly your character turns towards where it walks",
   "comfyscamera.configuration.aimHoldTicks": "Keep facing the crosshair",
-  "comfyscamera.configuration.aimHoldTicks.tooltip": "After attacking or using something, ticks your character keeps facing the crosshair (20 = 1 second)",
-  "comfyscamera.configuration.gestureDegrees": "Gesture angle",
-  "comfyscamera.configuration.gestureDegrees.tooltip": "How many degrees you must flick the camera to count as a gesture (up, down, left, right). Only matters with a mod that reads these gestures",
-  "comfyscamera.configuration.gestureWindowTicks": "Gesture speed",
-  "comfyscamera.configuration.gestureWindowTicks.tooltip": "In how many ticks the flick must happen (fewer = it must be quicker)",
-  "comfyscamera.configuration.gestureValidTicks": "Gesture memory",
-  "comfyscamera.configuration.gestureValidTicks.tooltip": "For how many ticks a gesture can still be used after it happens"
+  "comfyscamera.configuration.aimHoldTicks.tooltip": "After attacking or using something, ticks your character keeps facing the crosshair (20 = 1 second)"
 }

@@ -176,25 +176,6 @@ public final class Config {
             .comment("After attacking or using something, ticks the character keeps facing the crosshair (20 = 1 second)")
             .defineInRange("aimHoldTicks", 15, 0, 100);
 
-    // ---- Los gestos de cámara (para los mods que quieran leerlos: CameraGestures)
-    static {
-        BUILDER.pop();
-        BUILDER.push("gestures");
-    }
-
-    public static final ModConfigSpec.DoubleValue GESTURE_DEGREES = BUILDER
-            .comment("How many degrees you must flick the camera to count as a gesture (up, down, left, right). Only matters with a mod that reads these",
-                    "gestures")
-            .defineInRange("gestureDegrees", 30.0, 5.0, 180.0);
-
-    public static final ModConfigSpec.IntValue GESTURE_WINDOW_TICKS = BUILDER
-            .comment("In how many ticks the flick must happen (fewer = it must be quicker)")
-            .defineInRange("gestureWindowTicks", 4, 1, 20);
-
-    public static final ModConfigSpec.IntValue GESTURE_VALID_TICKS = BUILDER
-            .comment("For how many ticks a gesture can still be used after it happens")
-            .defineInRange("gestureValidTicks", 10, 1, 60);
-
     static {
         BUILDER.pop();
     }
