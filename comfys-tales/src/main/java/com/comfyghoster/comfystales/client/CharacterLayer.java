@@ -4,9 +4,15 @@ import com.comfyghoster.comfystales.Appearance;
 import com.comfyghoster.comfystales.Garments;
 import com.comfyghoster.comfystales.PlayerRaces;
 import com.comfyghoster.comfystales.Races;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.InBedChatScreen;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,6 +24,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -67,8 +74,8 @@ public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
         ResourceLocation texture = CharacterTextures.of(look, NakedSkins.toneOf(player), player.getSkin().texture());
-        // Lo pintado encima de su cabeza y las orejas siguen a la cabeza (si no se dibuja, por otro mod de primera persona, nada de esto)
-        if (model.head.visible) {
+        // Lo pintado encima de su cabeza y las orejas siguen a la cabeza (si no se ve, nada de esto)
+        if (headShown(player, model)) {
             pose.pushPose();
             model.head.translateAndRotate(pose);
             if (CharacterTextures.paintsHead(look)) {
@@ -103,6 +110,21 @@ public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
             renderChest(pose, buffers, light, overlay, player, texture, model);
             pose.popPose();
         }
+    }
+
+    // ¿Se dibuja su cabeza (y lo que va en ella: pelo, barba, orejas, cuernos, cara)? En primera persona, nunca la propia: la cámara está
+    // dentro y se vería flotando delante. No basta con mirar si la cabeza está oculta: otra capa (de otro mod) puede volver a mostrarla.
+    // Durmiendo, Minecraft dibuja el cuerpo entero aunque la vista sea la de los ojos. En el inventario o en el HUD sí se ve
+    static boolean headShown(LivingEntity entity, HumanoidModel<?> model) {
+        if (!model.head.visible) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (entity != mc.getCameraEntity()) {
+            return true;
+        }
+        return !FirstPersonMode.isFirstPersonPass()
+                && !(entity.isSleeping() && mc.screen instanceof InBedChatScreen && !mc.gameRenderer.getMainCamera().isDetached());
     }
 
     // ¿Lleva algo en la cabeza (casco, calabaza, cráneo, o un sombrero del guardarropa)?

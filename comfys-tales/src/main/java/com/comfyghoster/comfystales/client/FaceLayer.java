@@ -59,7 +59,7 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
             float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!TalesClientConfig.FACES.get() || entity.isInvisible() || !getParentModel().head.visible) {
+        if (!TalesClientConfig.FACES.get() || entity.isInvisible() || !CharacterLayer.headShown(entity, getParentModel())) {
             return;
         }
         Face face = entity instanceof AbstractClientPlayer player ? ClientFaces.of(player) : Face.DEFAULT;

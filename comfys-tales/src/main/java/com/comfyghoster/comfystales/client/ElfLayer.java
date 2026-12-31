@@ -59,7 +59,7 @@ public class ElfLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
 
         // Orejas y cuernos (con un casco o un sombrero puestos, no: los atravesarían; y si la cabeza no se dibuja, tampoco)
-        if (elf && getParentModel().head.visible && !CharacterLayer.headCovered(player)) {
+        if (elf && CharacterLayer.headShown(player, model) && !CharacterLayer.headCovered(player)) {
             pose.pushPose();
             model.head.translateAndRotate(pose);
             // (si eligió unas orejas en la pantalla de creación, van esas, las planas de CharacterLayer, y no estas)
