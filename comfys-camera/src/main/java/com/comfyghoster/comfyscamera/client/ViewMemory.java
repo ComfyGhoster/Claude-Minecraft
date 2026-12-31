@@ -20,8 +20,8 @@ import net.neoforged.fml.loading.FMLPaths;
 // Aquí se guarda tu última elección en config/comfyscamera-view.txt (una palabra: FIRST_PERSON, SHOULDER, BEHIND o TOP) y, al volver a
 // entrar a un mundo, se pone otra vez:
 //  - si está Comfy's Cinematics, ella la pide al acabar su cinemática de entrada (CameraHandoff.takeSavedView) y vuela hasta ella
-//  - si no, se pone aquí en cuanto acaba la entrada de Comfy's Tales (el portal) y no hay ninguna pantalla delante; hacia la tercera
-//    persona, con un vuelo corto desde los ojos
+//  - si no, se pone aquí bajo el destello del portal de Comfy's Tales (sin que se vea el cambio) o, sin Tales, en cuanto no hay ninguna
+//    pantalla delante; hacia la tercera persona, con un vuelo corto desde los ojos
 // Solo cuenta lo que eliges tú (F5): no lo que pone el modo adaptativo, ni una cinemática, ni el vuelo del traspaso
 public final class ViewMemory {
     private static final String FIRST = "FIRST_PERSON";
@@ -113,10 +113,16 @@ public final class ViewMemory {
         }
         if (pending) {
             waitTicks++;
-            if (waitTicks >= MIN_WAIT && mc.screen == null && mc.getOverlay() == null && mc.getCameraEntity() == mc.player
+            if (waitTicks >= MIN_WAIT && (mc.screen == null || behindFlash(mc)) && mc.getOverlay() == null && mc.getCameraEntity() == mc.player
                     && !talesEntryActive() && !cinematicsBusy()) {
                 pending = false;
                 String type = prepare();
+                if (behindFlash(mc)) {
+                    // Bajo el destello del portal de Tales: se pone sin vuelo, y al abrirse ya se ve la tuya
+                    mc.options.setCameraType(CameraType.valueOf(type));
+                    CameraEvents.skipTransition();
+                    return;
+                }
                 if (type.equals(CameraType.THIRD_PERSON_BACK.name())) {
                     // Un vuelo corto desde los ojos hasta el hombro
                     Vec3 eye = mc.player.getEyePosition();
@@ -131,6 +137,11 @@ public final class ViewMemory {
             return;
         }
         record(mc);
+    }
+
+    // ¿Está puesta la pantalla del portal de Comfy's Tales? (se mira cuando ya no está "activa": el destello lo tapa todo)
+    private static boolean behindFlash(Minecraft mc) {
+        return mc.screen != null && mc.screen.getClass().getName().equals("com.comfyghoster.comfystales.client.loading.WorldEntryScreen");
     }
 
     // Guarda la vista si la cambiaste tú

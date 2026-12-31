@@ -150,6 +150,11 @@ public final class CameraEvents {
         lastType = type;
     }
 
+    // El cambio de vista de este tick no se ve (hay algo tapando la pantalla): sin transición
+    static void skipTransition() {
+        lastSpot = null;
+    }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !Config.SPEC.isLoaded()) {
