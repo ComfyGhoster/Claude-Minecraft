@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+A mod list with search, filters, icons, details and settings for every mod, and a shop to explore and install mods from Modrinth
+without leaving the game. Mods can be switched off or on. New and switched mods apply after restarting the game.
+Connects only to Modrinth (api.modrinth.com and cdn.modrinth.com); this can be turned off. Client-side only. Part of the Comfy's series.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"

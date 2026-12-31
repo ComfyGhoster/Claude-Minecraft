@@ -1,0 +1,44 @@
+# Guía para publicar en CurseForge
+
+Cada mod tiene su ficha en `publicacion/fichas/`, con los datos del formulario y la descripción para copiar y pegar.
+Los iconos (400×400) están en `publicacion/iconos/`.
+
+## Antes de empezar
+
+1. **Capturas.** CurseForge las pide en la pestaña *Images*. Haz 3 o 4 por mod, jugando de verdad.
+2. **Prueba los jars** en tu juego. Lo que se sube es lo que descargará la gente.
+
+## Orden de subida
+
+Sube **Comfy's Core primero** y espera a que lo aprueben: los demás lo piden, y no puedes ponerlo como dependencia
+hasta que exista.
+
+1. Comfy's Core
+2. Los que no dependen de Core: mira *Relations* en la ficha de cada uno (HUD, Atmosphere, Mod Menu...)
+3. Comfy's Animations, Comfy's Movements, Comfy's Combat y Comfy's Scary Monsters (dependen de Core)
+4. Comfy's Melodies, Comfy's Voice, Comfy's First Person y Comfy's Camera, según las dependencias de su ficha
+
+## Pasos para cada mod
+
+1. Entra en https://authors.curseforge.com y pulsa **Create Project** → Minecraft → **Mods**.
+2. Rellena *Name*, *Summary*, categorías y licencia con la tabla de la ficha, y sube el icono.
+3. Pega la descripción (inglés y español).
+4. En **Files** → *Upload file*, sube el `.jar` de la ficha. Marca **NeoForge**, **1.21.1**, **Java 21** y tipo **Beta**.
+5. En **Relations**, añade las dependencias de la ficha.
+6. Envía a revisión. Una persona de CurseForge lo mira; si pide un cambio, te llega por correo.
+
+## Si te preguntan los moderadores
+
+- **bendy-lib** va dentro de Comfy's Core con el sistema *Jar-in-Jar* de NeoForge. Es de KosmX, con licencia MIT, y no está
+  en CurseForge para 1.21.1. La licencia va dentro del archivo.
+- **La música de Melodies** se generó con ElevenLabs, con un plan de pago que permite publicarla.
+- **Comfy's Mod Menu** es el único que se conecta a internet, y solo a Modrinth (`api.modrinth.com` y `cdn.modrinth.com`).
+  CurseForge permite descargar mods desde ahí. Solo descarga cuando el jugador acepta, y comprueba cada archivo.
+- **Comfy's Mod Menu** también abre un momento el Java del propio juego al cerrarlo, para añadir `.disabled` al nombre de los
+  mods apagados. El código va dentro del jar (`DisableAfterExit`): no descarga ni crea programas.
+
+## Para sacar una versión nueva
+
+1. Cambia `mod_version` en el `gradle.properties` del mod (por ejemplo, de `0.1.0` a `0.1.1`).
+2. Compila con `.\gradlew.bat build`.
+3. Sube el jar nuevo en *Files* y escribe en *Changelog* qué ha cambiado.
