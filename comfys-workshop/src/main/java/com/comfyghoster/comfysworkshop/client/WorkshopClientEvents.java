@@ -61,9 +61,8 @@ public final class WorkshopClientEvents {
         float scale = Mth.lerp(inspect, 0.6F, 0.95F) * pop;
         pose.scale(scale, scale, scale);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        mc.getItemRenderer().renderStatic(WorkshopCamera.preview, ItemDisplayContext.FIXED,
-                LightTexture.pack(15, 15), OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
-        buffers.endBatch();
+        // El objeto como se vería en el mundo: los bloques con su modelo de bloque, el resto como sprite
+        Item3D.world(pose, buffers, WorkshopCamera.preview, LightTexture.pack(15, 15));
         pose.popPose();
     }
 }

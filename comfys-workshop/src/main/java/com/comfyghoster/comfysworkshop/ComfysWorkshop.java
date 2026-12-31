@@ -50,6 +50,8 @@ public class ComfysWorkshop {
         MENUS.register(modEventBus);
         // config/comfysworkshop-server.toml: reglas del mundo (p. ej. si la mesa de Minecraft sigue funcionando)
         container.registerConfig(ModConfig.Type.SERVER, Config.SERVER_SPEC);
+        // config/comfysworkshop-client.toml: lo de cada jugador (si el libro de la mesa enseña también lo que aún no puede fabricar)
+        container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
         modEventBus.addListener(ComfysWorkshop::addToCreativeTab);
         modEventBus.addListener(ComfysWorkshop::registerPayloads);
         NeoForge.EVENT_BUS.register(VanillaTableBlocker.class);
