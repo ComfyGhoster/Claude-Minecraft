@@ -34,7 +34,7 @@ public abstract class MeleeAttackGoalMixin {
     private int ticksUntilNextAttack;
 
     @Unique
-    private boolean comfyscombat$cued;
+    private int comfyscombat$cuedAt = -1000;
 
     // Ticks antes del daño en que el mob empieza a mover el brazo (Minecraft hace las dos cosas a la vez: el golpe dolía antes de verse).
     // 3 = la mitad del balanceo: el daño cae con el brazo abajo, y el balanceo de Minecraft de ese momento no lo reinicia
@@ -43,6 +43,16 @@ public abstract class MeleeAttackGoalMixin {
 
     @Shadow
     protected abstract boolean canPerformAttack(LivingEntity entity);
+
+    // Minecraft da el ataque por terminado en cuanto el mob llega junto a ti, y tarda hasta un segundo en empezar otro: con un golpe ya
+    // avisado, sigue hasta darlo (si no, salía el destello y no pegaba)
+    @Inject(method = "canContinueToUse", at = @At("HEAD"), cancellable = true)
+    private void comfyscombat$finishAnnounced(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (mob.tickCount - comfyscombat$cuedAt <= Parry.cueLead() + 1 && mob.getTarget() instanceof ServerPlayer player && player.isAlive()
+                && !player.isCreative() && !player.isSpectator()) {
+            cir.setReturnValue(true);
+        }
+    }
 
     @Inject(method = "checkAndPerformAttack", at = @At("HEAD"), cancellable = true)
     private void comfyscombat$beforeAttack(LivingEntity target, CallbackInfo ci) {
@@ -56,25 +66,23 @@ public abstract class MeleeAttackGoalMixin {
         if (!(target instanceof ServerPlayer player) || !Config.PARRY_CUE.get()) {
             return;
         }
-        int window = Config.toTicks(Config.PERFECT_GUARD_SECONDS.get());
-        if (ticksUntilNextAttack > window) {
-            comfyscombat$cued = false;
+        int lead = Parry.cueLead();
+        // El aviso vale para el golpe de justo después. Si entonces no te alcanzaba, caduca: el siguiente golpe vuelve a avisar (antes llegaba
+        // un segundo más tarde y sin destello)
+        if (mob.tickCount - comfyscombat$cuedAt <= lead + 1) {
+            return;
         }
-        if (!comfyscombat$cued && ticksUntilNextAttack == window && mob.distanceToSqr(target) < 16.0) {
-            comfyscombat$cued = true;
-            Parry.cue(mob, player, window);
-        } else if (!comfyscombat$cued && canPerformAttack(target)) {
-            // Iba a golpear ya, sin aviso: espera la ventana y avisa
-            comfyscombat$cued = true;
-            ticksUntilNextAttack = window;
-            Parry.cue(mob, player, window);
+        if (ticksUntilNextAttack <= lead && mob.isWithinMeleeAttackRange(target) && mob.getSensing().hasLineOfSight(target)) {
+            comfyscombat$cuedAt = mob.tickCount;
+            ticksUntilNextAttack = lead;
+            Parry.cue(mob, player, lead);
             ci.cancel();
         }
     }
 
     @Inject(method = "checkAndPerformAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/PathfinderMob;doHurtTarget(Lnet/minecraft/world/entity/Entity;)Z"))
     private void comfyscombat$attacking(LivingEntity target, CallbackInfo ci) {
-        comfyscombat$cued = false;
+        comfyscombat$cuedAt = -1000;
         Fencing.noteAttack(mob);
     }
 }

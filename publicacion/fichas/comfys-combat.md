@@ -34,6 +34,7 @@
 - Combos of their own for swords, axes, tools, shields and the mace.
 - Attacks follow your camera: look up, look down or flick to the side to change the move.
 - Guards, parries, counters, knockdowns and a charged spin attack.
+- A pixel flash and a clink tell you when to raise your guard for a perfect parry.
 - Air juggles, plunges, hammer bounces and underwater combat.
 - A mace you can throw and catch again.
 - Zombies can duel you with the same moves.
@@ -58,6 +59,7 @@ Almost everything can be changed or turned off in the config.
 - Combos propios para espadas, hachas, herramientas, escudos y el mazo.
 - Los ataques siguen tu cámara: mira arriba, abajo o gira a un lado para cambiar el golpe.
 - Guardias, desvíos, contraataques, derribos y un giro cargado.
+- Un destello pixelado y un «clink» te avisan de cuándo levantar la guardia para el parry perfecto.
 - Combos en el aire, caídas en picado, rebotes con el mazo y pelea bajo el agua.
 - Zombis que se baten en duelo contigo y jugadores caídos a los que puedes reanimar.
 - Fijar un objetivo (Tab de fábrica).

@@ -205,10 +205,18 @@ final class ServerGuard {
         }
     }
 
+    // ¿Puede hacer parry con lo que lleva en la mano? Con el PICO no (sí se cubre, pero solo bloquea); con el resto de armas y a puño, sí
+    static boolean canParry(ServerPlayer player) {
+        return Fists.kindOf(player.getMainHandItem()) != null && Weapons.of(player.getMainHandItem()) != Weapons.Weapon.PICKAXE;
+    }
+
     // ¿Qué parry sería un golpe que llegue AHORA? La guardia se levantó hace como mucho perfectGuardWindow (más 2 ticks que se perdonan
     // por el retraso de la red: así la ventana es la misma con y sin lag) y no se estaba pulsando sin parar. Los primeros
     // perfectParryTicks son el PERFECTO; el resto de la ventana (con el margen de la red), el BUENO
     static ParryLevel parryNow(ServerPlayer player) {
+        if (!canParry(player)) {
+            return ParryLevel.NONE;
+        }
         FightState.Guard guard = FightState.of(player).guard;
         if (guard == null || !Config.PERFECT_GUARD.get()) {
             return ParryLevel.NONE;

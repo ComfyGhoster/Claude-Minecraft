@@ -6,7 +6,8 @@
   "mixins": [
     "PlayerPoseMixin",
     "HorseBowSteerMixin",
-    "MeleeAttackGoalMixin"
+    "MeleeAttackGoalMixin",
+    "MeleeAttackMixin"
   ],
   "client": [
     "AbstractZombieModelMixin",

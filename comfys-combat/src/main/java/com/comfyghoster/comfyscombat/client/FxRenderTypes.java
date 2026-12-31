@@ -27,6 +27,11 @@ final class FxRenderTypes {
     private static final Function<ResourceLocation, RenderType> GLOW = Util.memoize(
             texture -> create("comfyscombat_glow", texture, RenderStateShard.LIGHTNING_TRANSPARENCY));
 
+    // - pixel: suma luz como glow, pero con los píxeles a la vista (el destello del aviso del parry), y por delante de todo: ni tu personaje lo
+    //   tapa en tercera persona
+    private static final Function<ResourceLocation, RenderType> PIXEL = Util.memoize(
+            texture -> create("comfyscombat_pixel", texture, RenderStateShard.LIGHTNING_TRANSPARENCY, false));
+
     private FxRenderTypes() {
     }
 
@@ -42,13 +47,22 @@ final class FxRenderTypes {
         return GLOW.apply(texture);
     }
 
+    static RenderType pixel(ResourceLocation texture) {
+        return PIXEL.apply(texture);
+    }
+
     private static RenderType create(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard transparency) {
+        return create(name, texture, transparency, true);
+    }
+
+    private static RenderType create(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard transparency, boolean smooth) {
         return RenderType.create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
                 RenderType.CompositeState.builder()
                         .setShaderState(SHADER)
-                        .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, smooth, false))
                         .setTransparencyState(transparency)
                         .setCullState(RenderStateShard.NO_CULL)
+                        .setDepthTestState(smooth ? RenderStateShard.LEQUAL_DEPTH_TEST : RenderStateShard.NO_DEPTH_TEST)
                         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                         .setOutputState(RenderStateShard.WEATHER_TARGET)
                         .createCompositeState(false));

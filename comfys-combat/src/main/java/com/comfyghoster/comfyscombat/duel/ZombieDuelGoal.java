@@ -140,7 +140,19 @@ public class ZombieDuelGoal extends Goal {
                 }
             }
             case Duel.POUNCE -> pounceTick(target, st, now);
-            default -> idleTick(target, st, now);
+            default -> {
+                if (st.windupUntil == 0 || now > st.windupUntil + 2) {
+                    st.windupUntil = 0;
+                    idleTick(target, st, now);
+                } else {
+                    // Tomando impulso: el destello ya ha salido y el primer golpe del combo llega a su tiempo
+                    mob.getNavigation().stop();
+                    if (now >= st.windupUntil) {
+                        st.windupUntil = 0;
+                        beginStep(st, now);
+                    }
+                }
+            }
         }
     }
 
@@ -330,7 +342,13 @@ public class ZombieDuelGoal extends Goal {
         st.counter = false;
         // Cada zombi golpea a su ritmo: los rápidos, rápido; los pesados, lento (también la animación)
         st.timeScale = Duel.timeScale(Duel.attackTrait(mob));
-        beginStep(st, now);
+        // Contra un jugador, primero el destello del parry y luego el combo (Parry.announce)
+        int wait = com.comfyghoster.comfyscombat.Parry.announce(mob, mob.getTarget(), scaled(st, Strike.of(st.combo, 0).impactTick(0)));
+        if (wait > 0) {
+            st.windupUntil = now + wait;
+        } else {
+            beginStep(st, now);
+        }
     }
 
     private void beginStep(Duel.State st, int now) {
@@ -348,8 +366,10 @@ public class ZombieDuelGoal extends Goal {
         mob.getNavigation().stop();
         mob.swing(InteractionHand.MAIN_HAND);
         Duel.pose(mob, strike.ordinal(), scaled(st, strike.length), Math.round(100.0f / st.timeScale));
-        // El destello en su arma: el momento de levantar la guardia para el parry (Parry.cue)
-        com.comfyghoster.comfyscombat.Parry.cue(mob, mob.getTarget(), scaled(st, strike.impactTick(0)));
+        // Los golpes siguientes del combo avisan solo si son lentos (en los rápidos no da tiempo a reaccionar); el primero ya ha avisado
+        if (st.step > 0) {
+            com.comfyghoster.comfyscombat.Parry.cue(mob, mob.getTarget(), scaled(st, strike.impactTick(0)));
+        }
     }
 
     private void strikeTick(LivingEntity target, Duel.State st, int now) {

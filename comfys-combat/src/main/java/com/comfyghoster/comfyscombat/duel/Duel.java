@@ -73,6 +73,8 @@ public final class Duel {
         int guardCooldown;
         int dodgeCooldown;
         int attackCooldown = 20;
+        // El combo ya elegido y avisado (el destello del parry) empieza en este tick; 0 = ninguno
+        int windupUntil;
         int reactUntil;
         boolean counter;
         float poise = Config.MOB_GUARD_POISE.get().floatValue();

@@ -44,6 +44,10 @@ public class Config {
                     + "hand follows the handle during the whole swing, in third and first person")
             .define("twoHandGrip", true);
 
+    public static final ModConfigSpec.BooleanValue PARRY_CUE_SOUND = CLIENT
+            .comment("The clink that sounds with the parry cue flash (parryCue)")
+            .define("parryCueSound", true);
+
     public static final ModConfigSpec.BooleanValue MOB_DUEL_POSES = CLIENT
             .comment("Duelist zombies are drawn punching, guarding and dodging like a player. Off = they keep their normal (or Fresh "
                     + "Animations) look; the fighting itself does not change")
@@ -1145,7 +1149,7 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .defineInRange("parryCounterMultiplier", 1.6, 1.0, 5.0));
 
     public static final ServerValue<Boolean> PARRY_CUE = server(SERVER
-            .comment("Parry cue: a small glint on the enemy weapon (or the arrow) marks the moment to raise your guard. Mobs that were "
+            .comment("Parry cue: a pixel flash with a clink next to the attacking enemy (or on the arrow) marks the moment to raise your guard for a PERFECT parry. Mobs that were "
                     + "going to strike the instant they reach you wait that short moment first")
             .define("parryCue", true));
 

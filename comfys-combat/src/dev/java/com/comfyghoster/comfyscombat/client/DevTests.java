@@ -66,5 +66,7 @@ public final class DevTests {
         DevLowGuardTest.init();
         // rapido (DevFastTest): con clics muy rápidos, cada golpe se tiene que ver entero
         DevFastTest.init();
+        // aviso (DevCueTest): el destello y el "clink" del parry perfecto, con un jugador que reacciona a ellos
+        DevCueTest.init();
     }
 }

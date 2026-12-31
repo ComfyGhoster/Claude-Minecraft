@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -57,12 +58,27 @@ public final class ClashFx {
 
     private static final List<Burst> BURSTS = new ArrayList<>();
     private static final List<Spark> SPARKS = new ArrayList<>();
-    // Los avisos del parry: un destello en el arma de "entityId" (o en la flecha) que crece desde "start" y brilla al máximo en "peak"
-    // (cuando llega el golpe); la ventana del parry es todo el rato que brilla
-    private record Cue(int entityId, double start, double peak) {
+    // Los avisos del parry perfecto: un destello PIXELADO junto al arma de "entityId" (o en la flecha) con un "clink". Sale en "at": lo justo
+    // antes del golpe para que, si levantas la guardia al verlo, el parry sea el PERFECTO (antes crecía durante toda la ventana, sin sonido)
+    private static final class Cue {
+        final int entityId;
+        final double at;
+        boolean sounded;
+
+        Cue(int entityId, double at) {
+            this.entityId = entityId;
+            this.at = at;
+        }
     }
 
     private static final List<Cue> CUES = new ArrayList<>();
+    private static final double CUE_FRAME_TICKS = 1.3;
+    private static final ResourceLocation[] CLINK = { FxRenderTypes.texture("clink_0"), FxRenderTypes.texture("clink_1"),
+            FxRenderTypes.texture("clink_2"), FxRenderTypes.texture("clink_3"), FxRenderTypes.texture("clink_4") };
+    private static final net.minecraft.sounds.SoundEvent CLINK_SOUND = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(com.comfyghoster.comfyscombat.ComfysCombat.MODID, "parry_cue"));
+    // Para las pruebas: cuántos destellos han salido
+    public static int cuesShown;
 
     // (al salir del mundo o cambiar de dimensión: ClientReset)
     static void clear() {
@@ -73,9 +89,17 @@ public final class ClashFx {
 
     // El aviso del parry (FencingClient)
     static void cue(int entityId, int ticks) {
-        double now = FxClock.now();
-        CUES.removeIf(c -> c.entityId() == entityId);
-        CUES.add(new Cue(entityId, now, now + Math.max(1, ticks)));
+        CUES.removeIf(c -> c.entityId == entityId);
+        CUES.add(new Cue(entityId, FxClock.now() + Math.max(0, ticks - com.comfyghoster.comfyscombat.Parry.cueLead())));
+    }
+
+    // El "clink" sale del que te ataca: también dice por dónde viene
+    private static void clink(Minecraft mc, Vec3 at) {
+        cuesShown++;
+        if (com.comfyghoster.comfyscombat.Config.PARRY_CUE_SOUND.get()) {
+            mc.getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(CLINK_SOUND, net.minecraft.sounds.SoundSource.HOSTILE,
+                    1.0f, 0.97f + 0.06f * ThreadLocalRandom.current().nextFloat(), net.minecraft.util.RandomSource.create(), at.x, at.y, at.z));
+        }
     }
 
     // Chispas sueltas en un punto (las hojas trabadas, FencingClient / BladeLockClient): pocas y cortas, que saltan del contacto
@@ -311,41 +335,31 @@ public final class ClashFx {
         }
         buffers.endBatch(FxRenderTypes.glow(FLASH));
 
-        // 4b) El aviso del parry: un destello pequeño en el arma que crece hasta el golpe (la ventana) y se apaga enseguida. Discreto: una
-        // estrella blanca con un toque dorado y dos rayos finos en X que giran despacio
-        CUES.removeIf(c -> now > c.peak() + 4.0 || now < c.start() - 40.0);
-        if (!CUES.isEmpty()) {
-            float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
-            VertexConsumer glints = buffers.getBuffer(FxRenderTypes.glow(FLASH));
-            List<Vec3> points = new ArrayList<>();
-            List<Float> strengths = new ArrayList<>();
-            for (Cue c : CUES) {
-                Entity entity = mc.level.getEntity(c.entityId());
-                if (entity == null) {
-                    continue;
-                }
-                double t = now < c.peak() ? (now - c.start()) / Math.max(1.0, c.peak() - c.start()) : 1.0 - (now - c.peak()) / 4.0;
-                if (t <= 0.0) {
-                    continue;
-                }
-                float s = (float) Mth.clamp(t, 0.0, 1.0);
-                Vec3 p = weaponPoint(entity, partial);
-                points.add(p);
-                strengths.add(s);
-                float size = 0.12f + 0.28f * s * s;
-                billboard(glints, matrix, p.x - camera.x, p.y - camera.y, p.z - camera.z, left, up, size, now * 0.15, WHITE, 0.35f + 0.6f * s);
-                billboard(glints, matrix, p.x - camera.x, p.y - camera.y, p.z - camera.z, left, up, size * 0.55f, -now * 0.2, GOLD, 0.5f * s);
+        // 4b) El aviso del parry perfecto: la estrella pixelada, junto al que ataca y por delante de todo. De lejos se hace más
+        // grande para que se siga viendo
+        CUES.removeIf(c -> now > c.at + CLINK.length * CUE_FRAME_TICKS || now < c.at - 100.0);
+        for (Cue c : CUES) {
+            Entity entity = mc.level.getEntity(c.entityId);
+            if (now < c.at || entity == null || !entity.isAlive()) {
+                continue;
             }
-            buffers.endBatch(FxRenderTypes.glow(FLASH));
-            VertexConsumer glintRays = buffers.getBuffer(FxRenderTypes.glow(LINE));
-            for (int i = 0; i < points.size(); i++) {
-                float s = strengths.get(i);
-                for (int k = 0; k < 2; k++) {
-                    ray(glintRays, matrix, points.get(i).subtract(camera), left, up, now * 0.05 + Math.PI / 4.0 + k * Math.PI / 2.0,
-                            0.2f + 0.45f * s, 0.018f + 0.02f * s, WHITE, 0.3f + 0.6f * s);
-                }
+            Vec3 p = weaponPoint(entity, mc.getTimer().getGameTimeDeltaPartialTick(false));
+            if (!c.sounded) {
+                c.sounded = true;
+                clink(mc, p);
             }
-            buffers.endBatch(FxRenderTypes.glow(LINE));
+            double distance = camera.distanceTo(p);
+            // (a la altura de su cabeza, al lado del arma: así se ve que es suyo, y en tercera persona no cae encima de tu personaje)
+            if (entity instanceof net.minecraft.world.entity.LivingEntity) {
+                p = p.add(0.0, entity.getBbHeight() * 0.38, 0.0);
+            }
+            RenderType type = FxRenderTypes.pixel(CLINK[Math.min(CLINK.length - 1, (int) ((now - c.at) / CUE_FRAME_TICKS))]);
+            float size = (float) Mth.clamp(distance * 0.11, 0.32, 1.6);
+            billboard(buffers.getBuffer(type), matrix, p.x - camera.x, p.y - camera.y, p.z - camera.z, left, up, size, 0.0, WHITE, 1.0f);
+            // (NO_DEPTH_TEST de Minecraft no apaga la prueba de profundidad: solo deja la que haya)
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+            buffers.endBatch(type);
+            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         }
 
         // 5) Chispas con estela (y esquirlas)

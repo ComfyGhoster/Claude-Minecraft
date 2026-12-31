@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // EL PARRY MEJORADO (en el servidor). La ventana es la de siempre (perfectGuardWindow desde que levantas la guardia, con 2 ticks de margen
 // por la red: ServerGuard.parryNow) y tiene DOS NIVELES: los primeros perfectParryTicks son el parry PERFECTO; el resto, el BUENO.
 // Ninguno de los dos gasta cargas de parry (ParryCharges): las cargas solo las desgastan los bloqueos normales. Además:
-//  a) se AVISA: un destello en el arma del enemigo (o en la flecha) justo cuando empieza la ventana (cue). Los mobs que iban a golpear en
+//  a) se AVISA: un destello pixelado con un "clink" junto al arma del enemigo (o en la flecha), a tiempo para el perfecto (cue). Los mobs que iban a golpear en
 //     cuanto te alcanzan esperan ese instante primero (MeleeAttackGoalMixin), así su golpe siempre se ve venir
 //  b) se SIENTE: pausa de impacto de los dos, desvío de la hoja (animación), chispas y sonido (FencingClient / ClashFx). El perfecto con
 //     el "TING" fuerte y destellos dorados; el bueno con un "tang" más corto, chispas plateadas y una pausa corta
@@ -44,9 +44,37 @@ public final class Parry {
     private Parry() {
     }
 
-    // Avisa a "target" (si es un jugador) de que "attacker" le golpeará dentro de "ticks" ticks: el destello sale cuando empieza la ventana
+    // Lo que se tarda en ver el destello y tener la guardia arriba (0,3 s): si la subes al verlo, el parry es el PERFECTO
+    private static final int REACTION_TICKS = 6;
+    // Con menos ticks que estos ya no da tiempo a reaccionar: un destello ahí solo confunde (los golpes rápidos de en medio de un combo)
+    private static final int MIN_CUE_TICKS = 6;
+
+    // Cuántos ticks antes del golpe sale el destello
+    public static int cueLead() {
+        return Config.PERFECT_PARRY_TICKS.get() + REACTION_TICKS;
+    }
+
+    // Un golpe que, si empezara ya, haría daño dentro de "impactTicks": lo avisa y devuelve cuántos ticks tiene que ESPERAR para empezar, para
+    // que dé tiempo a reaccionar (0 = ninguno). La usa también Comfy's Scary Monsters por reflexión: NO renombrar
+    public static int announce(Entity attacker, LivingEntity target, int impactTicks) {
+        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer)) {
+            return 0;
+        }
+        int ticks = Math.max(impactTicks, cueLead());
+        cue(attacker, target, ticks);
+        return ticks - impactTicks;
+    }
+
+    // Avisa a "target" (si es un jugador) de que "attacker" le golpeará dentro de "ticks" ticks: su pantalla saca el destello y el "clink" justo a tiempo para el
+    // parry perfecto (ClashFx.cue).
     public static void cue(Entity attacker, LivingEntity target, int ticks) {
-        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer player) || attacker == null || ticks < 0) {
+        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer player) || attacker == null || ticks < MIN_CUE_TICKS) {
+            return;
+        }
+        // Solo si el parry es posible con lo que lleva en la mano (los proyectiles, solo con una hoja o a puño) y a un golpe que la guardia
+        // cubre (no a los que van a las piernas)
+        if (!Config.PERFECT_GUARD.get() || !ServerGuard.canParry(player)
+                || (attacker instanceof LivingEntity living ? LowBlows.passesUnder(player, living) : !ParryCharges.guardHand(player))) {
             return;
         }
         STATS[2]++;
