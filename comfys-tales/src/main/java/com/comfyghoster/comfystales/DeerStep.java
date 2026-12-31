@@ -13,8 +13,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // Las pasivas del Elfo que cambian números del jugador:
-// - "Paso de ciervo": al correr va un 20 % más rápido (los brincos de verdad los da client/DeerHopController).
-//   "Alma ligera": con armadura pesada, no.
+// - "Paso de ciervo": al correr va un 5 % más rápido que un humano y, tras correr un rato seguido (cuando empieza a dar los
+//   brincos de cervatillo, client/DeerHopController), un 20 %. "Alma ligera": con armadura pesada, nada.
 // - "Caída de hoja": no se hace daño al caer hasta 7 bloques (lo normal son 3) y, desde más alto, un 25 % menos.
 //
 // La velocidad se calcula igual en el servidor y en el ordenador del propio jugador (el movimiento del jugador lo lleva
@@ -27,11 +27,11 @@ public final class DeerStep {
     private static final ResourceLocation RACE_HEALTH_ID = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "race_health");
     // Vida normal de un jugador (10 corazones)
     private static final double BASE_HEALTH = 20.0;
-    // Los brincos (los que se ven y los reales) solo empiezan tras tantos ticks corriendo seguidos: 8 segundos. La velocidad extra
-    // sí es desde el primer momento
+    // Los brincos (los que se ven y los reales) solo empiezan tras tantos ticks corriendo seguidos: 8 segundos
     public static final int HOP_AFTER_TICKS = 8 * 20;
-    // +20 % sobre la velocidad de correr (se multiplica: correr ya es ×1,3, con esto ×1,3×1,2)
-    public static final double SPEED_BONUS = 0.2;
+    // Velocidad extra al correr (se multiplica: correr ya es ×1,3): +5 % desde el primer momento y +20 % ya dando brincos
+    public static final double SPEED_BONUS = 0.05;
+    public static final double HOP_SPEED_BONUS = 0.2;
     // Caída de hoja: +4 bloques sin daño (3 -> 7) y el daño de más arriba ×0,75
     public static final double SAFE_FALL_BONUS = 4.0;
     public static final double FALL_DAMAGE_REDUCTION = -0.25;
@@ -72,11 +72,10 @@ public final class DeerStep {
             return;
         }
         boolean elf = PlayerRaces.is(player, Races.ELF);
-        // La racha de correr seguido (para los brincos), contada cada tick pase lo que pase
-        if (player.level().isClientSide) {
-            RunStreak.update(player);
-        }
-        setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, SPEED_BONUS,
+        // La racha de correr seguido (para los brincos y su velocidad), contada cada tick pase lo que pase, en los dos lados: la
+        // velocidad tiene que ser la misma en el servidor y en el ordenador del jugador
+        boolean hopping = RunStreak.hopsReady(player);
+        setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, hopping ? HOP_SPEED_BONUS : SPEED_BONUS,
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, boosted(player));
         setModifier(player.getAttribute(Attributes.SAFE_FALL_DISTANCE), SAFE_FALL_ID, SAFE_FALL_BONUS,
                 AttributeModifier.Operation.ADD_VALUE, elf);

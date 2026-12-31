@@ -10,9 +10,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -31,19 +35,61 @@ public final class ServerRaces {
         return new RacePayloads.Sync(player.getUUID(), raceOf(player));
     }
 
-    // Se lo cuenta a él y a todos los que le ven ahora mismo
+    private static RacePayloads.AppearanceSync appearanceSyncOf(ServerPlayer player) {
+        return new RacePayloads.AppearanceSync(player.getUUID(), player.getData(ModAttachments.APPEARANCE));
+    }
+
+    // Se lo cuenta a él y a todos los que le ven ahora mismo (su raza y cómo es su personaje)
     private static void sync(ServerPlayer player) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, syncOf(player));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, appearanceSyncOf(player));
+        applyHeight(player);
         // Y el estilo de combate de su raza, si Comfy's Combat está (el elfo pelea con las piernas)
         CombatCompat.apply(player);
     }
 
-    // Cuando alguien empieza a ver a otro jugador (se acerca, entra al mundo, reaparece...), se le cuenta su raza
+    // Cuando alguien empieza a ver a otro jugador (se acerca, entra al mundo, reaparece...), se le cuenta su raza y su aspecto
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer watcher) {
             PacketDistributor.sendToPlayer(watcher, syncOf(target));
+            PacketDistributor.sendToPlayer(watcher, appearanceSyncOf(target));
         }
+    }
+
+    // El tamaño REAL del personaje: un modificador del atributo "scale" de Minecraft (cambia lo que ocupa, lo que alcanza, la altura de
+    // los ojos...). Se vuelve a poner al entrar y al reaparecer, por si algo lo quitó
+    private static final ResourceLocation HEIGHT_ID = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "character_height");
+
+    private static void applyHeight(ServerPlayer player) {
+        AttributeInstance scale = player.getAttribute(Attributes.SCALE);
+        if (scale == null) {
+            return;
+        }
+        Appearance appearance = player.getData(ModAttachments.APPEARANCE);
+        double amount = appearance.custom() ? appearance.height() - 1.0 : 0.0;
+        if (Math.abs(amount) < 1.0E-4) {
+            scale.removeModifier(HEIGHT_ID);
+        } else {
+            scale.addOrReplacePermanentModifier(new AttributeModifier(HEIGHT_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    // Llega el personaje creado: solo vale si puede elegir y si la raza existe. Raza y apariencia a la vez
+    public static void create(ServerPlayer player, String raceId, Appearance appearance) {
+        Race race = Races.byId(raceId);
+        if (race == null || !player.getData(ModAttachments.CAN_CHOOSE)) {
+            return;
+        }
+        player.setData(ModAttachments.CAN_CHOOSE, false);
+        Appearance clean = appearance.sanitized().withCustom(true);
+        // (la mujer, sin barba)
+        if (clean.female() && clean.beardStyle() != 0) {
+            clean = clean.withBeardStyle(0);
+        }
+        player.setData(ModAttachments.APPEARANCE, clean);
+        ComfysTales.LOGGER.info("{} creó su personaje: {}", player.getGameProfile().getName(), clean);
+        setRace(player, race, false);
     }
 
     // Deja elegir y abre la pantalla en su ordenador
@@ -80,13 +126,26 @@ public final class ServerRaces {
         setRace(player, race);
     }
 
-    // Pone la raza, se lo cuenta a todos y lo celebra con un título y un sonido
+    // Pone la raza, se lo cuenta a todos y lo celebra con un título y un sonido ("announce" = false desde el creador de personaje: su
+    // introducción en pantalla negra ya lo ha contado)
     private static void setRace(ServerPlayer player, Race race) {
+        setRace(player, race, true);
+    }
+
+    private static void setRace(ServerPlayer player, Race race, boolean announce) {
         player.setData(ModAttachments.RACE, race.id());
         sync(player);
         // Y su voz, si Comfy's Voice está (el elfo tiene voz propia)
-        VoiceCompat.onRaceChosen(player, race.id());
+        VoiceCompat.onRaceChosen(player, race.id(), player.getData(ModAttachments.APPEARANCE).female());
+        // El elfo empieza con su arma: el Bastón élfico
+        if (race == Races.ELF) {
+            ElfStaff.giveIfMissing(player);
+            // (ya no empieza con la capa: el Manto élfico es una prenda más, que se fabrica)
+        }
         ComfysTales.LOGGER.info("{} eligió la raza {}", player.getGameProfile().getName(), race.id());
+        if (!announce) {
+            return;
+        }
         // Un título en pantalla y un sonido mágico
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
         player.connection.send(new ClientboundSetTitleTextPacket(

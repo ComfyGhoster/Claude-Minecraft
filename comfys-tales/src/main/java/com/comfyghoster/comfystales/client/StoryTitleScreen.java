@@ -7,6 +7,8 @@ import org.lwjgl.glfw.GLFW;
 
 import com.comfyghoster.comfystales.Race;
 import com.comfyghoster.comfystales.Races;
+import com.comfyghoster.comfystales.client.intro.IntroFrames;
+import com.comfyghoster.comfystales.client.intro.IntroScreen;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -49,8 +51,7 @@ public class StoryTitleScreen extends Screen {
     private static final int MOSS = 0x3F6A2A;
     private static final int MOSS_LIGHT = 0x4F7F33;
 
-    // Su propio fondo: el panorama "menu" (cambiable con /comfystales panorama menu)
-    private final PanoramaBackdrop forest = new PanoramaBackdrop("menu", -78.0f);
+    // El fondo es el panorama "menu" (cambiable con /comfystales panorama menu o grabando la intro): PanoramaBackdrop.menu()
     private final RacePreview preview = new RacePreview();
     private final List<Item> items = new ArrayList<>();
     private final Race race;
@@ -81,6 +82,51 @@ public class StoryTitleScreen extends Screen {
     // sustituyen cuando se abren desde aquí
     private static boolean openingVanillaOptions;
 
+    // Lo que deja la intro (IntroScreen) al acabar: el menú sigue desde ella sin fundido desde negro, y si era una intro grabada, su
+    // último fotograma se desvanece poco a poco sobre el panorama mientras aparecen el título y las opciones
+    private static boolean pendingIntro;
+    private static IntroFrames pendingFrames;
+    private boolean fromIntro;
+    private IntroFrames handoffFrames;
+    private static final float HANDOFF_SECONDS = 1.8f;
+
+    public static void continueFromIntro(IntroFrames lastFrame) {
+        if (pendingFrames != null) {
+            pendingFrames.close();
+        }
+        pendingIntro = true;
+        pendingFrames = lastFrame;
+    }
+
+    // Abre la pantalla de Opciones de Minecraft de siempre (paquetes de recursos, dificultad, créditos...) sin que se sustituya
+    public static void openClassicOptions(Screen parent) {
+        Minecraft mc = Minecraft.getInstance();
+        openingVanillaOptions = true;
+        mc.setScreen(new OptionsScreen(parent, mc.options));
+    }
+
+    private void drawIntroHandoff(GuiGraphics g, int w, int h, float t) {
+        if (handoffFrames == null) {
+            return;
+        }
+        float alpha = 1.0f - smooth(t / HANDOFF_SECONDS);
+        if (alpha <= 0.0f) {
+            handoffFrames.close();
+            handoffFrames = null;
+            return;
+        }
+        IntroScreen.drawCover(g, handoffFrames.texture(), handoffFrames.width(), handoffFrames.height(), w, h, alpha);
+    }
+
+    @Override
+    public void removed() {
+        if (handoffFrames != null) {
+            handoffFrames.close();
+            handoffFrames = null;
+        }
+        super.removed();
+    }
+
     public StoryTitleScreen() {
         this(Mode.MAIN, null);
     }
@@ -101,6 +147,12 @@ public class StoryTitleScreen extends Screen {
     protected void init() {
         if (openedAt == 0L) {
             openedAt = Util.getMillis();
+            if (pendingIntro && mode == Mode.MAIN) {
+                fromIntro = true;
+                handoffFrames = pendingFrames;
+                pendingIntro = false;
+                pendingFrames = null;
+            }
             if (mode == Mode.MAIN) {
                 findLastWorld();
             }
@@ -128,6 +180,15 @@ public class StoryTitleScreen extends Screen {
             items.add(new Item("opt_chat", () -> mc.setScreen(new ChatOptionsScreen(this, mc.options))));
             items.add(new Item("opt_access", () -> mc.setScreen(new AccessibilityOptionsScreen(this, mc.options))));
             items.add(new Item("opt_skin", () -> mc.setScreen(new SkinCustomizationScreen(this, mc.options))));
+            // Los ajustes de los mods Comfy's (la pantalla de Comfy's HUD, por reflexión: si no está instalado, no sale)
+            if (net.neoforged.fml.ModList.get().isLoaded("comfyshud")) {
+                items.add(new Item("opt_comfys", () -> {
+                    Screen screen = comfysSettings();
+                    if (screen != null) {
+                        mc.setScreen(screen);
+                    }
+                }));
+            }
             items.add(new Item("opt_classic", () -> {
                 openingVanillaOptions = true;
                 mc.setScreen(new OptionsScreen(this, mc.options));
@@ -145,6 +206,16 @@ public class StoryTitleScreen extends Screen {
         items.add(new Item("mods", () -> mc.setScreen(new ModListScreen(this))));
         items.add(new Item("quit", mc::stop));
         selected = Mth.clamp(selected, 0, items.size() - 1);
+    }
+
+    // La pantalla de ajustes de los mods Comfy's (de Comfy's HUD), abierta en la pestaña de Animaciones; null si Pack no está
+    private Screen comfysSettings() {
+        try {
+            return (Screen) Class.forName("com.comfyghoster.comfyshud.client.settings.SettingsScreen").getConstructor(Screen.class)
+                    .newInstance(this);
+        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+            return null;
+        }
     }
 
     // Busca el mundo que jugaste más recientemente, sin bloquear el juego
@@ -268,11 +339,13 @@ public class StoryTitleScreen extends Screen {
         if (inWorld) {
             g.fillGradient(0, 0, w, h, 0xB4101410, 0xD0101410);
         } else {
-            forest.render(g, w, h, t, dt);
+            PanoramaBackdrop.menu().render(g, w, h, t, dt);
+            drawIntroHandoff(g, w, h, t);
         }
         int rgb = (Math.round(accentR) << 16) | (Math.round(accentG) << 8) | Math.round(accentB);
-        // Velo del color de la raza desde abajo, oscurecido abajo y a la izquierda (donde va el texto), sin desenfocar nada
-        g.fillGradient(0, Math.round(h * 0.55f), w, h, 0x00000000 | rgb, 0x30000000 | rgb);
+        // Velo NEGRO desde abajo y a la izquierda (donde va el texto), sin desenfocar nada. Antes era del color de la raza (verde o
+        // dorado) y al usuario no le gustaba: la viñeta va siempre en negro
+        g.fillGradient(0, Math.round(h * 0.55f), w, h, 0x00000000, 0x38000000);
         g.fillGradient(0, Math.round(h * 0.62f), w, h, 0x00000000, 0x80000000);
         int shade = Math.round(w * 0.52f);
         for (int x = 0; x < shade; x++) {
@@ -280,12 +353,7 @@ public class StoryTitleScreen extends Screen {
             g.fill(x, 0, x + 1, h, Math.round(0xA0 * f) << 24);
         }
         if (!inWorld) {
-            // Resplandor suave tras el personaje (a la altura del pecho) y el personaje de espaldas
-            float chestY = hipY - blockPx * 0.75f;
-            for (int i = 0; i < 12; i++) {
-                float f = 1.0f - i / 12.0f;
-                ellipse(g, centerX, chestY, blockPx * (0.7f + 1.3f * f), blockPx * (0.9f + 1.5f * f), (Math.round(0x09 * (0.85f + 0.15f * Mth.sin(t * 1.2f))) << 24) | rgb);
-            }
+            // El personaje de espaldas (ya sin el resplandor de color detrás)
             preview.render(g, centerX, feetY, blockPx, 150.0f);
         }
 
@@ -299,7 +367,7 @@ public class StoryTitleScreen extends Screen {
         g.pose().popPose();
 
         // Fundido desde negro (encima de todo)
-        float fade = Mth.clamp(t / 1.1f, 0.0f, 1.0f);
+        float fade = fromIntro ? 1.0f : Mth.clamp(t / 1.1f, 0.0f, 1.0f);
         if (fade < 1.0f) {
             g.pose().pushPose();
             g.pose().translate(0.0f, 0.0f, 2400.0f);

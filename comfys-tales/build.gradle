@@ -32,6 +32,8 @@ repositories {
         name = 'KosmX maven'
         url = 'https://maven.kosmx.dev/'
     }
+    // Comfy's Core (la librería de los mods Comfy's): se publica aquí con '.\gradlew.bat publishToMavenLocal' desde comfys-core
+    mavenLocal()
 }
 
 base {
@@ -125,6 +127,8 @@ dependencies {
     // Player Animator: obligatoria (la carrera a saltitos en el mundo). No se incluye dentro de nuestro jar (ya está
     // instalada en el modpack)
     implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}"
+    // Comfy's Core: obligatoria en el cliente (compatibilidad con EMF / Fresh Animations). Tampoco va dentro de nuestro jar
+    implementation "com.comfyghoster.comfyscore:comfyscore:${comfyscore_version}"
     // Solo para el juego de pruebas (no va en nuestro jar): Comfy's Movements, para probar que conviven
     localRuntime files("../comfys-movements/build/libs/comfysmovements-0.1.0.jar")
 

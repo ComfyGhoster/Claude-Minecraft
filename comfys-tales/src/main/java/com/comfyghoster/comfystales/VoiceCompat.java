@@ -14,6 +14,7 @@ public final class VoiceCompat {
     private static final String VOICE_API = "com.comfyghoster.comfysvoice.VoiceApi";
     private static final String ELF_VOICE = "elf";
     private static final String DEFAULT_VOICE = "male";
+    private static final String FEMALE_VOICE = "female";
 
     private static boolean resolved;
     private static Method setVoice;
@@ -22,15 +23,19 @@ public final class VoiceCompat {
     private VoiceCompat() {
     }
 
-    static void onRaceChosen(ServerPlayer player, String raceId) {
+    // female = personaje de mujer (creación de personaje): voz "female", que de momento no tiene audios y se queda callada
+    static void onRaceChosen(ServerPlayer player, String raceId, boolean female) {
         resolve();
         if (setVoice == null || getVoice == null) {
             return;
         }
         try {
-            if (Races.ELF.id().equals(raceId)) {
+            Object current = getVoice.invoke(null, player);
+            if (female) {
+                setVoice.invoke(null, player, FEMALE_VOICE);
+            } else if (Races.ELF.id().equals(raceId)) {
                 setVoice.invoke(null, player, ELF_VOICE);
-            } else if (ELF_VOICE.equals(getVoice.invoke(null, player))) {
+            } else if (ELF_VOICE.equals(current) || FEMALE_VOICE.equals(current)) {
                 setVoice.invoke(null, player, DEFAULT_VOICE);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {

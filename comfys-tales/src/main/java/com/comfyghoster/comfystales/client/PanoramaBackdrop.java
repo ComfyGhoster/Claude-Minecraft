@@ -34,14 +34,29 @@ import net.minecraft.util.Mth;
 // 2) las que trae el mod: assets/comfystales/textures/gui/panorama/<nombre>_0..5.png
 // 3) si no hay ninguna, el bosque de fantasía dibujado a mano (ForestBackdrop)
 // Se dibuja en UNA pasada (la del menú de Minecraft hace 4 un poco movidas, que suavizan la imagen).
-final class PanoramaBackdrop {
+public final class PanoramaBackdrop {
     private static final String NAMESPACE = ComfysTales.MODID;
     // Campo de visión (radianes): 85° como el del menú de Minecraft
     private static final float FOV = 1.4835298f;
 
     private final ForestBackdrop fx = new ForestBackdrop();
     private final ResourceLocation[] faces = new ResourceLocation[6];
-    private final float baseYaw;
+    // El panorama del menú lo comparten el menú principal, los ajustes y la intro (se carga una sola vez)
+    private static PanoramaBackdrop menu;
+
+    public static PanoramaBackdrop menu() {
+        if (menu == null) {
+            menu = new PanoramaBackdrop("menu", -78.0f);
+        }
+        return menu;
+    }
+
+    // Tras grabar un panorama nuevo: se vuelve a cargar la próxima vez que se dibuje
+    public static void reloadMenu() {
+        menu = null;
+    }
+
+    private float baseYaw;
     private final String name;
     private boolean ready;
     // Cuánto se mece de lado a lado (grados) y de arriba abajo
@@ -54,6 +69,40 @@ final class PanoramaBackdrop {
         this.name = name;
         this.baseYaw = baseYaw;
         ready = loadExternal() || loadBuiltIn();
+        readView();
+    }
+
+    // Si junto al panorama hay un view.txt con "yaw=<grados>" (lo escribe la grabación de la intro), la cámara mira hacia ahí en vez
+    // de hacia el lado de siempre: así el menú empieza justo donde acaba la intro
+    private void readView() {
+        Path file = Minecraft.getInstance().gameDirectory.toPath().resolve("comfystales").resolve("panoramas").resolve(name).resolve("view.txt");
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try {
+            for (String line : Files.readAllLines(file)) {
+                String trimmed = line.trim();
+                if (trimmed.startsWith("yaw=")) {
+                    baseYaw = Float.parseFloat(trimmed.substring(4).trim());
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            ComfysTales.LOGGER.warn("Could not read {}", file, e);
+        }
+    }
+
+    // La vista exacta del panorama (para la intro de serie): yaw y pitch en grados, sumados a la dirección de siempre, y el campo
+    // de visión en radianes. Con yaw = pitch = 0 y el campo de 85° queda igual que el menú al abrirse
+    public void renderView(GuiGraphics g, int w, int h, float yaw, float pitch, float fovRadians, float time, float dt) {
+        if (!ready) {
+            fx.render(g, w, h, time, dt);
+            return;
+        }
+        g.flush();
+        drawCube(Minecraft.getInstance(), this.pitch + pitch, baseYaw + yaw, fovRadians);
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableBlend();
+        fx.renderFx(g, w, h, time, dt);
     }
 
     boolean isReal() {
@@ -93,7 +142,7 @@ final class PanoramaBackdrop {
         return minecraft.getResourceManager().getResource(faces[0]).isPresent();
     }
 
-    void render(GuiGraphics g, int w, int h, float time, float dt) {
+    public void render(GuiGraphics g, int w, int h, float time, float dt) {
         if (!ready) {
             // Sin panorama: el bosque de fantasía dibujado a mano
             fx.render(g, w, h, time, dt);
@@ -102,7 +151,7 @@ final class PanoramaBackdrop {
         g.flush();
         float yaw = baseYaw + Mth.sin(time * 0.07f) * swayYaw;
         float pit = pitch + Mth.sin(time * 0.13f) * swayPitch;
-        drawCube(Minecraft.getInstance(), pit, yaw);
+        drawCube(Minecraft.getInstance(), pit, yaw, FOV);
         // Como hace Minecraft tras dibujar el panorama: sin prueba de profundidad para lo que se dibuje encima
         RenderSystem.disableDepthTest();
         RenderSystem.disableBlend();
@@ -110,9 +159,9 @@ final class PanoramaBackdrop {
     }
 
     // El cubo visto desde dentro, copiado de CubeMap.render de Minecraft pero con una sola pasada
-    private void drawCube(Minecraft mc, float pitchDegrees, float yawDegrees) {
+    private void drawCube(Minecraft mc, float pitchDegrees, float yawDegrees, float fov) {
         Tesselator tesselator = Tesselator.getInstance();
-        Matrix4f projection = new Matrix4f().setPerspective(FOV, (float) mc.getWindow().getWidth() / (float) mc.getWindow().getHeight(), 0.05f, 10.0f);
+        Matrix4f projection = new Matrix4f().setPerspective(fov, (float) mc.getWindow().getWidth() / (float) mc.getWindow().getHeight(), 0.05f, 10.0f);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
         Matrix4fStack stack = RenderSystem.getModelViewStack();

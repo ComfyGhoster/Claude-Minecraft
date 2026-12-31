@@ -14,8 +14,68 @@ public final class ModNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        // Cliente y servidor tienen que llevar la misma versión del mod. "3": habilidades activas
-        PayloadRegistrar registrar = event.registrar("3");
+        // Cliente y servidor tienen que llevar la misma versión del mod. "6": la creación de personaje. "7": las caras (ojos, boca, expresiones)
+        PayloadRegistrar registrar = event.registrar("8");
+        // La creación de personaje: cómo es cada uno (a todos los que le ven) y el personaje creado (al servidor)
+        registrar.playToClient(RacePayloads.AppearanceSync.TYPE, RacePayloads.AppearanceSync.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientAppearance.onSync(
+                        payload.player(), payload.appearance())));
+        registrar.playToServer(RacePayloads.CreateCharacter.TYPE, RacePayloads.CreateCharacter.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerRaces.create(player, payload.race(), payload.appearance());
+                    }
+                }));
+        // Las caras: cómo es la de cada uno, la tuya (al servidor) y quién habla (para mover su boca)
+        registrar.playToClient(FacePayloads.Sync.TYPE, FacePayloads.Sync.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientFaces.onSync(payload.player(),
+                        payload.face())));
+        registrar.playToServer(FacePayloads.Set.TYPE, FacePayloads.Set.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                ServerFaces.set(player, payload.face());
+            }
+        }));
+        registrar.playToServer(FacePayloads.Speak.TYPE, FacePayloads.Speak.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                ServerFaces.speak(player, payload.text(), payload.durationMs());
+            }
+        }));
+        registrar.playToClient(FacePayloads.Spoke.TYPE, FacePayloads.Spoke.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientFaces.onSpoke(payload.entityId(),
+                        payload.text(), payload.durationMs())));
+        // Los tatuajes: los de cada uno y los tuyos (al servidor)
+        registrar.playToClient(TattooPayloads.Sync.TYPE, TattooPayloads.Sync.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientTattoos.onSync(payload.player(),
+                        payload.tattoos())));
+        registrar.playToServer(TattooPayloads.Set.TYPE, TattooPayloads.Set.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                ServerTattoos.set(player, payload.tattoos());
+            }
+        }));
+        // La ropa: abrir el inventario (desde un guardarropa antiguo), tu ropa, lo que lleva puesto cada uno y ponerse/quitarse prendas
+        registrar.playToServer(WardrobePayloads.ClickSlot.TYPE, WardrobePayloads.ClickSlot.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerWardrobe.clickSlot(player, payload.slot(), payload.shift());
+                    }
+                }));
+        registrar.playToServer(WardrobePayloads.WearFromSlot.TYPE, WardrobePayloads.WearFromSlot.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ServerWardrobe.wearFromMenuSlot(player, payload.menuSlot());
+                    }
+                }));
+        registrar.playToClient(WardrobePayloads.Open.TYPE, WardrobePayloads.Open.CODEC,
+                (payload, context) -> context.enqueueWork(com.comfyghoster.comfystales.client.ClientWardrobe::open));
+        registrar.playToClient(WardrobePayloads.Mine.TYPE, WardrobePayloads.Mine.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientWardrobe.onMine(
+                        payload.learned(), payload.equipped())));
+        registrar.playToClient(WardrobePayloads.Worn.TYPE, WardrobePayloads.Worn.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientWardrobe.onWorn(
+                        payload.entityId(), payload.equipped())));
+        // (el de la pantalla antigua del guardarropa ya no hace nada: ponerse prendas "aprendidas" sin el objeto las duplicaría)
+        registrar.playToServer(WardrobePayloads.Toggle.TYPE, WardrobePayloads.Toggle.CODEC, (payload, context) -> {
+        });
         // Los manejadores del cliente van dentro de una lambda para que esas clases solo se carguen en el cliente
         registrar.playToClient(RacePayloads.Sync.TYPE, RacePayloads.Sync.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientRaces.onSync(payload.player(), payload.race())));

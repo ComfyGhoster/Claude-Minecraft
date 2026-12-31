@@ -25,5 +25,11 @@ public class ComfysTales {
         // Habilidades activas (Ctrl+F) y el efecto Enraizado de las Raíces
         NeoForge.EVENT_BUS.register(ServerAbilities.class);
         ModEffects.register(modEventBus);
+        // Los objetos (el Bastón élfico) y lo del bastón del elfo (recibirlo al elegir la raza, no perderlo al morir)
+        ModItems.register(modEventBus);
+        NeoForge.EVENT_BUS.register(ElfStaff.class);
+        // El guardarropa (bloque) y las prendas: aprenderlas, ponérselas, los zombis con ropa y el abrigo (con Cold Sweat)
+        ModBlocks.register(modEventBus);
+        NeoForge.EVENT_BUS.register(ServerWardrobe.class);
     }
 }

@@ -45,7 +45,7 @@ final class AbilityCastAnimation implements IAnimation {
 
     @Override
     public boolean isActive() {
-        return age >= 0;
+        return age >= 0 && TalesClientConfig.abilityAnimation();
     }
 
     @Override

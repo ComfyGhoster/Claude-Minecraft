@@ -107,4 +107,30 @@ public final class RacePayloads {
             return TYPE;
         }
     }
+
+    // Servidor -> cliente: "así es el personaje de este jugador" (de sí mismo y de los que tiene cerca)
+    public record AppearanceSync(UUID player, Appearance appearance) implements CustomPacketPayload {
+        public static final Type<AppearanceSync> TYPE = typeOf("appearance_sync");
+        public static final StreamCodec<ByteBuf, AppearanceSync> CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, AppearanceSync::player,
+                Appearance.STREAM_CODEC, AppearanceSync::appearance, AppearanceSync::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    // Cliente -> servidor: "este es el personaje que me he creado" (raza y apariencia, desde la pantalla de creación)
+    public record CreateCharacter(String race, Appearance appearance) implements CustomPacketPayload {
+        public static final Type<CreateCharacter> TYPE = typeOf("create_character");
+        public static final StreamCodec<ByteBuf, CreateCharacter> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, CreateCharacter::race,
+                Appearance.STREAM_CODEC, CreateCharacter::appearance, CreateCharacter::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

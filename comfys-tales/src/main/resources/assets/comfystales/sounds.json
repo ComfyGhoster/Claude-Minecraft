@@ -1,4 +1,9 @@
 {
+  "music.character_creation": {
+    "sounds": [
+      { "name": "comfystales:music/character_creation", "stream": true }
+    ]
+  },
   "menu_theme": {
     "sounds": [
       { "name": "comfystales:music/menu_theme", "stream": true }

@@ -4,7 +4,19 @@
   "package": "com.comfyghoster.comfystales.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "EntityRenderDispatcherMixin",
+    "IntegratedServerMixin",
+    "GameRendererMixin",
+    "AbstractButtonMixin",
+    "AbstractSliderButtonMixin",
+    "ButtonAccessor",
+    "CycleButtonAccessor",
+    "LoadingOverlayAccessor",
+    "NeoForgeLoadingOverlayAccessor",
+    "LevelLoadingScreenAccessor",
+    "ProgressScreenAccessor",
+    "MinecraftOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,6 +1,7 @@
 package com.comfyghoster.comfystales.client;
 
 import com.comfyghoster.comfystales.ComfysTales;
+import com.comfyghoster.comfystales.client.intro.IntroScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,14 +17,16 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 // Engancha el menú de historia en el juego:
-// - cuando Minecraft va a abrir su menú principal, se abre el nuestro (StoryTitleScreen) en su lugar
+// - cuando Minecraft va a abrir su menú principal, se abre el nuestro (StoryTitleScreen) en su lugar; la primera vez, con la
+//   intro delante (IntroScreen)
+// - cuando va a abrir sus Opciones, se abren los ajustes de Tales (TalesOptionsScreen)
 // - mientras no hay mundo cargado (menús), suena la música del menú de Comfy's Tales si el archivo existe; si no, sigue la de
 //   Minecraft. El archivo es assets/comfystales/sounds/music/menu_theme.ogg (se declara en sounds.json)
 public final class TitleScreenHook {
     private static final ResourceLocation MENU_SOUND = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "menu_theme");
     private static final ResourceLocation MENU_FILE = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "sounds/music/menu_theme.ogg");
-    // Entre una repetición y otra, de 1,5 a 5 s de silencio (20 ticks = 1 s)
-    private static final Music MENU_MUSIC = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(MENU_SOUND)), 30, 100, true);
+    // Empieza casi enseguida y entre una repetición y otra apenas hay silencio (0 a 1 s; 20 ticks = 1 s)
+    private static final Music MENU_MUSIC = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(MENU_SOUND)), 0, 20, true);
 
     // Se mira una vez si el archivo de música está (hay que reiniciar el juego tras añadirlo)
     private static Boolean trackPresent;
@@ -42,10 +45,11 @@ public final class TitleScreenHook {
             return;
         }
         if (opening.getClass() == TitleScreen.class) {
-            event.setNewScreen(new StoryTitleScreen());
+            // La primera vez en cada partida, la intro (que acaba en el menú); después, el menú directamente
+            event.setNewScreen(IntroScreen.claimStartup() ? new IntroScreen(false) : new StoryTitleScreen());
         } else if (opening.getClass() == OptionsScreen.class && !StoryTitleScreen.consumeVanillaOptionsFlag()) {
             // Los ajustes con el estilo del menú. Vuelven a la pantalla que los abrió (la actual, antes del cambio)
-            event.setNewScreen(new StoryTitleScreen(StoryTitleScreen.Mode.OPTIONS, Minecraft.getInstance().screen));
+            event.setNewScreen(new TalesOptionsScreen(Minecraft.getInstance().screen));
         }
     }
 

@@ -99,7 +99,8 @@ final class DeerStepAnimation implements IAnimation {
 
     @Override
     public boolean isActive() {
-        return now.isActive() || before.isActive();
+        // (apagada en los ajustes: el elfo corre con la animación normal, o la de otro mod; el brinco en sí sigue)
+        return TalesClientConfig.deerStepAnimation() && (now.isActive() || before.isActive());
     }
 
     @Override

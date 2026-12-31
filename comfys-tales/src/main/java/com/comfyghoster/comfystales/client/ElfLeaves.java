@@ -88,11 +88,27 @@ final class ElfLeaves {
         // Hacia arriba y algo hacia fuera, como si el paso las levantara
         double up = 0.12 + random.nextDouble() * (burst ? 0.2 : 0.12);
         double out = 0.04 + random.nextDouble() * 0.05;
-        BlockState leaves = random.nextFloat() < FLOWER_CHANCE ? Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState()
-                : Blocks.OAK_LEAVES.defaultBlockState();
-        BlockPos pos = BlockPos.containing(x, y, z);
+        // Las "hojas" son trocitos del bloque que pisa (hierba, tierra, arena, piedra, nieve...); si no pisa nada sólido (aire,
+        // agua), hojas normales del bioma, algunas de azalea florida
+        // (en el aire, en una patada o un salto, se busca el bloque de debajo, hasta 12 más abajo)
+        BlockPos ground = player.blockPosition().below();
+        BlockState leaves = level.getBlockState(ground);
+        for (int i = 0; i < 12 && (leaves.isAir() || !leaves.getFluidState().isEmpty()); i++) {
+            ground = ground.below();
+            leaves = level.getBlockState(ground);
+        }
+        BlockPos pos = ground;
+        if (leaves.isAir() || !leaves.getFluidState().isEmpty() || leaves.getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE) {
+            leaves = random.nextFloat() < FLOWER_CHANCE ? Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState()
+                    : Blocks.OAK_LEAVES.defaultBlockState();
+            pos = BlockPos.containing(x, y, z);
+        }
+        // Sobre hierba, briznas verdes del color del bioma (la partícula del bloque de hierba es de tierra)
+        if (leaves.is(Blocks.GRASS_BLOCK)) {
+            leaves = Blocks.SHORT_GRASS.defaultBlockState();
+        }
         TextureAtlasSprite sprite = minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(leaves);
-        // El color de las hojas de este bioma (las de azalea no se tiñen)
+        // El tinte del bloque en este bioma
         int color = minecraft.getBlockColors().getColor(leaves, level, pos, 0);
         if (color == -1) {
             color = 0xFFFFFF;

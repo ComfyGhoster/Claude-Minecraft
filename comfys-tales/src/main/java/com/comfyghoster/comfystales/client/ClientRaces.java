@@ -14,7 +14,22 @@ public final class ClientRaces {
     private static boolean pendingOpen;
     private static boolean pendingFirstTime;
 
+    // Cuándo se cerró la pantalla de creación (en milisegundos): un momento después aún cuenta como "creando" (ver creatingCharacter)
+    private static long creatorClosedAt = Long.MIN_VALUE / 2;
+    private static final long CREATOR_GRACE_MS = 1000L;
+
     private ClientRaces() {
+    }
+
+    // Para Comfy's Cinematics (por reflexión: NO renombrar): ¿está la creación de personaje pendiente o abierta? Su cinemática de entrada
+    // espera a que no lo esté. Tras cerrarla, aún un segundo: así llega antes el aviso de la caída del cielo, que va primero
+    public static boolean creatingCharacter() {
+        return pendingOpen || Minecraft.getInstance().screen instanceof CharacterScreen
+                || System.currentTimeMillis() - creatorClosedAt < CREATOR_GRACE_MS;
+    }
+
+    static void creatorClosed() {
+        creatorClosedAt = System.currentTimeMillis();
     }
 
     // La raza del propio jugador ("" = ninguna)
@@ -37,6 +52,11 @@ public final class ClientRaces {
         }
     }
 
+    // ¿Hay una creación de primera vez pendiente de abrirse? (CreatorHold)
+    static boolean firstTimePending() {
+        return pendingOpen && pendingFirstTime;
+    }
+
     // El servidor pide abrir la pantalla. No se abre en el acto: al entrar al mundo aún está la pantalla de carga, así
     // que se espera a que no haya ninguna otra pantalla delante
     public static void requestScreen(boolean firstTime) {
@@ -49,7 +69,8 @@ public final class ClientRaces {
         Minecraft minecraft = Minecraft.getInstance();
         if (pendingOpen && minecraft.player != null && minecraft.level != null && minecraft.screen == null) {
             pendingOpen = false;
-            minecraft.setScreen(new RaceScreen(pendingFirstTime));
+            // La creación de personaje (raza y apariencia). La pantalla antigua de solo raza (RaceScreen) ya no se abre
+            minecraft.setScreen(new CharacterScreen(pendingFirstTime));
         }
     }
 

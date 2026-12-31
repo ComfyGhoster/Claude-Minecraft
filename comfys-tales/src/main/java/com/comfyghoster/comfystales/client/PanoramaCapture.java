@@ -4,12 +4,13 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 import com.comfyghoster.comfystales.ComfysTales;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,11 +24,19 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 // basta borrar esa carpeta.
 public final class PanoramaCapture {
     private static final int SIZE = 1024;
-    // Ticks que se espera tras sacar las caras para que Minecraft termine de guardarlas
-    private static final int SAVE_WAIT_TICKS = 50;
+    // Ticks que se espera tras girar la cámara a cada cara, para que el juego (y los shaders, que mezclan fotogramas) la dibuje bien
+    private static final int SETTLE_TICKS = 8;
 
     private static String pending;
+    private static int face;
     private static int wait;
+    private static float yaw;
+    private static float pitch;
+    private static boolean oldHideGui;
+    private static int oldFov;
+    private static net.minecraft.client.CameraType oldCamera;
+    private static Path target;
+    private static int saved;
 
     private PanoramaCapture() {
     }
@@ -45,7 +54,7 @@ public final class PanoramaCapture {
                                 .executes(context -> start(StringArgumentType.getString(context, "name"))))));
     }
 
-    private static int start(String name) {
+    static int start(String name) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!name.equals("menu") && !name.equals("race")) {
             say("Usa: /comfystales panorama menu  o  /comfystales panorama race");
@@ -59,45 +68,92 @@ public final class PanoramaCapture {
             return 0;
         }
         pending = name;
-        wait = SAVE_WAIT_TICKS;
-        // Mira a tu alrededor: se sacan las 6 direcciones. Sin tocar nada hasta que termine
+        face = 0;
+        saved = 0;
+        wait = SETTLE_TICKS;
+        yaw = minecraft.player.getYRot();
+        pitch = minecraft.player.getXRot();
+        oldHideGui = minecraft.options.hideGui;
+        oldFov = minecraft.options.fov().get();
+        oldCamera = minecraft.options.getCameraType();
+        target = new File(minecraft.gameDirectory, "comfystales/panoramas/" + name).toPath();
+        // Las capturas son de tu pantalla normal (con tus shaders): campo de visión de 90°, sin interfaz y en primera persona
         say("Sacando el panorama '" + name + "'... no muevas la cámara.");
-        minecraft.grabPanoramixScreenshot(minecraft.gameDirectory, SIZE, SIZE);
+        minecraft.options.hideGui = true;
+        minecraft.options.fov().set(90);
+        minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        aim(minecraft, 0);
         return 1;
+    }
+
+    // Las 6 direcciones, en el orden de Minecraft: delante, derecha, atrás, izquierda, arriba, abajo
+    private static void aim(Minecraft minecraft, int index) {
+        var player = minecraft.player;
+        float y = switch (index) {
+            case 1 -> (yaw + 90.0f) % 360.0f;
+            case 2 -> (yaw + 180.0f) % 360.0f;
+            case 3 -> (yaw - 90.0f) % 360.0f;
+            default -> yaw;
+        };
+        float x = index == 4 ? -90.0f : index == 5 ? 90.0f : 0.0f;
+        player.setYRot(y);
+        player.yRotO = y;
+        player.setXRot(x);
+        player.xRotO = x;
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        if (pending == null || --wait > 0) {
+        if (pending == null) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        // Minecraft deja las 6 caras sueltas en la carpeta screenshots (panorama_0.png ... panorama_5.png)
-        Path from = new File(minecraft.gameDirectory, "screenshots").toPath();
-        Path to = new File(minecraft.gameDirectory, "comfystales/panoramas/" + pending).toPath();
-        String name = pending;
-        pending = null;
-        try {
-            Files.createDirectories(to);
-            int moved = 0;
-            for (int i = 0; i < 6; i++) {
-                Path file = from.resolve("panorama_" + i + ".png");
-                if (Files.exists(file)) {
-                    Files.move(file, to.resolve("panorama_" + i + ".png"), StandardCopyOption.REPLACE_EXISTING);
-                    moved++;
-                }
-            }
-            if (moved == 6) {
-                say("Panorama '" + name + "' guardado. Se verá la próxima vez que abras esa pantalla.");
-            } else {
-                say("Solo se pudieron guardar " + moved + " de 6 imágenes del panorama.");
-            }
-        } catch (IOException e) {
-            ComfysTales.LOGGER.warn("Could not save the panorama '{}'", name, e);
-            say("No se pudo guardar el panorama (mira el registro).");
+        if (minecraft.player == null) {
+            finish(minecraft, "Se interrumpió (saliste del mundo).");
+            return;
         }
+        // Mantiene la cámara apuntando a la cara actual (por si se toca el ratón)
+        aim(minecraft, face);
+        if (--wait > 0) {
+            return;
+        }
+        // La imagen que hay ahora en pantalla es la de esta cara: se recorta a cuadrado (el campo de visión de 90° es el de la
+        // altura) y se guarda
+        try (NativeImage screen = Screenshot.takeScreenshot(minecraft.getMainRenderTarget());
+                NativeImage square = new NativeImage(SIZE, SIZE, false)) {
+            int side = Math.min(screen.getWidth(), screen.getHeight());
+            screen.resizeSubRectTo((screen.getWidth() - side) / 2, (screen.getHeight() - side) / 2, side, side, square);
+            Files.createDirectories(target);
+            square.writeToFile(target.resolve("panorama_" + face + ".png"));
+            saved++;
+        } catch (IOException | RuntimeException e) {
+            ComfysTales.LOGGER.warn("Could not save the panorama face {}", face, e);
+        }
+        face++;
+        if (face >= 6) {
+            finish(minecraft, saved == 6 ? "Panorama '" + pending + "' guardado. Se verá la próxima vez que abras esa pantalla."
+                    : "Solo se pudieron guardar " + saved + " de 6 imágenes del panorama (mira el registro).");
+            return;
+        }
+        aim(minecraft, face);
+        wait = SETTLE_TICKS;
     }
 
+    private static void finish(Minecraft minecraft, String message) {
+        String name = pending;
+        pending = null;
+        minecraft.options.hideGui = oldHideGui;
+        minecraft.options.fov().set(oldFov);
+        minecraft.options.setCameraType(oldCamera);
+        if (minecraft.player != null) {
+            minecraft.player.setYRot(yaw);
+            minecraft.player.yRotO = yaw;
+            minecraft.player.setXRot(pitch);
+            minecraft.player.xRotO = pitch;
+        }
+        ComfysTales.LOGGER.info("Panorama '{}': {}", name, message);
+        say(message);
+    }
     private static void say(String text) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {

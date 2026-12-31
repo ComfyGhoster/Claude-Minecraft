@@ -61,7 +61,7 @@ public final class DevPreview {
                     mode = "pantalla";
                 }
                 ticks = 0;
-                if (mode.startsWith("mundo") || mode.startsWith("habilidades") || mode.startsWith("pausa")) {
+                if (mode.startsWith("mundo") || mode.startsWith("habilidades") || mode.startsWith("pausa") || mode.startsWith("baston")) {
                     openWorld(minecraft);
                 } else if (mode.startsWith("ajustes")) {
                     // La lista de ajustes con el estilo del menú, y luego una de las pantallas de Minecraft por dentro
@@ -83,6 +83,10 @@ public final class DevPreview {
         if (mode.startsWith("habilidades")) {
             if (minecraft.player != null && minecraft.level != null) {
                 abilitiesTick(minecraft);
+            }
+        } else if (mode.startsWith("baston")) {
+            if (minecraft.player != null && minecraft.level != null) {
+                staffTick(minecraft);
             }
         } else if (mode.startsWith("mundo")) {
             worldTick(minecraft);
@@ -501,6 +505,99 @@ public final class DevPreview {
         if ((stopTick >= 0 && t - stopTick == 25) || t == 300) {
             minecraft.options.setCameraType(CameraType.FIRST_PERSON);
             minecraft.stop();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // "baston": hacerse elfo (tiene que recibir el Bastón élfico) y fotografiarlo: de frente, de espaldas, de perfil, en primera
+    // persona, en la barra y en el inventario (el icono 2D), en el suelo y de noche (el cristal y las runas brillan)
+
+    private static int staffTicks = -1;
+    private static boolean staffSideView;
+
+    private static void staffTick(Minecraft minecraft) {
+        int t = ++staffTicks;
+        var player = minecraft.player;
+        minecraft.options.pauseOnLostFocus = false;
+        MinecraftServer server = minecraft.getSingleplayerServer();
+        java.util.UUID id = player.getUUID();
+        boolean inventoryShot = t >= 48 && t <= 52;
+        if (t >= 3 && minecraft.screen != null && !inventoryShot) {
+            minecraft.setScreen(null);
+        }
+        if (staffSideView) {
+            player.yBodyRot = player.getYRot() - 90.0f;
+            player.yBodyRotO = player.yBodyRot;
+            player.yHeadRot = player.yBodyRot;
+            player.yHeadRotO = player.yBodyRot;
+        }
+        switch (t) {
+            case 5 -> {
+                if (server != null) {
+                    server.execute(() -> {
+                        ServerPlayer p = server.getPlayerList().getPlayer(id);
+                        if (p != null) {
+                            p.setData(ModAttachments.CAN_CHOOSE, true);
+                            ServerRaces.choose(p, Races.ELF.id());
+                            p.serverLevel().setDayTime(6000L);
+                            p.setGameMode(GameType.CREATIVE);
+                        }
+                    });
+                }
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                minecraft.options.hideGui = true;
+                player.setXRot(5.0f);
+            }
+            case 20 -> ComfysTales.LOGGER.info("[DevPreview] en la mano: {}", player.getMainHandItem());
+            case 25 -> shot(minecraft, "baston-frente");
+            case 27 -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 31 -> shot(minecraft, "baston-espalda");
+            case 32 -> staffSideView = true;
+            case 36 -> shot(minecraft, "baston-perfil");
+            case 37 -> {
+                staffSideView = false;
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            case 41 -> shot(minecraft, "baston-primera");
+            case 42 -> minecraft.options.hideGui = false;
+            case 46 -> shot(minecraft, "baston-barra");
+            case 47 -> minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(player));
+            case 51 -> shot(minecraft, "baston-inventario");
+            // Uno en el suelo, delante
+            case 54 -> {
+                minecraft.options.hideGui = true;
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                player.setXRot(35.0f);
+                if (server != null) {
+                    server.execute(() -> {
+                        ServerPlayer p = server.getPlayerList().getPlayer(id);
+                        if (p != null) {
+                            var item = new net.minecraft.world.entity.item.ItemEntity(p.serverLevel(), p.getX(), p.getY() + 0.2,
+                                    p.getZ() + 2.0, new net.minecraft.world.item.ItemStack(com.comfyghoster.comfystales.ModItems.ELF_STAFF.get()));
+                            item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                            item.setPickUpDelay(400);
+                            p.serverLevel().addFreshEntity(item);
+                        }
+                    });
+                }
+            }
+            case 66 -> shot(minecraft, "baston-suelo");
+            // De noche: el cristal y las runas brillan
+            case 67 -> {
+                player.setXRot(5.0f);
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                if (server != null) {
+                    server.execute(() -> server.overworld().setDayTime(18000L));
+                }
+            }
+            case 75 -> shot(minecraft, "baston-noche");
+            case 80 -> {
+                minecraft.options.hideGui = false;
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.stop();
+            }
+            default -> {
+            }
         }
     }
 

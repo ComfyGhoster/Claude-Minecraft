@@ -15,15 +15,19 @@ public final class RunStreak {
     private static final int GRACE_TICKS = 2;
 
     // {ticks seguidos corriendo, último tickCount del jugador contado, ticks de gracia que quedan}
-    // (Sincronizado: en un mundo individual el cliente y el servidor comparten memoria y corren en hilos distintos)
-    private static final Map<Player, int[]> STREAKS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    // (Sincronizado: en un mundo individual el cliente y el servidor comparten memoria y corren en hilos distintos.) Y un mapa
+    // para cada lado: el jugador del cliente y el del servidor son objetos distintos con el mismo número de entidad, y
+    // Minecraft los da por iguales; con un solo mapa se contaban los dos en la misma racha
+    private static final Map<Player, int[]> CLIENT = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, int[]> SERVER = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
     private RunStreak() {
     }
 
     // Cuenta este tick (si aún no estaba contado) y devuelve los ticks seguidos corriendo
     public static int update(Player player) {
-        int[] state = STREAKS.computeIfAbsent(player, p -> new int[] { 0, -1, 0 });
+        Map<Player, int[]> streaks = player.level().isClientSide() ? CLIENT : SERVER;
+        int[] state = streaks.computeIfAbsent(player, p -> new int[] { 0, -1, 0 });
         if (state[1] == player.tickCount) {
             return state[0];
         }

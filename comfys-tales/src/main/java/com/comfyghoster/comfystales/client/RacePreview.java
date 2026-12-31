@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 // El personaje en 3D de la pantalla de elección, de pie sobre un pedestal de piedra con musgo y plantas.
-// Igual que en Comfy's Pack, usa su propio modelo de jugador con la skin (así no lo tocan las animaciones de otros
+// Igual que en Comfy's HUD, usa su propio modelo de jugador con la skin (así no lo tocan las animaciones de otros
 // mods como Fresh Animations) y las posturas se calculan aquí mismo, en cada fotograma. La carrera a saltitos sale de
 // DeerStepMotion, lo mismo que usa el personaje en el mundo.
 //
@@ -66,7 +66,7 @@ final class RacePreview {
     // Sopla sobre todo de lado (se ve mucho más desde atrás, con la capa cabeceando de un lado a otro) y algo hacia atrás. 11 b/s de
     // media con rachas: la tela se despega y ondea unos 20-35° (la del mundo es mucho más suave)
     final org.joml.Vector3f windDirection = new org.joml.Vector3f(0.55f, 0.0f, 0.83f);
-    double windSpeed = 16.0;
+    double windSpeed = 14.0;
     // Cuánto sube el cuerpo al sentarse (bloques): roca de 1 de alto menos las caderas (0,75) y un poco que se hunde
     private static final float SIT_RAISE = 0.28f;
     private final DeerStepMotion run = new DeerStepMotion();
@@ -173,14 +173,19 @@ final class RacePreview {
         parts.body().render(pose, consumer, light, overlay);
         parts.rightArm().render(pose, consumer, light, overlay);
         parts.leftArm().render(pose, consumer, light, overlay);
-        parts.rightLeg().render(pose, consumer, light, overlay);
-        parts.leftLeg().render(pose, consumer, light, overlay);
+        // (el elfo lleva patas de ciervo en vez de piernas: van en renderElfLook)
+        if (!elfLook) {
+            parts.rightLeg().render(pose, consumer, light, overlay);
+            parts.leftLeg().render(pose, consumer, light, overlay);
+        }
         renderIfShown(player, PlayerModelPart.HAT, parts.hat(), pose, consumer);
         renderIfShown(player, PlayerModelPart.JACKET, parts.jacket(), pose, consumer);
         renderIfShown(player, PlayerModelPart.RIGHT_SLEEVE, parts.rightSleeve(), pose, consumer);
         renderIfShown(player, PlayerModelPart.LEFT_SLEEVE, parts.leftSleeve(), pose, consumer);
-        renderIfShown(player, PlayerModelPart.RIGHT_PANTS_LEG, parts.rightPants(), pose, consumer);
-        renderIfShown(player, PlayerModelPart.LEFT_PANTS_LEG, parts.leftPants(), pose, consumer);
+        if (!elfLook) {
+            renderIfShown(player, PlayerModelPart.RIGHT_PANTS_LEG, parts.rightPants(), pose, consumer);
+            renderIfShown(player, PlayerModelPart.LEFT_PANTS_LEG, parts.leftPants(), pose, consumer);
+        }
         // El aspecto del Elfo: orejas puntiagudas y manto (el faldón se mece más al correr y en lo alto del brinco)
         if (elfLook) {
             renderElfLook(graphics, pose, parts, skin, light, overlay);
@@ -199,7 +204,40 @@ final class RacePreview {
             pose.pushPose();
             parts.head().translateAndRotate(pose);
             ElfCosmetics.renderEars(pose, graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(skin.texture())), light, overlay);
+            ElfDeer.renderAntlers(pose, graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ElfDeer.TEXTURE)), light, overlay);
             pose.popPose();
+        }
+        // Medio ciervo: patas, cola, cinturón y los paños del taparrabos (aquí rígidos, meciéndose con el brinco)
+        VertexConsumer deer = graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ElfDeer.TEXTURE));
+        for (boolean left : new boolean[] { false, true }) {
+            pose.pushPose();
+            (left ? parts.leftLeg() : parts.rightLeg()).translateAndRotate(pose);
+            ElfDeer.renderLeg(pose, deer, light, overlay, left, 0.0f);
+            pose.popPose();
+        }
+        pose.pushPose();
+        parts.body().translateAndRotate(pose);
+        ElfTail.drawRest(pose, deer, light, overlay, time * 20.0f, run.blend);
+        ElfDeer.renderBelt(pose, deer, light, overlay);
+        float clothSwing = (3.0f + run.blend * 18.0f + Mth.sin(time * 1.3f) * 2.0f) * Mth.DEG_TO_RAD;
+        VertexConsumer clothBuffer = graphics.bufferSource().getBuffer(RenderType.entityCutoutNoCull(ElfDeer.TEXTURE));
+        // (los paños se apoyan sobre la pierna más adelantada o más atrasada, para no quedar tapados por el muslo)
+        float legForward = Math.max(0.0f, -Math.min(parts.rightLeg().xRot, parts.leftLeg().xRot));
+        float legBack = Math.max(0.0f, Math.max(parts.rightLeg().xRot, parts.leftLeg().xRot));
+        pose.pushPose();
+        pose.translate(0.0f, 0.0f, ElfDeer.frontShift(parts.rightLeg(), parts.leftLeg()));
+        // (aquí un poco más separado del cuerpo y algo inclinado hacia delante: en reposo, si no, lo tapan las ancas)
+        pose.translate(0.0f, 0.0f, -2.4f / 16.0f);
+        ElfDeer.FRONT_CLOTH.drawRest(pose, clothBuffer, light, overlay, Math.max(0.22f, legForward + 0.15f));
+        pose.popPose();
+        pose.pushPose();
+        pose.translate(0.0f, 0.0f, ElfDeer.backShift(parts.rightLeg(), parts.leftLeg()));
+        ElfDeer.BACK_CLOTH.drawRest(pose, clothBuffer, light, overlay, Math.max(clothSwing, legBack + 0.08f));
+        pose.popPose();
+        pose.popPose();
+        // El manto: solo en el menú principal (el del viento). El elfo ya no lo trae de serie: es una prenda que se fabrica
+        if (!windyCape) {
+            return;
         }
         pose.pushPose();
         parts.body().translateAndRotate(pose);

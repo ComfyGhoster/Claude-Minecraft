@@ -17,6 +17,10 @@ style. Part of the Comfy's series.
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+# Parches opcionales para otros mods (si el mod no está, no se aplican): los consejos del mod Tips en la pausa
+[[mixins]]
+config="${mod_id}.compat.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
@@ -36,5 +40,13 @@ config="${mod_id}.mixins.json"
     modId="playeranimator"
     type="required"
     versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería de los mods Comfy's (aquí, la compatibilidad con Entity Model Features / Fresh Animations). Solo en el cliente
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.1,)"
     ordering="AFTER"
     side="CLIENT"

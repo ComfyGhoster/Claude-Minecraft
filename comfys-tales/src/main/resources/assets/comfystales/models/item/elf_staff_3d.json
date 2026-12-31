@@ -1,0 +1,358 @@
+{
+	"credit": "Comfy's Tales - Bastón élfico (modelo 3D; la textura la genera herramientas/GenerarBastonElfico.java)",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"staff": "comfystales:item/elf_staff_model",
+		"particle": "comfystales:item/elf_staff_model"
+	},
+	"elements": [
+		{
+			"name": "punta de plata",
+			"from": [7.4, -9.5, 7.4],
+			"to": [8.6, -8.5, 8.6],
+			"faces": {
+				"north": {"uv": [2, 0.5, 2.6, 1], "texture": "#staff"},
+				"east": {"uv": [2, 0.5, 2.6, 1], "texture": "#staff"},
+				"south": {"uv": [2, 0.5, 2.6, 1], "texture": "#staff"},
+				"west": {"uv": [2, 0.5, 2.6, 1], "texture": "#staff"},
+				"down": {"uv": [2, 0, 2.6, 0.6], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "regatón de plata",
+			"from": [6.8, -8.5, 6.8],
+			"to": [9.2, -6, 9.2],
+			"faces": {
+				"north": {"uv": [2, 0.5, 3.2, 1.75], "texture": "#staff"},
+				"east": {"uv": [2.2, 0.5, 3.4, 1.75], "texture": "#staff"},
+				"south": {"uv": [2.4, 0.5, 3.6, 1.75], "texture": "#staff"},
+				"west": {"uv": [2.6, 0.5, 3.8, 1.75], "texture": "#staff"},
+				"up": {"uv": [2, 0, 3.2, 1.2], "texture": "#staff"},
+				"down": {"uv": [2, 0, 3.2, 1.2], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "vara (abajo)",
+			"from": [7, -6, 7],
+			"to": [9, 2, 9],
+			"faces": {
+				"north": {"uv": [0, 0, 1, 4], "texture": "#staff"},
+				"east": {"uv": [1, 0, 2, 4], "texture": "#staff"},
+				"south": {"uv": [0, 4, 1, 8], "texture": "#staff"},
+				"west": {"uv": [1, 4, 2, 8], "texture": "#staff"},
+				"up": {"uv": [0, 0, 1, 1], "texture": "#staff"},
+				"down": {"uv": [0, 0, 1, 1], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "empuñadura",
+			"from": [6.75, 2, 6.75],
+			"to": [9.25, 7, 9.25],
+			"faces": {
+				"north": {"uv": [2, 2, 3.25, 4.5], "texture": "#staff"},
+				"east": {"uv": [2.5, 2.5, 3.75, 5], "texture": "#staff"},
+				"south": {"uv": [2.75, 3, 4, 5.5], "texture": "#staff"},
+				"west": {"uv": [2.25, 3.5, 3.5, 6], "texture": "#staff"},
+				"up": {"uv": [2, 2, 3.25, 3.25], "texture": "#staff"},
+				"down": {"uv": [2, 2, 3.25, 3.25], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "vara (arriba)",
+			"from": [7, 7, 7],
+			"to": [9, 13.5, 9],
+			"faces": {
+				"north": {"uv": [0, 8, 1, 11.25], "texture": "#staff"},
+				"east": {"uv": [1, 8, 2, 11.25], "texture": "#staff"},
+				"south": {"uv": [0, 11.25, 1, 14.5], "texture": "#staff"},
+				"west": {"uv": [1, 11.25, 2, 14.5], "texture": "#staff"},
+				"up": {"uv": [0, 0, 1, 1], "texture": "#staff"},
+				"down": {"uv": [0, 0, 1, 1], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "runas (luminosas)",
+			"from": [6.92, 8, 6.92],
+			"to": [9.08, 12.5, 9.08],
+			"neoforge_data": {"block_light": 15, "sky_light": 15},
+			"faces": {
+				"north": {"uv": [6.2, 4, 7.4, 6.25], "texture": "#staff"},
+				"east": {"uv": [6.2, 5.75, 7.4, 8], "texture": "#staff"},
+				"south": {"uv": [6.2, 7.75, 7.4, 10], "texture": "#staff"},
+				"west": {"uv": [6.2, 9.75, 7.4, 12], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "anillo de plata",
+			"from": [6.7, 13.5, 6.7],
+			"to": [9.3, 14.5, 9.3],
+			"faces": {
+				"north": {"uv": [2, 0, 3.3, 0.5], "texture": "#staff"},
+				"east": {"uv": [2.2, 0, 3.5, 0.5], "texture": "#staff"},
+				"south": {"uv": [2.4, 0, 3.7, 0.5], "texture": "#staff"},
+				"west": {"uv": [2.6, 0, 3.9, 0.5], "texture": "#staff"},
+				"up": {"uv": [2, 0, 3.3, 1.3], "texture": "#staff"},
+				"down": {"uv": [2, 0, 3.3, 1.3], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "collar tallado",
+			"from": [6.5, 14.5, 6.5],
+			"to": [9.5, 15.5, 9.5],
+			"faces": {
+				"north": {"uv": [4, 4, 5.5, 4.5], "texture": "#staff"},
+				"east": {"uv": [4.25, 4.75, 5.75, 5.25], "texture": "#staff"},
+				"south": {"uv": [4, 5.5, 5.5, 6], "texture": "#staff"},
+				"west": {"uv": [4.25, 6.25, 5.75, 6.75], "texture": "#staff"},
+				"up": {"uv": [4, 4.5, 5.5, 6], "texture": "#staff"},
+				"down": {"uv": [4, 4.5, 5.5, 6], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "rama este",
+			"from": [9, 15, 7.5],
+			"to": [10, 20.5, 8.5],
+			"rotation": {"angle": -22.5, "axis": "z", "origin": [9.5, 15, 8]},
+			"faces": {
+				"north": {"uv": [4, 5, 4.5, 7.75], "texture": "#staff"},
+				"east": {"uv": [4.5, 6, 5, 8.75], "texture": "#staff"},
+				"south": {"uv": [4, 7, 4.5, 9.75], "texture": "#staff"},
+				"west": {"uv": [4.5, 8, 5, 10.75], "texture": "#staff"},
+				"up": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"},
+				"down": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "rama oeste",
+			"from": [6, 15, 7.5],
+			"to": [7, 20.5, 8.5],
+			"rotation": {"angle": 22.5, "axis": "z", "origin": [6.5, 15, 8]},
+			"faces": {
+				"north": {"uv": [4.5, 5, 5, 7.75], "texture": "#staff"},
+				"east": {"uv": [4, 6, 4.5, 8.75], "texture": "#staff"},
+				"south": {"uv": [4.5, 7, 5, 9.75], "texture": "#staff"},
+				"west": {"uv": [4, 8, 4.5, 10.75], "texture": "#staff"},
+				"up": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"},
+				"down": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "rama sur",
+			"from": [7.5, 15, 9],
+			"to": [8.5, 20.5, 10],
+			"rotation": {"angle": 22.5, "axis": "x", "origin": [8, 15, 9.5]},
+			"faces": {
+				"north": {"uv": [4, 6.5, 4.5, 9.25], "texture": "#staff"},
+				"east": {"uv": [4.5, 7.5, 5, 10.25], "texture": "#staff"},
+				"south": {"uv": [4, 8.5, 4.5, 11.25], "texture": "#staff"},
+				"west": {"uv": [4.5, 5.5, 5, 8.25], "texture": "#staff"},
+				"up": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"},
+				"down": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "rama norte",
+			"from": [7.5, 15, 6],
+			"to": [8.5, 20.5, 7],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [8, 15, 6.5]},
+			"faces": {
+				"north": {"uv": [4.5, 6.5, 5, 9.25], "texture": "#staff"},
+				"east": {"uv": [4, 7.5, 4.5, 10.25], "texture": "#staff"},
+				"south": {"uv": [4.5, 8.5, 5, 11.25], "texture": "#staff"},
+				"west": {"uv": [4, 5.5, 4.5, 8.25], "texture": "#staff"},
+				"up": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"},
+				"down": {"uv": [4, 5, 4.5, 5.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "punta de rama este (se curva hacia dentro)",
+			"from": [11.2, 19.6, 7.6],
+			"to": [12, 22.6, 8.4],
+			"rotation": {"angle": 45, "axis": "z", "origin": [11.6, 19.6, 8]},
+			"faces": {
+				"north": {"uv": [5, 6, 5.4, 7.5], "texture": "#staff"},
+				"east": {"uv": [5.2, 7, 5.6, 8.5], "texture": "#staff"},
+				"south": {"uv": [5, 8, 5.4, 9.5], "texture": "#staff"},
+				"west": {"uv": [5.2, 9, 5.6, 10.5], "texture": "#staff"},
+				"up": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"},
+				"down": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "punta de rama oeste",
+			"from": [4, 19.6, 7.6],
+			"to": [4.8, 22.6, 8.4],
+			"rotation": {"angle": -45, "axis": "z", "origin": [4.4, 19.6, 8]},
+			"faces": {
+				"north": {"uv": [5.2, 6, 5.6, 7.5], "texture": "#staff"},
+				"east": {"uv": [5, 7, 5.4, 8.5], "texture": "#staff"},
+				"south": {"uv": [5.2, 8, 5.6, 9.5], "texture": "#staff"},
+				"west": {"uv": [5, 9, 5.4, 10.5], "texture": "#staff"},
+				"up": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"},
+				"down": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "punta de rama sur",
+			"from": [7.6, 19.6, 11.2],
+			"to": [8.4, 22.6, 12],
+			"rotation": {"angle": -45, "axis": "x", "origin": [8, 19.6, 11.6]},
+			"faces": {
+				"north": {"uv": [5, 7.5, 5.4, 9], "texture": "#staff"},
+				"east": {"uv": [5.2, 8.5, 5.6, 10], "texture": "#staff"},
+				"south": {"uv": [5, 9.5, 5.4, 11], "texture": "#staff"},
+				"west": {"uv": [5.2, 6.5, 5.6, 8], "texture": "#staff"},
+				"up": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"},
+				"down": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "punta de rama norte",
+			"from": [7.6, 19.6, 4],
+			"to": [8.4, 22.6, 4.8],
+			"rotation": {"angle": 45, "axis": "x", "origin": [8, 19.6, 4.4]},
+			"faces": {
+				"north": {"uv": [5.2, 7.5, 5.6, 9], "texture": "#staff"},
+				"east": {"uv": [5, 8.5, 5.4, 10], "texture": "#staff"},
+				"south": {"uv": [5.2, 9.5, 5.6, 11], "texture": "#staff"},
+				"west": {"uv": [5, 6.5, 5.4, 8], "texture": "#staff"},
+				"up": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"},
+				"down": {"uv": [5, 6, 5.4, 6.4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "cristal (base)",
+			"from": [7.2, 15.2, 7.2],
+			"to": [8.8, 15.8, 8.8],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 18, 8]},
+			"neoforge_data": {"block_light": 15, "sky_light": 15},
+			"faces": {
+				"north": {"uv": [5, 2.5, 7, 3.25], "texture": "#staff"},
+				"east": {"uv": [5, 2.5, 7, 3.25], "texture": "#staff"},
+				"south": {"uv": [5, 2.5, 7, 3.25], "texture": "#staff"},
+				"west": {"uv": [5, 2.5, 7, 3.25], "texture": "#staff"},
+				"down": {"uv": [5, 1, 7, 3], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "cristal",
+			"from": [6.7, 15.8, 6.7],
+			"to": [9.3, 20.8, 9.3],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 18, 8]},
+			"neoforge_data": {"block_light": 15, "sky_light": 15},
+			"faces": {
+				"north": {"uv": [4, 0, 8, 4], "texture": "#staff"},
+				"east": {"uv": [4.25, 0, 7.75, 4], "texture": "#staff"},
+				"south": {"uv": [4, 0, 8, 4], "texture": "#staff"},
+				"west": {"uv": [4.25, 0, 7.75, 4], "texture": "#staff"},
+				"up": {"uv": [4.5, 0.5, 7.5, 3.5], "texture": "#staff"},
+				"down": {"uv": [4.5, 0.5, 7.5, 3.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "cristal (arriba)",
+			"from": [7.15, 20.8, 7.15],
+			"to": [8.85, 22.2, 8.85],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 18, 8]},
+			"neoforge_data": {"block_light": 15, "sky_light": 15},
+			"faces": {
+				"north": {"uv": [4.5, 0.25, 7.5, 2], "texture": "#staff"},
+				"east": {"uv": [4.5, 0.25, 7.5, 2], "texture": "#staff"},
+				"south": {"uv": [4.5, 0.25, 7.5, 2], "texture": "#staff"},
+				"west": {"uv": [4.5, 0.25, 7.5, 2], "texture": "#staff"},
+				"up": {"uv": [5, 0.5, 7, 2.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "cristal (punta)",
+			"from": [7.6, 22.2, 7.6],
+			"to": [8.4, 23.2, 8.4],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 18, 8]},
+			"neoforge_data": {"block_light": 15, "sky_light": 15},
+			"faces": {
+				"north": {"uv": [5.5, 0.5, 6.5, 1.5], "texture": "#staff"},
+				"east": {"uv": [5.5, 0.5, 6.5, 1.5], "texture": "#staff"},
+				"south": {"uv": [5.5, 0.5, 6.5, 1.5], "texture": "#staff"},
+				"west": {"uv": [5.5, 0.5, 6.5, 1.5], "texture": "#staff"},
+				"up": {"uv": [5.5, 0.5, 6.5, 1.5], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "hoja (cabeza, este)",
+			"from": [9.5, 15.5, 8],
+			"to": [13.5, 19.5, 8],
+			"rotation": {"angle": -22.5, "axis": "y", "origin": [9.5, 15.5, 8]},
+			"faces": {
+				"north": {"uv": [12, 0, 8, 4], "texture": "#staff"},
+				"south": {"uv": [8, 0, 12, 4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "hoja (cabeza, oeste)",
+			"from": [2.5, 15, 8],
+			"to": [6.5, 19, 8],
+			"rotation": {"angle": 22.5, "axis": "y", "origin": [6.5, 15, 8]},
+			"faces": {
+				"north": {"uv": [12, 0, 16, 4], "texture": "#staff"},
+				"south": {"uv": [16, 0, 12, 4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "hoja (empuñadura, este)",
+			"from": [9.25, 4.5, 8],
+			"to": [12.25, 7.5, 8],
+			"rotation": {"angle": 45, "axis": "y", "origin": [9.25, 4.5, 8]},
+			"faces": {
+				"north": {"uv": [12, 0, 8, 4], "texture": "#staff"},
+				"south": {"uv": [8, 0, 12, 4], "texture": "#staff"}
+			}
+		},
+		{
+			"name": "hoja (empuñadura, oeste)",
+			"from": [3.75, 3, 8],
+			"to": [6.75, 6, 8],
+			"rotation": {"angle": -45, "axis": "y", "origin": [6.75, 3, 8]},
+			"faces": {
+				"north": {"uv": [12, 0, 16, 4], "texture": "#staff"},
+				"south": {"uv": [16, 0, 12, 4], "texture": "#staff"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [72, 0, 0],
+			"translation": [0, 0, 5],
+			"scale": [0.85, 0.85, 0.85]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [72, 0, 0],
+			"translation": [0, 0, 5],
+			"scale": [0.85, 0.85, 0.85]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 0, 12],
+			"translation": [1.5, 1.5, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 0, -12],
+			"translation": [-1.5, 1.5, 0],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"ground": {
+			"rotation": [0, 0, 0],
+			"translation": [0, 3, 0],
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"fixed": {
+			"rotation": [0, 0, 45],
+			"translation": [0, 0, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"head": {
+			"rotation": [0, 0, 0],
+			"translation": [0, 10, 0],
+			"scale": [0.6, 0.6, 0.6]
+		}
+	}
+}

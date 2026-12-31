@@ -127,7 +127,12 @@ final class MantleCloth {
         Sim sim = SIMS.computeIfAbsent(key, k -> new Sim());
         sim.valid = false;
         try {
-            sim.valid = step(sim, new Matrix4f().scaling(1.0f, -1.0f, 1.0f), Vec3.ZERO, null, false, wind, windSpeed);
+            // El personaje del menú respira y se mece un poco con el viento: el torso se balancea unos grados, y la tela (que va en el mundo)
+            // se queda atrás y ondea, como al moverse en el juego. Si no, con el torso clavado quedaba colgando casi sin moverse
+            double time = System.nanoTime() / 1.0e9;
+            float roll = (float) (0.045 * Math.sin(time * 1.25) + 0.02 * Math.sin(time * 2.9 + 0.7));
+            float pitch = (float) (0.03 * Math.sin(time * 0.95 + 1.1) + 0.015 * Math.sin(time * 2.3));
+            sim.valid = step(sim, new Matrix4f().rotateZ(roll).rotateX(pitch).scale(1.0f, -1.0f, 1.0f), Vec3.ZERO, null, false, wind, windSpeed);
         } catch (RuntimeException e) {
             sim.init = false;
         }
@@ -199,6 +204,8 @@ final class MantleCloth {
             // (rachas de unos 3-7 segundos, con ráfagas más rápidas encima: nunca del todo quieta ni siempre igual)
             double gust = 0.55 + 0.40 * Math.sin(time * 0.9) + 0.25 * Math.sin(time * 2.1 + 1.3) + 0.12 * Math.sin(time * 3.3 + 0.4);
             windVel.mul((float) (windSpeed * Math.max(0.15, gust)));
+            // La dirección del viento también cambia despacio (unos 28 grados a cada lado): no empuja siempre igual
+            windVel.rotateY((float) (0.5 * Math.sin(time * 0.31) + 0.18 * Math.sin(time * 0.83 + 2.0)));
         }
         double floorY = feet != null ? feet.y : Double.NEGATIVE_INFINITY;
 
@@ -260,9 +267,17 @@ final class MantleCloth {
                 int p = idx(i, j);
                 int k = p * 3;
                 // Velocidad RELATIVA al aire (si hay viento, el aire se mueve y empuja la tela por su cara)
-                double vx = (sim.cur[k] - sim.prev[k]) / h - wind.x;
-                double vy = (sim.cur[k + 1] - sim.prev[k + 1]) / h - wind.y;
-                double vz = (sim.cur[k + 2] - sim.prev[k + 2]) / h - wind.z;
+                // En el menú el viento no es igual en toda la tela: llega en ondas que la recorren (cada columna y fila a destiempo), más fuerte
+                // en el bajo, que cuelga suelto, y con aleteo vertical. Así se pliega y ondea como la del juego en vez de quedar plana
+                double local = 1.0;
+                double flutter = 0.0;
+                if (!breeze) {
+                    local = (0.35 + 0.95 * lower) * (1.0 + 0.55 * Math.sin(time * 2.7 + i * 1.15 - j * 0.75) + 0.30 * Math.sin(time * 4.6 + j * 1.9 + i * 0.5));
+                    flutter = 4.5 * lower * Math.sin(time * 3.4 + i * 0.9 + j * 1.1);
+                }
+                double vx = (sim.cur[k] - sim.prev[k]) / h - wind.x * local;
+                double vy = (sim.cur[k + 1] - sim.prev[k + 1]) / h - wind.y * local - flutter;
+                double vz = (sim.cur[k + 2] - sim.prev[k + 2]) / h - wind.z * local;
                 double nx = normals[k];
                 double ny = normals[k + 1];
                 double nz = normals[k + 2];

@@ -1,0 +1,155 @@
+package com.comfyghoster.comfystales.client;
+
+import com.comfyghoster.comfystales.Appearance;
+import com.comfyghoster.comfystales.Garments;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+
+// El personaje creado (pantalla de creación) en el mundo: en vez de la cabeza de su skin, la suya pintada (CharacterTextures); encima,
+// el pelo y la barba en 3D (teñidos de su color) y, las mujeres, el pecho. Con casco o sombrero no se dibuja el pelo 3D (se saldría);
+// el pecho, con armadura o camisa, se dibuja con la tela de la armadura o de la prenda. Los jugadores sin personaje creado se ven como
+// siempre. Las proporciones del cuerpo (músculo, contextura) van en CharacterBody, y los brazos finos o normales, en el mixin del
+// EntityRenderDispatcher
+public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    public CharacterLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+        super(parent);
+    }
+
+    public static void register(EntityRenderersEvent.AddLayers event) {
+        for (var skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+                renderer.addLayer(new CharacterLayer(renderer));
+            }
+        }
+    }
+
+    // Antes de dibujarle: la cabeza es la de su skin (su cara se queda); solo si eligió otro peinado, fuera la segunda capa de la cabeza
+    // de su skin (su pelo en relieve taparía el peinado elegido)
+    @SubscribeEvent
+    public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
+        if (event.getEntity() instanceof AbstractClientPlayer player) {
+            Appearance look = ClientAppearance.of(player);
+            if (look != null && !look.ownHair()) {
+                event.getRenderer().getModel().hat.visible = false;
+            }
+        }
+    }
+
+    @Override
+    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
+            float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        Appearance look = ClientAppearance.of(player);
+        if (look == null || player.isInvisible()) {
+            return;
+        }
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
+        int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
+        ResourceLocation texture = CharacterTextures.of(look, NakedSkins.toneOf(player));
+        // Lo pintado encima de su cabeza, el pelo y la barba siguen a la cabeza
+        pose.pushPose();
+        model.head.translateAndRotate(pose);
+        if (CharacterTextures.paintsHead(look)) {
+            CharacterModels.head().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
+        }
+        int hairColor = 0xFF000000 | look.hairRgb();
+        if (look.hair3d() && !headCovered(player)) {
+            CharacterModels.hair(look.hairStyle()).render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())),
+                    light, overlay, hairColor);
+        }
+        if (!look.female() && look.beardStyle() >= 2) {
+            CharacterModels.beard(look.beardStyle()).render(pose,
+                    buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())), light, overlay, hairColor);
+        }
+        // Las orejas planas (CharacterEars), del tono de su piel. Con casco o sombrero, no (lo atravesarían); y si la cabeza no se dibuja
+        // (primera persona de otros mods que esconden la cabeza), tampoco
+        if (look.hasEars() && model.head.visible && !headCovered(player)) {
+            CharacterEars.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterEars.texture(NakedSkins.toneOf(player)))),
+                    light, overlay, look.earStyle());
+        }
+        pose.popPose();
+        // El pecho sigue al torso
+        if (look.female()) {
+            pose.pushPose();
+            model.body.translateAndRotate(pose);
+            renderChest(pose, buffers, light, overlay, player, texture, model);
+            pose.popPose();
+        }
+    }
+
+    // ¿Lleva algo en la cabeza (casco, calabaza, cráneo, o un sombrero del guardarropa)?
+    static boolean headCovered(AbstractClientPlayer player) {
+        if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            return true;
+        }
+        for (Garments.Garment garment : Garments.ALL) {
+            if (garment.slot() == Garments.Slot.HEAD && ClientWardrobe.wears(player, garment)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // El pecho: con armadura de pecho, con su tela (y su tinte, como lo hace Minecraft); con una prenda del torso, con la de la prenda;
+    // si no, la piel con el top
+    private static final java.util.Map<ResourceLocation, Boolean> EXISTS = new java.util.HashMap<>();
+
+    private static boolean exists(ResourceLocation texture) {
+        return EXISTS.computeIfAbsent(texture,
+                t -> net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
+    }
+
+    private static void renderChest(PoseStack pose, MultiBufferSource buffers, int light, int overlay, AbstractClientPlayer player,
+            ResourceLocation texture, net.minecraft.client.model.HumanoidModel<?> parentModel) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
+            ArmorMaterial material = armor.getMaterial().value();
+            IClientItemExtensions extensions = IClientItemExtensions.of(chest);
+            // Armaduras de mods con su propio modelo 3D (GeckoLib...): el pecho no sabría coger su tela; no se dibuja
+            if (extensions.getHumanoidArmorModel(player, chest, EquipmentSlot.CHEST, parentModel) != parentModel) {
+                return;
+            }
+            int fallback = extensions.getDefaultDyeColor(chest);
+            for (int i = 0; i < material.layers().size(); i++) {
+                ArmorMaterial.Layer layer = material.layers().get(i);
+                int color = extensions.getArmorLayerTintColor(chest, player, layer, i, fallback);
+                if (color != 0) {
+                    ResourceLocation armorTexture = net.neoforged.neoforge.client.ClientHooks.getArmorTexture(player, chest, layer, false,
+                            EquipmentSlot.CHEST);
+                    // (si la textura no existe, nada: se vería la de "falta textura")
+                    if (exists(armorTexture)) {
+                        CharacterModels.chestArmor().render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(armorTexture)), light,
+                                OverlayTexture.NO_OVERLAY, color);
+                    }
+                }
+            }
+            return;
+        }
+        for (Garments.Garment garment : Garments.ALL) {
+            if (garment.slot() == Garments.Slot.TORSO && GarmentModels.hasModel(garment) && ClientWardrobe.wears(player, garment)
+                    && !GarmentLayer.coveredByArmor(player, garment)) {
+                CharacterModels.chestCloth().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(GarmentModels.texture(garment))),
+                        light, overlay);
+                return;
+            }
+        }
+        CharacterModels.chestSkin().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
+    }
+}
