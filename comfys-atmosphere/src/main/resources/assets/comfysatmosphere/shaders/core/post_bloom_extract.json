@@ -1,0 +1,6 @@
+{
+    "vertex": "comfysatmosphere:post",
+    "fragment": "comfysatmosphere:post_bloom_extract",
+    "samplers": [ { "name": "Sampler0" }, { "name": "Sampler1" } ],
+    "uniforms": [ { "name": "TexelSize", "type": "float", "count": 2, "values": [ 0.001, 0.001 ] }, { "name": "Bloom", "type": "float", "count": 4, "values": [ 0.75, 0.25, 0.0, 0.0 ] }, { "name": "Glow", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] } ]
+}

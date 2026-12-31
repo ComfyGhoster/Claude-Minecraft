@@ -1,0 +1,50 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+Shader-like effects without a shader pack, made to run well on integrated graphics. Pixel-art sun and moon shadows on the terrain
+and on entities, water with foam, caustics, waves and reflections, three cloud styles (cubes, pixel art, realistic) with their
+shadows, a night sky with the Milky Way, auroras and planets, biome fog, wind that moves plants and leaves, fire with smoke and burn
+marks, and cinematic light and color: sun rays, volumetric light, bloom, glow, colored light, visual styles, ambient occlusion,
+outlines, depth of field, motion blur and edge smoothing (FXAA/SMAA). Graphics presets from Performance to Maximum.
+Client only. Needs Sodium; it steps aside while an Iris shader pack is in use. Part of the Comfy's series.
+'''
+# (en la lista de servidores no se marca como distinto: es solo del cliente)
+displayTest="IGNORE_ALL_VERSION"
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft o de otros mods. Aquí: unos en Sodium (para meter las
+# sombras y el agua en sus shaders del terreno) y otros en el dibujo del mundo de Minecraft (nubes, cielo, entidades...)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
+
+# Sodium dibuja el terreno: las sombras, el agua y el viento de las plantas van dentro de sus shaders. Es OBLIGATORIO (decisión del
+# 2026-12-21): sin él el mod perdía la mitad de sus efectos. Solo del cliente: un servidor no lo necesita.
+# Solo la 0.8: el código de sus shaders, que es donde se meten los efectos, puede cambiar del todo en la 0.9 (comprobado con la 0.8.12,
+# la 0.8.13 y la 0.8.15: es idéntico). Cuando salga la 0.9, probarla y ampliar esto
+[[dependencies.${mod_id}]]
+    modId="sodium"
+    type="required"
+    versionRange="[0.8,0.9)"
+    ordering="NONE"
+    side="CLIENT"

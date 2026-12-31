@@ -1,0 +1,15 @@
+{
+    "vertex": "comfysatmosphere:planet_cube",
+    "fragment": "comfysatmosphere:planet_cube",
+    "samplers": [],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Up", "type": "float", "count": 3, "values": [ 0.0, 1.0, 0.0 ] },
+        { "name": "Planet", "type": "float", "count": 4, "values": [ 0.0, 0.0, 16.0, 1.0 ] },
+        { "name": "ColorA", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "ColorB", "type": "float", "count": 3, "values": [ 0.5, 0.5, 0.5 ] },
+        { "name": "Atmo", "type": "float", "count": 3, "values": [ 0.5, 0.7, 1.0 ] },
+        { "name": "Light", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, 0.15 ] }
+    ]
+}

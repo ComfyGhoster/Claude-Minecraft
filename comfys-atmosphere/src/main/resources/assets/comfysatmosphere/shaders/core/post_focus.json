@@ -1,0 +1,9 @@
+{
+    "vertex": "comfysatmosphere:post",
+    "fragment": "comfysatmosphere:post_focus",
+    "samplers": [ { "name": "Sampler0" }, { "name": "Sampler1" } ],
+    "uniforms": [
+        { "name": "Proj", "type": "float", "count": 4, "values": [ 1.0, 1.0, 0.05, 512.0 ] },
+        { "name": "Focus", "type": "float", "count": 4, "values": [ 0.1, 0.0, 0.0, 0.0 ] }
+    ]
+}

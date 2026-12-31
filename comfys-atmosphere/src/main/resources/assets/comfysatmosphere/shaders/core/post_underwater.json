@@ -1,0 +1,15 @@
+{
+    "vertex": "comfysatmosphere:post",
+    "fragment": "comfysatmosphere:post_underwater",
+    "samplers": [ { "name": "Sampler0" }, { "name": "Sampler1" }, { "name": "Sampler2" } ],
+    "uniforms": [
+        { "name": "Wave", "type": "float", "count": 4, "values": [ 0.0, 1.0, 1.0, 0.0 ] },
+        { "name": "CamFwd", "type": "float", "count": 4, "values": [ 0.0, 0.0, 1.0, 0.6 ] },
+        { "name": "CamRight", "type": "float", "count": 4, "values": [ 1.0, 0.0, 0.0, 0.0 ] },
+        { "name": "CamUp", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, 0.0 ] },
+        { "name": "Light", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, 0.0 ] },
+        { "name": "Proj", "type": "float", "count": 4, "values": [ 1.0, 1.0, 0.05, 512.0 ] },
+        { "name": "Fog", "type": "float", "count": 4, "values": [ 0.05, 0.2, 0.5, 40.0 ] },
+        { "name": "CamPos", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 8.0 ] }
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "vertex": "comfysatmosphere:post",
+    "fragment": "comfysatmosphere:post_smaa_weights",
+    "samplers": [ { "name": "Sampler0" } ],
+    "uniforms": [ ]
+}

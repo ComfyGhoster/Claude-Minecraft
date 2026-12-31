@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfysatmosphere.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientLevelMixin",
+    "LevelRendererCloudsMixin",
+    "LevelRendererSkyMixin",
+    "EntityRenderDispatcherMixin",
+    "LevelRendererEntityDepthMixin",
+    "ShadowPassExtrasMixin",
+    "ShadowPassArmorMixin",
+    "ProgramMixin",
+    "ShaderInstanceMixin",
+    "EntityRendererLightMixin",
+    "LevelRendererLightMixin",
+    "sodium.ShaderLoaderMixin",
+    "sodium.DefaultShaderInterfaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
