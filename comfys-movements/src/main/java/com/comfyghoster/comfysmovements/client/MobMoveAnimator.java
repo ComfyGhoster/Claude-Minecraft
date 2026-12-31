@@ -79,10 +79,29 @@ public final class MobMoveAnimator {
         }
     }
 
+    // Sin Mob Player Animator, otro mod (Comfy's Scary Monsters, por reflexión) puede dar la pila de animaciones de cada mob (o null)
+    private static java.util.function.Function<Mob, dev.kosmx.playerAnim.api.layered.AnimationStack> stacks;
+    private static final Map<dev.kosmx.playerAnim.api.layered.AnimationStack, ModifierLayer<IAnimation>> STACK_LAYERS = new WeakHashMap<>();
+
+    public static void useStacks(java.util.function.Function<Mob, dev.kosmx.playerAnim.api.layered.AnimationStack> function) {
+        if (!available) {
+            stacks = function;
+            available = true;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private static ModifierLayer<IAnimation> layerOf(Mob mob) {
         if (!available) {
             return null;
+        }
+        if (stacks != null) {
+            dev.kosmx.playerAnim.api.layered.AnimationStack stack = stacks.apply(mob);
+            return stack == null ? null : STACK_LAYERS.computeIfAbsent(stack, s -> {
+                ModifierLayer<IAnimation> layer = new ModifierLayer<>(null);
+                s.addAnimLayer(LAYER_PRIORITY, layer);
+                return layer;
+            });
         }
         try {
             Object data = getData.invoke(null, mob);
