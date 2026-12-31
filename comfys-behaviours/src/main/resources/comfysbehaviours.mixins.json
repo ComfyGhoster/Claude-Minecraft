@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfysbehaviours.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CrossCollisionBlockMixin",
+    "FenceGateBlockMixin",
+    "WallBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

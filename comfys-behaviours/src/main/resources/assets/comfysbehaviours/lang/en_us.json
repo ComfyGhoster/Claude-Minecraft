@@ -1,0 +1,5 @@
+{
+  "comfysbehaviours.configuration.title": "Comfy's Behaviours",
+  "comfysbehaviours.configuration.fenceHitbox": "Jumpable fences",
+  "comfysbehaviours.configuration.fenceHitbox.tooltip": "For players, fences, fence gates and walls only collide up to their visible height: jump over them and stand on top without floating. Mobs still can't jump them"
+}

@@ -1,0 +1,5 @@
+{
+  "comfysbehaviours.configuration.title": "Comfy's Behaviours",
+  "comfysbehaviours.configuration.fenceHitbox": "Vallas saltables",
+  "comfysbehaviours.configuration.fenceHitbox.tooltip": "Para los jugadores, las vallas, puertas de valla y muros solo chocan hasta su altura visible: se pueden saltar y quedarse de pie encima sin flotar. Las criaturas siguen sin poder saltarlas"
+}
