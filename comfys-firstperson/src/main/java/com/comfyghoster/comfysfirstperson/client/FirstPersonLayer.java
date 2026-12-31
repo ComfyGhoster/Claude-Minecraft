@@ -162,6 +162,7 @@ public final class FirstPersonLayer {
         spinVisible = false;
         bodyVisible = false;
         FirstPersonContact.reset();
+        WallHands.reset();
     }
 
     // ---- Lo que se hace al dibujar al jugador en la pasada de primera persona (LivingEntityRendererMixin)
@@ -505,7 +506,8 @@ public final class FirstPersonLayer {
             hunger = approach(hunger, any(data, Kind.LIMP) ? 1.0f : 0.0f, 0.2f);
             zoom = approach(zoom, Bridges.zoom(), 0.35f);
             int mode = Bridges.handMode(player);
-            boolean framed = mode >= 3 && mode <= 6;
+            // (lo que se agarra de cerca lo encuadra TouchHands, si Animations dice dónde está; la visera, siempre aquí)
+            boolean framed = mode == 6 || mode >= 3 && mode <= 5 && !TouchHands.supported();
             if (framed) {
                 reactMode = mode;
             }
@@ -519,7 +521,7 @@ public final class FirstPersonLayer {
             bellyLeft = player.getOffhandItem().isEmpty() || !player.getMainHandItem().isEmpty();
             combat = approach(combat, (anyAttack(data) || active(data, CROSSBOW)) ? 1.0f : 0.0f, 0.45f);
             move = approach(move, any(data, Kind.MOVE) ? 1.0f : 0.0f, 0.4f);
-            env = approach(env, (any(data, Kind.REACH) || any(data, Kind.BALANCE)) ? 1.0f : 0.0f, 0.3f);
+            env = approach(env, ((any(data, Kind.REACH) && !TouchHands.onlyTouching(player)) || any(data, Kind.BALANCE)) ? 1.0f : 0.0f, 0.3f);
             bodyEnvO = bodyEnv;
             bodyEnv = approach(bodyEnv, any(data, Kind.BALANCE) && !any(data, Kind.REACH) ? 1.0f : 0.0f, 0.3f);
             use = approach(use, player.isUsingItem() ? 1.0f : 0.0f, 0.4f);
@@ -613,6 +615,7 @@ public final class FirstPersonLayer {
             motion.tick(player);
             // Manos que se apoyan en la pared en vez de atravesarla (FirstPersonContact)
             FirstPersonContact.tick(player);
+            WallHands.tick(player);
             if (DEV) {
                 devState = String.format("combat=%.2f move=%.2f env=%.2f use=%.2f fast=%.2f mine=%.2f react=%.2f crouch=%.2f left=%.2f", combat,
                         move, env, use, fast, mine, react, motion.crouch, left);
@@ -1034,6 +1037,8 @@ public final class FirstPersonLayer {
                         // (usando herramientas, a tamaño real, como en tercera persona: si no, la otra mano no llega al mango)
                         sized = Poses.blend(sized, new Vec3f(value0.getX() * fk, value0.getY(), value0.getZ() * fk), realW);
                         sized = Poses.blend(sized, new Vec3f(room, room, room), bw);
+                        sized = TouchHands.size(player, right, tickDelta, sized, (1.0f - action) * (1.0f - u) * (1.0f - bw));
+                        WallHands.size(right, sized);
                         // (el objeto de esta mano hereda este tamaño: ver itemScale)
                         if (right) {
                             drawnSizeRight = sized;
@@ -1195,6 +1200,10 @@ public final class FirstPersonLayer {
                     if (type == TransformType.POSITION && out != null && fov != 1.0f) {
                         out = new Vec3f(out.getX() * fov, -4.0f + (out.getY() + 4.0f) * fov, out.getZ());
                     }
+                    // Agarrando una palanca, un pomo, la tapa de un cofre...: el puño, en ese sitio del mundo (ver TouchHands)
+                    out = TouchHands.apply(player, right, type, tickDelta, look, out, (1.0f - action) * (1.0f - u) * (1.0f - bw));
+                    // Y nada de esto metido en los bloques de alrededor (ver WallHands; con herramientas y con el Atlas no, como arriba)
+                    out = WallHands.apply(player, right, type, tickDelta, out, Math.max(realW, bw));
                     // (para la espada de esta mano: cuánto ha girado el encuadre el brazo respecto a la animación, y su codo; ver "rightItem")
                     if (type == TransformType.POSITION && out != null) {
                         if (right) {
