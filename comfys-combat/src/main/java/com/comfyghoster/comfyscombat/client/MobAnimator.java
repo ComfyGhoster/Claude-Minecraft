@@ -45,14 +45,7 @@ public final class MobAnimator {
             Object holder = factoryType.getField("ANIMATION_DATA_FACTORY").get(null);
             Object factory = Proxy.newProxyInstance(factoryType.getClassLoader(), new Class<?>[] { factoryType }, (proxy, method, args) -> {
                 if (method.getName().equals("invoke")) {
-                    SpeedModifier speed = new SpeedModifier(1.0f);
-                    // (la pausa de impacto también congela al mob un instante al acertar o recibir, como al jugador)
-                    ModifierLayer<IAnimation> layer = args != null && args.length > 0 && args[0] instanceof net.minecraft.world.entity.Entity entity
-                            ? new ModifierLayer<>(null, new HitStopModifier(entity), speed,
-                                    new dev.kosmx.playerAnim.api.layered.modifier.AdjustmentModifier(part -> BladeLockClient.adjust(entity, part)))
-                            : new ModifierLayer<>(null, speed);
-                    SPEEDS.put(layer, speed);
-                    return layer;
+                    return newLayer(args != null && args.length > 0 && args[0] instanceof net.minecraft.world.entity.Entity entity ? entity : null);
                 }
                 return method.getDeclaringClass() == Object.class ? method.invoke(proxy, args) : null;
             });
@@ -69,10 +62,41 @@ public final class MobAnimator {
         }
     }
 
+    private static ModifierLayer<IAnimation> newLayer(net.minecraft.world.entity.Entity entity) {
+        SpeedModifier speed = new SpeedModifier(1.0f);
+        // (la pausa de impacto también congela al mob un instante al acertar o recibir, como al jugador)
+        ModifierLayer<IAnimation> layer = entity != null
+                ? new ModifierLayer<>(null, new HitStopModifier(entity), speed,
+                        new dev.kosmx.playerAnim.api.layered.modifier.AdjustmentModifier(part -> BladeLockClient.adjust(entity, part)))
+                : new ModifierLayer<>(null, speed);
+        SPEEDS.put(layer, speed);
+        return layer;
+    }
+
+    // Sin Mob Player Animator, otro mod (Comfy's Scary Monsters, por reflexión) puede dar la pila de animaciones de cada mob: "stacks" devuelve
+    // la suya o null si ese mob no puede llevarlas ahora
+    private static java.util.function.Function<Mob, dev.kosmx.playerAnim.api.layered.AnimationStack> stacks;
+    private static final java.util.Map<dev.kosmx.playerAnim.api.layered.AnimationStack, ModifierLayer<IAnimation>> STACK_LAYERS = new java.util.WeakHashMap<>();
+
+    public static void useStacks(java.util.function.Function<Mob, dev.kosmx.playerAnim.api.layered.AnimationStack> function) {
+        if (!available) {
+            stacks = function;
+            available = true;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private static ModifierLayer<IAnimation> layerOf(Mob mob) {
         if (!available) {
             return null;
+        }
+        if (stacks != null) {
+            dev.kosmx.playerAnim.api.layered.AnimationStack stack = stacks.apply(mob);
+            return stack == null ? null : STACK_LAYERS.computeIfAbsent(stack, s -> {
+                ModifierLayer<IAnimation> layer = newLayer(mob);
+                s.addAnimLayer(1000, layer);
+                return layer;
+            });
         }
         try {
             Object data = getData.invoke(null, mob);
