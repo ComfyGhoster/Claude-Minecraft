@@ -26,7 +26,9 @@ Carpeta principal para crear mods de Minecraft con Claude Code: la serie de mods
 - Toda la carpeta está en el repositorio PÚBLICO https://github.com/ComfyGhoster/Claude-Minecraft (rama `main`).
 - Al ser público: nunca subir claves ni tokens (Modrinth, ElevenLabs, GitHub...). Revisar antes de cada commit.
 - `build/`, `.gradle/` y `run/` de cada mod no se suben (están en su `.gitignore`).
-- Hacer commit/push solo cuando el usuario lo pida.
+- El usuario autorizó (2026-12-30) hacer commit y push cuando un cambio esté terminado y probado: un commit por mod,
+  mensajes `tipo(mod): qué cambia` en español. Nunca `push --force` ni reescribir el historial sin preguntar.
+- Le estamos enseñando GitHub poco a poco: `GUIA-GITHUB.md`.
 
 ## Modrinth API
 - Base: `https://api.modrinth.com/v2` (documentación: https://docs.modrinth.com/api/)

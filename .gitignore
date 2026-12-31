@@ -19,3 +19,9 @@ respaldo-*/
 *.token
 *.key
 *.pem
+
+# Notas internas y archivos vacíos de la raíz
+.claude/
+revisiones/
+/build.gradle
+/gradle.properties
