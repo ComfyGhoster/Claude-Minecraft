@@ -1,0 +1,12 @@
+{
+  "block.comfysspawn.gran_puerta": "Great Door",
+  "block.comfysspawn.gran_puerta_hueco": "Great Door (gap)",
+  "container.comfysspawn.regalo": "Welcome Gift",
+  "comfysspawn.configuration.title": "Comfy's Spawn",
+  "comfysspawn.configuration.section.comfysspawn.common.toml": "Comfy's Spawn",
+  "comfysspawn.configuration.section.comfysspawn.common.toml.title": "Comfy's Spawn",
+  "comfysspawn.configuration.generateSpawnZone": "Starting dome in new worlds",
+  "comfysspawn.configuration.generateSpawnZone.tooltip": "Build the mossy stone dome with the gift chest and the great door when a new world is created. Existing worlds are never changed.",
+  "comfysspawn.configuration.cameraShake": "Door camera shake",
+  "comfysspawn.configuration.cameraShake.tooltip": "The camera shakes a little near the great door while it moves."
+}

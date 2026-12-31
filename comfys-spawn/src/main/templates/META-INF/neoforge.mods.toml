@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+A Hytale-like starting area: new worlds begin inside a big mossy stone dome with a welcome gift chest, and a giant carved door
+that opens and closes with a cinematic animation. Needed on both client and server.
+'''
+
+# Este mod es de AMBOS lados (cliente y servidor): por eso no lleva "side" (vale para los dos)
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

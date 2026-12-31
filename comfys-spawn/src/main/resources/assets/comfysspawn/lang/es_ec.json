@@ -1,0 +1,12 @@
+{
+  "block.comfysspawn.gran_puerta": "Gran puerta",
+  "block.comfysspawn.gran_puerta_hueco": "Gran puerta (hueco)",
+  "container.comfysspawn.regalo": "Regalo de bienvenida",
+  "comfysspawn.configuration.title": "Comfy's Spawn",
+  "comfysspawn.configuration.section.comfysspawn.common.toml": "Comfy's Spawn",
+  "comfysspawn.configuration.section.comfysspawn.common.toml.title": "Comfy's Spawn",
+  "comfysspawn.configuration.generateSpawnZone": "Cúpula de inicio en mundos nuevos",
+  "comfysspawn.configuration.generateSpawnZone.tooltip": "Construye la cúpula de piedra con musgo, el cofre de regalo y la gran puerta al crear un mundo nuevo. Los mundos que ya existen no se tocan.",
+  "comfysspawn.configuration.cameraShake": "Temblor de cámara de la puerta",
+  "comfysspawn.configuration.cameraShake.tooltip": "La cámara tiembla un poco cerca de la gran puerta mientras se mueve."
+}
