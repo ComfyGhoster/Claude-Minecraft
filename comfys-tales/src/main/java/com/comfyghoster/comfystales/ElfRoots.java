@@ -67,6 +67,10 @@ public final class ElfRoots implements ActiveAbility {
             int ticks = boss ? BOSS_ROOT_TICKS : ROOT_TICKS;
             // Sin partículas de efecto (ya se ven las raíces), con su icono si es un jugador
             target.addEffect(new MobEffectInstance(ModEffects.ROOTED, ticks, 0, false, false, true), player);
+            // (los inmunes a los efectos no quedan atrapados: tampoco se les dibujan las raíces)
+            if (!target.hasEffect(ModEffects.ROOTED)) {
+                continue;
+            }
             target.setDeltaMovement(0.0, Math.min(target.getDeltaMovement().y, 0.0), 0.0);
             target.hurtMarked = true;
             level.sendParticles(roots, target.getX(), target.getY() + 0.2, target.getZ(), 12,

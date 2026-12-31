@@ -168,6 +168,12 @@ final class ScreenshotStore {
             }
             synchronized (this) {
                 taken.remove(next.key());
+                // (ya está: que el hilo no la lea otra vez antes de que la pantalla pida las siguientes)
+                if (wanted.contains(next.key())) {
+                    List<Key> rest = new ArrayList<>(wanted);
+                    rest.remove(next.key());
+                    wanted = rest;
+                }
             }
             if (next.key().big()) {
                 break;

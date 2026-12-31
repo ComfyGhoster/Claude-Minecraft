@@ -57,6 +57,9 @@ public final class ServerWardrobe {
     // Cada cuántos ticks se vuelve a poner el abrigo (por si algo lo quitó)
     private static final int WARMTH_REFRESH_TICKS = 100;
 
+    // La marca que se guarda en cada zombi al que ya se le ha echado a suertes la ropa
+    private static final String ROLLED_TAG = ComfysTales.MODID + "_garment_rolled";
+
     private ServerWardrobe() {
     }
 
@@ -170,6 +173,11 @@ public final class ServerWardrobe {
                 || zombie instanceof ZombifiedPiglin) {
             return;
         }
+        // Una sola vez por zombi (al cruzar un portal vuelve a "aparecer": sin esto, cada viaje le daba otra oportunidad de llevar ropa)
+        if (zombie.getPersistentData().getBoolean(ROLLED_TAG)) {
+            return;
+        }
+        zombie.getPersistentData().putBoolean(ROLLED_TAG, true);
         var random = zombie.getRandom();
         if (random.nextFloat() >= ZOMBIE_GARMENT_CHANCE) {
             return;
@@ -240,7 +248,7 @@ public final class ServerWardrobe {
     // Clic en un hueco de la barra de ropa (index = Garments.Slot). Con una prenda en el cursor, se la pone (si es de ese hueco) y lo que
     // llevaba pasa al cursor. Con el cursor vacío, se quita la prenda: al cursor o, con mayúsculas, al inventario
     public static void clickSlot(ServerPlayer player, int index, boolean shift) {
-        if (index < 0 || index >= Garments.Slot.values().length || player.isSpectator()) {
+        if (index < 0 || index >= Garments.Slot.values().length || player.isSpectator() || !player.isAlive()) {
             return;
         }
         Garments.Slot slot = Garments.Slot.values()[index];
@@ -284,7 +292,7 @@ public final class ServerWardrobe {
     // Mayúsculas + clic en una prenda del inventario: se la pone directamente (y la que llevaba en ese hueco ocupa su sitio)
     public static void wearFromMenuSlot(ServerPlayer player, int menuSlot) {
         AbstractContainerMenu menu = player.containerMenu;
-        if (menuSlot < 0 || menuSlot >= menu.slots.size() || player.isSpectator()) {
+        if (menuSlot < 0 || menuSlot >= menu.slots.size() || player.isSpectator() || !player.isAlive()) {
             return;
         }
         Slot slot = menu.getSlot(menuSlot);

@@ -32,12 +32,14 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.CommonLinks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.neoforged.fml.ModContainer;
@@ -140,6 +142,13 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
         this.pauseWidgets = pauseWidgets;
     }
 
+    // (cada vez que se pone, no solo la primera: si no, tras cambiar los mipmaps, cada visita a otra pantalla recargaba todas las texturas)
+    @Override
+    public void added() {
+        super.added();
+        oldMipmaps = Minecraft.getInstance().options.mipmapLevels().get();
+    }
+
     @Override
     protected void init() {
         Minecraft mc = Minecraft.getInstance();
@@ -147,7 +156,6 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
             openedAt = Util.getMillis();
             switchedAt = openedAt;
             oldGuiScale = mc.options.guiScale().get();
-            oldMipmaps = mc.options.mipmapLevels().get();
         }
         menu.clear();
         for (Category c : Category.values()) {
@@ -474,6 +482,11 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
 
         if (filter.isEmpty()) {
             action("more_classic", "more_classic_sub", () -> StoryTitleScreen.openClassicOptions(this));
+            // Lo que el menú principal y la pausa de Tales no enseñan: Realms, los botones que otros mods ponen en el menú de Minecraft e informar de fallos
+            if (mc.level == null && TalesClientConfig.storyMenu()) {
+                action("more_classic_title", "more_classic_title_sub", StoryTitleScreen::openClassicTitle);
+            }
+            action("more_bugs", "more_bugs_sub", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
         }
         // Los botones de otros mods que estaban en el menú de pausa, ahora con nombre
         List<ButtonRow> buttons = new ArrayList<>();

@@ -23,6 +23,25 @@ public final class ClientWardrobe {
     private ClientWardrobe() {
     }
 
+    // ¿Tiene Comfy's Tales el servidor en el que juegas? Sin él no hay ropa que ponerse: cada uno se ve con su skin de siempre (y no se le manda
+    // nada). En los menús, sin servidor, sí. Se pregunta a cada fotograma, así que se guarda la respuesta mientras sea la misma conexión
+    private static net.minecraft.network.Connection asked;
+    private static boolean answer;
+
+    public static boolean serverHasTales() {
+        net.minecraft.client.multiplayer.ClientPacketListener listener = Minecraft.getInstance().getConnection();
+        if (listener == null) {
+            asked = null;
+            return true;
+        }
+        net.minecraft.network.Connection connection = listener.getConnection();
+        if (connection != asked) {
+            asked = connection;
+            answer = connection.isMemoryConnection() || com.comfyghoster.comfystales.ModNetwork.peerHasTales(connection);
+        }
+        return answer;
+    }
+
     public static void onMine(List<String> learnedNow, List<String> equippedNow) {
         learned = List.copyOf(learnedNow);
         mine = List.copyOf(equippedNow);

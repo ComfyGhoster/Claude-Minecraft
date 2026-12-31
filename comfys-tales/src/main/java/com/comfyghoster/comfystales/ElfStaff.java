@@ -1,11 +1,8 @@
 package com.comfyghoster.comfystales;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,9 +16,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 // - al elegir ser elfo recibe el Bastón élfico (en la mano si la tiene libre; si no, en el inventario)
 // - si muere, no lo pierde: no cae al suelo con lo demás y reaparece con él
 public final class ElfStaff {
-    // Bastones que se quedan guardados entre la muerte y la reaparición de cada jugador
-    private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
-
     private ElfStaff() {
     }
 
@@ -58,7 +52,8 @@ public final class ElfStaff {
             }
         }
         if (!kept.isEmpty()) {
-            KEPT.put(player.getUUID(), kept);
+            // (en el propio jugador muerto: ver ModAttachments.KEPT_STAFFS)
+            player.setData(ModAttachments.KEPT_STAFFS, List.copyOf(kept));
         }
     }
 
@@ -68,11 +63,8 @@ public final class ElfStaff {
         if (!event.isWasDeath() || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        List<ItemStack> kept = KEPT.remove(player.getUUID());
-        if (kept == null) {
-            return;
-        }
-        for (ItemStack stack : kept) {
+        for (ItemStack saved : event.getOriginal().getData(ModAttachments.KEPT_STAFFS)) {
+            ItemStack stack = saved.copy();
             if (!player.getInventory().add(stack)) {
                 player.drop(stack, false);
             }

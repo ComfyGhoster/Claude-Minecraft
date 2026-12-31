@@ -3,7 +3,6 @@ package com.comfyghoster.comfystales;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,8 +14,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ServerAbilities {
     // Lo que hace cada habilidad activa, por su id (el mismo que en Races)
     private static final Map<String, ActiveAbility> ABILITIES = Map.of(ElfRoots.ID, new ElfRoots());
-    // Hasta qué tick del juego está en recarga cada habilidad de cada jugador
-    private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
 
     private ServerAbilities() {
     }
@@ -37,17 +34,25 @@ public final class ServerAbilities {
             return;
         }
         long now = player.serverLevel().getGameTime();
-        Map<String, Long> cooldowns = COOLDOWNS.computeIfAbsent(player.getUUID(), key -> new HashMap<>());
-        long readyAt = cooldowns.getOrDefault(id, 0L);
-        if (now < readyAt) {
+        int left = remaining(player, id, ability, now);
+        if (left > 0) {
             // Aún en recarga (su ordenador se habrá desincronizado): se le recuerda cuánto falta
-            PacketDistributor.sendToPlayer(player, new RacePayloads.Cooldown(index, (int) (readyAt - now), ability.cooldownTicks()));
+            PacketDistributor.sendToPlayer(player, new RacePayloads.Cooldown(index, left, ability.cooldownTicks()));
             return;
         }
         ability.cast(player);
+        Map<String, Long> cooldowns = new HashMap<>(player.getData(ModAttachments.COOLDOWNS));
         cooldowns.put(id, now + ability.cooldownTicks());
+        player.setData(ModAttachments.COOLDOWNS, Map.copyOf(cooldowns));
         PacketDistributor.sendToPlayer(player, new RacePayloads.Cooldown(index, ability.cooldownTicks(), ability.cooldownTicks()));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new RacePayloads.Cast(player.getId(), id));
+    }
+
+    // Los ticks de recarga que le quedan. Nunca más que la recarga entera: si el jugador viene de otro mundo (o a este se le ha cambiado el
+    // reloj), lo guardado no vale y se ignora
+    private static int remaining(ServerPlayer player, String id, ActiveAbility ability, long now) {
+        long left = player.getData(ModAttachments.COOLDOWNS).getOrDefault(id, 0L) - now;
+        return left > 0 && left <= ability.cooldownTicks() ? (int) left : 0;
     }
 
     // Al volver a entrar, se le recuerda la recarga que le quede (no se borra al salir: así no se la salta saliendo y
@@ -58,17 +63,16 @@ public final class ServerAbilities {
             return;
         }
         Race race = PlayerRaces.raceOf(player);
-        Map<String, Long> cooldowns = COOLDOWNS.get(player.getUUID());
-        if (race == null || cooldowns == null) {
+        if (race == null) {
             return;
         }
         long now = player.serverLevel().getGameTime();
         List<Race.Ability> actives = race.actives();
         for (int i = 0; i < actives.size(); i++) {
             ActiveAbility ability = ABILITIES.get(actives.get(i).id());
-            long readyAt = cooldowns.getOrDefault(actives.get(i).id(), 0L);
-            if (ability != null && readyAt > now) {
-                PacketDistributor.sendToPlayer(player, new RacePayloads.Cooldown(i, (int) (readyAt - now), ability.cooldownTicks()));
+            int left = ability == null ? 0 : remaining(player, actives.get(i).id(), ability, now);
+            if (left > 0) {
+                PacketDistributor.sendToPlayer(player, new RacePayloads.Cooldown(i, left, ability.cooldownTicks()));
             }
         }
     }

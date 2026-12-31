@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 // El comando /comfystales panorama <menu|race>: saca con el propio Minecraft las 6 caras de un panorama desde donde estás
 // mirando (las ve tal como lo ve tu juego: tus shaders, tu resource pack, tus construcciones) y las deja en
 // <carpeta del juego>/comfystales/panoramas/<nombre>/panorama_0..5.png. Esas imágenes pasan a ser el fondo de la pantalla
-// de ese nombre ("menu" = menú principal, "race" = elegir raza) la próxima vez que se abra. Para volver al fondo del mod,
+// de ese nombre ("menu" = menú principal) la próxima vez que se abra. Para volver al fondo del mod,
 // basta borrar esa carpeta.
 public final class PanoramaCapture {
     private static final int SIZE = 1024;
@@ -48,7 +48,6 @@ public final class PanoramaCapture {
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((context, builder) -> {
                                     builder.suggest("menu");
-                                    builder.suggest("race");
                                     return builder.buildFuture();
                                 })
                                 .executes(context -> start(StringArgumentType.getString(context, "name"))))));
@@ -56,15 +55,15 @@ public final class PanoramaCapture {
 
     static int start(String name) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!name.equals("menu") && !name.equals("race")) {
-            say("Usa: /comfystales panorama menu  o  /comfystales panorama race");
+        if (!name.equals("menu")) {
+            say("usage");
             return 0;
         }
         if (minecraft.player == null) {
             return 0;
         }
         if (pending != null) {
-            say("Ya se está sacando un panorama, espera un momento.");
+            say("busy");
             return 0;
         }
         pending = name;
@@ -78,7 +77,7 @@ public final class PanoramaCapture {
         oldCamera = minecraft.options.getCameraType();
         target = new File(minecraft.gameDirectory, "comfystales/panoramas/" + name).toPath();
         // Las capturas son de tu pantalla normal (con tus shaders): campo de visión de 90°, sin interfaz y en primera persona
-        say("Sacando el panorama '" + name + "'... no muevas la cámara.");
+        say("start", name);
         minecraft.options.hideGui = true;
         minecraft.options.fov().set(90);
         minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -109,11 +108,16 @@ public final class PanoramaCapture {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
-            finish(minecraft, "Se interrumpió (saliste del mundo).");
+            finish(minecraft, "interrupted");
             return;
         }
         // Mantiene la cámara apuntando a la cara actual (por si se toca el ratón)
         aim(minecraft, face);
+        // (con una pantalla abierta, se espera: saldría en la foto)
+        if (minecraft.screen != null) {
+            wait = SETTLE_TICKS;
+            return;
+        }
         if (--wait > 0) {
             return;
         }
@@ -131,15 +135,14 @@ public final class PanoramaCapture {
         }
         face++;
         if (face >= 6) {
-            finish(minecraft, saved == 6 ? "Panorama '" + pending + "' guardado. Se verá la próxima vez que abras esa pantalla."
-                    : "Solo se pudieron guardar " + saved + " de 6 imágenes del panorama (mira el registro).");
+            finish(minecraft, saved == 6 ? "saved" : "partial", saved == 6 ? pending : saved);
             return;
         }
         aim(minecraft, face);
         wait = SETTLE_TICKS;
     }
 
-    private static void finish(Minecraft minecraft, String message) {
+    private static void finish(Minecraft minecraft, String message, Object... args) {
         String name = pending;
         pending = null;
         minecraft.options.hideGui = oldHideGui;
@@ -152,12 +155,18 @@ public final class PanoramaCapture {
             minecraft.player.xRotO = pitch;
         }
         ComfysTales.LOGGER.info("Panorama '{}': {}", name, message);
-        say(message);
+        say(message, args);
+        // El menú lo coge ya (si no, no se veía hasta reiniciar el juego)
+        if ("menu".equals(name)) {
+            PanoramaBackdrop.reloadMenu();
+        }
     }
-    private static void say(String text) {
+
+    // Un mensaje en el chat (textos: command.comfystales.panorama.<key>)
+    private static void say(String key, Object... args) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.displayClientMessage(Component.literal(text), false);
+            minecraft.player.displayClientMessage(Component.translatable("command.comfystales.panorama." + key, args), false);
         }
     }
 }

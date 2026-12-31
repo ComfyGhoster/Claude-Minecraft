@@ -16,6 +16,7 @@ public class ComfysTales {
         ModAttachments.register(modEventBus);
         // Los mensajes entre cliente y servidor
         modEventBus.addListener(ModNetwork::register);
+        modEventBus.addListener(ModNetwork::requireTales);
         // Entrar al mundo, reaparecer y el comando /raza
         NeoForge.EVENT_BUS.register(ServerRaces.class);
         // Paso de ciervo: +20 % al correr (en el servidor y en el ordenador del jugador)

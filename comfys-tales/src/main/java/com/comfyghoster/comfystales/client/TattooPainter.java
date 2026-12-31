@@ -359,7 +359,8 @@ public final class TattooPainter {
             toneLum = Math.max(1.0f, lum(tone >> 16 & 0xFF, tone >> 8 & 0xFF, tone & 0xFF));
         }
 
-        // Mezcla la tinta en ese píxel (solo si es piel: con algo pintado, y más rojo que azul; la ropa interior es azul)
+        // Mezcla la tinta en ese píxel (solo si es piel: con algo pintado y que no sea la ropa interior. Antes se miraba si tenía más rojo que azul, y
+        // fallaba con las pieles grises o azuladas y con la cinturilla)
         void put(NativeImage image, int x, int y, float amount) {
             if (x < 0 || y < 0 || x >= image.getWidth() || y >= image.getHeight()) {
                 return;
@@ -369,7 +370,7 @@ public final class TattooPainter {
             int pr = abgr & 0xFF;
             int pg = abgr >> 8 & 0xFF;
             int pb = abgr >> 16 & 0xFF;
-            if (alpha == 0 || pr <= pb) {
+            if (alpha == 0 || NakedSkins.isCloth(x, y)) {
                 return;
             }
             // La luz que tiene la piel ahí (sombra o claro) también la tiene la tinta

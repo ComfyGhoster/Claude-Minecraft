@@ -34,6 +34,8 @@ public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
     }
 
     public static void register(EntityRenderersEvent.AddLayers event) {
+        // (con otro paquete de recursos puede haber otras texturas de armadura)
+        EXISTS.clear();
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new CharacterLayer(renderer));
@@ -66,15 +68,16 @@ public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
         // Lo pintado encima de su cabeza, el pelo y la barba siguen a la cabeza
         pose.pushPose();
         model.head.translateAndRotate(pose);
-        if (CharacterTextures.paintsHead(look)) {
+        // (si la cabeza no se dibuja, por otro mod de primera persona, nada de esto)
+        if (model.head.visible && CharacterTextures.paintsHead(look)) {
             CharacterModels.head().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
         }
         int hairColor = 0xFF000000 | look.hairRgb();
-        if (look.hair3d() && !headCovered(player)) {
+        if (model.head.visible && look.hair3d() && !headCovered(player)) {
             CharacterModels.hair(look.hairStyle()).render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())),
                     light, overlay, hairColor);
         }
-        if (!look.female() && look.beardStyle() >= 2) {
+        if (model.head.visible && !look.female() && look.beardStyle() >= 2) {
             CharacterModels.beard(look.beardStyle()).render(pose,
                     buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())), light, overlay, hairColor);
         }

@@ -94,7 +94,6 @@ public class TalesLoadingOverlay extends LoadingOverlay {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        com.comfyghoster.comfystales.client.DevMenuTest.loadingFrame(fadeIn ? "reload" : "game", 350L, 500L, 650L, 900L, 1300L, 2200L);
         long now = Util.getMillis();
         if (openedAt == 0L) {
             openedAt = now;

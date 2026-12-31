@@ -11,7 +11,7 @@ public final class TalesClientConfig {
             .define("storyMenu", true);
 
     public static final ModConfigSpec.BooleanValue INTRO = BUILDER
-            .comment("Play the intro when the game starts (after the Mojang Studios loading screen): your recorded intro",
+            .comment("Play the intro when the game starts (after the loading screen): your recorded intro",
                     "(/comfystales intro grabar) or the built-in cave exit. It ends on the main menu panorama")
             .define("intro", true);
     public static final ModConfigSpec.BooleanValue LOADING = BUILDER
@@ -42,7 +42,7 @@ public final class TalesClientConfig {
             .define("animatedFaces", true);
 
     public static final ModConfigSpec.BooleanValue GALLERY_DARK = BUILDER
-            .comment("Dark mode for the screenshot gallery (the sun / moon button at the top)")
+            .comment("Dark mode for the screenshot gallery (the sun / moon button at the top) and the clothing slots of the inventory")
             .define("galleryDarkMode", false);
 
     // El menú principal no tiene mundo cargado y no sabe qué raza eres: se guarda la última que tuviste para enseñarla
@@ -70,7 +70,7 @@ public final class TalesClientConfig {
     }
 
     public static boolean underwearBody() {
-        return !SPEC.isLoaded() || UNDERWEAR_BODY.get();
+        return (!SPEC.isLoaded() || UNDERWEAR_BODY.get()) && ClientWardrobe.serverHasTales();
     }
 
     public static boolean deerStepAnimation() {
@@ -79,6 +79,10 @@ public final class TalesClientConfig {
 
     public static boolean abilityAnimation() {
         return !SPEC.isLoaded() || ABILITY_ANIMATION.get();
+    }
+
+    public static boolean darkMode() {
+        return SPEC.isLoaded() && GALLERY_DARK.get();
     }
 
     public static String lastRace() {

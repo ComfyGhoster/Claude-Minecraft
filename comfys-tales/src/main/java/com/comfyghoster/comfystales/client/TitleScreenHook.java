@@ -4,10 +4,12 @@ import com.comfyghoster.comfystales.ComfysTales;
 import com.comfyghoster.comfystales.client.intro.IntroScreen;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
@@ -44,12 +46,24 @@ public final class TitleScreenHook {
         if (opening == null) {
             return;
         }
+        if (opening == StoryTitleScreen.classicTitle()) {
+            return;
+        }
         if (opening.getClass() == TitleScreen.class) {
             // La primera vez en cada partida, la intro (que acaba en el menú); después, el menú directamente
             event.setNewScreen(IntroScreen.claimStartup() ? new IntroScreen(false) : new StoryTitleScreen());
-        } else if (opening.getClass() == OptionsScreen.class && !StoryTitleScreen.consumeVanillaOptionsFlag()) {
+        } else if (opening.getClass() == OptionsScreen.class && opening != StoryTitleScreen.classicOptions()) {
             // Los ajustes con el estilo del menú. Vuelven a la pantalla que los abrió (la actual, antes del cambio)
             event.setNewScreen(new TalesOptionsScreen(Minecraft.getInstance().screen));
+        }
+    }
+
+    // En el menú clásico (abierto desde Más opciones) hay un botón para volver al de Tales
+    @SubscribeEvent
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (event.getScreen() == StoryTitleScreen.classicTitle()) {
+            event.addListener(Button.builder(Component.translatable("menu.comfystales.classic_title_back"),
+                    b -> Minecraft.getInstance().setScreen(new StoryTitleScreen())).bounds(6, 6, 130, 20).build());
         }
     }
 

@@ -16,7 +16,12 @@ public final class ServerTattoos {
         return new TattooPayloads.Sync(player.getUUID(), player.getData(ModAttachments.TATTOOS));
     }
 
+    // Los tatuajes del personaje que se acaba de crear: una vez por cada pantalla de creación que abre el servidor (ServerRaces.openScreen)
     public static void set(ServerPlayer player, Tattoos tattoos) {
+        if (!player.getData(ModAttachments.CAN_SET_TATTOOS)) {
+            return;
+        }
+        player.setData(ModAttachments.CAN_SET_TATTOOS, false);
         player.setData(ModAttachments.TATTOOS, tattoos.sanitized());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, syncOf(player));
     }

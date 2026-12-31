@@ -123,7 +123,8 @@ public final class CharacterScreen extends Screen {
             };
             syncPreview();
         }
-        if (music == null) {
+        // (al cambiar el tamaño de la ventana durante la introducción, la música ya acabada no vuelve)
+        if (music == null && introStart < 0L) {
             startMusic();
         }
     }
@@ -155,6 +156,9 @@ public final class CharacterScreen extends Screen {
         ClientFaces.forceExpression(previewId, null);
         PlayerRaces.setKnown(previewId, "");
         ClientRaces.creatorClosed();
+        // (las texturas de todo lo que se probó)
+        NakedSkins.clear();
+        CharacterTextures.clear();
         super.removed();
     }
 
@@ -362,7 +366,7 @@ public final class CharacterScreen extends Screen {
             } else if (hover) {
                 g.fill(x + 4, row, x + w - 4, row + 18, 0x22FFFFFF);
             }
-            g.drawString(font, Component.translatable(KEY + "tab." + t.name().toLowerCase()), x + 12, row + 5, selected ? GOLD : TEXT, false);
+            g.drawString(font, Component.translatable(KEY + "tab." + t.name().toLowerCase(java.util.Locale.ROOT)), x + 12, row + 5, selected ? GOLD : TEXT, false);
             Tab target = t;
             hits.add(new Hit(x + 4, row, w - 8, 18, () -> {
                 tab = target;
@@ -386,7 +390,7 @@ public final class CharacterScreen extends Screen {
         int w = optionsW();
         int top = panelTop();
         panel(g, x, top, w, panelBottom() - top);
-        g.drawString(font, Component.translatable(KEY + "tab." + tab.name().toLowerCase()).withStyle(ChatFormatting.BOLD), x + 8, top + 7,
+        g.drawString(font, Component.translatable(KEY + "tab." + tab.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.BOLD), x + 8, top + 7,
                 GOLD, false);
         g.fill(x + 8, top + 18, x + w - 8, top + 19, GOLD_DIM);
         int y = top + 25;
@@ -552,9 +556,9 @@ public final class CharacterScreen extends Screen {
         if (!f.custom()) {
             y = paragraph(g, x, y - 2, inner, Component.translatable(KEY + "face.skin_note"), TEXT_DIM);
         } else {
-            // (en dos partes, para que quepa: los ojos y cejas, o la boca y las expresiones)
-            y = choice(g, x, y, inner, Component.translatable(KEY + "face.part"), Component.translatable(KEY + "face.part." + (facePart == 0 ? "eyes" : facePart == 1 ? "mouth" : "try")),
-                    () -> facePart = (facePart + 2) % 3, () -> facePart = (facePart + 1) % 3);
+            // (en partes, para que quepa también en una ventana pequeña: ojos, cejas y pestañas, boca, y probarla)
+            y = choice(g, x, y, inner, Component.translatable(KEY + "face.part"), Component.translatable(KEY + "face.part." + (facePart == 0 ? "eyes" : facePart == 1 ? "brows" : facePart == 2 ? "mouth" : "try")),
+                    () -> facePart = (facePart + 3) % 4, () -> facePart = (facePart + 1) % 4);
         }
         if (f.custom() && facePart == 0) {
             int eyes = com.comfyghoster.comfystales.Face.EYE_STYLES.length;
@@ -563,6 +567,8 @@ public final class CharacterScreen extends Screen {
                     () -> setFace(f.withEyeStyle((f.eyeStyle() + eyes - 1) % eyes)), () -> setFace(f.withEyeStyle((f.eyeStyle() + 1) % eyes)));
             y = swatches(g, x, y, inner, Component.translatable(KEY + "face.eye_color"), com.comfyghoster.comfystales.Face.EYE_COLORS,
                     f.eyeColor(), i -> setFace(face.withEyeColor(i)));
+        }
+        if (f.custom() && facePart == 1) {
             y = choice(g, x, y, inner, Component.translatable(KEY + "face.lashes"), Component.translatable(KEY + (f.lashes() ? "yes" : "no")),
                     () -> setFace(f.withLashes(!f.lashes())), () -> setFace(f.withLashes(!f.lashes())));
             int brows = com.comfyghoster.comfystales.Face.BROW_STYLES.length;
@@ -570,7 +576,7 @@ public final class CharacterScreen extends Screen {
                     Component.translatable(KEY + "face.brows." + com.comfyghoster.comfystales.Face.BROW_STYLES[f.brows()]),
                     () -> setFace(f.withBrows((f.brows() + brows - 1) % brows)), () -> setFace(f.withBrows((f.brows() + 1) % brows)));
         }
-        if (f.custom() && facePart == 1) {
+        if (f.custom() && facePart == 2) {
             int mouths = com.comfyghoster.comfystales.Face.MOUTH_STYLES.length;
             y = choice(g, x, y, inner, Component.translatable(KEY + "face.mouth"),
                     Component.translatable(KEY + "face.mouth." + com.comfyghoster.comfystales.Face.MOUTH_STYLES[f.mouthStyle()]),
@@ -583,14 +589,14 @@ public final class CharacterScreen extends Screen {
                     Component.translatable(KEY + (f.expressions() ? "yes" : "no")), () -> setFace(f.withExpressions(!f.expressions())),
                     () -> setFace(f.withExpressions(!f.expressions())));
         }
-        if (f.custom() && facePart == 2) {
+        if (f.custom() && facePart == 3) {
             int count = ClientFaces.Expression.values().length;
             y = choice(g, x, y, inner, Component.translatable(KEY + "face.try"),
-                    Component.translatable(KEY + "face.expr." + testExpression.name().toLowerCase()),
+                    Component.translatable(KEY + "face.expr." + testExpression.name().toLowerCase(java.util.Locale.ROOT)),
                     () -> setTestExpression(ClientFaces.Expression.values()[(testExpression.ordinal() + count - 1) % count]),
                     () -> setTestExpression(ClientFaces.Expression.values()[(testExpression.ordinal() + 1) % count]));
         }
-        if (!f.custom() || facePart == 2) {
+        if (!f.custom() || facePart == 3) {
             y = choice(g, x, y, inner, Component.translatable(KEY + "face.talk"), Component.translatable(KEY + "face.talk_go"),
                 this::testTalk, this::testTalk);
         }
@@ -705,14 +711,19 @@ public final class CharacterScreen extends Screen {
         }
     }
 
+    // En una ventana muy baja (o con la interfaz muy grande) las opciones se juntan un poco: si no, las últimas quedaban debajo de los botones
+    private boolean compact() {
+        return height < 270;
+    }
+
     private int choice(GuiGraphics g, int x, int y, int w, Component label, Component value, Runnable prev, Runnable next) {
         g.drawString(font, label, x, y, TEXT_DIM, false);
-        int row = y + 11;
+        int row = y + (compact() ? 9 : 11);
         g.fill(x, row, x + w, row + 16, 0x40000000);
         arrow(g, x, row, "‹", prev);
         arrow(g, x + w - 14, row, "›", next);
         g.drawString(font, value, x + (w - font.width(value)) / 2, row + 4, TEXT, false);
-        return row + 22;
+        return row + (compact() ? 19 : 22);
     }
 
     private void arrow(GuiGraphics g, int x, int y, String symbol, Runnable action) {
@@ -728,14 +739,14 @@ public final class CharacterScreen extends Screen {
             int mouseY) {
         g.drawString(font, label, x, y, TEXT_DIM, false);
         g.drawString(font, valueText, x + w - font.width(valueText), y, TEXT, false);
-        int track = y + 15;
+        int track = y + (compact() ? 12 : 15);
         g.fill(x, track, x + w, track + 3, 0xFF2A2430);
         int filled = (int) (w * Mth.clamp(value, 0.0f, 1.0f));
         g.fill(x, track, x + filled, track + 3, GOLD_DIM);
         int knob = x + filled;
         g.fill(knob - 3, track - 3, knob + 3, track + 6, GOLD);
         hits.add(new Hit(x - 3, track - 5, w + 6, 13, null, id));
-        return track + 14;
+        return track + (compact() ? 10 : 14);
     }
 
     private interface IntAction {
@@ -747,7 +758,7 @@ public final class CharacterScreen extends Screen {
         int size = 12;
         int gap = 3;
         int perRow = Math.max(1, (w + gap) / (size + gap));
-        int row = y + 12;
+        int row = y + (compact() ? 10 : 12);
         for (int i = 0; i < colors.length; i++) {
             int sx = x + (i % perRow) * (size + gap);
             int sy = row + (i / perRow) * (size + gap);
@@ -763,7 +774,7 @@ public final class CharacterScreen extends Screen {
             }, null));
         }
         int rows = (colors.length + perRow - 1) / perRow;
-        return row + rows * (size + gap) + 6;
+        return row + rows * (size + gap) + (compact() ? 3 : 6);
     }
 
     private int paragraph(GuiGraphics g, int x, int y, int w, Component text, int color) {

@@ -41,6 +41,7 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
     // Se añade a los dos modelos de jugador y a los zombis (normal, momificado, ahogado y aldeano)
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public static void register(EntityRenderersEvent.AddLayers event) {
+        FirstPersonBody.GARMENTS.clear();
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 GarmentLayer layer = new GarmentLayer<>(renderer, event.getEntityModels());

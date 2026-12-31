@@ -20,12 +20,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 // Las pantallas de espera de Minecraft con la estética del menú principal: "Generando mundo", "Preparando el mundo" (con lo que
-// lleva generado), "Cargando terreno" (al entrar en un mundo o cruzar un portal), "Guardando"... Se ve el panorama del menú, el
-// personaje de espaldas a la derecha, el título a la izquierda con una línea de progreso fina y, abajo, frases que van cambiando.
+// lleva generado), "Cargando terreno" (al entrar en un mundo o cruzar un portal), "Guardando"... Se ve el fondo de
+// estrellas del portal (EndPortalBackdrop), en el centro el título y abajo una línea de progreso fina.
 // Las pantallas originales siguen haciendo su trabajo (esperar, cerrarse solas...): solo se cambia lo que se dibuja.
 public final class TalesLoadingScreens {
-    private static final int TIPS = 8;
-
     private static Screen current;
     private static long openedAt;
     private static long lastDrawn;
@@ -100,7 +98,6 @@ public final class TalesLoadingScreens {
     }
 
     private static void draw(GuiGraphics g, Screen screen) {
-        DevMenuTest.loadingFrame(screen.getClass().getSimpleName());
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
         long now = Util.getMillis();
@@ -241,12 +238,5 @@ public final class TalesLoadingScreens {
                 g.fill(cx - i - 1, y, cx - i, y + 1, col);
             }
         }
-    }
-
-    private static Component fit(Font font, Component text, int room) {
-        if (font.width(text) <= room) {
-            return text;
-        }
-        return Component.literal(font.plainSubstrByWidth(text.getString(), Math.max(0, room - font.width("..."))) + "...");
     }
 }

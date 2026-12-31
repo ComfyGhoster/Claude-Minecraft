@@ -69,7 +69,6 @@ public class WorldEntryScreen extends Screen {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PORTAL_TRAVEL, 1.6f, 0.18f));
             }
             g.flush();
-            com.comfyghoster.comfystales.client.DevMenuTest.loadingFrame("entry-wait", 300L);
             return;
         }
         float w = (now - warpStart) / 1000.0f;
@@ -98,7 +97,6 @@ public class WorldEntryScreen extends Screen {
             }
         }
         g.flush();
-        com.comfyghoster.comfystales.client.DevMenuTest.loadingFrame("entry-warp", 250L, 550L, 800L, 1150L, 1600L);
     }
 
     // ¿El destello ya lo tapa todo? Desde aquí, lo que haya debajo puede cambiar sin que se vea

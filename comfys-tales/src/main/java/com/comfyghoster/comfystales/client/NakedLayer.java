@@ -28,15 +28,14 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 // capa de su skin se esconde antes de dibujarle; la cabeza y el pelo siguen siendo los suyos. Las prendas del guardarropa van
 // encima (GarmentLayer). En primera persona, tu brazo también va así (con la manga de la camisa, si la llevas)
 public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    // La camisa para el brazo en primera persona (el modelo de la prenda, guardado al registrar la capa)
-    private static HumanoidModel<LivingEntity> shirt;
-
     public NakedLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
     }
 
     // Se añade a los dos modelos de jugador. Va ANTES que las prendas (GarmentLayer), que se dibujan encima
     public static void register(EntityRenderersEvent.AddLayers event) {
+        // (al recargar los recursos hay modelos nuevos: los de antes se sueltan)
+        FirstPersonBody.NAKED.clear();
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 NakedLayer layer = new NakedLayer(renderer);
@@ -44,7 +43,6 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
                 FirstPersonBody.NAKED.put(renderer, layer);
             }
         }
-        shirt = GarmentModels.<LivingEntity>bake(event.getEntityModels()).get(Garments.LINEN_SHIRT.id());
     }
 
     // Antes de dibujar a un jugador: fuera la segunda capa de su skin (chaqueta, mangas y perneras)
@@ -106,8 +104,8 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         }
     }
 
-    // Tu brazo en primera persona: el de la skin, la manga en ropa interior encima (la piel de tu tono) y, si llevas la camisa
-    // puesta, su manga
+    // Tu brazo en primera persona: el de la skin, la manga en ropa interior encima (la piel de tu tono) y lo que lleves puesto en ese
+    // brazo (camisa, armadura de cuero, guantes...), igual que se ve en tercera persona
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
         if (!TalesClientConfig.underwearBody()) {
@@ -129,6 +127,8 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         model.attackTime = 0.0f;
         model.crouching = false;
         model.swimAmount = 0.0f;
+        // (sin la postura de lo que lleve en la mano, que puede ser la del último jugador dibujado con este modelo)
+        model.rightArmPose = model.leftArmPose = HumanoidModel.ArmPose.EMPTY;
         model.setupAnim(player, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         arm.visible = true;
         arm.xRot = 0.0f;
@@ -139,12 +139,12 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         sleeve.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(NakedSkins.textureFor(player))), light,
                 OverlayTexture.NO_OVERLAY);
         sleeve.visible = visible;
-        if (shirt != null && ClientWardrobe.wears(player, Garments.LINEN_SHIRT)
-                && !GarmentLayer.coveredByArmor(player, Garments.LINEN_SHIRT)) {
-            ModelPart shirtArm = right ? shirt.rightArm : shirt.leftArm;
-            shirtArm.copyFrom(arm);
-            shirtArm.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(GarmentModels.texture(Garments.LINEN_SHIRT))),
-                    light, OverlayTexture.NO_OVERLAY);
+        GarmentLayer<?, ?> garments = FirstPersonBody.GARMENTS.get(renderer);
+        if (garments != null) {
+            model.setAllVisible(false);
+            arm.visible = true;
+            garments.renderLimbs(pose, buffers, light, player);
+            model.setAllVisible(true);
         }
     }
 }

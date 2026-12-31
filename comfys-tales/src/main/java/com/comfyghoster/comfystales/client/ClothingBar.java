@@ -25,9 +25,9 @@ public final class ClothingBar {
     private ClothingBar() {
     }
 
-    // Cuántos huecos hay
+    // Cuántos huecos hay (ninguno en un servidor sin Comfy's Tales: allí no hay ropa que ponerse)
     public static int count() {
-        return Garments.Slot.values().length;
+        return !ClientWardrobe.serverHasTales() ? 0 : Garments.Slot.values().length;
     }
 
     // Lo que llevas puesto en ese hueco (vacío si nada)
@@ -67,12 +67,16 @@ public final class ClothingBar {
 
     // Clic en un hueco: el servidor pone o quita la prenda (con el objeto del cursor, o al cursor / al inventario con mayúsculas)
     public static void click(int index, boolean shift) {
-        PacketDistributor.sendToServer(new WardrobePayloads.ClickSlot(index, shift));
+        if (ClientWardrobe.serverHasTales()) {
+            PacketDistributor.sendToServer(new WardrobePayloads.ClickSlot(index, shift));
+        }
     }
 
     // Mayúsculas + clic en una prenda del inventario: ponérsela
     public static void wearFromSlot(int menuSlot) {
-        PacketDistributor.sendToServer(new WardrobePayloads.WearFromSlot(menuSlot));
+        if (ClientWardrobe.serverHasTales()) {
+            PacketDistributor.sendToServer(new WardrobePayloads.WearFromSlot(menuSlot));
+        }
     }
 
     private static Garments.Slot slot(int index) {

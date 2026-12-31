@@ -144,9 +144,15 @@ public final class IntroFrames implements AutoCloseable {
                     image.close();
                 } else {
                     ready.put(index, image);
+                    // (si se cerró justo ahora, nadie más la soltaría)
+                    if (closed && ready.remove(index, image)) {
+                        image.close();
+                    }
                 }
             } catch (IOException | RuntimeException e) {
-                ComfysTales.LOGGER.warn("Intro frame {} could not be read", index, e);
+                if (!closed) {
+                    ComfysTales.LOGGER.warn("Intro frame {} could not be read", index, e);
+                }
             }
         });
     }

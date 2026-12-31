@@ -11,6 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 
 // Los mensajes del mod entre cliente y servidor
 public final class RacePayloads {
+    // Lo más largo que puede ser el nombre de una raza que manda un cliente
+    private static final int MAX_ID = 64;
+
     private RacePayloads() {
     }
 
@@ -100,7 +103,7 @@ public final class RacePayloads {
     public record Choose(String race) implements CustomPacketPayload {
         public static final Type<Choose> TYPE = typeOf("choose_race");
         public static final StreamCodec<ByteBuf, Choose> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, Choose::race, Choose::new);
+                ByteBufCodecs.stringUtf8(MAX_ID), Choose::race, Choose::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -125,7 +128,7 @@ public final class RacePayloads {
     public record CreateCharacter(String race, Appearance appearance) implements CustomPacketPayload {
         public static final Type<CreateCharacter> TYPE = typeOf("create_character");
         public static final StreamCodec<ByteBuf, CreateCharacter> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, CreateCharacter::race,
+                ByteBufCodecs.stringUtf8(MAX_ID), CreateCharacter::race,
                 Appearance.STREAM_CODEC, CreateCharacter::appearance, CreateCharacter::new);
 
         @Override

@@ -68,10 +68,11 @@ public final class ServerRaces {
         }
         Appearance appearance = player.getData(ModAttachments.APPEARANCE);
         double amount = appearance.custom() ? appearance.height() - 1.0 : 0.0;
-        if (Math.abs(amount) < 1.0E-4) {
-            scale.removeModifier(HEIGHT_ID);
-        } else {
-            scale.addOrReplacePermanentModifier(new AttributeModifier(HEIGHT_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        // Temporal (no se guarda en el mundo): si se quita el mod, el jugador vuelve a su tamaño normal. Se quita antes el que hubiera, porque
+        // en los mundos de versiones anteriores se guardaba
+        scale.removeModifier(HEIGHT_ID);
+        if (Math.abs(amount) >= 1.0E-4) {
+            scale.addTransientModifier(new AttributeModifier(HEIGHT_ID, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 
@@ -95,6 +96,8 @@ public final class ServerRaces {
     // Deja elegir y abre la pantalla en su ordenador
     private static void openScreen(ServerPlayer player) {
         player.setData(ModAttachments.CAN_CHOOSE, true);
+        player.setData(ModAttachments.CAN_SET_FACE, true);
+        player.setData(ModAttachments.CAN_SET_TATTOOS, true);
         PacketDistributor.sendToPlayer(player, new RacePayloads.OpenScreen(raceOf(player).isEmpty()));
     }
 

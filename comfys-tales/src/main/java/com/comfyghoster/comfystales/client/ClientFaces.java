@@ -140,10 +140,9 @@ public final class ClientFaces {
             int duration = Mth.clamp(thought.length() * 70, 600, 12000);
             Speech speech = new Speech(thought, null, duration, null);
             SPEECH.put(mc.player.getId(), speech);
-            try {
+            // (en un servidor sin Comfy's Tales, solo se ve en tu ordenador)
+            if (ClientWardrobe.serverHasTales()) {
                 PacketDistributor.sendToServer(new FacePayloads.Speak(thought.length() > 200 ? thought.substring(0, 200) : thought, duration));
-            } catch (RuntimeException ignored) {
-                // (servidor sin Comfy's Tales: solo se ve en tu ordenador)
             }
         } else if (thought == null && lastThought != null) {
             Speech speech = SPEECH.get(mc.player.getId());

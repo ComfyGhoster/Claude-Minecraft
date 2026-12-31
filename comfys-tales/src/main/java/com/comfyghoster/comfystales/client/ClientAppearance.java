@@ -56,6 +56,8 @@ public final class ClientAppearance {
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         KNOWN.clear();
         ThoughtsVoice.set(true);
+        NakedSkins.clear();
+        CharacterTextures.clear();
     }
 
     // Comfy's Thoughts, por reflexión (si no está, no pasa nada)

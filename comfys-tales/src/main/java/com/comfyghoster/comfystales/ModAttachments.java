@@ -1,9 +1,12 @@
 package com.comfyghoster.comfystales;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,6 +41,23 @@ public final class ModAttachments {
     // Más adelante lo activará el lago mítico
     public static final Supplier<AttachmentType<Boolean>> CAN_CHOOSE = ATTACHMENTS.register("can_choose",
             () -> AttachmentType.builder(() -> false).build());
+
+    // Si aún puede mandar la cara y los tatuajes del personaje que se está creando (una vez cada uno; llegan justo detrás de la raza)
+    public static final Supplier<AttachmentType<Boolean>> CAN_SET_FACE = ATTACHMENTS.register("can_set_face",
+            () -> AttachmentType.builder(() -> false).build());
+    public static final Supplier<AttachmentType<Boolean>> CAN_SET_TATTOOS = ATTACHMENTS.register("can_set_tattoos",
+            () -> AttachmentType.builder(() -> false).build());
+
+    // Hasta qué tick del mundo está en recarga cada habilidad activa. Se guarda con el jugador: así cada mundo tiene sus recargas y no se
+    // saltan saliendo y volviendo a entrar
+    public static final Supplier<AttachmentType<Map<String, Long>>> COOLDOWNS = ATTACHMENTS.register("ability_cooldowns",
+            () -> AttachmentType.<Map<String, Long>>builder(() -> Map.of()).serialize(Codec.unboundedMap(Codec.STRING, Codec.LONG))
+                    .copyOnDeath().build());
+
+    // Los bastones que un elfo no pierde al morir, desde que muere hasta que reaparece (ElfStaff). Se guardan con el jugador muerto: si cierra
+    // el juego antes de reaparecer, le siguen esperando
+    public static final Supplier<AttachmentType<List<ItemStack>>> KEPT_STAFFS = ATTACHMENTS.register("kept_staffs",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of()).serialize(ItemStack.CODEC.listOf()).build());
 
     private ModAttachments() {
     }

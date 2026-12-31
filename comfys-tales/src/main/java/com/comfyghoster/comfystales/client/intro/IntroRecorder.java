@@ -162,9 +162,7 @@ public final class IntroRecorder {
         Vec3 eye = mc.player.getEyePosition();
         points.add(new Point(eye.x, eye.y, eye.z, mc.player.getYRot(), mc.player.getXRot()));
         save();
-        say("Punto " + points.size() + " añadido. " + (points.size() < 2
-                ? "Ve al siguiente sitio y vuelve a usar /comfystales intro punto."
-                : "El último punto será la vista del menú. Prueba el camino con /comfystales intro probar"));
+        say(points.size() < 2 ? "point_first" : "point_added", points.size());
         return 1;
     }
 
@@ -174,7 +172,7 @@ public final class IntroRecorder {
             points.remove(points.size() - 1);
             save();
         }
-        say("Quedan " + points.size() + " puntos.");
+        say("points_left", points.size());
         return 1;
     }
 
@@ -182,13 +180,13 @@ public final class IntroRecorder {
         load();
         points.clear();
         save();
-        say("Camino borrado. Empieza de nuevo con /comfystales intro punto");
+        say("path_cleared");
         return 1;
     }
 
     private static int list() {
         load();
-        say("El camino tiene " + points.size() + " puntos" + (IntroFrames.open() != null ? " y hay una intro grabada." : "; aún no hay intro grabada."));
+        say(Files.isRegularFile(IntroFrames.dir().resolve("intro.properties")) ? "list_recorded" : "list_not_recorded", points.size());
         return 1;
     }
 
@@ -219,7 +217,7 @@ public final class IntroRecorder {
         } catch (IOException e) {
             ComfysTales.LOGGER.warn("Could not delete the intro", e);
         }
-        say("Intro grabada borrada: vuelve la intro de serie (la salida de la cueva).");
+        say("removed");
         return 1;
     }
 
@@ -233,11 +231,11 @@ public final class IntroRecorder {
             return false;
         }
         if (phase != Phase.IDLE) {
-            say("Ya se está recorriendo el camino, espera a que acabe.");
+            say("busy");
             return false;
         }
         if (points.size() < 2) {
-            say("Hacen falta al menos 2 puntos. Añádelos con /comfystales intro punto");
+            say("need_points");
             return false;
         }
         return true;
@@ -267,7 +265,8 @@ public final class IntroRecorder {
             Files.createDirectories(tempFrames);
             Files.createDirectories(tempPanorama);
         } catch (IOException e) {
-            say("No se pudo crear la carpeta de la intro: " + e.getMessage());
+            ComfysTales.LOGGER.warn("Could not create the intro folder", e);
+            say("folder_failed");
             return 0;
         }
         begin();
@@ -329,7 +328,7 @@ public final class IntroRecorder {
             case PREVIEW -> {
                 float t = (System.currentTimeMillis() - previewStart) / 1000.0f / previewSeconds;
                 if (t >= 1.0f) {
-                    finish("Fin del recorrido. Si te gusta, grábalo con /comfystales intro grabar " + Math.round(previewSeconds));
+                    finish("preview_done", Math.round(previewSeconds));
                     return;
                 }
                 place(sample(t));
@@ -365,6 +364,11 @@ public final class IntroRecorder {
                 }
             }
             case RECORD -> {
+                // Con una pantalla abierta (la pausa al perder el foco...), se espera: saldría en la intro
+                if (mc.screen != null) {
+                    wait = 0;
+                    return;
+                }
                 // Si el que guarda las imágenes va con retraso, o falta terreno por dibujar, se repite este fotograma
                 if (writer.getQueue().size() > 10 || (!mc.levelRenderer.hasRenderedAllSections() && wait < 2)) {
                     wait++;
@@ -383,6 +387,10 @@ public final class IntroRecorder {
                 }
             }
             case PANORAMA -> {
+                if (mc.screen != null) {
+                    wait = 0;
+                    return;
+                }
                 wait++;
                 if (wait < 8) {
                     return;
@@ -419,7 +427,7 @@ public final class IntroRecorder {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (phase != Phase.IDLE && (mc.player == null || mc.level == null)) {
-            abort("Se interrumpió (saliste del mundo).");
+            abort("interrupted");
         }
     }
 
@@ -559,13 +567,14 @@ public final class IntroRecorder {
         int recorded = total;
         restore();
         writer.shutdown();
+        boolean allWritten = false;
         try {
-            writer.awaitTermination(60L, TimeUnit.SECONDS);
+            allWritten = writer.awaitTermination(60L, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        if (failures.get() > 0) {
-            say("La intro no se pudo guardar entera (" + failures.get() + " imágenes fallaron, mira el registro). Se queda la anterior.");
+        if (failures.get() > 0 || !allWritten) {
+            say("incomplete");
             deleteTree(tempFrames);
             deleteTree(tempPanorama);
             return;
@@ -573,8 +582,21 @@ public final class IntroRecorder {
         Path dir = IntroFrames.dir();
         try {
             Path frames = dir.resolve("frames");
-            deleteTree(frames);
-            Files.move(tempFrames, frames);
+            // (la vieja solo se borra cuando la nueva ya está en su sitio)
+            Path old = dir.resolve("frames-anterior");
+            deleteTree(old);
+            if (Files.isDirectory(frames)) {
+                Files.move(frames, old);
+            }
+            try {
+                Files.move(tempFrames, frames);
+            } catch (IOException e) {
+                if (Files.isDirectory(old)) {
+                    Files.move(old, frames);
+                }
+                throw e;
+            }
+            deleteTree(old);
             Properties props = new Properties();
             props.setProperty("frames", Integer.toString(recorded));
             props.setProperty("fps", Integer.toString(FPS));
@@ -588,25 +610,31 @@ public final class IntroRecorder {
             Path panoramas = Minecraft.getInstance().gameDirectory.toPath().resolve("comfystales").resolve("panoramas");
             Path menu = panoramas.resolve("menu");
             if (Files.isDirectory(menu)) {
-                String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm"));
+                String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss"));
                 Files.move(menu, panoramas.resolve("menu-anterior-" + stamp));
             }
             Files.createDirectories(panoramas);
             Files.move(tempPanorama, menu);
             Files.writeString(menu.resolve("view.txt"), "yaw=0\n");
             PanoramaBackdrop.reloadMenu();
-            say("¡Intro grabada! " + recorded + " fotogramas (" + (recorded / FPS) + " s). La verás al abrir el juego, o ya mismo en Ajustes > Cuentos de Comfy > Ver la intro.");
+            say("recorded", recorded, recorded / FPS);
             ComfysTales.LOGGER.info("Intro recorded: {} frames", recorded);
         } catch (IOException e) {
-            say("No se pudo terminar de guardar la intro: " + e.getMessage());
             ComfysTales.LOGGER.warn("Could not finish saving the intro", e);
+            say("save_failed");
         }
     }
 
     private static void abort(String message) {
         restore();
         if (writer != null) {
-            writer.shutdownNow();
+            // (las que quedan en la cola se guardan y se sueltan solas; con shutdownNow, sus imágenes se quedaban en la memoria)
+            writer.shutdown();
+            try {
+                writer.awaitTermination(5L, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
         deleteTree(tempFrames);
         deleteTree(tempPanorama);
@@ -614,9 +642,9 @@ public final class IntroRecorder {
         say(message);
     }
 
-    private static void finish(String message) {
+    private static void finish(String message, Object... args) {
         restore();
-        say(message);
+        say(message, args);
     }
 
     private static void restore() {
@@ -649,10 +677,11 @@ public final class IntroRecorder {
         }
     }
 
-    private static void say(String text) {
+    // Un mensaje en el chat (textos: command.comfystales.intro.<key>)
+    private static void say(String key, Object... args) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.displayClientMessage(Component.literal(text), false);
+            mc.player.displayClientMessage(Component.translatable("command.comfystales.intro." + key, args), false);
         }
     }
 }

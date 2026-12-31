@@ -120,6 +120,23 @@ public final class NakedSkins {
 
     private static final Map<ResourceLocation, Integer> TONES = new HashMap<>();
 
+    // Suelta todas las pintadas (al salir de un mundo o cerrar la creación de personaje): si no, cada jugador visto y cada combinación
+    // probada se quedaba en la memoria de vídeo hasta cerrar el juego. Las que hagan falta se vuelven a pintar solas
+    static void clear() {
+        for (Entry entry : CACHE.values()) {
+            Minecraft.getInstance().getTextureManager().release(entry.location);
+        }
+        CACHE.clear();
+        TONES.clear();
+    }
+
+    // Qué píxeles de la última pintada son tela (bóxer y cinturilla): los tatuajes no los pisan
+    private static final boolean[] CLOTH_PIXELS = new boolean[64 * S * 64 * S];
+
+    static boolean isCloth(int x, int y) {
+        return CLOTH_PIXELS[y * 64 * S + x];
+    }
+
     // El tono de piel de este jugador: el que eligió al crear su personaje o, si no, el de la cara de su skin (un tono medio mientras
     // su skin no se ha descargado). Lo usa también la pantalla de creación (el pecho, la cabeza rapada, la muestra "de tu skin")
     public static int toneOf(AbstractClientPlayer player) {
@@ -525,6 +542,7 @@ public final class NakedSkins {
     private static NativeImage paint(int tone, boolean slim, boolean femaleTorso) {
         NativeImage image = new NativeImage(64 * S, 64 * S, true);
         image.fillRect(0, 0, 64 * S, 64 * S, 0);
+        java.util.Arrays.fill(CLOTH_PIXELS, false);
         int arm = slim ? 3 : 4;
         // Chaqueta (el torso), mangas y perneras de la segunda capa. En los del lado izquierdo, las caras de dentro y de fuera
         // van cambiadas de sitio y todo en espejo; el costado izquierdo del torso es el derecho en espejo
@@ -589,6 +607,7 @@ public final class NakedSkins {
                 shade *= p.occlusion * light;
                 shade = Math.round(shade / SHADE_STEP) * SHADE_STEP;
                 image.setPixelRGBA(u * S + px, v * S + py, abgr(colorize(p, tone, shade)));
+                CLOTH_PIXELS[(v * S + py) * 64 * S + u * S + px] = p.material != SKIN;
             }
         }
     }

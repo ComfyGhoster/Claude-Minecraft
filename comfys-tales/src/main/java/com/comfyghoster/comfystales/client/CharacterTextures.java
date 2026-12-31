@@ -42,6 +42,14 @@ public final class CharacterTextures {
         });
     }
 
+    // Suelta las pintadas (ver NakedSkins.clear)
+    static void clear() {
+        for (ResourceLocation location : CACHE.values()) {
+            Minecraft.getInstance().getTextureManager().release(location);
+        }
+        CACHE.clear();
+    }
+
     // ¿Hay algo que pintar encima de la cabeza? (con el pelo de su skin y sin barba pintada, no)
     public static boolean paintsHead(Appearance a) {
         return !a.ownHair() || (!a.female() && a.beardStyle() > 0);

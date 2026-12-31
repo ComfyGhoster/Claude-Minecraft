@@ -801,7 +801,7 @@ public class GalleryScreen extends Screen {
     }
 
     private void acceptRename() {
-        if (busy || !canAccept(problemNow())) {
+        if (renaming == null || busy || !canAccept(problemNow())) {
             return;
         }
         Shot shot = renaming;

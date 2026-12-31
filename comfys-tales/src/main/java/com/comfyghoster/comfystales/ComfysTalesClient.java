@@ -6,7 +6,6 @@ import com.comfyghoster.comfystales.client.ClientAbilities;
 import com.comfyghoster.comfystales.client.ClientRaces;
 import com.comfyghoster.comfystales.client.DeerHopController;
 import com.comfyghoster.comfystales.client.DeerStepAnimator;
-import com.comfyghoster.comfystales.client.DevPreview;
 import com.comfyghoster.comfystales.client.ElfLayer;
 import com.comfyghoster.comfystales.client.EmfCompat;
 import com.comfyghoster.comfystales.client.LegSweepCompat;
@@ -22,9 +21,12 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -50,6 +52,10 @@ public class ComfysTalesClient {
         // El guardarropa: lo que sabe el cliente, las formas 3D de las prendas y, sobre el modelo, en este orden: el cuerpo en
         // ropa interior, las prendas (también en los zombis) y las orejas y la capa de los elfos
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.ClientWardrobe.class);
+        // Los huecos de la ropa en el inventario de Minecraft (con Comfy's HUD no: tiene los suyos)
+        if (!net.neoforged.fml.ModList.get().isLoaded("comfyshud")) {
+            NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.ClothingColumn.class);
+        }
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.NakedLayer.class);
         // Las piernas del elfo se esconden (van sus patas de ciervo): ElfLayer.onRenderPlayer
         NeoForge.EVENT_BUS.register(ElfLayer.class);
@@ -80,6 +86,8 @@ public class ComfysTalesClient {
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(LegSweepCompat::register));
         // Opciones del cliente (menú de historia) y el enganche que sustituye el menú principal de Minecraft y pone su música
         container.registerConfig(ModConfig.Type.CLIENT, TalesClientConfig.SPEC);
+        // La pantalla de ajustes de la lista de mods (las mismas opciones están en Ajustes > Cuentos de Comfy)
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.register(TitleScreenHook.class);
         // La pausa con la estética del menú (TalesPause): sus opciones en texto, y los botones de otros mods en "Más opciones"
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.TalesPause.class);
@@ -91,19 +99,13 @@ public class ComfysTalesClient {
         NeoForge.EVENT_BUS.register(PanoramaCapture.class);
         // /comfystales intro ...: grabar tu propia intro desde tu mundo
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.intro.IntroRecorder.class);
-        // Solo al probar el mod desde la carpeta del proyecto: abre la pantalla en el menú principal y hace capturas
-        DevPreview.init();
-        com.comfyghoster.comfystales.client.DevMenuTest.init();
-        com.comfyghoster.comfystales.client.DevArrowsTest.init();
-        com.comfyghoster.comfystales.client.DevWardrobeTest.init();
-        // La pantalla de creación de personaje (run/comfystales-creador.txt)
-        com.comfyghoster.comfystales.client.DevCreatorTest.init();
-        com.comfyghoster.comfystales.client.DevEarsTest.init();
-        com.comfyghoster.comfystales.client.DevBendTest.init();
-        com.comfyghoster.comfystales.client.DevFaceTest.init();
-        com.comfyghoster.comfystales.client.DevTattooTest.init();
-        com.comfyghoster.comfystales.client.DevOutfitTest.init();
-        // La galería de capturas (run/comfystales-galeria.txt)
-        com.comfyghoster.comfystales.client.gallery.DevGalleryTest.init();
+        // Las pruebas de desarrollo: solo existen al probar desde el proyecto (runClient), no van en el jar (ver src/dev/java)
+        if (!FMLEnvironment.production) {
+            try {
+                Class.forName("com.comfyghoster.comfystales.DevTests").getMethod("init").invoke(null);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                // (sin las pruebas: no pasa nada)
+            }
+        }
     }
 }

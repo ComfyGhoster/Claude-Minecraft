@@ -70,6 +70,11 @@ public final class ForestChild {
         }
     }
 
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        LAST_POSITION.remove(event.getEntity().getUUID());
+    }
+
     private static boolean onForestGround(ServerPlayer player) {
         return player.getBlockStateOn().is(FOREST_GROUND) || player.level().getBlockState(player.blockPosition()).is(FOREST_GROUND);
     }

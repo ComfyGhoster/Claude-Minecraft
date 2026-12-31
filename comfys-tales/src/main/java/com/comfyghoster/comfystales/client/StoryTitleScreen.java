@@ -15,6 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
@@ -47,9 +48,6 @@ public class StoryTitleScreen extends Screen {
     private static final int GOLD = 0xE9C873;
     private static final int TEXT = 0xE9E6DA;
     private static final int TEXT_DIM = 0xB5B4A6;
-    private static final int MOSS_DARK = 0x2E4A1E;
-    private static final int MOSS = 0x3F6A2A;
-    private static final int MOSS_LIGHT = 0x4F7F33;
 
     // El fondo es el panorama "menu" (cambiable con /comfystales panorama menu o grabando la intro): PanoramaBackdrop.menu()
     private final RacePreview preview = new RacePreview();
@@ -80,7 +78,24 @@ public class StoryTitleScreen extends Screen {
     private final Screen parent;
     // Los ajustes "clásicos" (la pantalla de Opciones de Minecraft, con paquetes de recursos, dificultad, créditos...) no se
     // sustituyen cuando se abren desde aquí
-    private static boolean openingVanillaOptions;
+    // (se recuerda la pantalla y no solo "se está abriendo": al volver a ella desde Paquetes de recursos o Créditos se vuelve a poner la misma. Antes
+    // salían los ajustes de Tales, y su "Volver" llevaba otra vez a los paquetes: no había forma de salir)
+    private static OptionsScreen classicOptions;
+    // El menú principal de Minecraft de siempre (Realms, y los botones que otros mods le ponen), abierto desde Más opciones
+    private static TitleScreen classicTitle;
+
+    static Screen classicOptions() {
+        return classicOptions;
+    }
+
+    static Screen classicTitle() {
+        return classicTitle;
+    }
+
+    public static void openClassicTitle() {
+        classicTitle = new TitleScreen();
+        Minecraft.getInstance().setScreen(classicTitle);
+    }
 
     // Lo que deja la intro (IntroScreen) al acabar: el menú sigue desde ella sin fundido desde negro, y si era una intro grabada, su
     // último fotograma se desvanece poco a poco sobre el panorama mientras aparecen el título y las opciones
@@ -101,8 +116,8 @@ public class StoryTitleScreen extends Screen {
     // Abre la pantalla de Opciones de Minecraft de siempre (paquetes de recursos, dificultad, créditos...) sin que se sustituya
     public static void openClassicOptions(Screen parent) {
         Minecraft mc = Minecraft.getInstance();
-        openingVanillaOptions = true;
-        mc.setScreen(new OptionsScreen(parent, mc.options));
+        classicOptions = new OptionsScreen(parent, mc.options);
+        mc.setScreen(classicOptions);
     }
 
     private void drawIntroHandoff(GuiGraphics g, int w, int h, float t) {
@@ -143,6 +158,17 @@ public class StoryTitleScreen extends Screen {
         accentB = accent & 255;
     }
 
+    // Cada vez que se pone esta pantalla (también al volver de la lista de mundos: el último puede haberse borrado o cambiado de nombre)
+    @Override
+    public void added() {
+        super.added();
+        // (ya en Tales: el menú clásico deja de valer, y si se abre otro se sustituye como siempre)
+        classicTitle = null;
+        if (mode == Mode.MAIN) {
+            findLastWorld();
+        }
+    }
+
     @Override
     protected void init() {
         if (openedAt == 0L) {
@@ -152,9 +178,6 @@ public class StoryTitleScreen extends Screen {
                 handoffFrames = pendingFrames;
                 pendingIntro = false;
                 pendingFrames = null;
-            }
-            if (mode == Mode.MAIN) {
-                findLastWorld();
             }
         }
         // Mira un poco hacia la izquierda, hacia el menú
@@ -189,10 +212,7 @@ public class StoryTitleScreen extends Screen {
                     }
                 }));
             }
-            items.add(new Item("opt_classic", () -> {
-                openingVanillaOptions = true;
-                mc.setScreen(new OptionsScreen(this, mc.options));
-            }));
+            items.add(new Item("opt_classic", () -> openClassicOptions(this)));
             items.add(new Item("opt_back", this::onClose));
             selected = Mth.clamp(selected, 0, items.size() - 1);
             return;
@@ -200,8 +220,14 @@ public class StoryTitleScreen extends Screen {
         items.add(new Item("continue", this::continueStory));
         items.add(new Item("new", () -> CreateWorldScreen.openFresh(mc, this)));
         items.add(new Item("worlds", () -> mc.setScreen(new SelectWorldScreen(this))));
-        items.add(new Item("multiplayer", () -> mc.setScreen(mc.options.skipMultiplayerWarning
-                ? new JoinMultiplayerScreen(this) : new SafetyScreen(this))));
+        items.add(new Item("multiplayer", () -> {
+            if (!mc.allowsMultiplayer()) {
+                // La cuenta no puede jugar en línea (control parental, sanción...): el menú de Minecraft apaga el botón y explica por qué
+                openClassicTitle();
+                return;
+            }
+            mc.setScreen(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this));
+        }));
         items.add(new Item("options", () -> mc.setScreen(new OptionsScreen(this, mc.options))));
         items.add(new Item("mods", () -> mc.setScreen(new ModListScreen(this))));
         items.add(new Item("quit", mc::stop));
@@ -224,7 +250,9 @@ public class StoryTitleScreen extends Screen {
         try {
             mc.getLevelSource().loadLevelSummaries(mc.getLevelSource().findLevelCandidates()).thenAccept(summaries -> {
                 LevelSummary best = null;
+                boolean closing = false;
                 for (LevelSummary summary : summaries) {
+                    closing |= summary.isLocked();
                     if (summary.isDisabled() || summary.isLocked() || !summary.primaryActionActive()) {
                         continue;
                     }
@@ -233,9 +261,23 @@ public class StoryTitleScreen extends Screen {
                     }
                 }
                 lastWorld = best;
+                // (un mundo ocupado puede ser el que se está terminando de guardar: se vuelve a mirar en un par de segundos)
+                searchAgainAt = closing ? Util.getMillis() + 2000L : 0L;
             });
         } catch (LevelStorageException e) {
             lastWorld = null;
+        }
+    }
+
+    // Cuándo volver a buscar el último mundo (0 = no hace falta)
+    private volatile long searchAgainAt;
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (searchAgainAt != 0L && Util.getMillis() > searchAgainAt) {
+            searchAgainAt = 0L;
+            findLastWorld();
         }
     }
 
@@ -276,14 +318,6 @@ public class StoryTitleScreen extends Screen {
             return true;
         }
         return handleMenuKey(keyCode, scanCode, modifiers);
-    }
-
-    // ¿Se está abriendo la pantalla de Opciones clásica desde los ajustes? (entonces TitleScreenHook no la sustituye). Se gasta
-    // al preguntar
-    static boolean consumeVanillaOptionsFlag() {
-        boolean was = openingVanillaOptions;
-        openingVanillaOptions = false;
-        return was;
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -542,48 +576,6 @@ public class StoryTitleScreen extends Screen {
     private static float smooth(float x) {
         float c = Mth.clamp(x, 0.0f, 1.0f);
         return c * c * (3.0f - 2.0f * c);
-    }
-
-    // Sombra suave bajo la roca (sin aro ni dibujo: solo oscurece un poco el suelo para que no flote)
-    private void drawShadow(GuiGraphics g) {
-        float rx = blockPx * 1.9f;
-        float ry = rx * 0.17f;
-        float cy = feetY + blockPx * 0.06f;
-        for (int i = 0; i < 6; i++) {
-            float f = 1.0f - i / 6.0f;
-            ellipse(g, centerX, cy, rx * (0.55f + 0.45f * f), ry * (0.55f + 0.45f * f), 0x16000000);
-        }
-    }
-
-    private static void ellipse(GuiGraphics g, float cx, float cy, float rx, float ry, int color) {
-        int ri = Math.round(ry);
-        for (int dy = -ri; dy <= ri; dy++) {
-            float tt = ry <= 0 ? 0 : dy / ry;
-            float half = rx * (float) Math.sqrt(Math.max(0.0f, 1.0f - tt * tt));
-            g.fill(Math.round(cx - half), Math.round(cy) + dy, Math.round(cx + half), Math.round(cy) + dy + 1, color);
-        }
-    }
-
-    private static void ring(GuiGraphics g, float cx, float cy, float rx, float ry, int color) {
-        int ri = Math.round(ry);
-        float innerRx = rx - 2.0f;
-        float innerRy = ry - 1.5f;
-        for (int dy = -ri; dy <= ri; dy++) {
-            float tt = ry <= 0 ? 0 : dy / ry;
-            int outer = Math.round(rx * (float) Math.sqrt(Math.max(0.0f, 1.0f - tt * tt)));
-            int inner = 0;
-            if (Math.abs(dy) < innerRy) {
-                float ti = dy / innerRy;
-                inner = Math.round(innerRx * (float) Math.sqrt(Math.max(0.0f, 1.0f - ti * ti)));
-            }
-            int y = Math.round(cy) + dy;
-            if (inner <= 0) {
-                g.fill(Math.round(cx) - outer, y, Math.round(cx) + outer, y + 1, color);
-            } else {
-                g.fill(Math.round(cx) - outer, y, Math.round(cx) - inner, y + 1, color);
-                g.fill(Math.round(cx) + inner, y, Math.round(cx) + outer, y + 1, color);
-            }
-        }
     }
 
     // ---------------------------------------------------------------------------------------------------------------

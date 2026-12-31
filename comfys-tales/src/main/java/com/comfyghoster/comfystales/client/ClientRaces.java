@@ -69,7 +69,7 @@ public final class ClientRaces {
         Minecraft minecraft = Minecraft.getInstance();
         if (pendingOpen && minecraft.player != null && minecraft.level != null && minecraft.screen == null) {
             pendingOpen = false;
-            // La creación de personaje (raza y apariencia). La pantalla antigua de solo raza (RaceScreen) ya no se abre
+            // La creación de personaje (raza y apariencia).
             minecraft.setScreen(new CharacterScreen(pendingFirstTime));
         }
     }

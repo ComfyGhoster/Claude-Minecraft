@@ -83,7 +83,7 @@ public final class WardrobePayloads {
     public record Toggle(String garment) implements CustomPacketPayload {
         public static final Type<Toggle> TYPE = typeOf("wardrobe_toggle");
         public static final StreamCodec<ByteBuf, Toggle> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, Toggle::garment, Toggle::new);
+                ByteBufCodecs.stringUtf8(64), Toggle::garment, Toggle::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

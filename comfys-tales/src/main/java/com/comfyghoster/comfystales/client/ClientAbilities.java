@@ -107,7 +107,9 @@ public final class ClientAbilities {
                     Component.translatable(race.abilityKey(actives.get(index))), seconds).withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        PacketDistributor.sendToServer(new RacePayloads.UseAbility(index));
+        if (ClientWardrobe.serverHasTales()) {
+            PacketDistributor.sendToServer(new RacePayloads.UseAbility(index));
+        }
     }
 
     @SubscribeEvent

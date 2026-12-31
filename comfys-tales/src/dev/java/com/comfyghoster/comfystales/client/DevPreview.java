@@ -35,10 +35,9 @@ import net.neoforged.neoforge.common.NeoForge;
 // - "mundo": entra en un mundo plano de pruebas siendo elfo, corre en diagonal con la cámara de frente y para
 public final class DevPreview {
     private static final String WORLD = "comfystales-test";
-    private static int ticks = -1;
     private static int stopTick = -1;
+    private static int ticks = -1;
     private static String mode = "";
-    private static RaceScreen screen;
 
     private DevPreview() {
     }
@@ -58,7 +57,7 @@ public final class DevPreview {
                 try {
                     mode = Files.readString(file.toPath()).trim();
                 } catch (IOException e) {
-                    mode = "pantalla";
+                    mode = "menu";
                 }
                 ticks = 0;
                 if (mode.startsWith("mundo") || mode.startsWith("habilidades") || mode.startsWith("pausa") || mode.startsWith("baston")) {
@@ -73,9 +72,6 @@ public final class DevPreview {
                     if (!(minecraft.screen instanceof StoryTitleScreen)) {
                         minecraft.setScreen(new StoryTitleScreen());
                     }
-                } else {
-                    screen = new RaceScreen(true);
-                    minecraft.setScreen(screen);
                 }
             }
             return;
@@ -139,49 +135,6 @@ public final class DevPreview {
             } else if (ticks > 200) {
                 minecraft.stop();
             }
-        } else {
-            screenTick(minecraft);
-        }
-    }
-
-    // ---------------------------------------------------------------------------------------------------------------
-    // Pantalla de elección: parar de correr en pleno vuelo
-
-    private static void screenTick(Minecraft minecraft) {
-        ticks++;
-        // El aspecto (orejas y manto): de frente, de espaldas y de perfil, quieto (tras la reverencia y la carga)
-        switch (ticks) {
-            case 60 -> shot(minecraft, "humano");
-            case 61 -> screen.devSelect(Races.ELF);
-            case 80 -> shot(minecraft, "aspecto-frente");
-            case 81 -> screen.devView(180.0f);
-            case 100 -> shot(minecraft, "aspecto-espalda");
-            case 101 -> screen.devView(90.0f);
-            case 120 -> shot(minecraft, "aspecto-perfil");
-            case 121 -> screen.devView(0.0f);
-            default -> {
-            }
-        }
-        if (stopTick < 0) {
-            if (ticks > 130) {
-                screen.forcedPreview = Races.PREVIEW_RUN;
-            }
-            // El arranque y el primer brinco (cada 2 ticks desde que empieza a correr)
-            if (ticks >= 132 && ticks <= 154 && ticks % 2 == 0) {
-                shot(minecraft, "carrera-" + (ticks - 132) / 2);
-            }
-            if (ticks >= 170 && screen.devAir() > 0.9f) {
-                stopTick = ticks;
-                shot(minecraft, "parar-0");
-                screen.forcedPreview = null;
-            }
-            return;
-        }
-        int n = ticks - stopTick;
-        if (n <= 14) {
-            shot(minecraft, "parar-" + n);
-        } else {
-            minecraft.stop();
         }
     }
 

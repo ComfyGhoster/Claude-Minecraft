@@ -64,7 +64,7 @@ public final class PanoramaBackdrop {
     private float swayPitch = 1.5f;
     private float pitch = 0.0f;
 
-    // name: "menu" o "race"; baseYaw: hacia dónde mira (grados) la cámara en el centro del vaivén
+    // name: "menu"; baseYaw: hacia dónde mira (grados) la cámara en el centro del vaivén
     PanoramaBackdrop(String name, float baseYaw) {
         this.name = name;
         this.baseYaw = baseYaw;

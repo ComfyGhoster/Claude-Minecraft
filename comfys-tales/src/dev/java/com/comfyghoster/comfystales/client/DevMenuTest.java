@@ -43,6 +43,7 @@ public final class DevMenuTest {
             return;
         }
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, event -> watchLoading());
         // Los botones de prueba "de otro mod" en la pausa (antes que Tales los recoja)
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class, event -> {
             if (step >= 0 && event.getScreen() instanceof PauseScreen) {
@@ -313,6 +314,33 @@ public final class DevMenuTest {
     // Capturas de las pantallas de carga mientras se dibujan (durante la carga no hay ticks normales). kind = qué pantalla
     private static final java.util.Map<String, Long> LOADING_SEEN = new java.util.HashMap<>();
     private static final java.util.Set<String> LOADING_SHOT = new java.util.HashSet<>();
+
+    // Al acabar cada fotograma se mira qué pantalla de carga hay (así el código del mod no sabe nada de las pruebas)
+    private static void watchLoading() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getOverlay() instanceof com.comfyghoster.comfystales.client.loading.TalesLoadingOverlay overlay) {
+            loadingFrame(Boolean.TRUE.equals(read(overlay, "fadeIn")) ? "reload" : "game", 350L, 500L, 650L, 900L, 1300L, 2200L);
+        } else if (mc.screen instanceof com.comfyghoster.comfystales.client.loading.WorldEntryScreen entry) {
+            if (read(entry, "warpStart") instanceof Long start && start >= 0L) {
+                loadingFrame("entry-warp", 250L, 550L, 800L, 1150L, 1600L);
+            } else {
+                loadingFrame("entry-wait", 300L);
+            }
+        } else if (mc.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen || mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
+                || mc.screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen || mc.screen instanceof net.minecraft.client.gui.screens.ProgressScreen) {
+            loadingFrame(mc.screen.getClass().getSimpleName());
+        }
+    }
+
+    private static Object read(Object from, String name) {
+        try {
+            var field = from.getClass().getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(from);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     public static void loadingFrame(String kind) {
         loadingFrame(kind, 700L, 2200L);

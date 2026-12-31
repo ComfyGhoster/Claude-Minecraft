@@ -7,13 +7,19 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
 description='''
-Tales of the mythical races: choose your race, each one with its own story, passive and active abilities and fighting
-style. Part of the Comfy's series.
+Create your own character for each world, dress them and choose a race.
+
+- Character creator: hair, beard, ears, face, height, build and tattoos.
+- Clothes: more than sixty garments. Some zombies wear them and drop them.
+- Two races: Human, and Elf, with its own passive abilities, a weakness, a staff and the Roots ability.
+- A story-style main menu with an intro, its own pause and loading screens, and a screenshot gallery.
+
+Needed on both the client and the server. Part of the Comfy's series.
 '''
 
-# Los Mixins son pequeños "parches" a clases de Minecraft. Aquí uno solo, en el cliente: comparte la pose de los saltitos
-# con EMF Compat (ver client/EmfCompat)
+# Los Mixins son pequeños "parches" a clases de Minecraft. Estos son todos del cliente (el modelo del jugador, los botones, la carga...)
 [[mixins]]
 config="${mod_id}.mixins.json"
 
@@ -47,6 +53,6 @@ config="${mod_id}.compat.mixins.json"
 [[dependencies.${mod_id}]]
     modId="comfyscore"
     type="required"
-    versionRange="[1.0.1,)"
+    versionRange="[1.0.2,)"
     ordering="AFTER"
     side="CLIENT"
