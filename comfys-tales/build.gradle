@@ -72,6 +72,8 @@ neoForge {
     runs {
         client {
             client()
+            // La skin de las pruebas sale del nombre: Steve21 = Steve, Alex9 = Alex (.\gradlew.bat runClient -Pjugador=Alex9)
+            programArguments.addAll '--username', (project.findProperty('jugador') ?: 'Steve21').toString()
             // Ventana de pruebas grande (solo al probar desde aquí; no afecta al jar)
             programArguments.addAll '--width', '1600', '--height', '900'
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
@@ -146,6 +148,8 @@ dependencies {
     // Player Animator: obligatoria (la carrera a saltitos en el mundo). No se incluye dentro de nuestro jar (ya está
     // instalada en el modpack)
     implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}"
+    // bendy-lib (los dobleces de codos y rodillas): solo para compilar; si no está instalada, la ropa va recta (GarmentBend)
+    compileOnly "io.github.kosmx.bendy-lib:bendy-lib-forge:5.1"
     // Comfy's Core: obligatoria en el cliente (compatibilidad con EMF / Fresh Animations). Tampoco va dentro de nuestro jar
     implementation "com.comfyghoster.comfyscore:comfyscore:${comfyscore_version}"
     // Solo para el juego de pruebas (no va en nuestro jar): Comfy's Movements, para probar que conviven

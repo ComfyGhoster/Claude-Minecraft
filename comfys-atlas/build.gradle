@@ -47,6 +47,8 @@ neoForge {
     runs {
         client {
             client()
+            // La skin de las pruebas sale del nombre: Steve21 = Steve, Alex9 = Alex (.\gradlew.bat runClient -Pjugador=Alex9)
+            programArguments.addAll '--username', (project.findProperty('jugador') ?: 'Steve21').toString()
             // Ventana de pruebas de 1280x720 (las capturas se ven mejor que con la de serie, 854x480)
             programArguments.addAll '--width', '1280', '--height', '720'
         }
