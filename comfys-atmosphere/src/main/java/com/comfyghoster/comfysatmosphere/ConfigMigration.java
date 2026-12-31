@@ -55,9 +55,7 @@ public final class ConfigMigration {
         move("blur", "camera", "motionBlur", "motionBlurStrength");
         move("depth", "camera", "depthOfField", "depthOfFieldStrength", "depthOfFieldBlur", "depthOfFieldAuto", "depthOfFieldAdapt");
         move("depth", "shadow", "ambientOcclusion", "ambientOcclusionStrength", "colorBounce", "contactShadows", "contactShadowsStrength");
-        move("depth", "outline", "outlines", "outlineStyle", "outlineLightColor", "outlineLightStrength", "outlineStrength",
-                "outlineThickness", "outlineColor", "outlineSilhouettesOnly", "outlineDistance", "blockOutline", "blockOutlineColor",
-                "blockOutlineAlpha", "blockOutlinePulse");
+        move("depth", "outline", "blockOutline", "blockOutlineColor", "blockOutlineAlpha", "blockOutlinePulse");
         MOVED.put("clouds.voxelClouds", "clouds.customClouds");
         MOVED.put("smoothing.aaSharpen", "smoothing.sharpen");
     }

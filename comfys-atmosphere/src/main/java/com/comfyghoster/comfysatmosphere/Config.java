@@ -12,7 +12,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 // - light: las luces (rayos de sol, luz volumétrica, bloom, brillo de las fuentes de luz, luz de colores, luz de borde)
 // - camera: lo que hace la "cámara" (desenfoque de movimiento y de profundidad)
 // - smoothing: el suavizado de bordes
-// - outline: los contornos y el contorno del bloque que miras
+// - outline: el contorno del bloque que miras
 // - water, fire, clouds, fog, sky, wind: cada efecto con lo suyo
 //
 // Los valores por defecto son los del preset MEDIO (el que tiene un jugador nuevo): si no, empezaría ya en "Personalizado"
@@ -30,11 +30,6 @@ public final class Config {
     // OFF = nada (no cuesta nada); FXAA = una pasada, barata; SMAA = tres pasadas, bordes más limpios (ver post.AntiAliasing)
     public enum AntiAliasing {
         OFF, FXAA, SMAA
-    }
-
-    // SOFT_LIGHT = el borde brilla con su propio color avivado; DARK = la línea de dibujo de siempre (ver post.DepthEffects)
-    public enum OutlineStyle {
-        SOFT_LIGHT, DARK
     }
 
     // El ESTILO DEL AGUA (es de gusto, no va en los presets):
@@ -266,7 +261,7 @@ public final class Config {
     // LA LUZ DE BORDE (ver post_composite.fsh): el contorno de lo cercano se tiñe del fondo claro que tiene detrás
     public static final ModConfigSpec.BooleanValue RIM_LIGHT = BUILDER
             .comment("Rim light: the outline of nearby things (trees, mobs, players...) takes the color of the bright background behind them",
-                    "(a sunset sky, a fire, a torch)")
+                    "(a sunset sky, a fire, a torch). It gets softer by itself at night and in dark places")
             .define("rimLight", true);
 
     public static final ModConfigSpec.DoubleValue RIM_LIGHT_STRENGTH = BUILDER
@@ -327,48 +322,11 @@ public final class Config {
                     "already strong contrast, so it adds no halos")
             .defineInRange("sharpen", 0.3, 0.0, 1.0);
 
-    // ---- Los contornos (ver post/DepthEffects y post_depth.fsh) y el del bloque que miras (post/BlockOutline)
+    // ---- El contorno del bloque que miras (post/BlockOutline)
     static {
         BUILDER.pop();
         BUILDER.push("outline");
     }
-
-    public static final ModConfigSpec.BooleanValue OUTLINES = BUILDER
-            .comment("Outlines: lines on the edges of things (a drawn, cartoon look)")
-            .define("outlines", false);
-
-    public static final ModConfigSpec.EnumValue<OutlineStyle> OUTLINE_STYLE = BUILDER
-            .comment("Outline style: SOFT_LIGHT = the edges of things light up with their own brighter, more vivid color (almost white on",
-                    "light surfaces), with a soft glow on the sky around them; DARK = the drawn, cartoon line")
-            .defineEnum("outlineStyle", OutlineStyle.SOFT_LIGHT);
-
-    public static final ModConfigSpec.ConfigValue<String> OUTLINE_LIGHT_COLOR = BUILDER
-            .comment("Color of the soft light outlines, as #RRGGBB")
-            .define("outlineLightColor", "#FFFFFF");
-
-    public static final ModConfigSpec.DoubleValue OUTLINE_LIGHT_STRENGTH = BUILDER
-            .comment("How bright the soft light outlines are (1 = default)")
-            .defineInRange("outlineLightStrength", 1.0, 0.05, 2.0);
-
-    public static final ModConfigSpec.DoubleValue OUTLINE_STRENGTH = BUILDER
-            .comment("How visible the dark outlines are")
-            .defineInRange("outlineStrength", 0.6, 0.05, 1.0);
-
-    public static final ModConfigSpec.DoubleValue OUTLINE_THICKNESS = BUILDER
-            .comment("How thick the outlines are, in pixels")
-            .defineInRange("outlineThickness", 1.0, 0.5, 4.0);
-
-    public static final ModConfigSpec.ConfigValue<String> OUTLINE_COLOR = BUILDER
-            .comment("Color of the dark outlines, as #RRGGBB")
-            .define("outlineColor", "#101418");
-
-    public static final ModConfigSpec.BooleanValue OUTLINE_SILHOUETTES_ONLY = BUILDER
-            .comment("Only the silhouettes (the outer edge of things against what is far behind), not every block edge")
-            .define("outlineSilhouettesOnly", false);
-
-    public static final ModConfigSpec.IntValue OUTLINE_DISTANCE = BUILDER
-            .comment("Up to how many blocks away outlines are drawn")
-            .defineInRange("outlineDistance", 64, 16, 192);
 
     public static final ModConfigSpec.BooleanValue BLOCK_OUTLINE = BUILDER
             .comment("Colored outline for the block you look at (instead of the black one)")

@@ -29,7 +29,7 @@ final class AtmosphereEvents {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
                 ShadowMap.setInLevel(true);
                 Water.beginFrame();
-                com.comfyghoster.comfysatmosphere.post.EntityMask.beginFrame();
+                com.comfyghoster.comfysatmosphere.post.OpaqueDepth.beginFrame();
                 ShadowMap.frame(event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
                 // Las luces dinámicas (la antorcha en la mano...): su luz, calculada antes de que se dibuje el terreno que la lee
                 com.comfyghoster.comfysatmosphere.glow.DynamicLights.frame(event.getCamera().getPosition(),
@@ -37,8 +37,6 @@ final class AtmosphereEvents {
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
                 // Ya están todos los bloques (y aún no las entidades ni el agua): encima, las marcas de quemado y las brasas
                 BurnMarks.render(event.getModelViewMatrix(), event.getCamera());
-                // La profundidad del terreno solo (para saber luego qué píxeles son entidades)
-                com.comfyghoster.comfysatmosphere.post.EntityMask.afterTerrain();
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
                 // Las olas que suben a la orilla (encima de la arena, antes que el humo y las estelas)
                 com.comfyghoster.comfysatmosphere.water.ShoreWaves.render(event.getModelViewMatrix(), event.getCamera(),
@@ -69,11 +67,11 @@ final class AtmosphereEvents {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RenderLevelStageEvent.class, event -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
                 ShadowMap.setInLevel(false);
-                // Oclusión ambiental, sombras de contacto y contornos (antes de la luz cinemática: el bloom y el color van encima)
+                // Oclusión ambiental y sombras de contacto (antes de la luz cinemática: el bloom y el color van encima)
                 com.comfyghoster.comfysatmosphere.post.DepthEffects.scene(event.getProjectionMatrix(), event.getModelViewMatrix(),
                         event.getPartialTick().getGameTimeDeltaPartialTick(false));
-                // Bajo el agua: niebla, ondas y rayos de sol. DESPUÉS de los contornos (2026-12-14): así la niebla los tapa en lo lejano,
-                // en vez de dibujarse líneas claras por encima de ella
+                // Bajo el agua: niebla, ondas y rayos de sol. DESPUÉS de la oclusión: así la niebla tapa sus sombras en lo lejano,
+                // en vez de dibujarse por encima de ella
                 Underwater.apply(event.getProjectionMatrix());
                 // La luz cinemática (rayos de sol, bloom, color de cine) y después el desenfoque de movimiento
                 CinematicLight.apply(event.getProjectionMatrix(), event.getModelViewMatrix(), event.getCamera(),

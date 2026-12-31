@@ -5,7 +5,7 @@ import org.joml.Matrix4f;
 import com.comfyghoster.comfysatmosphere.Config;
 import com.comfyghoster.comfysatmosphere.GpuCost;
 import com.comfyghoster.comfysatmosphere.IrisCompat;
-import com.comfyghoster.comfysatmosphere.post.EntityMask;
+import com.comfyghoster.comfysatmosphere.post.OpaqueDepth;
 import com.comfyghoster.comfysatmosphere.post.Post;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.material.FluidState;
 
 // Bajo el agua (shader post_underwater): la imagen ondula, la NIEBLA DEL AGUA tapa lo lejano (también lo de fuera del agua) y los RAYOS DE
-// SOL bajan en columnas desde la superficie, en la dirección real del sol. Va después de los contornos (para que la niebla los tape) y
+// SOL bajan en columnas desde la superficie, en la dirección real del sol. Va después de la oclusión (para que la niebla tape sus sombras) y
 // antes de la luz cinemática
 public final class Underwater {
     public static ShaderInstance shader;
@@ -58,7 +58,7 @@ public final class Underwater {
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
         RenderSystem.setShaderTexture(1, main.getDepthTextureId());
         // La profundidad sin la superficie del agua (si no la hay en este fotograma, la de siempre)
-        int opaque = EntityMask.opaqueDepth();
+        int opaque = OpaqueDepth.opaqueDepth();
         RenderSystem.setShaderTexture(2, opaque != 0 ? opaque : main.getDepthTextureId());
         boolean rays = Config.UNDERWATER_RAYS.get();
         shader.safeGetUniform("Wave").set(Water.time(), Config.UNDERWATER_WAVES.get() ? 1.0f : 0.0f, (float) main.width / main.height, rays ? 1.0f : 0.0f);

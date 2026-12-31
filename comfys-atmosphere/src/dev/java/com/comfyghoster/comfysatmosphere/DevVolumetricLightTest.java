@@ -60,7 +60,6 @@ final class DevVolumetricLightTest {
                 Config.VOLUMETRIC_LIGHT.set(true);
                 Config.VOLUMETRIC_STEPS.set(12);
                 Config.AUTO_EXPOSURE.set(true);
-                Config.OUTLINES.set(true);
                 Config.VISUAL_STYLE.set(Config.VisualStyle.TURQUOISE);
                 travel(server, id, net.minecraft.world.level.biome.Biomes.FOREST, 1000L);
             }

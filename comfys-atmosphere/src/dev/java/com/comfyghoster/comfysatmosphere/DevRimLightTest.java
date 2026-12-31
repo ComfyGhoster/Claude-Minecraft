@@ -97,7 +97,14 @@ final class DevRimLightTest {
                 });
             }
             case 420 -> rimShot(mc, "borde-noche-fuego");
-            case 430 -> {
+            // De noche sin fuego y, después, de día en el mismo sitio (se ve cuánto se suaviza a oscuras)
+            case 422 -> onServer(server, id, p -> p.serverLevel().setBlock(BlockPos.containing(p.getX() - 7.0, p.getY(), p.getZ()), Blocks.AIR.defaultBlockState(), 3));
+            case 480 -> {
+                rimShot(mc, "borde-noche");
+                onServer(server, id, p -> p.serverLevel().setDayTime(6000L));
+            }
+            case 550 -> rimShot(mc, "borde-dia");
+            case 560 -> {
                 if (!new File(mc.gameDirectory, "mantener-abierto.txt").exists()) {
                     mc.stop();
                 }

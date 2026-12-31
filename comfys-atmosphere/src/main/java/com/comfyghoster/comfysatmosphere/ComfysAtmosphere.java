@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 // Comfy's Atmosphere: efectos de "shader" ligeros SIN shaderpack (sin Iris), pensados para gráficas integradas: sombras del sol y la
 // luna (terreno y entidades), agua (espuma, cáusticas, olas, reflejos), nubes en tres estilos con sus sombras, cielo nocturno, niebla,
 // viento en las plantas, fuego, y luz y color de cine (rayos, luz volumétrica, bloom, brillo, luz de colores, estilos visuales, oclusión,
-// contornos, desenfoques y suavizado de bordes). Solo del cliente; necesita Sodium (los efectos del terreno van dentro de sus shaders).
+// desenfoques y suavizado de bordes). Solo del cliente; necesita Sodium (los efectos del terreno van dentro de sus shaders).
 // Con un shaderpack de Iris puesto, se aparta (IrisCompat).
 // Las SOMBRAS (ver shadow/): cada cierto tiempo se dibujan los bloques de alrededor vistos desde el sol en un "mapa de sombras" (ShadowMap,
 // con las mallas de ShadowCasters), y al dibujar el terreno los shaders de Sodium (parcheados por SodiumPatch) miran en ese mapa si algo
@@ -89,12 +89,10 @@ public class ComfysAtmosphere {
         register(event, "aurora", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.sky.SkyExtras.auroraShader = shader);
         register(event, "planet", DefaultVertexFormat.POSITION_TEX, shader -> com.comfyghoster.comfysatmosphere.sky.SkyExtras.planetShader = shader);
         register(event, "planet_cube", DefaultVertexFormat.POSITION_COLOR_NORMAL, shader -> com.comfyghoster.comfysatmosphere.sky.SkyExtras.cubeShader = shader);
-        // Los de la profundidad: oclusión, sombras de contacto y contornos; y el desenfoque de profundidad (enfoque + desenfoque)
+        // Los de la profundidad: oclusión y sombras de contacto; y el desenfoque de profundidad (enfoque + desenfoque)
         register(event, "post_depth", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.depth = shader);
         // Su parte cara (oclusión, rebote y sombras de contacto), a media resolución
         register(event, "post_depth_ao", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.depthAo = shader);
-        // La máscara de entidades (qué píxeles son personajes y mobs), para su contorno grueso y suave
-        register(event, "post_entity_mask", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.EntityMask.shader = shader);
         register(event, "post_focus", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.focusShader = shader);
         register(event, "post_dof", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.post.DepthEffects.dof = shader);
         // El que alisa los efectos calculados a menor resolución, y el que pasa el mundo al tamaño de la pantalla (la resolución 3D)

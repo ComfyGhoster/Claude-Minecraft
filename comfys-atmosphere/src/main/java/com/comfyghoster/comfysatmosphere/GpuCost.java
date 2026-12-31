@@ -28,7 +28,7 @@ public final class GpuCost {
     public static final int ANTIALIASING = 15;
     private static final String[] NAMES = { "mapa de sombras", "sombras de entidades", "bloom", "rayos de sol", "color y mezcla final",
             "desenfoque de movimiento", "bajo el agua", "nubes", "brillo de las fuentes de luz",
-            "cielo nocturno", "oclusion, sombras de contacto y contornos", "desenfoque de profundidad", "auroras, planetas y meteoros",
+            "cielo nocturno", "oclusion y sombras de contacto", "desenfoque de profundidad", "auroras, planetas y meteoros",
             "exposicion automatica", "luz volumetrica", "suavizado de bordes" };
     private static final int SECTIONS = NAMES.length;
     private static final int RING = 4;

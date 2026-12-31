@@ -1,9 +1,0 @@
-{
-    "vertex": "comfysatmosphere:post",
-    "fragment": "comfysatmosphere:post_entity_mask",
-    "samplers": [ { "name": "Sampler0" }, { "name": "Sampler1" }, { "name": "Sampler2" } ],
-    "uniforms": [
-        { "name": "TexelSize", "type": "float", "count": 2, "values": [ 0.001, 0.001 ] },
-        { "name": "Proj", "type": "float", "count": 4, "values": [ 1.0, 1.0, 0.05, 512.0 ] }
-    ]
-}

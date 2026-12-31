@@ -98,18 +98,7 @@ final class DevIllustratedTest {
             });
             case 40 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 400 -> rimShot(mc, "trazo-selva");
-            case 402 -> com.comfyghoster.comfysatmosphere.post.DepthEffects.debugMask = true;
-            case 410 -> {
-                ComfysAtmosphere.LOGGER.info("[DevTests] mascara: {}", com.comfyghoster.comfysatmosphere.post.EntityMask.stats());
-                rimShot(mc, "trazo-mascara");
-            }
-            case 412 -> {
-                com.comfyghoster.comfysatmosphere.post.DepthEffects.debugMask = false;
-                Config.OUTLINES.set(false);
-            }
-            case 420 -> rimShot(mc, "trazo-selva-sin");
             case 422 -> {
-                Config.OUTLINES.set(true);
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 travel(server, id, Biomes.LUKEWARM_OCEAN, 3500L);
             }

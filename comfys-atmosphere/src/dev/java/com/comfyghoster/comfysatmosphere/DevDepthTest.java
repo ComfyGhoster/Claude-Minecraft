@@ -55,7 +55,7 @@ final class DevDepthTest {
         switch (s) {
             case 0 -> {
                 GpuCost.enabled = true;
-                depthFx(true, true, false, false);
+                depthFx(true, true, false);
                 travel(server, id, net.minecraft.world.level.biome.Biomes.FOREST, 3000L);
             }
             case 60 -> onServer(server, id, p -> {
@@ -70,21 +70,11 @@ final class DevDepthTest {
             });
             case 190 -> Config.AMBIENT_OCCLUSION_STRENGTH.set(1.5);
             case 200 -> rimShot(mc, "prof-oclusion-contacto");
-            case 210 -> depthFx(false, false, false, false);
+            case 210 -> depthFx(false, false, false);
             case 260 -> rimShot(mc, "prof-nada");
-            case 270 -> {
-                depthFx(false, false, true, false);
-                Config.OUTLINE_STYLE.set(Config.OutlineStyle.SOFT_LIGHT);
-                Config.OUTLINE_LIGHT_STRENGTH.set(1.0);
-            }
-            case 320 -> rimShot(mc, "prof-contornos");
-            // (el brillo del borde de un PERSONAJE: el jugador en tercera persona, de espaldas)
-            case 321 -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-            case 327 -> rimShot(mc, "prof-contornos-3p");
-            case 328 -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             // El desenfoque con ENFOQUE AUTOMÁTICO: mirando al horizonte (todo nítido), a un bloque a 2 m (fondo suave) y en 3ª persona lejos
             case 330 -> {
-                depthFx(true, true, false, true);
+                depthFx(true, true, true);
                 onServer(server, id, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 90.0f, -3.0f));
             }
             case 420 -> {
@@ -113,7 +103,7 @@ final class DevDepthTest {
             case 500 -> {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 Config.AMBIENT_OCCLUSION_STRENGTH.set(0.7);
-                depthFx(true, true, false, false);
+                depthFx(true, true, false);
                 if (!new File(mc.gameDirectory, "mantener-abierto.txt").exists()) {
                     mc.stop();
                 }
@@ -123,10 +113,9 @@ final class DevDepthTest {
         }
     }
 
-    private static void depthFx(boolean ao, boolean contact, boolean outlines, boolean dof) {
+    private static void depthFx(boolean ao, boolean contact, boolean dof) {
         Config.AMBIENT_OCCLUSION.set(ao);
         Config.CONTACT_SHADOWS.set(contact);
-        Config.OUTLINES.set(outlines);
         Config.DEPTH_OF_FIELD.set(dof);
     }
 }

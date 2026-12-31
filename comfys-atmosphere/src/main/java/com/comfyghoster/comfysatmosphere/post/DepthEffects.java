@@ -17,13 +17,13 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 
 // Los efectos que usan la PROFUNDIDAD de la escena (lo lejos que está cada píxel):
-// - scene(): oclusión ambiental, rebote de color, sombras de contacto y contornos, todo en una pasada (post_depth). Va ANTES de la luz
+// - scene(): oclusión ambiental, rebote de color y sombras de contacto (post_depth_ao y post_depth). Va ANTES de la luz
 //   cinemática, para que el bloom y el color de cine se apliquen encima
 // - focus(): el desenfoque de profundidad (post_focus mide la distancia al centro, post_dof difumina). Va DESPUÉS de la luz cinemática
 public final class DepthEffects {
     public static ShaderInstance depth;
     // La oclusión, el rebote de color y las sombras de contacto, a MEDIA RESOLUCIÓN (post_depth_ao): antes iban dentro de "depth" a
-    // resolución completa y costaban 11-16 ms de gráfica en la 780M; así, la cuarta parte. "depth" luego las amplía y pone los contornos
+    // resolución completa y costaban 11-16 ms de gráfica en la 780M; así, la cuarta parte. "depth" luego las amplía
     public static ShaderInstance depthAo;
     private static TextureTarget aoHalf;
     // La misma, alisada (Post.smooth), y la que se lee al final (una de las dos)
@@ -38,8 +38,6 @@ public final class DepthEffects {
     private static int focusIndex;
     private static boolean focusFresh = true;
     private static final Vector3f SUN = new Vector3f();
-    // (pruebas: pinta la máscara de entidades en rojo encima de la imagen)
-    public static boolean debugMask;
 
     private DepthEffects() {
     }
@@ -78,8 +76,7 @@ public final class DepthEffects {
         float ao = Config.AMBIENT_OCCLUSION.get() ? Config.AMBIENT_OCCLUSION_STRENGTH.get().floatValue() : 0.0f;
         float bounce = Config.AMBIENT_OCCLUSION.get() ? Config.COLOR_BOUNCE.get().floatValue() : 0.0f;
         float contact = Config.CONTACT_SHADOWS.get() ? Config.CONTACT_SHADOWS_STRENGTH.get().floatValue() : 0.0f;
-        float outline = Config.OUTLINES.get() ? Config.OUTLINE_STRENGTH.get().floatValue() : 0.0f;
-        if (depth == null || !allowed() || ao <= 0.0f && bounce <= 0.0f && contact <= 0.0f && outline <= 0.0f) {
+        if (depth == null || depthAo == null || !allowed() || ao <= 0.0f && bounce <= 0.0f && contact <= 0.0f) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -87,57 +84,26 @@ public final class DepthEffects {
         GpuCost.begin(GpuCost.DEPTH);
         RenderSystem.disableBlend();
         float sunlight = sunInView(mc.level, view, partialTick, SUN);
-        // 1) La parte cara, a media resolución (si hay algo de ella encendido)
-        boolean half = depthAo != null && (ao > 0.0f || bounce > 0.0f || contact > 0.0f);
-        if (half) {
-            aoHalf = Post.target(aoHalf, (main.width + 1) / 2, (main.height + 1) / 2, false);
-            RenderSystem.setShaderTexture(0, main.getColorTextureId());
-            RenderSystem.setShaderTexture(1, main.getDepthTextureId());
-            depthAo.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
-            setProj(depthAo, projection);
-            depthAo.safeGetUniform("Fx").set(ao, contact, bounce, 0.0f);
-            depthAo.safeGetUniform("SunView").set(SUN.x, SUN.y, SUN.z, sunlight);
-            com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(depthAo, projection);
-            Post.draw(depthAo, aoHalf);
-            aoSmooth = Post.target(aoSmooth, aoHalf.width, aoHalf.height, false);
-            aoRead = Post.smooth(aoHalf, aoSmooth, main, projection, 2, true);
-        }
-        // 1b) La máscara de entidades (solo con el contorno de brillo): para el contorno grueso y suave de personajes y mobs
-        boolean light = Config.OUTLINE_STYLE.get() == Config.OutlineStyle.SOFT_LIGHT;
-        TextureTarget entities = outline > 0.0f && light ? EntityMask.build(main, projection) : null;
-        // 2) A resolución completa: se amplía lo de arriba (respetando los bordes) y se dibujan los contornos
+        // 1) La parte cara, a media resolución
+        aoHalf = Post.target(aoHalf, (main.width + 1) / 2, (main.height + 1) / 2, false);
+        RenderSystem.setShaderTexture(0, main.getColorTextureId());
+        RenderSystem.setShaderTexture(1, main.getDepthTextureId());
+        depthAo.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
+        setProj(depthAo, projection);
+        depthAo.safeGetUniform("Fx").set(ao, contact, bounce, 0.0f);
+        depthAo.safeGetUniform("SunView").set(SUN.x, SUN.y, SUN.z, sunlight);
+        com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(depthAo, projection);
+        Post.draw(depthAo, aoHalf);
+        aoSmooth = Post.target(aoSmooth, aoHalf.width, aoHalf.height, false);
+        aoRead = Post.smooth(aoHalf, aoSmooth, main, projection, 2, true);
+        // 2) A resolución completa: se amplía lo de arriba, respetando los bordes
         result = Post.target(result, main.width, main.height, false);
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
         RenderSystem.setShaderTexture(1, main.getDepthTextureId());
-        RenderSystem.setShaderTexture(2, half ? aoRead.getColorTextureId() : 0);
-        RenderSystem.setShaderTexture(3, entities != null ? entities.getColorTextureId() : 0);
-        // Bajo el agua (2026-12-14): los contornos se atenúan mucho y llegan menos lejos (el agua los tapa)
-        boolean under = com.comfyghoster.comfysatmosphere.water.Water.underwater();
-        depth.safeGetUniform("Under").set(under ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f);
+        RenderSystem.setShaderTexture(2, aoRead.getColorTextureId());
         depth.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
-        if (half) {
-            depth.safeGetUniform("AoTexel").set(1.0f / aoHalf.width, 1.0f / aoHalf.height);
-        }
         setProj(depth, projection);
-        depth.safeGetUniform("Fx").set(ao, contact, bounce, half ? 1.0f : 0.0f);
-        // (el grosor crece con la resolución: 1 píxel a 1080p)
-        float thickness = Config.OUTLINE_THICKNESS.get().floatValue() * Math.max(1.0f, main.height / 1080.0f);
-        depth.safeGetUniform("Outline").set(outline, thickness, Config.OUTLINE_DISTANCE.get() / 64.0f,
-                Config.OUTLINE_SILHOUETTES_ONLY.get() ? 1.0f : 0.0f);
-        float[] color = BlockOutline.parse(Config.OUTLINE_COLOR.get(), new float[] { 0.06f, 0.08f, 0.09f });
-        // El contorno de las ENTIDADES: x fuerza (0 = sin máscara), y radio en píxeles (unos 5 a 1080p, crece con el grosor)
-        float entityStrength = entities != null ? Config.OUTLINE_LIGHT_STRENGTH.get().floatValue() * (under ? 0.3f : 1.0f) : 0.0f;
-        depth.safeGetUniform("EntityLine").set(entityStrength, 5.0f * thickness, debugMask ? 1.0f : 0.0f, 0.0f);
-        if (light) {
-            // Estilo brillo: el borde de las cosas se ilumina con su propio color avivado (el color de abajo ya no se usa)
-            color = BlockOutline.parse(Config.OUTLINE_LIGHT_COLOR.get(), new float[] { 1.0f, 1.0f, 1.0f });
-            // (la fuerza va tal cual: 1 = el brillo de referencia)
-            depth.safeGetUniform("Outline").set(Config.OUTLINE_LIGHT_STRENGTH.get().floatValue(), thickness,
-                    Config.OUTLINE_DISTANCE.get() / 64.0f, Config.OUTLINE_SILHOUETTES_ONLY.get() ? 1.0f : 0.0f);
-        }
-        depth.safeGetUniform("OutlineStyle").set(light ? 1.0f : 0.0f, Config.OUTLINE_SILHOUETTES_ONLY.get() ? 0.0f : 0.8f);
-        depth.safeGetUniform("OutlineColor").set(color[0], color[1], color[2]);
-        com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(depth, projection);
+        depth.safeGetUniform("Fx").set(ao, contact, bounce, 1.0f);
         Post.draw(depth, result);
         Post.copyToMain(result, main);
         Post.restore(main);

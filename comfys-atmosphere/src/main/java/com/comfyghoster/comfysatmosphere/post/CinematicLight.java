@@ -84,7 +84,7 @@ public final class CinematicLight {
         float vignette = Math.min(1.0f, Config.VIGNETTE.get().floatValue() + ColorStyle.extraVignette());
         float raysStrength = Config.SUN_RAYS.get() ? Config.SUN_RAYS_STRENGTH.get().floatValue() * ColorStyle.raysFactor() : 0.0f;
         // La luz de borde (en la mezcla final): su fuerza, o 0 si está apagada
-        float rim = Config.RIM_LIGHT.get() ? Config.RIM_LIGHT_STRENGTH.get().floatValue() : 0.0f;
+        float rim = Config.RIM_LIGHT.get() ? Config.RIM_LIGHT_STRENGTH.get().floatValue() * Ambient.outline() : 0.0f;
         float autoExposure = Config.AUTO_EXPOSURE.get() && exposure != null ? Config.AUTO_EXPOSURE_STRENGTH.get().floatValue() : 0.0f;
         if (level == null || !ready() || IrisCompat.shaderPackInUse()
                 || !chain && !color && vignette <= 0.0f && raysStrength <= 0.0f && rim <= 0.0f && autoExposure <= 0.0f
