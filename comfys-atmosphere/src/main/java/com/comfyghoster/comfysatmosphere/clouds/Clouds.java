@@ -99,6 +99,11 @@ public final class Clouds {
     private static int inFlight;
     // El viento del último fotograma (para la foto del evento de nubes de cada trozo que se construye)
     private static double lastWind;
+    // LA NOCHE A TODA VELOCIDAD (Comfy's Cinematics, al dormir): los ticks de viento adelantados y en qué fotograma se pidió por última vez.
+    // Mientras dura, la forma de las nubes se queda como está y solo se construyen los trozos que faltan: si no, cada pocos fotogramas todo lo
+    // construido dejaría de valer (el sol gira y la hora corre) y el cielo se vaciaría
+    private static double drift;
+    private static int driftFrame = -1000;
     // Si cambian las opciones (altura, cantidad...), todo lo construido antes ya no vale
     static int version;
     // NUBES DINÁMICAS: el tiempo de las nubes en minutos de juego (con la hora del mundo: todos ven lo mismo) y cada cuánto se rehace cada trozo
@@ -135,6 +140,20 @@ public final class Clouds {
         return available() && level != null && level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL;
     }
 
+    // Comfy's Cinematics, al dormir (por reflexión: NO renombrar): adelanta las nubes estos ticks de viento. false = ahora no las dibujamos nosotros
+    public static boolean addDrift(double ticks) {
+        if (!running) {
+            return false;
+        }
+        drift += ticks;
+        driftFrame = frames;
+        return true;
+    }
+
+    private static boolean racing() {
+        return frames - driftFrame < 5;
+    }
+
     private static boolean available() {
         return Config.CUSTOM_CLOUDS.get() && shader != null && !IrisCompat.shaderPackInUse();
     }
@@ -158,24 +177,30 @@ public final class Clouds {
         CloudEvents.frame(level, partialTick);
         float amount = amount(level, partialTick);
         float base = Config.CLOUD_HEIGHT.get();
-        cloudTime = (float) ((level.getDayTime() % 24_000_000L + partialTick) / 1200.0);
+        boolean racing = racing() && builtAmount >= 0.0f;
+        if (!racing) {
+            cloudTime = (float) ((level.getDayTime() % 24_000_000L + partialTick) / 1200.0);
+        }
         light(level, partialTick);
         // (la lluvia cambia la cantidad poco a poco: solo se rehace todo si cambia de verdad). Y las sombras que unas partes de la nube
         // dan a otras dependen de dónde esté el sol: cuando ha girado más de unos 4 grados, se rehacen (poco a poco, trozo a trozo)
-        if (Math.abs(amount - builtAmount) > 0.04f || base != builtBase || SUN.dot(BUILT_LIGHT) < LIGHT_TURN) {
+        if (racing) {
+            // (los trozos nuevos, con las sombras de la luz de ahora)
+            BUILT_LIGHT.set(SUN);
+        } else if (Math.abs(amount - builtAmount) > 0.04f || base != builtBase || SUN.dot(BUILT_LIGHT) < LIGHT_TURN) {
             builtAmount = amount;
             builtBase = base;
             BUILT_LIGHT.set(SUN);
             version++;
         }
         // (la velocidad del viento se elige en las opciones: 1 = la de antes)
-        double wind = (level.getGameTime() % 100_000_000L + partialTick) * WIND * Config.CLOUD_WIND_SPEED.get();
+        double wind = (level.getGameTime() % 100_000_000L + partialTick + drift) * WIND * Config.CLOUD_WIND_SPEED.get();
         lastWind = wind;
         Vec3 cam = camera.getPosition();
         double fx = cam.x + wind;
         double fz = cam.z;
         double radius = Config.CLOUD_DISTANCE.get();
-        if (frames++ % 10 == 0) {
+        if (frames++ % (racing ? 2 : 10) == 0) {
             updateChunks(fx, fz, radius);
         }
         // ¿La cámara está dentro de una nube? (para la niebla espesa de dentro y para no ver los cubitos por dentro)
@@ -271,7 +296,7 @@ public final class Clouds {
             }
         }
         // Los que hay que (re)hacer, del más cercano al más lejano, sin pasarse de MAX_IN_FLIGHT a la vez
-        while (inFlight < MAX_IN_FLIGHT) {
+        while (inFlight < (racing() ? 2 * MAX_IN_FLIGHT : MAX_IN_FLIGHT)) {
             Chunk best = null;
             double bestD = Double.MAX_VALUE;
             for (Chunk chunk : CHUNKS.values()) {
