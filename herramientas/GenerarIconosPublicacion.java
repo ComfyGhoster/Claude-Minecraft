@@ -22,6 +22,9 @@ public class GenerarIconosPublicacion {
         icono("voice", 0xb8643c, 0x3a1a3c, GenerarIconosPublicacion::voice);
         icono("firstperson", 0x6fb0d8, 0x2c4a7a, GenerarIconosPublicacion::firstperson);
         icono("camera", 0x5a4a8a, 0x1a1a3a, GenerarIconosPublicacion::camera);
+        icono("monitor", 0x3f7a5a, 0x16302e, GenerarIconosPublicacion::monitor);
+        icono("thoughts", 0x7a6ab8, 0x231a44, GenerarIconosPublicacion::thoughts);
+        icono("tales", 0x7a3f6a, 0x241238, GenerarIconosPublicacion::tales);
     }
 
     static void icono(String nombre, int arriba, int abajo, Runnable emblema) throws Exception {
@@ -433,5 +436,145 @@ public class GenerarIconosPublicacion {
             px(18, 31 + i, 0x8a5c34);
             px(22 + i, 31 + i, 0xc08a50);
         }
+    }
+
+    // Una pantalla con la gráfica de los fotogramas: todos verdes menos un tirón en rojo, que una lupa ha pillado
+    static void monitor() {
+        rect(6, 7, 33, 28, 0x101418);
+        rect(7, 8, 32, 27, 0x6c7466);
+        rect(7, 8, 32, 8, 0xa4ac9a);
+        rect(8, 9, 31, 26, 0x101418);
+        rect(9, 10, 30, 25, 0x1c2a24);
+        for (int x = 9; x <= 30; x += 2) {
+            px(x, 18, 0x4a6a54);
+        }
+        int[] alto = { 4, 6, 5, 7, 15, 5, 6 };
+        for (int k = 0; k < alto.length; k++) {
+            int x = 10 + k * 3;
+            boolean tiron = k == 4;
+            rect(x, 26 - alto[k], x + 1, 25, tiron ? 0xe0533f : 0x4b9c34);
+            rect(x, 26 - alto[k], x, 25, tiron ? 0xff8a6a : 0x8fd16e);
+        }
+        rect(17, 29, 22, 31, 0x3a4038);
+        rect(12, 32, 27, 33, 0x101418);
+        rect(12, 32, 27, 32, 0x6c7466);
+        // La lupa, alrededor del tirón
+        for (int i = 0; i < 8; i++) {
+            rect(28 + i, 22 + i, 30 + i, 23 + i, i < 2 ? 0x2a1a12 : 0x8a5c34);
+            px(30 + i, 22 + i, i < 2 ? 0x2a1a12 : 0xc08a50);
+            px(28 + i, 23 + i, 0x2a1a12);
+        }
+        for (int y = 0; y < N; y++) {
+            for (int x = 0; x < N; x++) {
+                double d = Math.hypot(x - 22.5, y - 16);
+                if (d <= 8.6 && d > 7.6) {
+                    p[y][x] = 0x2a1a12;
+                } else if (d <= 7.6 && d > 5.9) {
+                    p[y][x] = x + y < 38 ? 0xffe9a0 : 0xe8b84a;
+                } else if (d <= 5.9) {
+                    p[y][x] = mix(p[y][x], 0xbfe8ff, 0.09);
+                }
+            }
+        }
+        rect(18, 13, 18, 14, 0xf0fbff);
+        px(19, 12, 0xf0fbff);
+    }
+
+    // Comfy's Thoughts: el mismo personaje de Voice, mirando arriba, con una nube de pensamiento y un diamante dentro
+    static void thoughts() {
+        int[] sombra = { 0x6f7fb4, 0xf4f7ff, 0xc9d4f2 };
+        double[][] nube = { { 20, 12, 4 }, { 25, 10, 5 }, { 30, 12.5, 4.2 }, { 22.5, 15.5, 4 }, { 28, 16, 4 } };
+        for (double[] n : nube) {
+            disco(n[0], n[1], n[2] + 1, sombra[0]);
+        }
+        for (double[] n : nube) {
+            disco(n[0], n[1] + 0.6, n[2], sombra[2]);
+        }
+        for (double[] n : nube) {
+            disco(n[0], n[1] - 0.6, n[2] - 0.6, sombra[1]);
+        }
+        disco(16, 19, 1.9, sombra[0]);
+        disco(16, 19, 1.1, sombra[1]);
+        rect(11, 18, 12, 19, sombra[1]);
+        dibujo(21, 9, new String[] { "..ooooo..", ".owaabbo.", "owaabbbco", "obbbbbcco", ".obbbcco.", "..obcco..", "...oco...", "....o...." },
+                "owabc", 0x14506a, 0xffffff, 0xa8f4f0, 0x4fd0d8, 0x2a93b0);
+        rect(6, 22, 16, 34, 0xe8b48a);
+        rect(6, 21, 16, 24, 0x4a2e1b);
+        rect(6, 24, 8, 31, 0x4a2e1b);
+        rect(7, 21, 14, 21, 0x6b4527);
+        rect(17, 28, 17, 30, 0xe8b48a);
+        rect(17, 30, 17, 30, 0xb07c58);
+        rect(12, 26, 15, 28, 0xffffff);
+        rect(14, 26, 15, 27, 0x3a4a78);
+        rect(12, 25, 15, 25, 0x33200f);
+        rect(13, 32, 16, 32, 0x9a5a48);
+        rect(6, 35, 17, 35, 0x3f9a8c);
+    }
+
+    // Tales: un libro de cuentos abierto del que salen un árbol, la luna y chispas
+    static void tales() {
+        int[] tapa = { 0x2b1420, 0x8c3b34, 0xb8553f };
+        // el resplandor que sale de las páginas
+        for (int y = 9; y <= 25; y++) {
+            int m = 4 + (25 - y) / 2;
+            for (int x = 20 - m; x <= 19 + m; x++) {
+                double t = 0.42 * (y - 7) / 18.0 * (1 - Math.abs(x - 19.5) / (m + 2.0)) + ((x + y) % 2 == 0 ? 0.03 : 0);
+                px(x, y, mix(p[y][x], 0xffd98a, Math.round(t * 6) / 6.0));
+            }
+        }
+        // la tapa, por debajo de las hojas
+        for (int i = 0; i < 14; i++) {
+            int alto = i < 3 ? 1 : i < 9 ? 0 : 1;
+            for (int s = 0; s < 2; s++) {
+                int x = s == 0 ? 19 - i : 20 + i;
+                rect(x, 23 + alto, x, 34 - (i < 2 ? 0 : 1), tapa[0]);
+                rect(x, 24 + alto, x, 33 - (i < 2 ? 0 : 1), i == 13 ? tapa[0] : i > 10 ? tapa[2] : tapa[1]);
+            }
+        }
+        // las hojas, curvadas hacia el lomo
+        int[] papel = { 0xfff3d2, 0xf0d9a8, 0xcfae78, 0x9a7a52 };
+        int[] curva = { 3, 2, 1, 0, 0, 0, 0, 0, 1, 1, 2 };
+        for (int i = 0; i < 11; i++) {
+            for (int s = 0; s < 2; s++) {
+                int x = s == 0 ? 19 - i : 20 + i;
+                int arriba = 21 + curva[i];
+                rect(x, arriba, x, arriba + 9, i == 0 ? papel[2] : i == 1 ? papel[1] : papel[0]);
+                px(x, arriba + 9, papel[2]);
+                px(x, arriba + 10, papel[3]);
+                // renglones escritos
+                if (i >= 3 && i <= 9 && !(s == 1 && i > 7)) {
+                    px(x, 25, 0xb0895c);
+                    px(x, 27, i == 6 ? papel[0] : 0xb0895c);
+                    if (i < 8) {
+                        px(x, 29, 0xb0895c);
+                    }
+                }
+            }
+        }
+        // la cinta para marcar la página
+        rect(25, 31, 26, 34, 0x5fae5a);
+        px(25, 35, 0x3f7a42);
+        // el árbol del cuento
+        rect(19, 18, 20, 23, 0x5a3a26);
+        rect(20, 18, 20, 23, 0x3e2619);
+        dibujo(13, 6, new String[] {
+                "......aa......", ".....abbc.....", "....aabbcd....", "....abbccd....", "...abbbccdd...", "..aabbbccccd..",
+                "...abbcccdd...", ".aabbbbcccddd.", "aabbbbccccccdd", ".abbbcccccddd.", "...bbccccdd...", "......dd......" }, "abcd", 0xc6e27a,
+                0x86bd4e, 0x4f8f42, 0x2c5a38);
+        // la luna y las chispas
+        disco(30, 10, 3.2, 0xfff0c0);
+        disco(31.4, 9, 2.6, p[5][33]);
+        int[][] chispas = { { 8, 9 }, { 10, 17 }, { 30, 18 } };
+        for (int[] c : chispas) {
+            px(c[0], c[1], 0xfffbe6);
+            px(c[0] - 1, c[1], 0xffc95e);
+            px(c[0] + 1, c[1], 0xffc95e);
+            px(c[0], c[1] - 1, 0xffc95e);
+            px(c[0], c[1] + 1, 0xffc95e);
+        }
+        px(12, 12, 0xffd98a);
+        px(28, 15, 0xffd98a);
+        px(7, 19, 0xffd98a);
+        px(33, 16, 0xffd98a);
     }
 }
