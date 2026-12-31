@@ -311,6 +311,7 @@
   "comfysmonitor.history.delete_incomplete": "Delete incomplete",
   "comfysmonitor.history.delete_older": "Older than %s days",
   "comfysmonitor.history.delete_older.tooltip": "Deletes the sessions older than that many days. Right click: change the days (7, 30 or 1).",
+  "comfysmonitor.history.keep.tooltip": "Keep this session forever. The others are deleted on their own: only the last %s are kept.",
   "comfysmonitor.history.delete_one.tooltip": "Delete only this session",
   "comfysmonitor.history.confirm_title": "Delete?",
   "comfysmonitor.history.confirm_text": "You are about to delete %s saved sessions (%s): their .txt report and their .json. This cannot be undone.",

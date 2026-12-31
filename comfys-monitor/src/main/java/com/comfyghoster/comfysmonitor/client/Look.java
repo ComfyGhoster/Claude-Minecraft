@@ -129,6 +129,8 @@ public final class Look {
     public static final String[] CHECK = { ".....X", "....XX", "X..XX.", "XXXX..", ".XX...", "......" };
     public static final String[] CROSS = { "X...X", ".X.X.", "..X..", ".X.X.", "X...X" };
 
+    public static final String[] STAR = { "...X...", "...X...", "XXXXXXX", ".XXXXX.", "..XXX..", ".XX.XX.", ".X...X." };
+
     public static final int TOGGLE_W = 30;
     public static final int TOGGLE_H = 14;
 

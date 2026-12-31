@@ -31,7 +31,7 @@ Press **Y** to open the panel and **F6** for a small overlay in a corner (FPS, 1
 - **Entities and World:** which mobs, blocks, particles, sounds, network packets and log messages are the heaviest, and the busiest chunks.
 - **Memory and Graphics:** garbage collector pauses, and how long each part of the picture takes to draw.
 - **Analysis:** what each mod adds, what it depends on and how long it takes to load.
-- **History:** saved sessions, sorted by day, week or month. You can open them again or compare two of them.
+- **History:** saved sessions, sorted by day, week or month. You can open them again or compare two of them. The last 100 are kept, plus every one you mark with the star.
 
 ### Automatic sessions
 While you play in a world, the monitor rests for 5 minutes, measures for 10 and saves a report, and then repeats. A small REC mark shows when it is measuring. You can change both times or turn this off.
@@ -67,7 +67,7 @@ Pulsa **Y** para abrir el panel y **F6** para un mini panel en una esquina (FPS,
 - **Entidades y Mundo:** qué mobs, bloques, partículas, sonidos, paquetes de red y mensajes del registro pesan más, y los chunks más cargados.
 - **Memoria y Gráfica:** las pausas del recolector de basura y cuánto tarda en dibujarse cada parte de la imagen.
 - **Análisis:** qué añade cada mod, de qué depende y cuánto tarda en cargar.
-- **Histórico:** las sesiones guardadas, por días, semanas o meses. Se pueden volver a abrir y comparar de dos en dos.
+- **Histórico:** las sesiones guardadas, por días, semanas o meses. Se pueden volver a abrir y comparar de dos en dos. Se guardan las 100 últimas y todas las que marques con la estrella.
 
 **Sesiones automáticas:** mientras juegas en un mundo, el monitor descansa 5 minutos, mide 10, guarda un informe y vuelve a empezar. Una marca REC avisa de que está midiendo. Se pueden cambiar los dos tiempos o apagarlo.
 

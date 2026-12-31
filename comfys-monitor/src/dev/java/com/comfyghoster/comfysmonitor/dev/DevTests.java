@@ -11,5 +11,6 @@ public final class DevTests {
         DevLagMaker.init();
         DevMonitorTest.init();
         DevReloadTest.init();
+        DevPruneTest.init();
     }
 }

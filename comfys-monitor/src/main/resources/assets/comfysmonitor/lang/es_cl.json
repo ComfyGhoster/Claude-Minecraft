@@ -311,6 +311,7 @@
   "comfysmonitor.history.delete_incomplete": "Borrar incompletas",
   "comfysmonitor.history.delete_older": "Más de %s días",
   "comfysmonitor.history.delete_older.tooltip": "Borra las sesiones de hace más de esos días. Clic derecho: cambiar los días (7, 30 o 1).",
+  "comfysmonitor.history.keep.tooltip": "Conservar esta sesión para siempre. Las demás se borran solas: se guardan las %s últimas.",
   "comfysmonitor.history.delete_one.tooltip": "Borrar solo esta sesión",
   "comfysmonitor.history.confirm_title": "¿Borrar?",
   "comfysmonitor.history.confirm_text": "Vas a borrar %s sesiones guardadas (%s): su informe .txt y su .json. No se puede deshacer.",

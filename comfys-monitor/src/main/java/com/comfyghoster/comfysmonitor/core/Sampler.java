@@ -119,6 +119,7 @@ public final class Sampler implements Runnable {
             }
             ReportWriter.writeSession(snap, e.gameDir(), s.gameInfo);
             ReportWriter.deletePartial(e.gameDir(), s.base);
+            History.prune(e.gameDir());
             History.markDirty();
         } catch (Throwable t) {
             Monitor.LOG.error("[Comfy's Monitor] No se pudo guardar la sesión", t);

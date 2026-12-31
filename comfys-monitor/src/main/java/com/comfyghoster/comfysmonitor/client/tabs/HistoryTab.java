@@ -71,12 +71,14 @@ public class HistoryTab extends Tab {
     private boolean[] exported = new boolean[0];
     private static final String[] BOX_HOVER = new String[64];
     private static final String[] CROSS_HOVER = new String[64];
+    private static final String[] STAR_HOVER = new String[64];
     private static final String[] ROW_HOVER = new String[64];
 
     static {
         for (int i = 0; i < 64; i++) {
             BOX_HOVER[i] = "hist-box:" + i;
             CROSS_HOVER[i] = "hist-x:" + i;
+            STAR_HOVER[i] = "hist-star:" + i;
             ROW_HOVER[i] = "hist-row:" + i;
         }
     }
@@ -619,7 +621,7 @@ public class HistoryTab extends Tab {
                 ui.press("hist-inc");
                 List<Summary> list = new ArrayList<>();
                 for (Summary e : History.entries) {
-                    if (!e.complete()) {
+                    if (!e.complete() && !History.isKept(ui.gameDir(), e.base())) {
                         list.add(e);
                     }
                 }
@@ -631,7 +633,7 @@ public class HistoryTab extends Tab {
                 long limit = System.currentTimeMillis() - OLDER_DAYS[olderIndex] * 86_400_000L;
                 List<Summary> list = new ArrayList<>();
                 for (Summary e : History.entries) {
-                    if (e.startMs() < limit) {
+                    if (e.startMs() < limit && !History.isKept(ui.gameDir(), e.base())) {
                         list.add(e);
                     }
                 }
@@ -842,13 +844,20 @@ public class HistoryTab extends Tab {
             g().fill(bx, y + 3, bx + iw, y + 13, t.warnSoft);
             g().drawString(font(), inc, bx + 3, y + 4, t.warn, false);
         }
-        g().drawString(font(), Look.fit(font(), line2[i], x1 - tx - 40), tx, y + 15, t.subtext, false);
+        g().drawString(font(), Look.fit(font(), line2[i], x1 - tx - 58), tx, y + 15, t.subtext, false);
         // La crucecita para borrar solo esta
         int dx = x1 - 20;
         boolean overX = over(dx, y + 6, dx + 14, y + 20);
         Look.button(g(), dx, y + 5, 14, 15, ui.hover(CROSS_HOVER[i & 63], overX), 0, false, true);
         Look.icon(g(), Look.CROSS, dx + 5, y + 9, overX ? t.danger : t.subtext);
-        if (inside && !overX && !overBox) {
+        // La estrella: conservarla siempre (las demás se borran solas al pasar de History.MAX_SESSIONS)
+        int sx = x1 - 38;
+        boolean overStar = over(sx, y + 6, sx + 14, y + 20);
+        Look.button(g(), sx, y + 5, 14, 15, ui.hover(STAR_HOVER[i & 63], overStar), 0, false, true);
+        Look.icon(g(), Look.STAR, sx + 4, y + 9, History.isKept(ui.gameDir(), e.base()) ? 0xFFE0A21A : t.disabled);
+        if (overStar) {
+            ui.tooltip(font().split(Component.literal(Tr.fmt("comfysmonitor.history.keep.tooltip", History.MAX_SESSIONS)), 200));
+        } else if (inside && !overX && !overBox) {
             ui.tooltip(tooltip(e));
         } else if (overX) {
             ui.tooltip(font().split(Component.translatable("comfysmonitor.history.delete_one.tooltip"), 200));
@@ -907,6 +916,9 @@ public class HistoryTab extends Tab {
                     selected[r] = !selected[r];
                     updateSelectionText();
                     ui.playSound(SoundEvents.UI_BUTTON_CLICK.value(), selected[r] ? 1.25f : 0.85f, 0.5f);
+                } else if (mouseX >= x1 - 38 && mouseX < x1 - 24) {
+                    boolean kept = History.toggleKept(ui.gameDir(), e.base());
+                    ui.playSound(SoundEvents.UI_BUTTON_CLICK.value(), kept ? 1.25f : 0.85f, 0.5f);
                 } else if (mouseX >= x1 - 20 && mouseX < x1 - 6) {
                     askDelete(List.of(e));
                 } else {

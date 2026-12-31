@@ -80,6 +80,90 @@ public final class History {
         return List.copyOf(list);
     }
 
+    // ---- El tope: se guardan las MAX_SESSIONS últimas y, aparte, todas las CONSERVADAS (la estrella de cada fila)
+
+    public static final int MAX_SESSIONS = 100;
+    private static final String KEPT_FILE = "conservadas.txt";
+    // Los nombres de las conservadas (uno por línea en comfysmonitor/conservadas.txt); null = aún no se ha leído
+    private static java.util.Set<String> kept;
+
+    private static java.util.Set<String> kept(File gameDir) throws java.io.IOException {
+        synchronized (CACHE) {
+            if (kept == null) {
+                File file = new File(ReportWriter.folder(gameDir), KEPT_FILE);
+                java.util.Set<String> read = new java.util.TreeSet<>();
+                if (file.exists()) {
+                    for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
+                        if (!line.isBlank()) {
+                            read.add(line.trim());
+                        }
+                    }
+                }
+                kept = read;
+            }
+            return kept;
+        }
+    }
+
+    public static boolean isKept(File gameDir, String base) {
+        synchronized (CACHE) {
+            try {
+                return kept(gameDir).contains(base);
+            } catch (java.io.IOException e) {
+                return false;
+            }
+        }
+    }
+
+    // Pone o quita la estrella. Devuelve si se queda conservada
+    public static boolean toggleKept(File gameDir, String base) {
+        synchronized (CACHE) {
+            try {
+                java.util.Set<String> next = new java.util.TreeSet<>(kept(gameDir));
+                if (!next.remove(base)) {
+                    next.add(base);
+                }
+                SafeFiles.write(new File(ReportWriter.folder(gameDir), KEPT_FILE), String.join("\n", next) + "\n");
+                kept = next;
+                return next.contains(base);
+            } catch (java.io.IOException e) {
+                Monitor.LOG.warn("[Comfy's Monitor] No se pudo guardar la estrella: {}", e.toString());
+                return isKept(gameDir, base);
+            }
+        }
+    }
+
+    // Tras guardar una sesión: borra las más viejas que pasen del tope. Si no se puede leer cuáles están conservadas, no borra nada
+    public static void prune(File gameDir) {
+        synchronized (CACHE) {
+            try {
+                java.util.Set<String> keep = kept(gameDir);
+                File[] files = ReportWriter.folder(gameDir).listFiles((d, name) -> name.startsWith("sesion-") && name.endsWith(".json")
+                        && !name.endsWith("-parcial.json") && !keep.contains(name.substring(0, name.length() - 5)));
+                if (files == null || files.length <= MAX_SESSIONS) {
+                    return;
+                }
+                java.util.Map<File, Long> dates = new HashMap<>();
+                for (File f : files) {
+                    dates.put(f, f.lastModified());
+                }
+                java.util.Arrays.sort(files, (a, b) -> Long.compare(dates.get(b), dates.get(a)));
+                for (int i = MAX_SESSIONS; i < files.length; i++) {
+                    String name = files[i].getName();
+                    File txt = new File(files[i].getParentFile(), name.substring(0, name.length() - 5) + ".txt");
+                    if (files[i].delete() && txt.exists() && !txt.delete()) {
+                        Monitor.LOG.warn("[Comfy's Monitor] No se pudo borrar {}", txt.getName());
+                    }
+                }
+                Monitor.LOG.info("[Comfy's Monitor] Histórico: borradas las {} sesiones más viejas (se guardan {})", files.length - MAX_SESSIONS,
+                        MAX_SESSIONS);
+                dirty = true;
+            } catch (java.io.IOException | RuntimeException e) {
+                Monitor.LOG.warn("[Comfy's Monitor] No se pudo recortar el histórico: {}", e.toString());
+            }
+        }
+    }
+
     // Borra sesiones (su .json y su .txt) y vuelve a leer la lista
     public static void deleteAsync(List<SessionJson.Summary> toDelete, File gameDir, Runnable done) {
         Thread t = new Thread(() -> {
