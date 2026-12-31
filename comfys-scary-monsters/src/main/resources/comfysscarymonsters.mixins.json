@@ -10,9 +10,12 @@
     "ZombieSunMixin"
   ],
   "client": [
+    "HumanoidArmorLayerMixin",
+    "ItemInHandLayerMixin",
     "LivingEntityRendererMixin",
     "LivingEntityHurtMixin",
-    "QuadrupedModelAccessor"
+    "QuadrupedModelAccessor",
+    "RenderLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

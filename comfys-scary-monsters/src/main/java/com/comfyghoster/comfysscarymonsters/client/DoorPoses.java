@@ -59,6 +59,10 @@ public final class DoorPoses {
         float arm = bashArm(t % CYCLE);
         CrawlClient.blend(model.rightArm, g, arm, 0.0F, -0.15F);
         CrawlClient.blend(model.leftArm, g, arm, 0.0F, 0.15F);
+        // (los codos: encogidos con los brazos arriba, casi rectos al golpear)
+        float elbow = Mth.lerp(Mth.clamp((-1.0F - arm) / 1.7F, 0.0F, 1.0F), -0.15F, -1.2F);
+        Bends.blend(Bends.RIGHT_ARM, g, elbow);
+        Bends.blend(Bends.LEFT_ARM, g, elbow);
         CrawlClient.blend(model.head, g, 0.25F, 0.0F, 0.0F);
     }
 
@@ -69,7 +73,10 @@ public final class DoorPoses {
         for (float knock : KNOCKS) {
             tap = Math.max(tap, 1.0F - Math.abs(t - knock) / 2.0F);
         }
-        CrawlClient.blend(model.rightArm, g, -1.3F - 0.3F * tap, 0.0F, 0.0F);
+        // (el codo doblado; el toque lo da el antebrazo)
+        CrawlClient.blend(model.rightArm, g, -0.95F - 0.3F * tap, 0.0F, 0.0F);
+        Bends.blend(Bends.RIGHT_ARM, g, -1.15F + 0.75F * tap);
+        Bends.blend(Bends.LEFT_ARM, g, -0.25F);
         CrawlClient.blend(model.leftArm, g, 0.1F, 0.0F, -0.05F);
         CrawlClient.blend(model.head, g, 0.1F, 0.0F, 0.25F);
     }

@@ -63,6 +63,8 @@ public class ComfysScaryMonstersClient {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CrawlClient.tick();
             MobAnimClient.tick();
+            // (los dobles, después: miran si el mob gatea o está en otra animación)
+            com.comfyghoster.comfysscarymonsters.client.MobDoubles.tick();
             GrabClient.tick();
             com.comfyghoster.comfysscarymonsters.client.ZombieMoonClient.tick();
         });
@@ -77,6 +79,7 @@ public class ComfysScaryMonstersClient {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
             GrabClient.reset();
             MobAnimClient.clear();
+            com.comfyghoster.comfysscarymonsters.client.MobDoubles.clear();
             BowClient.clear();
             CrawlClient.clear();
             StealthClient.clear();

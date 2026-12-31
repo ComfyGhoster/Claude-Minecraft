@@ -139,6 +139,7 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
     // Las pruebas de desarrollo usan las mismas dependencias que el mod (Comfy's Core)
     devImplementation.extendsFrom implementation
+    devCompileOnly.extendsFrom compileOnly
     devRuntimeClasspath.extendsFrom localRuntime
 }
 

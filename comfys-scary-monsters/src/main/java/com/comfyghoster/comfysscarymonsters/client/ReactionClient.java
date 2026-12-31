@@ -394,9 +394,43 @@ public final class ReactionClient {
 
     // Los humanoides (zombis, esqueletos, piglins, endermans...)
     public static void poseLimbs(HumanoidModel<?> model, LivingEntity entity, float partialTick) {
+        bendLimbs(entity, partialTick);
         if (limbs(entity, partialTick, model.head, model.rightArm, model.leftArm, null, model.rightLeg, model.leftLeg)) {
             model.hat.copyFrom(model.head);
         }
+    }
+
+    // Los codos y las rodillas de una reacción (se encogen con el golpe) y de una muerte (flojos; de rodillas al desplomarse)
+    private static void bendLimbs(LivingEntity entity, float partialTick) {
+        if (!reacts(entity)) {
+            return;
+        }
+        if (replacesDeath(entity)) {
+            Death death = DEATHS.get(entity.getId());
+            if (death == null) {
+                return;
+            }
+            float d = entity.deathTime + partialTick - 1.0f;
+            float q = Mth.clamp(d / 8.0f, 0.0f, 1.0f);
+            boolean kneeling = death == Death.COLLAPSE;
+            Bends.blend(Bends.RIGHT_ARM, q, -0.45f);
+            Bends.blend(Bends.LEFT_ARM, q, -0.7f);
+            Bends.blend(Bends.RIGHT_LEG, q, kneeling ? 1.7f : 0.35f);
+            Bends.blend(Bends.LEFT_LEG, q, kneeling ? 1.6f : 0.12f);
+            return;
+        }
+        Hit hit = ClientConfig.HIT_REACTIONS.get() ? activeHit(entity) : null;
+        if (hit == null) {
+            return;
+        }
+        double t = entity.level().getGameTime() + partialTick - hit.time();
+        float p = Math.min(hit.power(), 2.5f);
+        float arms = Math.abs(spring(t - 0.5, 8.0, 0.16)) * p;
+        float legs = Math.abs(spring(t, 12.0, 0.15)) * p;
+        Bends.add(Bends.RIGHT_ARM, -0.7f * arms);
+        Bends.add(Bends.LEFT_ARM, -0.6f * arms);
+        Bends.add(Bends.RIGHT_LEG, (Math.sin(hit.angle()) > 0.0 ? 0.15f : 0.45f) * legs);
+        Bends.add(Bends.LEFT_LEG, (Math.sin(hit.angle()) > 0.0 ? 0.45f : 0.15f) * legs);
     }
 
     // Los demás: cuadrúpedos (vacas, cerdos, ovejas, osos...), creepers, y los de piezas con nombre (aldeanos, illagers, brujas, gólems)

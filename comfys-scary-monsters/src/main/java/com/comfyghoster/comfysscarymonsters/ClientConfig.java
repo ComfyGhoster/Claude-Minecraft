@@ -47,6 +47,12 @@ public class ClientConfig {
                     "(or Fresh Animations') walk")
             .define("zombieShamble", true);
 
+    public static final ModConfigSpec.BooleanValue PLAYER_ANIMATIONS = BUILDER
+            .comment("Zombies and skeletons nearby move and strike with the same animations as the player (walking, running, strikes with fists",
+                    "and weapons) from Comfy's Animations, Comfy's Combat and Comfy's Movements, if installed. Zombies still limp when they",
+                    "are not chasing anyone. Visual only")
+            .define("playerAnimations", true);
+
     public static final ModConfigSpec.BooleanValue GRAB_CAMERA_SHAKE = BUILDER
             .comment("While a zombie has you grabbed the camera shakes and sways as you struggle (with a jolt on each bite)")
             .define("grabCameraShake", true);

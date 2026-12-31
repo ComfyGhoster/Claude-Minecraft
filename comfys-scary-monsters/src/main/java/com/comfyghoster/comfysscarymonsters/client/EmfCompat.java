@@ -36,6 +36,8 @@ public final class EmfCompat {
     private static boolean animated(Object entity) {
         // (y el caminar cojo de muerto viviente: si no, Fresh Animations pondría su propio caminar encima)
         return CrawlClient.isPosed(entity) || MobAnimClient.isAnimating(entity)
+                // (y las animaciones del jugador: andar, correr y golpear como tú)
+                || MobDoubles.isPosed(entity)
                 || (entity instanceof LivingEntity living && ShambleClient.applies(living))
                 // (y las reacciones a los golpes y las muertes de los humanoides, que les mueven brazos y cabeza)
                 || ReactionClient.posesLimbs(entity);

@@ -44,6 +44,10 @@ public final class AttackPoses {
             CrawlClient.blend(model.leftArm, w, 0.5F, 0.0F, -0.25F);
             CrawlClient.blend(model.rightLeg, w, -0.35F, 0.0F, 0.0F);
             CrawlClient.blend(model.leftLeg, w, 0.25F, 0.0F, 0.0F);
+            Bends.blend(Bends.RIGHT_ARM, w, -0.9F);
+            Bends.blend(Bends.LEFT_ARM, w, -0.9F);
+            Bends.blend(Bends.RIGHT_LEG, w, 0.75F);
+            Bends.blend(Bends.LEFT_LEG, w, 0.55F);
         }
         if (l > 0.0F) {
             // Con el cuerpo casi tumbado: brazos estirados por delante de la cabeza (garras abiertas), cabeza levantada
@@ -54,6 +58,10 @@ public final class AttackPoses {
             CrawlClient.blend(model.leftArm, l, -2.9F, 0.0F, -0.2F);
             CrawlClient.blend(model.rightLeg, l, flutter, 0.0F, 0.1F);
             CrawlClient.blend(model.leftLeg, l, -flutter, 0.0F, -0.1F);
+            Bends.blend(Bends.RIGHT_ARM, l, -0.25F);
+            Bends.blend(Bends.LEFT_ARM, l, -0.4F);
+            Bends.blend(Bends.RIGHT_LEG, l, 0.45F + 2.0F * flutter);
+            Bends.blend(Bends.LEFT_LEG, l, 0.45F - 2.0F * flutter);
         }
     }
 
@@ -121,6 +129,11 @@ public final class AttackPoses {
         float kick = 0.12F * Mth.sin(age * 0.9F);
         CrawlClient.blend(model.rightLeg, g, 0.17F + kick, 0.0F, 0.55F);
         CrawlClient.blend(model.leftLeg, g, 0.17F - kick, 0.0F, -0.55F);
+        // (los codos se encogen al coger impulso y se estiran al arañar; las pantorrillas se cierran contra ti)
+        Bends.blend(Bends.RIGHT_ARM, g, -0.35F - 0.6F * swingRight - 0.5F * windup);
+        Bends.blend(Bends.LEFT_ARM, g, -0.35F - 0.6F * swingLeft - 0.5F * windup);
+        Bends.blend(Bends.RIGHT_LEG, g, 0.35F - kick);
+        Bends.blend(Bends.LEFT_LEG, g, 0.35F + kick);
         CrawlClient.blend(model.body, g, 0.0F, 0.0F, 0.06F * Mth.sin(age * 1.1F));
         // Cabeza: mirando hacia abajo, a tu cabeza, sacudiéndose; al morder se echa atrás y baja de golpe
         float gnaw = 0.6F + 0.15F * Math.max(0.0F, Mth.sin(age * 0.7F)) * clawing;
@@ -209,5 +222,9 @@ public final class AttackPoses {
         CrawlClient.blend(model.head, s, -0.5F, 0.0F, 0.0F);
         CrawlClient.blend(model.rightLeg, s, -0.4F, 0.0F, 0.0F);
         CrawlClient.blend(model.leftLeg, s, 0.3F, 0.0F, 0.0F);
+        Bends.blend(Bends.RIGHT_ARM, s, -0.6F + flail);
+        Bends.blend(Bends.LEFT_ARM, s, -0.6F - flail);
+        Bends.blend(Bends.RIGHT_LEG, s, 0.5F);
+        Bends.blend(Bends.LEFT_LEG, s, 0.35F);
     }
 }

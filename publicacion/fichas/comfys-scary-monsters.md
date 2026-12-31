@@ -42,7 +42,7 @@
 - Crouch, hide in plants or in the dark, and sneak past them.
 - Strike from behind, or lose them while they search for you.
 
-Mobs also react to every hit and have new death animations. Everything can be configured, and door breaking respects the mobGriefing game rule.
+Mobs also react to every hit and have new death animations. With Comfy's Animations, Comfy's Combat and Comfy's Movements installed (all optional), zombies and skeletons walk, run, swing their weapons and draw their bows with the same animations as you. Everything can be configured, and door breaking respects the mobGriefing game rule.
 
 ### Requirements
 - **Must be installed on both the client and the server.**
@@ -59,5 +59,7 @@ Mobs also react to every hit and have new death animations. Everything can be co
 - Hordas y noches de **Luna Zombi**.
 - Esqueletos que guardan la distancia y apuntan por delante de ti. Creepers que corren y saltan.
 - Conos de visión y oído: agáchate, escóndete en plantas o en la oscuridad y ataca por la espalda.
+
+Con Comfy's Animations, Comfy's Combat y Comfy's Movements instalados (opcionales), los zombis y los esqueletos andan, corren, golpean y tensan el arco con las mismas animaciones que tú.
 
 Todo se puede configurar. **Tiene que estar en el cliente y en el servidor.** Necesita Comfy's Core y playerAnimator en el cliente.

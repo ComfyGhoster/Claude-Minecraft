@@ -60,6 +60,10 @@ public final class RoarClient {
             CrawlClient.blend(model.head, w, 0.45F, 0.0F, 0.0F);
             CrawlClient.blend(model.rightArm, w, -0.35F, 0.0F, -0.15F);
             CrawlClient.blend(model.leftArm, w, -0.35F, 0.0F, 0.15F);
+            Bends.blend(Bends.RIGHT_ARM, w, -1.3F);
+            Bends.blend(Bends.LEFT_ARM, w, -1.3F);
+            Bends.blend(Bends.RIGHT_LEG, w, 0.2F);
+            Bends.blend(Bends.LEFT_LEG, w, 0.2F);
         }
         // 2) Rugir: cabeza atrás, brazos abiertos hacia los lados, piernas un poco separadas
         if (r > 0.0F) {
@@ -70,6 +74,10 @@ public final class RoarClient {
             CrawlClient.blend(model.leftArm, r, -0.6F - armShake, 0.0F, -1.75F);
             CrawlClient.blend(model.rightLeg, r, 0.0F, 0.0F, 0.12F);
             CrawlClient.blend(model.leftLeg, r, 0.0F, 0.0F, -0.12F);
+            Bends.blend(Bends.RIGHT_ARM, r, -0.75F + armShake * 2.0F);
+            Bends.blend(Bends.LEFT_ARM, r, -0.75F - armShake * 2.0F);
+            Bends.blend(Bends.RIGHT_LEG, r, 0.12F);
+            Bends.blend(Bends.LEFT_LEG, r, 0.12F);
         }
     }
 }

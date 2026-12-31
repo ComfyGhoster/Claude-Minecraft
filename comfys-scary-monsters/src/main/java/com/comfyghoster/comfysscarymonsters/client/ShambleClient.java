@@ -77,7 +77,8 @@ public final class ShambleClient {
     //  0,45-1,00  carga el peso en la pierna mala: el cuerpo se hunde, se ladea hacia ella y cae hacia delante (el esfuerzo), la cabeza
     //             se descuelga... y la pierna buena da un paso corto y rápido (0,55-1,00), como recuperando el equilibrio
     // De vez en cuando, un tropezón: se va hacia delante y abre los brazos para no caerse
-    private record Gait(float goodLeg, float badLeg, float badOut, float roll, float dip, float lurch, float headDrop, float stumble,
+    // (goodKnee: lo que se dobla la rodilla de la pierna buena; la mala casi no se dobla: cede un poco al cargar el peso)
+    private record Gait(float goodLeg, float goodKnee, float badLeg, float badKnee, float badOut, float roll, float dip, float lurch, float headDrop, float stumble,
             float stumbleSide) {
     }
 
@@ -99,6 +100,7 @@ public final class ShambleClient {
         float p = cycle - Mth.floor(cycle);
 
         float good;
+        float goodKnee = 0.0F;
         float badLeg;
         float badOut;
         float hike;
@@ -120,7 +122,9 @@ public final class ShambleClient {
                 good = Mth.lerp(p / 0.55F, -0.45F, 0.6F);
             } else {
                 float s = (p - 0.55F) / 0.45F;
-                good = Mth.lerp(ease(s), 0.6F, -0.45F) - 0.2F * Mth.sin(s * Mth.PI);
+                // (la rodilla se dobla al pasar el pie por el aire, y el muslo sube lo justo para que el pie no se hunda)
+                goodKnee = 0.95F * Mth.sin(s * Mth.PI);
+                good = Mth.lerp(ease(s), 0.6F, -0.45F) - 0.2F * Mth.sin(s * Mth.PI) - 0.4F * goodKnee;
             }
             hike = 0.0F;
             load = Mth.sin(t * Mth.PI);
@@ -148,7 +152,8 @@ public final class ShambleClient {
         lurch += 13.0F * stumble;
         dip += 0.07F * stumble;
         roll += side * 7.0F * stumble;
-        return new Gait(good * walk, badLeg * walk, badOut * walk, roll, dip, lurch, headDrop, stumble, side);
+        float badKnee = 0.05F + (0.22F * load + 0.12F * hike) * walk;
+        return new Gait(good * walk, 0.1F + goodKnee * walk, badLeg * walk, badKnee, badOut * walk, roll, dip, lurch, headDrop, stumble, side);
     }
 
     // Cuánto se encorva ahora (grados): lo normal, más lo que cae hacia delante en cada paso y en los tropezones
@@ -157,18 +162,19 @@ public final class ShambleClient {
     }
 
     // Antes de girar el modelo hacia donde mira: lo encorva sobre las caderas, lo ladea y lo hunde según el paso
-    public static void leanBody(LivingEntity entity, PoseStack poseStack, float partialTick) {
+    // (amount: cuánto cojea ahora; el resto lo ponen las animaciones del jugador, ver MobDoubles)
+    public static void leanBody(LivingEntity entity, PoseStack poseStack, float partialTick, float amount) {
         float walk = walking(entity, partialTick);
         Gait gait = gait(entity, partialTick);
         float time = entity.tickCount + partialTick;
         float wob = wobble(entity);
         // (y quieto también se balancea un poco, como si no se sostuviera bien)
-        float roll = gait.roll() + Mth.sin(time * 0.045F + seed(entity) % 7) * 2.5F * wob;
+        float roll = (gait.roll() + Mth.sin(time * 0.045F + seed(entity) % 7) * 2.5F * wob) * amount;
         float facing = 180.0F - MobAnimClient.renderBodyYaw(entity, partialTick);
-        poseStack.translate(0.0F, -gait.dip(), 0.0F);
+        poseStack.translate(0.0F, -gait.dip() * amount, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(facing));
         poseStack.translate(0.0F, HIP, 0.0F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(-hunchDegrees(walk, gait)));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-hunchDegrees(walk, gait) * amount));
         poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
         poseStack.translate(0.0F, -HIP, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing));
@@ -193,6 +199,8 @@ public final class ShambleClient {
         badLeg.xRot = -hunch + gait.badLeg();
         badLeg.yRot = bad * 0.32F;
         badLeg.zRot = bad * (0.06F + gait.badOut());
+        Bends.blend(bad > 0 ? Bends.LEFT_LEG : Bends.RIGHT_LEG, 1.0F, gait.goodKnee());
+        Bends.blend(bad > 0 ? Bends.RIGHT_LEG : Bends.LEFT_LEG, 1.0F, gait.badKnee());
 
         // Cabeza: caída hacia un lado, mirando al frente (contra el encorvado) y bamboleándose; se descuelga al cargar el peso en la mala;
         // de vez en cuando, un tirón de cuello
@@ -203,8 +211,11 @@ public final class ShambleClient {
         model.head.yRot = model.head.yRot + twitch * 0.25F;
         model.hat.copyFrom(model.head);
 
-        // Brazos: en pleno golpe, los de Minecraft (el zarpazo); si no, los nuestros
+        // Brazos: en pleno golpe, los de Minecraft (el zarpazo, con los codos encogidos al coger impulso y estirados al dar); si no, los nuestros
         if (model.attackTime > 0.0F) {
+            float cocked = -1.1F * Mth.sin(Math.max(0.0F, 1.0F - model.attackTime * 1.6F) * Mth.PI) - 0.15F;
+            Bends.blend(Bends.RIGHT_ARM, 1.0F, cocked);
+            Bends.blend(Bends.LEFT_ARM, 1.0F, cocked);
             return;
         }
         boolean chasing = entity instanceof Mob mob && mob.isAggressive();
@@ -221,6 +232,9 @@ public final class ShambleClient {
             model.leftArm.yRot = 0.16F + 0.05F * Mth.sin(time * 0.15F + 2.0F);
             model.rightArm.zRot = 0.05F + 0.5F * flail;
             model.leftArm.zRot = -0.05F - 0.5F * flail;
+            // Los codos: uno más doblado que el otro, y se cierran al agarrar el aire
+            Bends.blend(Bends.RIGHT_ARM, 1.0F, -0.38F - grasp * 1.4F - (dead == 1 ? 0.35F : 0.0F));
+            Bends.blend(Bends.LEFT_ARM, 1.0F, -0.5F + grasp * 1.4F - (dead == 2 ? 0.35F : 0.0F));
         } else {
             // Colgando muertos, algo por delante del cuerpo (el encorvado los adelanta un poco), con un balanceo flojo y retrasado
             float lag = (gait.goodLeg() - gait.badLeg()) * 0.2F;
@@ -232,6 +246,9 @@ public final class ShambleClient {
             // El brazo muerto, algo separado y colgando del hombro hundido
             model.rightArm.zRot = (dead == 1 ? 0.14F : 0.05F) + 0.6F * flail;
             model.leftArm.zRot = (dead == 2 ? -0.14F : -0.05F) - 0.6F * flail;
+            // Los codos: flojos; el del brazo muerto cuelga recto
+            Bends.blend(Bends.RIGHT_ARM, 1.0F, (dead == 1 ? -0.06F : -0.32F - 0.6F * Math.max(0.0F, -lag * bad)) - 0.7F * flail);
+            Bends.blend(Bends.LEFT_ARM, 1.0F, (dead == 2 ? -0.06F : -0.32F - 0.6F * Math.max(0.0F, lag * bad)) - 0.7F * flail);
         }
     }
 
@@ -260,7 +277,7 @@ public final class ShambleClient {
     private static boolean duelResolved;
     private static Method duelPosing;
 
-    private static boolean posedByCombat(Mob mob) {
+    static boolean posedByCombat(Mob mob) {
         if (!duelResolved) {
             duelResolved = true;
             if (ModList.get().isLoaded("comfyscombat")) {

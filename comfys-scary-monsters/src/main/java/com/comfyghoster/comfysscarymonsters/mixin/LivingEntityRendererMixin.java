@@ -7,8 +7,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.comfyghoster.comfysscarymonsters.client.Bends;
 import com.comfyghoster.comfysscarymonsters.client.CrawlClient;
 import com.comfyghoster.comfysscarymonsters.client.MobAnimClient;
+import com.comfyghoster.comfysscarymonsters.client.MobDoubles;
 import com.comfyghoster.comfysscarymonsters.client.EmfCompat;
 import com.comfyghoster.comfysscarymonsters.client.ReactionClient;
 import com.comfyghoster.comfysscarymonsters.client.ShambleClient;
@@ -46,6 +48,9 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
     // ¿Lleva el caminar de muerto viviente este fotograma? (ShambleClient)
     @Unique
     private boolean comfysscarymonsters$shamble;
+    // Cuánto lleva las animaciones del jugador este fotograma (0 a 1; MobDoubles)
+    @Unique
+    private float comfysscarymonsters$player;
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V"))
@@ -59,11 +64,13 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         if (comfysscarymonsters$crawl > 0.0F) {
             CrawlClient.tiltBody(entity, poseStack, partialTick, comfysscarymonsters$crawl);
         }
+        // Los zombis que te persiguen y los esqueletos se mueven y golpean como el jugador (MobDoubles)
+        comfysscarymonsters$player = humanoid ? MobDoubles.weight(entity, partialTick) : 0.0F;
         // Sin gatear ni otra animación: el caminar cojo de muerto viviente (encorvado, ladeándose y hundiéndose en cada paso)
         comfysscarymonsters$shamble = humanoid && comfysscarymonsters$crawl <= 0.0F && comfysscarymonsters$animTime < 0.0F
-                && ShambleClient.applies(entity);
+                && ShambleClient.applies(entity) && comfysscarymonsters$player < 1.0F;
         if (comfysscarymonsters$shamble) {
-            ShambleClient.leanBody(entity, poseStack, partialTick);
+            ShambleClient.leanBody(entity, poseStack, partialTick, 1.0F - comfysscarymonsters$player);
         }
         // Tumbado no se inclina (al rugir solo mueve la cabeza)
         if (comfysscarymonsters$animTime >= 0.0F) {
@@ -72,6 +79,28 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         }
         // Reacciones a los golpes y muertes animadas (todas las criaturas: el cuerpo entero)
         ReactionClient.moveBody(entity, poseStack, partialTick, ReactionClient.familyOf(this.model));
+    }
+
+    // Justo después de que Minecraft gire el modelo: lo que las animaciones del jugador inclinan y botan el cuerpo entero (es donde lo hace
+    // Player Animator con un jugador)
+    @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V",
+                    shift = At.Shift.AFTER))
+    private void comfysscarymonsters$movePlayerBody(LivingEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+            MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
+        if (comfysscarymonsters$player > 0.0F) {
+            MobDoubles.moveBody(entity, poseStack, partialTick, comfysscarymonsters$player);
+        }
+    }
+
+    // Antes de que Minecraft coloque las piezas: el modelo, como nuevo (lo comparten todos los zombis; ver Bends)
+    @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;prepareMobModel(Lnet/minecraft/world/entity/Entity;FFF)V"))
+    private void comfysscarymonsters$resetModel(LivingEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+            MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
+        if (this.model instanceof HumanoidModel<?> humanoid && !(entity instanceof Player)) {
+            Bends.begin(humanoid, entity);
+        }
     }
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
@@ -101,8 +130,18 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             MobAnimClient.poseModel(humanoid, entity, partialTick, comfysscarymonsters$anim, comfysscarymonsters$animTime,
                     comfysscarymonsters$crawl >= 0.5F);
         }
+        if (comfysscarymonsters$player > 0.0F) {
+            MobDoubles.pose(humanoid, entity, partialTick, comfysscarymonsters$player);
+        }
         // Reacciones a los golpes y muertes animadas: brazos, cabeza y piernas (se suma a la postura que ya tenga)
         ReactionClient.poseLimbs(humanoid, entity, partialTick);
+        // Y al final, los codos y las rodillas de todo lo anterior
+        if (!(entity instanceof Player)) {
+            Bends.apply(humanoid, comfysscarymonsters$player > 0.0F);
+            if (comfysscarymonsters$player > 0.0F) {
+                MobDoubles.copyOverlays(humanoid);
+            }
+        }
         // Jugadores: compartir (o dejar de compartir) nuestra postura con EMF Compat
         if (humanoid instanceof PlayerModel<?> playerModel && entity instanceof AbstractClientPlayer player) {
             EmfCompat.afterPlayerPose(playerModel, player, comfysscarymonsters$animTime >= 0.0F);

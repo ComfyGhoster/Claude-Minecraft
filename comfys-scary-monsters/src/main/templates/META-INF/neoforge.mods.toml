@@ -45,6 +45,14 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="CLIENT"
 
+# Player Animator: las animaciones del jugador en zombis y esqueletos (Comfy's Core también la exige). Solo en el cliente
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
 # Comfy's Core: la librería de los mods Comfy's (aquí, la compatibilidad con Entity Model Features / Fresh Animations). Solo en el cliente
 [[dependencies.${mod_id}]]
     modId="comfyscore"

@@ -118,6 +118,10 @@ public final class CrawlClient {
         blend(model.rightLeg, amount, 0.1F + Math.max(0.0F, Mth.sin(phase)) * 0.25F * moving, 0.0F, 0.12F + sway);
         blend(model.leftLeg, amount, 0.1F + Math.max(0.0F, Mth.sin(phase + Mth.PI)) * 0.25F * moving, 0.0F, -0.12F + sway);
 
+        // Las rodillas: el pie que se levanta, más doblado (arrastra las piernas, no se desliza como una tabla)
+        Bends.blend(Bends.RIGHT_LEG, amount, 0.15F + 0.5F * Math.max(0.0F, Mth.sin(phase)) * moving);
+        Bends.blend(Bends.LEFT_LEG, amount, 0.15F + 0.5F * Math.max(0.0F, Mth.sin(phase + Mth.PI)) * moving);
+
         // Cuerpo recto
         blend(model.body, amount, 0.0F, 0.0F, 0.0F);
 
@@ -151,6 +155,9 @@ public final class CrawlClient {
         float x = Mth.lerp(moving, idleX, movingX);
         float z = side * Mth.lerp(moving, idleZ, movingZ);
         blend(arm, amount, x, 0.0F, z);
+        // El codo: casi recto al apoyar la mano delante, se dobla hacia fuera al tirar del cuerpo (la mano se queda en el suelo)
+        float elbow = Mth.lerp(moving, 0.25F, 0.2F + 0.95F * sweep);
+        Bends.blend(side < 0.0F ? Bends.RIGHT_ARM : Bends.LEFT_ARM, amount, side * Mth.HALF_PI, elbow);
     }
 
     // Mezcla la rotación actual de la pieza con la nuestra (también la usa RoarClient)
