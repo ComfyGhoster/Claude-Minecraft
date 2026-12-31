@@ -1,0 +1,59 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+A complete fantasy-style HUD and inventory for Minecraft.
+
+- HUD: health, hunger and armor rows (or glass orbs), a wooden hotbar, an animated portrait of your character, a compass bar with the cardinal points, nearby players and your last death point, a custom crosshair, and a vignette with heartbeats on low health.
+- Live HUD editor: move and resize every piece while you play.
+- Inventory: your character next to a carved wooden panel, also in creative mode, with an effects panel that explains what each effect does.
+- Hip pouch: 9 extra slots that travel with you and drop on death like the rest of your items.
+- Trash can that keeps the last item until you replace it, and a free hand slot to put your held item away.
+- One settings screen for every installed Comfy's mod, with search and a dark mode.
+
+The HUD works on any server. The pouch, the trash can and the free hand also need the mod on the server.
+'''
+
+# Parches del cliente: el retrato del HUD y el personaje del inventario se ven de pie y quietos, los huecos de la mochila en creativo...
+[[mixins]]
+config="${mod_id}.mixins.json"
+# Parches de los dos lados: la mochila de la cadera y la mano libre
+[[mixins]]
+config="${mod_id}.common.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Curios (accesorios): opcional. Si está, la mochila tiene un botón con su propia ventana de accesorios
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    versionRange="[9.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Player Animator: opcional. Si está, el muñeco del HUD solo enseña los golpes y giros (no el nadar, escalar...)
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="optional"
+    versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"

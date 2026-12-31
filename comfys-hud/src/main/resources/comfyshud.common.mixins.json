@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfyshud.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "InventoryMenuPouchMixin",
+    "InventoryMixin",
+    "MenuAccessor",
+    "PlayerBareHandMixin",
+    "PlayerPouchMixin",
+    "ServerPlayerPouchMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

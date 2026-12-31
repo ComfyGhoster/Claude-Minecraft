@@ -1,0 +1,24 @@
+{
+  "pack.open": {
+    "subtitle": "comfyshud.subtitles.pack_open",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.chime", "type": "event" }
+    ]
+  },
+  "pack.unfold": {
+    "sounds": [
+      { "name": "minecraft:item.book.page_turn", "type": "event" }
+    ]
+  },
+  "ui.click_8bit": {
+    "sounds": [
+      { "name": "comfyshud:ui/click_8bit" }
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "comfyshud.subtitles.heartbeat",
+    "sounds": [
+      { "name": "comfyshud:heartbeat" }
+    ]
+  }
+}
