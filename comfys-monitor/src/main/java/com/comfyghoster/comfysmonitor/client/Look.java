@@ -101,26 +101,26 @@ public final class Look {
         int shadow = !enabled ? T.disabledShadow : primary ? T.accentShadow : T.buttonShadow;
         int lip = 2 - Math.round(2 * press);
         int y0 = y + (2 - lip);
-        g.fill(x, y0, x + w, y + h, T.outline);
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1, shadow);
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, face);
-        g.fill(x + 1, y0 + 1, x + w - 1, y0 + 2, primary ? 0x40FFFFFF : T.highlight);
+        Round.fill(g, x, y0, x + w, y + h, 2, T.outline);
+        Round.fill(g, x + 1, y0 + 1, x + w - 1, y + h - 1, 1, shadow);
+        Round.top(g, x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, 1, face);
+        g.fill(x + 1 + 1, y0 + 1, x + w - 1 - 1, y0 + 2, primary ? 0x40FFFFFF : T.highlight);
     }
 
     // Un botón de un color concreto (p. ej. el REC encendido, en rojo, o "Borrar"): igual que button() pero con su cara y su sombra
     public static void buttonColored(GuiGraphics g, int x, int y, int w, int h, float hover, float press, int face, int shadow) {
         int lip = 2 - Math.round(2 * press);
         int y0 = y + (2 - lip);
-        g.fill(x, y0, x + w, y + h, T.outline);
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1, shadow);
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, lerpColor(face, 0xFFFFFFFF, 0.12f * hover));
-        g.fill(x + 1, y0 + 1, x + w - 1, y0 + 2, 0x40FFFFFF);
+        Round.fill(g, x, y0, x + w, y + h, 2, T.outline);
+        Round.fill(g, x + 1, y0 + 1, x + w - 1, y + h - 1, 1, shadow);
+        Round.top(g, x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, 1, lerpColor(face, 0xFFFFFFFF, 0.12f * hover));
+        g.fill(x + 1 + 1, y0 + 1, x + w - 1 - 1, y0 + 2, 0x40FFFFFF);
     }
 
     // Una casilla para marcar (cuadrado con borde y una "palomita" verde si está marcada)
     public static void checkbox(GuiGraphics g, int x, int y, boolean on, float hover) {
-        g.fill(x, y, x + 10, y + 10, T.outline);
-        g.fill(x + 1, y + 1, x + 9, y + 9, on ? T.accent : lerpColor(T.button, T.buttonHover, hover));
+        Round.fill(g, x, y, x + 10, y + 10, 2, T.outline);
+        Round.fill(g, x + 1, y + 1, x + 9, y + 9, 1, on ? T.accent : lerpColor(T.button, T.buttonHover, hover));
         if (on) {
             icon(g, CHECK, x + 2, y + 2, 0xFFFFFFFF);
         }
@@ -136,9 +136,9 @@ public final class Look {
     // una "O" a la derecha. "t" (0 a 1) es la posición de la bolita, que se desliza
     public static void toggle(GuiGraphics g, int x, int y, float t, boolean editable, float hover) {
         float e = t * t * (3.0f - 2.0f * t);
-        g.fill(x, y, x + TOGGLE_W, y + TOGGLE_H, T.outline);
+        Round.fill(g, x, y, x + TOGGLE_W, y + TOGGLE_H, 2, T.outline);
         int on = editable ? T.accent : T.toggleOnDisabled;
-        g.fill(x + 1, y + 1, x + TOGGLE_W - 1, y + TOGGLE_H - 1, lerpColor(T.toggleOff, on, e));
+        Round.fill(g, x + 1, y + 1, x + TOGGLE_W - 1, y + TOGGLE_H - 1, 1, lerpColor(T.toggleOff, on, e));
         int iAlpha = Math.round(255 * e);
         if (iAlpha > 4) {
             g.fill(x + 7, y + 4, x + 8, y + TOGGLE_H - 4, iAlpha << 24 | 0xFFFFFF);
@@ -153,22 +153,22 @@ public final class Look {
             g.fill(ox + 4, y + 5, ox + 5, y + TOGGLE_H - 5, color);
         }
         int kx = x + Math.round((TOGGLE_W - TOGGLE_H) * e);
-        g.fill(kx, y, kx + TOGGLE_H, y + TOGGLE_H, T.outline);
-        g.fill(kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 1, T.buttonShadow);
-        g.fill(kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 3, editable ? lerpColor(T.button, T.buttonHover, hover) : T.disabledFace);
+        Round.fill(g, kx, y, kx + TOGGLE_H, y + TOGGLE_H, 2, T.outline);
+        Round.fill(g, kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 1, 1, T.buttonShadow);
+        Round.top(g, kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 3, 1, editable ? lerpColor(T.button, T.buttonHover, hover) : T.disabledFace);
     }
 
     // Un panel hundido (columnas de la ventana): borde fino y fondo
     public static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, T.barLine);
-        g.fill(x0, y0, x1, y1, T.panel);
+        Round.fill(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 3, T.barLine);
+        Round.fill(g, x0, y0, x1, y1, 2, T.panel);
     }
 
     // Una "tarjeta" (los recuadros con un número grande): como un botón plano que no se pulsa
     public static void card(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        g.fill(x0, y0, x1, y1, T.barLine);
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, T.bar);
-        g.fill(x0 + 1, y1 - 3, x1 - 1, y1 - 1, T.separator);
+        Round.fill(g, x0, y0, x1, y1, 2, T.barLine);
+        Round.fill(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 1, T.bar);
+        Round.bottom(g, x0 + 1, y1 - 3, x1 - 1, y1 - 1, 1, T.separator);
     }
 
     // Una barra de medida: carril hundido y lo lleno del color pedido (0 a 1)

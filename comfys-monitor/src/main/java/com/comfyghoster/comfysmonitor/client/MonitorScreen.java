@@ -521,7 +521,7 @@ public class MonitorScreen extends Screen {
         g.pose().popPose();
 
         hoverTick(hovered);
-        if (tooltip != null && closingAt < 0) {
+        if (tooltip != null && confirmYes == null && closingAt < 0) {
             g.renderTooltip(font, tooltip, screenMouseX, screenMouseY);
         }
         if (closingAt >= 0 && closeProgress() >= 1.0f) {
@@ -570,12 +570,12 @@ public class MonitorScreen extends Screen {
 
     private void drawWindow(GuiGraphics g) {
         Look.Theme t = Look.T;
-        g.fill(left + 3, top + 4, right + 3, bottom + 4, 0x55000000);
-        g.fill(left - 1, top - 1, right + 1, bottom + 1, t.outline);
-        g.fill(left, top, right, bottom, t.window);
-        g.fill(left, top, right, top + 26, t.bar);
+        Round.fill(g, left + 3, top + 4, right + 3, bottom + 4, 5, 0x55000000);
+        Round.fill(g, left - 1, top - 1, right + 1, bottom + 1, 5, t.outline);
+        Round.fill(g, left, top, right, bottom, 4, t.window);
+        Round.top(g, left, top, right, top + 26, 4, t.bar);
         g.fill(left, top + 26, right, top + 27, t.barLine);
-        g.fill(left, footerTop, right, bottom, t.bar);
+        Round.bottom(g, left, footerTop, right, bottom, 4, t.bar);
         g.fill(left, footerTop - 1, right, footerTop, t.barLine);
         Look.panel(g, tabsLeft, tabsTop, tabsRight, tabsBottom);
         Look.panel(g, contentLeft, contentTop, contentRight, contentBottom);
@@ -705,8 +705,8 @@ public class MonitorScreen extends Screen {
         int my = Math.round(tabMarkerY);
         // (con pestañas juntas, el marco llega un píxel más abajo para que quepa la segunda línea)
         int markH = tabH >= 24 ? tabH - 2 : tabH - 1;
-        g.fill(x0, my, x1, my + markH, t.accent);
-        g.fill(x0 + 1, my + 1, x1 - 1, my + markH - 1, t.accentSoft);
+        Round.fill(g, x0, my, x1, my + markH, 2, t.accent);
+        Round.fill(g, x0 + 1, my + 1, x1 - 1, my + markH - 1, 1, t.accentSoft);
         g.fill(x0 + 1, my + 1, x0 + 3, my + markH - 1, t.accent);
         for (int i = 0; i < tabs.length; i++) {
             Tab tab = tabs[i];
@@ -714,7 +714,7 @@ public class MonitorScreen extends Screen {
             boolean over = mouseX >= x0 && mouseX < x1 && mouseY >= y && mouseY < y + tabH - 2;
             float h = hover(tabHOVER[i], over && i != selected);
             if (h > 0.01f) {
-                g.fill(x0, y, x1, y + tabH - 2, Look.withAlpha(t.tabHover, h));
+                Round.fill(g, x0, y, x1, y + tabH - 2, 2, Look.withAlpha(t.tabHover, h));
             }
             boolean sel = i == selected;
             int textX = x0 + 26;
@@ -1015,17 +1015,17 @@ public class MonitorScreen extends Screen {
         }
         Look.Theme t = Look.T;
         float a = easeOut(clamp01((Util.getMillis() - confirmAt) / 150.0f));
-        g.fill(left, top, right, bottom, Look.withAlpha(0xFF000000, 0.4f * a));
+        Round.fill(g, left, top, right, bottom, 4, Look.withAlpha(0xFF000000, 0.4f * a));
         confirmW = 260;
         confirmH = 26 + confirmLines.size() * 10 + 36;
         confirmX = (left + right) / 2 - confirmW / 2;
         confirmY = (top + bottom) / 2 - confirmH / 2 + Math.round((1.0f - a) * 8.0f);
         int x = confirmX;
         int y = confirmY;
-        g.fill(x + 3, y + 4, x + confirmW + 3, y + confirmH + 4, 0x55000000);
-        g.fill(x - 1, y - 1, x + confirmW + 1, y + confirmH + 1, t.outline);
-        g.fill(x, y, x + confirmW, y + confirmH, t.window);
-        g.fill(x, y, x + confirmW, y + 20, t.bar);
+        Round.fill(g, x + 3, y + 4, x + confirmW + 3, y + confirmH + 4, 5, 0x55000000);
+        Round.fill(g, x - 1, y - 1, x + confirmW + 1, y + confirmH + 1, 5, t.outline);
+        Round.fill(g, x, y, x + confirmW, y + confirmH, 4, t.window);
+        Round.top(g, x, y, x + confirmW, y + 20, 4, t.bar);
         g.fill(x, y + 20, x + confirmW, y + 21, t.barLine);
         g.fill(x + 6, y + 5, x + 9, y + 15, t.danger);
         Look.heading(g, font, confirmTitle, x + 14, y + 6, 1.0f, t.text);
@@ -1085,9 +1085,9 @@ public class MonitorScreen extends Screen {
         int h = 30;
         int x = right - 8 - w;
         int y = top + 30 - Math.round((1.0f - in) * 10.0f);
-        g.fill(x + 2, y + 3, x + w + 2, y + h + 3, Look.withAlpha(0x55000000, a));
-        g.fill(x, y, x + w, y + h, Look.withAlpha(t.outline, a));
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, Look.withAlpha(t.bar, a));
+        Round.fill(g, x + 2, y + 3, x + w + 2, y + h + 3, 2, Look.withAlpha(0x55000000, a));
+        Round.fill(g, x, y, x + w, y + h, 2, Look.withAlpha(t.outline, a));
+        Round.fill(g, x + 1, y + 1, x + w - 1, y + h - 1, 1, Look.withAlpha(t.bar, a));
         g.fill(x + 1, y + 1, x + 4, y + h - 1, Look.withAlpha(t.accent, a));
         int textAlpha = Math.max(5, Math.round(255 * a));
         Look.heading(g, font, Tr.get("comfysmonitor.panel.toast"), x + 10, y + 6, 1.0f, textAlpha << 24 | (t.accentText & 0xFFFFFF));
