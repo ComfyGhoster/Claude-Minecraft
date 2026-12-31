@@ -110,10 +110,32 @@ public class Config {
                     + "chance (0 to 1) that she sits down instead of crouching. 0 = she always crouches")
             .defineInRange("ashaSneakSitChance", 0.3, 0.0, 1.0);
 
+    // Canciones para descansar de Comfy's Melodies (invitesRest, como "Tales Beneath the Stars"): si te quedas quieto escuchándola,
+    // Asha puede sentarse a tu lado e invitarte a descansar. Se sortea UNA vez por canción
+    public static final ModConfigSpec.DoubleValue ASHA_MUSIC_REST_CHANCE = COMMON_BUILDER
+            .comment("While a resting song of Comfy's Melodies plays (invitesRest) and you stand still listening, the chance (0 to 1) "
+                    + "that Asha sits down next to you and invites you to rest. Rolled once per song. 0 = never")
+            .defineInRange("ashaMusicRestChance", 0.6, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue ASHA_MUSIC_REST_STILL_SECONDS = COMMON_BUILDER
+            .comment("Seconds you must stand still while a resting song plays before Asha may sit down with you")
+            .defineInRange("ashaMusicRestStillSeconds", 8, 1, 120);
+
     public static final ModConfigSpec.BooleanValue ASHA_PARKOUR = COMMON_BUILDER
             .comment("Asha jumps over obstacles in her way when she is following you (one-block steps, and fences, walls and "
                     + "gates if the 'Jump Over Fences' mod is installed)")
             .define("ashaParkour", true);
+
+    public static final ModConfigSpec.BooleanValue ASHA_FIGHTS_LIKE_YOU = COMMON_BUILDER
+            .comment("With Comfy's Combat installed, Asha fights like you: the same punch, kick and sword combos (with their animations, "
+                    + "trails, knockback and hit pause), flying kicks, jump stabs, sweeps, the air smash, and she raises her guard. "
+                    + "Off = her simple swing")
+            .define("ashaFightsLikeYou", true);
+
+    public static final ModConfigSpec.BooleanValue ASHA_MOVES_LIKE_YOU = COMMON_BUILDER
+            .comment("With Comfy's Movements installed, Asha moves like you: she dashes, dodges hits and arrows, slides, and uses the "
+                    + "jump, fall and landing animations")
+            .define("ashaMovesLikeYou", true);
 
     public static final ModConfigSpec.IntValue ASHA_COMBAT_EAT_PERCENT = COMMON_BUILDER
             .comment("In the middle of a fight, when Asha's health falls to this percentage or below, she backs away from the "
@@ -155,10 +177,10 @@ public class Config {
             .comment("Move the subtitle of what you shout: pixels down (negative = up)")
             .defineInRange("subtitleOffsetY", 0, -800, 800);
 
-    public static final ModConfigSpec.BooleanValue GESTURE_ELBOW = CLIENT_BUILDER
-            .comment("The 'Come on' gesture bends your elbow (the forearm is drawn separately from the arm). It is skipped while "
-                    + "you wear a chestplate, because the armor sleeve cannot bend. Turn it off if it looks wrong with your skin pack or mods")
-            .define("gestureElbow", false);
+    public static final ModConfigSpec.BooleanValue GESTURE_ANIMATIONS = CLIENT_BUILDER
+            .comment("Your character waves its arm when you call or send away your companion ('Come on' / 'Go away'). Off = no arm "
+                    + "animation (the call itself still works)")
+            .define("gestureAnimations", true);
 
     public static final ModConfigSpec.BooleanValue GESTURE_USE_PAL = CLIENT_BUILDER
             .comment("If the mods Player Animation Library and Player Animation Library More Rotation are installed, play the gestures "

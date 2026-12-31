@@ -35,6 +35,12 @@ public class ClientEvents {
         // consumeClick() devuelve true una vez por cada pulsación
         // Cada tecla hace el gesto en tu personaje y avisa al servidor, que es quien mueve a los compañeros
         while (COME_ON_KEY.consumeClick()) {
+            // En el AIRE no se llama a Asha (no sirve de nada): con Comfy's Vegetation, G ahí abre la hoja para planear
+            net.minecraft.client.player.LocalPlayer self = net.minecraft.client.Minecraft.getInstance().player;
+            if (self != null && !self.onGround() && !self.isInWater() && !self.onClimbable() && !self.isPassenger()
+                    && net.neoforged.fml.ModList.get().isLoaded("comfysvegetation")) {
+                continue;
+            }
             GesturePlayer.play(Gesture.COME_ON);
             PacketDistributor.sendToServer(new CommandPayload(CommandPayload.COME_ON));
         }
@@ -47,6 +53,26 @@ public class ClientEvents {
         }
         GesturePlayer.tick();
         tickSitting();
+        tickRestSong();
+    }
+
+    // Comfy's Melodies: cuando empieza o termina una canción para descansar, se avisa al servidor (Asha puede sentarse contigo)
+    private static boolean wasRestSong;
+
+    private static void tickRestSong() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) {
+            wasRestSong = false;
+            return;
+        }
+        if (mc.player.tickCount % 10 != 0) {
+            return;
+        }
+        boolean playing = com.comfyghoster.comfyscompanions.client.MelodiesCompat.restSongPlaying();
+        if (playing != wasRestSong) {
+            wasRestSong = playing;
+            PacketDistributor.sendToServer(new CommandPayload(playing ? CommandPayload.MUSIC_REST_START : CommandPayload.MUSIC_REST_STOP));
+        }
     }
 
     // Respaldo del clic derecho: se mira, con nuestro propio rayo desde los ojos, si el jugador apunta a Asha. Así el clic

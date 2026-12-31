@@ -15,8 +15,15 @@ public class ComfysCompanionsClient {
         // Añade el botón "Config" en el menú de Mods para cambiar las opciones desde el juego
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(ComfysCompanionsClient::registerKeys);
-        // La capa de animación hay que crearla antes de que aparezca ningún jugador: aquí, al cargar el mod
-        GesturePlayer.registerLayer();
+        // La capa de animación hay que crearla antes de que aparezca ningún jugador, pero en el "client setup" y en el hilo principal: si
+        // varios mods la registran a la vez al construirse (en paralelo), Player Animator puede romperse y el juego no arranca
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
+                event -> event.enqueueWork(GesturePlayer::registerLayer));
+        // Solo al probar desde el proyecto: Asha peleando como el jugador (run/comfyscompanions-pelea.txt)
+        DevFightTest.init();
+        // (y Asha sentándose con una canción para descansar: run/comfyscompanions-cancion.txt)
+        DevRestSongTest.init();
+        com.comfyghoster.comfyscompanions.client.DevScreenTest.init();
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {

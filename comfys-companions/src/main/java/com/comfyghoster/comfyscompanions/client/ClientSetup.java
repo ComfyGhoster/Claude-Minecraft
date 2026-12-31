@@ -31,12 +31,6 @@ public class ClientSetup {
         event.registerLayerDefinition(LimbModels.ARMS_WIDE, () -> LimbModels.createArms(false));
     }
 
-    // La capa del codo del gesto, para el modelo de jugador ancho y el fino
-    @SubscribeEvent
-    static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        PlayerElbowLayer.addTo(event);
-    }
-
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.COMPANION.get(), CompanionScreen::new);

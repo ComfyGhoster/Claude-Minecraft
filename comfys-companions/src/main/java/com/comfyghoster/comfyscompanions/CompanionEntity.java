@@ -187,6 +187,8 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
     private int rushTicks;
     // Ticks hasta el próximo golpe cuerpo a cuerpo (compartido por el AttackGoal y el ataque en marcha)
     private int attackCooldown;
+    // Pelea y se mueve como el jugador (con Comfy's Combat y Comfy's Movements; ver AshaFighter). Solo hace algo en el servidor
+    final AshaFighter fighter = new AshaFighter(this);
     // Ticks hasta poder tensar el arco otra vez, y cuánto lleva tensándolo (0 = no está tensando)
     private int bowCooldown;
     private int bowDraw;
@@ -550,10 +552,45 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
     // Golpea a "target" si ha pasado el tiempo entre golpes y lo tiene al alcance y a la vista
     private void meleeIfReady(LivingEntity target) {
         if (attackCooldown <= 0 && inMeleeReach(target) && getSensing().hasLineOfSight(target)) {
+            melee(target);
+        }
+    }
+
+    // Su golpe cuerpo a cuerpo: como el jugador (un combo de Comfy's Combat, AshaFighter) o, sin ese mod, su golpe de siempre
+    private void melee(LivingEntity target) {
+        if (!fighter.startMelee(target)) {
             attackCooldown = ATTACK_INTERVAL_TICKS;
             doSwing();
             performAttack(target);
         }
+    }
+
+    // ---- Para AshaFighter
+    // Que el golpe de siempre espere (mientras da un combo o se cubre)
+    void fighterCooldown(int ticks) {
+        attackCooldown = Math.max(attackCooldown, ticks);
+    }
+
+    // ¿Está ocupada con otra cosa (comiendo, con el arco, descansando, yéndose...)? Entonces no se cubre, ni esquiva, ni hace dash
+    boolean fighterBusy() {
+        return eating || bowDraw > 0 || isResting() || dismissing || isLost() || isPassenger();
+    }
+
+    // El daño de su golpe contra "target" (el de performAttack: el de su arma, con sus encantamientos)
+    float fighterDamage(LivingEntity target) {
+        float damage = (float) getAttribute(Attributes.ATTACK_DAMAGE).getValue();
+        if (level() instanceof ServerLevel serverLevel) {
+            damage = EnchantmentHelper.modifyDamage(serverLevel, getMainHandItem(), target, damageSources().mobAttack(this), damage);
+        }
+        return damage;
+    }
+
+    // Tras acertar un golpe: los efectos de los encantamientos del arma (fuego, etc.)
+    void fighterAfterHit(LivingEntity target) {
+        if (level() instanceof ServerLevel serverLevel) {
+            EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSources().mobAttack(this));
+        }
+        stuckLogs = 0;
     }
 
     // Alcance de su golpe cuerpo a cuerpo. Es propio (no el de Mob.isWithinMeleeAttackRange) porque Better Mob Combat
@@ -727,8 +764,13 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
             }
             return false;
         }
+        // Cubierta (peleando como el jugador): lo que le llega de frente le hace mucho menos
+        if (!level().isClientSide) {
+            amount = fighter.reduceIncoming(source, amount);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            fighter.onHurt(source);
             if (isResting()) {
                 stopRest();
             }
@@ -804,6 +846,8 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
             return;
         }
         tickFade();
+        // Los golpes en curso, la guardia, los esquives, el dash y las animaciones de saltar y caer (como el jugador)
+        fighter.tick();
         if (ownerId == null && tickCount % 10 == 0) {
             tryAutoAdopt();
         }
@@ -1201,6 +1245,10 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
 
     // --- Su dueño se sienta con Take a Seat y ella lo acompaña ---
     private void onSatWithOwner() {
+        // Acaba de estar sentada contigo por la canción para descansar: se sienta otra vez contigo, pero sin repetir la frase
+        if (musicResting || tickCount - musicRestEndedAt < 20 * 60) {
+            return;
+        }
         sayLater(AshaLine.SIT_TOGETHER, 20, 20 * 30, 1.0);
     }
 
@@ -1746,6 +1794,7 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
         } else {
             ownerStillSeconds = 0;
         }
+        tickMusicRest(owner);
         if (!Config.ASHA_SITS_TO_REST.get() || owner == null || owner.level() != level() || isResting() || straying || rushing
                 || restCooldown > 0 || getTarget() != null || !onGround() || isInWater() || chop != Chop.NONE || hay != Hay.NONE
                 || climb != Climb.NONE || tickCount < followFirstUntil || survival != Survival.OK) {
@@ -1776,7 +1825,82 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
         CompanionVoice.sayAsha(this, owner, AshaLine.SIT_START);
     }
 
+    // ---------------------------------------------------------------- sentarse con la música (Comfy's Melodies)
+
+    // Suena en el cliente de su dueño una CANCIÓN PARA DESCANSAR (invitesRest, como "Tales Beneath the Stars"). Si él se queda quieto
+    // escuchándola, Asha puede ir a su lado, sentarse y decir algo tranquilo ("You should sit too."), para que se sienta acompañado e
+    // invitado a descansar. Se sortea una vez por canción. Si luego él se sienta (Take a Seat), ella NO vuelve a sentarse ni dice la
+    // frase de sentarse juntos: ya lo hizo por su cuenta; se queda sentada con él y se levanta cuando él se levante
+    private boolean restSongPlaying;
+    private boolean restSongRolled;
+    // Ganó el sorteo y va hacia su dueño para sentarse / ya está sentada por la canción
+    private boolean musicRestApproach;
+    private boolean musicResting;
+    private int musicRestEndedAt = -100_000;
+
+    public void onOwnerRestSong(boolean playing) {
+        restSongPlaying = playing;
+        if (playing) {
+            restSongRolled = false;
+            return;
+        }
+        musicRestApproach = false;
+        // Acabó la canción: se levanta unos segundos después (si él no se ha sentado con ella; entonces manda él)
+        if (musicResting && isResting() && !sitWithOwner) {
+            restTicks = Math.min(restTicks, 20 * (3 + random.nextInt(6)));
+        }
+    }
+
+    // ¿Está tranquila y libre para sentarse a escuchar?
+    private boolean canMusicRest(@Nullable ServerPlayer owner) {
+        return Config.ASHA_SITS_TO_REST.get() && owner != null && owner.level() == level() && !isResting() && !ownerSitting
+                && !straying && !rushing && getTarget() == null && onGround() && !isInWater() && chop == Chop.NONE && hay == Hay.NONE
+                && climb == Climb.NONE && survival == Survival.OK && !eating && !dismissing && !isLost() && !enemyWithin(16.0);
+    }
+
+    // Cada segundo (desde tickRestDecision)
+    private void tickMusicRest(@Nullable ServerPlayer owner) {
+        if (!restSongPlaying || !canMusicRest(owner) || ownerStillSeconds < Config.ASHA_MUSIC_REST_STILL_SECONDS.get()) {
+            musicRestApproach = false;
+            return;
+        }
+        if (!musicRestApproach) {
+            if (restSongRolled || distanceToSqr(owner) > 10.0 * 10.0) {
+                return;
+            }
+            restSongRolled = true;
+            if (random.nextDouble() >= Config.ASHA_MUSIC_REST_CHANCE.get()) {
+                return;
+            }
+            musicRestApproach = true;
+        }
+        if (distanceToSqr(owner) > 2.8 * 2.8) {
+            getNavigation().moveTo(owner, 0.9);
+            return;
+        }
+        // A su lado: se sienta, lo mira y dice algo tranquilo
+        musicRestApproach = false;
+        musicResting = true;
+        entityData.set(DATA_RESTING, true);
+        getNavigation().stop();
+        stowHands();
+        // Hasta que acabe la canción (entonces se levanta en unos segundos, ver onOwnerRestSong), como mucho 4 minutos
+        restTicks = 20 * 240;
+        restCooldown = Math.max(restCooldown, 20 * 60 * 2);
+        fatigue = 0;
+        // (sin el comentario de los 30 segundos de un descanso normal: ya dice su frase ahora)
+        restSeatedTicks = 610;
+        lookTarget = owner.getEyePosition();
+        lookTicks = 60;
+        sayLater(AshaLine.REST_IDLE, 30);
+    }
+
     public void stopRest() {
+        if (musicResting) {
+            musicRestEndedAt = tickCount;
+        }
+        musicResting = false;
+        musicRestApproach = false;
         if (isResting()) {
             entityData.set(DATA_RESTING, false);
         }
@@ -2662,9 +2786,7 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
         boolean nearOwner = target.distanceTo(owner) <= 2.5;
         if ((distance <= 3.2 || (nearOwner && distance <= 4.5)) && attackCooldown <= 0 && inMeleeReach(target)
                 && getSensing().hasLineOfSight(target)) {
-            attackCooldown = ATTACK_INTERVAL_TICKS;
-            doSwing();
-            performAttack(target);
+            melee(target);
         } else if (getSensing().hasLineOfSight(target)) {
             boolean unreachable = outOfMeleeReach(target);
             if (unreachable) {
@@ -5352,6 +5474,13 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
     public void onOwnerSit(ServerPlayer owner, boolean sitting) {
         ownerSitting = sitting;
         ownerSitPos = sitting ? owner.position() : null;
+        if (sitting && musicResting && isResting()) {
+            // Ya estaba sentada escuchando la canción: ahora está sentada CON él (sin volver a sentarse ni decir nada) y se
+            // levantará cuando él se levante
+            sitWithOwner = true;
+            sitStandAt = -1;
+            return;
+        }
         if (!sitting && sitWithOwner) {
             // Se levanta un momento después que él, como reaccionando
             sitStandAt = tickCount + 10 + random.nextInt(25);
@@ -6404,10 +6533,12 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
                 getNavigation().moveTo(target, 1.25);
             }
             setParkourAim(target.position());
+            // Peleando como el jugador: desde media distancia entra con un golpe especial, o se acerca con un dash
+            fighter.approach(target, distance, sight);
             if (attackCooldown <= 0 && inMeleeReach(target) && sight) {
-                attackCooldown = ATTACK_INTERVAL_TICKS;
-                doSwing();
-                performAttack(target);
+                melee(target);
+                stuckLogs = 0;
+            } else if (fighter.striking() || fighter.guarding()) {
                 stuckLogs = 0;
             } else if (distance < 3.0 && ++stuckLogs == 60 && stuckLogCount < 5) {
                 // Lleva 3 segundos pegada al enemigo sin poder golpearlo: se anota por qué, para poder arreglarlo

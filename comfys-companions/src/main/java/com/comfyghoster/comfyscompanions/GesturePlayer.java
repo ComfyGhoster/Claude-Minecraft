@@ -33,13 +33,8 @@ public final class GesturePlayer {
     // El modificador de velocidad de la capa de cada jugador
     private static final Map<ModifierLayer<IAnimation>, SpeedModifier> SPEED_MODIFIERS = new WeakHashMap<>();
 
-    // Gesto que está sonando ahora en el jugador local (null si ninguno)
-    private static Gesture current;
-
-    // El codo: gesto con codo en curso, cuándo empezó (en ticks de juego) y a qué velocidad va
-    private static Gesture elbowGesture;
-    private static double elbowStart;
-    private static float elbowSpeed = 1.0f;
+    // El gesto que está haciendo ahora cada jugador (el tuyo y los de los demás que tienes a la vista)
+    private static final Map<AbstractClientPlayer, Gesture> CURRENT = new WeakHashMap<>();
 
     private GesturePlayer() {
     }
@@ -47,34 +42,6 @@ public final class GesturePlayer {
     private static double gameTime(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         return mc.level == null ? 0.0 : mc.level.getGameTime() + partialTick;
-    }
-
-    // ¿Se está dibujando ahora el codo del gesto? (falso al terminar el gesto o con la opción apagada)
-    public static boolean elbowActive() {
-        if (elbowGesture == null || !Config.GESTURE_ELBOW.get()) {
-            return false;
-        }
-        double elapsed = (gameTime(0.0f) - elbowStart) * elbowSpeed;
-        if (elapsed >= elbowGesture.lengthTicks()) {
-            elbowGesture = null;
-            return false;
-        }
-        return true;
-    }
-
-    // Flexión del codo (en radianes) ahora mismo. Entra y sale con suavidad, igual que el fundido del brazo
-    public static float elbowFlex(float partialTick) {
-        if (elbowGesture == null) {
-            return 0.0f;
-        }
-        double realElapsed = gameTime(partialTick) - elbowStart;
-        double gestureTick = realElapsed * elbowSpeed;
-        double total = elbowGesture.lengthTicks();
-        float fadeIn = (float) Math.min(1.0, realElapsed / FADE_IN_TICKS);
-        float fadeOut = (float) Math.min(1.0, (total / elbowSpeed - realElapsed) / FADE_OUT_TICKS);
-        float weight = Math.max(0.0f, Math.min(fadeIn, fadeOut));
-        weight = weight * weight * (3.0f - 2.0f * weight);
-        return (float) Math.toRadians(elbowGesture.elbowDegrees((float) gestureTick)) * weight;
     }
 
     // Se llama una vez al arrancar: crea la capa de animación para cada jugador que aparezca en el mundo
@@ -98,10 +65,19 @@ public final class GesturePlayer {
     // Hace el gesto con el jugador local (el de tu pantalla)
     public static void play(Gesture gesture) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.player.isSpectator() || !mc.player.isAlive()) {
+        if (mc.player != null) {
+            play(mc.player, gesture);
+        }
+    }
+
+    // Hace el gesto con cualquier jugador: el tuyo, o el de otro que lo ha hecho (llega del servidor: GesturePayload)
+    public static void play(AbstractClientPlayer player, Gesture gesture) {
+        Minecraft mc = Minecraft.getInstance();
+        if (player == null || player.isSpectator() || !player.isAlive() || !Config.GESTURE_ANIMATIONS.get()) {
             return;
         }
-        ModifierLayer<IAnimation> layer = layerOf(mc.player);
+        boolean local = player == mc.player;
+        ModifierLayer<IAnimation> layer = layerOf(player);
         if (layer == null) {
             return;
         }
@@ -110,15 +86,15 @@ public final class GesturePlayer {
         // cuerpo y la armadura y solo se viera el brazo. Así el gesto lo dibuja cada mod de primera persona a su manera
         KeyframeAnimationPlayer animation = new KeyframeAnimationPlayer(gesture.animation());
         // Misma regla de peligro que usa el servidor para las frases y para hacer correr a la compañera
-        boolean urgent = mc.player.getHealth() <= Config.DANGER_HEALTH_POINTS.get();
+        boolean urgent = player.getHealth() <= Config.DANGER_HEALTH_POINTS.get();
         // Corriendo (esprintando) el brazo se mueve más rápido; en peligro también, y las dos cosas se suman
-        float gestureSpeed = (urgent ? URGENT_SPEED : 1.0f) * (mc.player.isSprinting() ? RUNNING_SPEED : 1.0f);
+        float gestureSpeed = (urgent ? URGENT_SPEED : 1.0f) * (player.isSprinting() ? RUNNING_SPEED : 1.0f);
         // Con Player Animation Library + More Rotation el gesto (con el codo ya dentro) lo reproducen ellas; Player Animator
         // y el dibujo aparte del codo no se usan. Sin las librerías, o si fallan, sigue lo de siempre
-        if (PalCompat.play(mc.player, gesture, gestureSpeed)) {
+        // (en otro jugador, a velocidad normal: la velocidad de esas librerías es una sola para todos)
+        if (PalCompat.play(player, gesture, local ? gestureSpeed : 1.0f)) {
             layer.setAnimation(null);
-            current = null;
-            elbowGesture = null;
+            CURRENT.remove(player);
             return;
         }
         SpeedModifier speed = SPEED_MODIFIERS.get(layer);
@@ -126,10 +102,7 @@ public final class GesturePlayer {
             speed.speed = gestureSpeed;
         }
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_IN_TICKS, Ease.OUTSINE), animation);
-        current = gesture;
-        elbowGesture = gesture.hasElbow() ? gesture : null;
-        elbowStart = gameTime(0.0f);
-        elbowSpeed = gestureSpeed;
+        CURRENT.put(player, gesture);
     }
 
     // Cada tick: cuando el gesto está acabando, se funde con la pose normal (así el brazo no "salta" al terminar)
@@ -138,18 +111,18 @@ public final class GesturePlayer {
         if (mc.player != null) {
             PalCompat.tick(mc.player);
         }
-        if (current == null || mc.player == null) {
-            current = null;
-            return;
-        }
-        ModifierLayer<IAnimation> layer = layerOf(mc.player);
-        if (layer == null || !(layer.getAnimation() instanceof KeyframeAnimationPlayer player)) {
-            current = null;
-            return;
-        }
-        if (player.getCurrentTick() >= current.lengthTicks() - FADE_OUT_TICKS) {
-            layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_OUT_TICKS, Ease.INOUTSINE), null);
-            current = null;
+        for (Map.Entry<AbstractClientPlayer, Gesture> entry : new java.util.ArrayList<>(CURRENT.entrySet())) {
+            AbstractClientPlayer owner = entry.getKey();
+            Gesture gesture = entry.getValue();
+            ModifierLayer<IAnimation> layer = owner.isRemoved() ? null : layerOf(owner);
+            if (layer == null || !(layer.getAnimation() instanceof KeyframeAnimationPlayer animation)) {
+                CURRENT.remove(owner);
+                continue;
+            }
+            if (animation.getCurrentTick() >= gesture.lengthTicks() - FADE_OUT_TICKS) {
+                layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_OUT_TICKS, Ease.INOUTSINE), null);
+                CURRENT.remove(owner);
+            }
         }
     }
 }

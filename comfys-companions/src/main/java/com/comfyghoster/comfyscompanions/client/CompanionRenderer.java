@@ -62,8 +62,8 @@ public class CompanionRenderer extends LivingEntityRenderer<CompanionEntity, Pla
         // piernas estiradas (si lleva grebas o botas) y con los brazos rectos (si lleva peto)
         fading.sit = entity.restProgress(partialTicks);
         fading.swing = entity.swingProgress(partialTicks);
-        fading.straightLegs = !entity.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || !entity.getItemBySlot(EquipmentSlot.FEET).isEmpty();
-        fading.straightArms = !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        fading.straightLegs = !LimbBends.enabled() || !entity.getItemBySlot(EquipmentSlot.LEGS).isEmpty() || !entity.getItemBySlot(EquipmentSlot.FEET).isEmpty();
+        fading.straightArms = !LimbBends.enabled() || !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
         setPose(entity);
         poseStack.pushPose();
         if (fading.sit > 0.001f) {

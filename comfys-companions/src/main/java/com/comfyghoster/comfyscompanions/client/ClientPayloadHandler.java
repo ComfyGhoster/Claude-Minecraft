@@ -14,6 +14,20 @@ public final class ClientPayloadHandler {
     private ClientPayloadHandler() {
     }
 
+    // Otro jugador ha hecho un gesto (G o B): se ve en su personaje
+    public static void onGesture(com.comfyghoster.comfyscompanions.GesturePayload payload) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        net.minecraft.world.entity.Entity entity = mc.level.getEntity(payload.entityId());
+        com.comfyghoster.comfyscompanions.Gesture[] all = com.comfyghoster.comfyscompanions.Gesture.values();
+        if (entity instanceof net.minecraft.client.player.AbstractClientPlayer player && player != mc.player && payload.gesture() >= 0
+                && payload.gesture() < all.length) {
+            com.comfyghoster.comfyscompanions.GesturePlayer.play(player, all[payload.gesture()]);
+        }
+    }
+
     // Un aviso sin voz, solo subtítulo (por ejemplo "Parece que Asha no está cerca")
     public static void onNotice(NoticePayload payload) {
         if (payload.notice() == NoticePayload.NOT_NEARBY) {

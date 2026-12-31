@@ -157,6 +157,7 @@ public final class CompanionVoice {
             variant = 1 + (variant % count);
         }
         state.lastVariant.put(line, variant);
+        ComfysCompanions.LOGGER.debug("[Asha] says {}.{}", line.name(), variant);
 
         float duration = ModSounds.duration(line.durationKey(variant));
         boolean hasAudio = duration > 0.0f;

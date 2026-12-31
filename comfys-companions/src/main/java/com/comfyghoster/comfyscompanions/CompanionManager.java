@@ -124,8 +124,17 @@ public final class CompanionManager {
     }
 
     private static void spawnInitial(MinecraftServer server, UUID ownerId) {
+        spawnInitial(server, ownerId, 0);
+    }
+
+    // Asha solo aparece con el jugador ya en suelo firme (o en el agua): si aún cae por el aire, espera (hasta 30 s) para no aparecer en el cielo
+    private static void spawnInitial(MinecraftServer server, UUID ownerId, int tries) {
         ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
         if (owner == null) {
+            return;
+        }
+        if (!owner.onGround() && !owner.isInWater() && !owner.getAbilities().flying && tries < 30) {
+            later(20, () -> spawnInitial(server, ownerId, tries + 1));
             return;
         }
         ServerLevel level = owner.serverLevel();
@@ -178,6 +187,18 @@ public final class CompanionManager {
         // Sentarse / levantarse con Take a Seat (también cuenta si el jugador muere o cambia de modo estando sentado)
         if (command == CommandPayload.SIT_START || command == CommandPayload.SIT_STOP) {
             onOwnerSit(player, command == CommandPayload.SIT_START && player.isAlive() && !player.isSpectator());
+            return;
+        }
+        // Canción para descansar de Comfy's Melodies sonando (o terminada) en el cliente de este jugador
+        if (command == CommandPayload.MUSIC_REST_START || command == CommandPayload.MUSIC_REST_STOP) {
+            MinecraftServer server = player.getServer();
+            if (server != null) {
+                Entry entry = CompanionData.get(server).entry(player.getUUID());
+                CompanionEntity companion = entry.companion == null ? null : findLoaded(server, entry.companion);
+                if (companion != null && companion.level() == player.level()) {
+                    companion.onOwnerRestSong(command == CommandPayload.MUSIC_REST_START);
+                }
+            }
             return;
         }
         if (!player.isAlive() || player.isSpectator()) {
@@ -724,6 +745,16 @@ public final class CompanionManager {
                 }
             }
         }
-        return center;
+        // Sin sitio cerca (por ejemplo, el jugador está en el aire): suelo firme bajo él, buscando hacia abajo; nunca el aire
+        int x = center.getX();
+        int z = center.getZ();
+        for (int y = center.getY(); y >= Math.max(level.getMinBuildHeight(), center.getY() - 160); y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (standable(level, pos)) {
+                return pos;
+            }
+        }
+        BlockPos surface = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        return standable(level, surface) ? surface : level.getSharedSpawnPos();
     }
 }
