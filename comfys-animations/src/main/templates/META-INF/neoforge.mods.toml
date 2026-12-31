@@ -1,0 +1,57 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+A livelier body for the player, in third person and seen on other players too. Feet that find where they step, springs that
+blend every animation without snapping, breathing, idle gestures, a heroic stance and a head that follows nearby creatures.
+Hands that rest on walls, reach for buttons and chests, push plants aside, hold the torch up and draw items from the pocket.
+Also poses for eating, climbing, riding, sneaking, balancing, limping when hungry, creative flight, wading and swimming,
+reactions to explosions, thunder, hard falls and sudden monsters, and livelier animals and villagers.
+Client-side only and purely visual: the server does not need it. Almost everything can be turned off in the settings.
+Needs Player Animator, bendy-lib and Comfy's Core.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0,)"
+    ordering="NONE"
+    side="CLIENT"
+
+# bendy-lib (KosmX): dobla codos y rodillas (Emotecraft ya la trae dentro)
+[[dependencies.${mod_id}]]
+    modId="bendylib"
+    type="required"
+    versionRange="[5.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería común de los mods Comfy's. Para Animations pone los dobleces de codos y rodillas (con su interruptor y su
+# ahorro), la protección contra el fallo de bendy-lib y la opción de Sodium que deja verlos
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.2,)"
+    ordering="AFTER"
+    side="CLIENT"
