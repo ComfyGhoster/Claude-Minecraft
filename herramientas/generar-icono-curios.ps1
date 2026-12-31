@@ -1,8 +1,8 @@
-# Genera el icono del botón de accesorios de Comfy's Pack: un anillo dorado con una gema turquesa (16x16, pixel art).
+# Genera el icono del botón de accesorios de Comfy's HUD: un anillo dorado con una gema turquesa (16x16, pixel art).
 # Uso:  powershell -File herramientas\generar-icono-curios.ps1
 Add-Type -AssemblyName System.Drawing
 
-$salida = Join-Path $PSScriptRoot "..\comfys-pack\src\main\resources\assets\comfyspack\textures\gui\curios_icon.png"
+$salida = Join-Path $PSScriptRoot "..\comfys-hud\src\main\resources\assets\comfyshud\textures\gui\curios_icon.png"
 $bmp = New-Object System.Drawing.Bitmap 16, 16, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 
 function Color($hex) { [System.Drawing.ColorTranslator]::FromHtml($hex) }
