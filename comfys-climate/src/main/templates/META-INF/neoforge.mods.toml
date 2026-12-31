@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+A fair cold and heat system. Your body temperature follows the place you are in (biome, height, day and night, sun and shade, rain,
+being wet, shelter) and what is around you (torches warm a bit, campfires and fire a lot, lava even more; ice cools). Water cools you
+down when it is hot. Comfy's Tales clothes keep you warm or cool and each race handles it differently. It is shown mostly with effects
+(frost on the screen, breath vapor, shivering, sweat) and the cold and heat orbs of Comfy's HUD; penalties are soft and there is only
+damage at the extremes. Type /clima to see why you feel cold or hot.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
