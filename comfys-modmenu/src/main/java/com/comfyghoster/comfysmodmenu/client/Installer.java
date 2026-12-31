@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipFile;
 
 import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
@@ -43,6 +44,7 @@ import net.neoforged.neoforgespi.language.IModInfo;
 //  3) DOWNLOADING  se descargan (solo de cdn.modrinth.com) a una carpeta aparte y se comprueba su tamaño y su huella SHA-512
 //  4) CHECKING     se lee qué necesita cada .jar: si al juego le faltaría algo para arrancar, NO se instala y se explica
 //  5) DONE         solo entonces pasan TODOS a la carpeta de mods (si uno falla, no pasa ninguno). Se cargan al reiniciar
+// Los paquetes (de recursos, de datos y shaders) van igual, pero son un .zip suelto que se guarda en su carpeta y no piden reiniciar.
 // Hasta reiniciar se puede deshacer. Nunca se pisa ni se borra un archivo que no haya puesto esta tienda en esta misma partida
 final class Installer {
     enum Phase {
@@ -56,7 +58,16 @@ final class Installer {
     record Item(String projectId, String title, String version, String type, String fileName, String url, long size, String sha512, boolean main) {
     }
 
-    record Job(Phase phase, String title, List<Item> items, Component error) {
+    // "kind" = qué es, "world" = el mundo de un paquete de datos, "also" = lo que un paquete pide tener además
+    record Job(Phase phase, String title, List<Item> items, Component error, Filters.Kind kind, String world, List<String> also) {
+        Job to(Phase next, List<Item> newItems, Component newError, List<String> newAlso) {
+            return new Job(next, title, newItems, newError, kind, world, newAlso);
+        }
+
+        Job to(Phase next) {
+            return to(next, items, error, also);
+        }
+
         long totalSize() {
             return items.stream().mapToLong(Item::size).sum();
         }
@@ -87,7 +98,7 @@ final class Installer {
         }
     }
 
-    private static final Job IDLE = new Job(Phase.IDLE, "", List.of(), null);
+    private static final Job IDLE = new Job(Phase.IDLE, "", List.of(), null, Filters.Kind.MOD, "", List.of());
     private static final int MAX_FILES = 40;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "Comfy's Mod Menu: shop install");
@@ -97,6 +108,8 @@ final class Installer {
 
     private static volatile Job job = IDLE;
     private static volatile long downloaded;
+    // La carpeta donde irá el paquete de este trabajo
+    private static volatile Path target;
     // El freno del trabajo en marcha: cada uno tiene el suyo, así cancelar uno y empezar otro no los mezcla
     private static volatile AtomicBoolean stop = new AtomicBoolean();
     // Los proyectos de Modrinth que ya están en la carpeta de mods (encendidos y desactivados) al abrir el juego
@@ -126,6 +139,11 @@ final class Installer {
         return (int) ADDED.values().stream().filter(a -> a.main).count();
     }
 
+    // (un paquete de datos va por mundos: siempre se puede poner en otro)
+    static State state(Shop.Entry entry) {
+        return entry.kind() == Filters.Kind.DATAPACK ? State.AVAILABLE : state(entry.id());
+    }
+
     static State state(String projectId) {
         return ADDED.containsKey(projectId) ? State.NEXT_START : present.contains(projectId) ? State.INSTALLED
                 : disabled.contains(projectId) ? State.DISABLED : State.AVAILABLE;
@@ -133,23 +151,50 @@ final class Installer {
 
     // ---- Qué hay ya en la carpeta de mods (por la huella de cada archivo)
 
-    static void scan() {
+    static Set<String> present() {
+        return present;
+    }
+
+    // after = qué hacer después, haya ido bien o no
+    static void scan(Runnable after) {
         WORKER.execute(() -> {
             try {
-                Set<String> on = projectsOf("*.jar");
-                Set<String> off = projectsOf("*.jar.disabled");
+                Set<String> on = installed();
+                Set<String> off = projectsOf(ModToggle.modsDir(), "*.jar.disabled");
                 present = on;
                 disabled = off;
             } catch (Exception e) {
                 // (sin conexión: se vuelve a mirar antes de instalar)
                 ComfysModMenu.LOGGER.debug("Comfy's Mod Menu: could not match the installed mods with Modrinth", e);
             }
+            after.run();
         });
     }
 
-    private static Set<String> projectsOf(String glob) throws Exception {
+    // Los mods encendidos, los paquetes de recursos y los shaders
+    private static Set<String> installed() throws Exception {
+        Set<String> out = new HashSet<>(projectsOf(ModToggle.modsDir(), "*.jar"));
+        out.addAll(projectsOf(folder(Filters.Kind.RESOURCEPACK), "*.zip"));
+        out.addAll(projectsOf(folder(Filters.Kind.SHADER), "*.zip"));
+        return out;
+    }
+
+    // Dónde se guarda cada cosa (los paquetes de datos, dentro de su mundo)
+    private static Path folder(Filters.Kind kind) {
+        Path game = Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize();
+        return switch (kind) {
+            case RESOURCEPACK -> game.resolve("resourcepacks");
+            case SHADER -> game.resolve("shaderpacks");
+            default -> ModToggle.modsDir();
+        };
+    }
+
+    private static Set<String> projectsOf(Path folder, String glob) throws Exception {
         JsonArray hashes = new JsonArray();
-        try (DirectoryStream<Path> files = Files.newDirectoryStream(ModToggle.modsDir(), glob)) {
+        if (!Files.isDirectory(folder)) {
+            return Set.of();
+        }
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, glob)) {
             for (Path file : files) {
                 String hash = Modrinth.hash(file);
                 if (hash != null) {
@@ -171,23 +216,46 @@ final class Installer {
 
     // ---- 1) Preparar
 
-    static void plan(Shop.Entry entry) {
+    // world = la carpeta del mundo, solo para los paquetes de datos
+    static void plan(Shop.Entry entry, Path world) {
         if (busy()) {
             return;
         }
         AtomicBoolean cancelled = new AtomicBoolean();
         stop = cancelled;
-        job = new Job(Phase.PLANNING, entry.title(), List.of(), null);
+        Job start = new Job(Phase.PLANNING, entry.title(), List.of(), null, entry.kind(), world == null ? "" : world.getFileName().toString(),
+                List.of());
+        target = world == null ? folder(entry.kind()) : world.resolve("datapacks");
+        job = start;
         WORKER.execute(() -> {
             try {
-                present = projectsOf("*.jar");
-                disabled = projectsOf("*.jar.disabled");
-                List<Item> items = resolve(entry);
-                finish(cancelled, new Job(Phase.CONFIRM, entry.title(), items, null));
+                present = installed();
+                disabled = projectsOf(ModToggle.modsDir(), "*.jar.disabled");
+                List<String> also = new ArrayList<>();
+                List<Item> items = entry.kind() == Filters.Kind.MOD ? resolve(entry) : pack(entry, also);
+                finish(cancelled, start.to(Phase.CONFIRM, items, null, List.copyOf(also)));
             } catch (Exception e) {
-                fail(cancelled, entry.title(), e);
+                fail(cancelled, start, e);
             }
         });
+    }
+
+    // Un paquete: solo su archivo. Lo que pide además se enseña en el aviso
+    private static List<Item> pack(Shop.Entry entry, List<String> also) throws Exception {
+        if (state(entry) != State.AVAILABLE) {
+            throw new Problem("already", entry.title());
+        }
+        JsonObject version = newest(entry.id(), entry.kind());
+        if (version == null) {
+            throw new Problem("no_version_pack", entry.title(), Shop.gameVersion());
+        }
+        for (JsonElement e : version.getAsJsonArray("dependencies")) {
+            String id = Modrinth.str(e.getAsJsonObject(), "project_id");
+            if ("required".equals(Modrinth.str(e.getAsJsonObject(), "dependency_type")) && id != null && state(id) == State.AVAILABLE && also.size() < 4) {
+                also.add(title(id));
+            }
+        }
+        return List.of(item(version, entry.title(), true, entry.kind()));
     }
 
     private static List<Item> resolve(Shop.Entry entry) throws Exception {
@@ -196,11 +264,11 @@ final class Installer {
         }
         Map<String, Item> items = new LinkedHashMap<>();
         Deque<JsonObject> pending = new ArrayDeque<>();
-        JsonObject main = newest(entry.id());
+        JsonObject main = newest(entry.id(), Filters.Kind.MOD);
         if (main == null) {
             throw new Problem("no_version", entry.title(), Shop.gameVersion());
         }
-        items.put(entry.id(), item(main, entry.title(), true));
+        items.put(entry.id(), item(main, entry.title(), true, Filters.Kind.MOD));
         pending.add(main);
         while (!pending.isEmpty()) {
             JsonObject version = pending.poll();
@@ -226,8 +294,8 @@ final class Installer {
                 if (state(id) == State.DISABLED) {
                     throw new Problem("needs_disabled", entry.title(), title(id));
                 }
-                if (wanted == null || !fits(wanted)) {
-                    wanted = newest(id);
+                if (wanted == null || !fits(wanted, Filters.Kind.MOD)) {
+                    wanted = newest(id, Filters.Kind.MOD);
                 }
                 String title = title(id);
                 if (wanted == null) {
@@ -236,7 +304,7 @@ final class Installer {
                 if (items.size() >= MAX_FILES) {
                     throw new Problem("too_many", entry.title());
                 }
-                items.put(id, item(wanted, title, false));
+                items.put(id, item(wanted, title, false, Filters.Kind.MOD));
                 pending.add(wanted);
             }
         }
@@ -248,11 +316,20 @@ final class Installer {
         return title == null ? projectId : title;
     }
 
-    private static boolean fits(JsonObject version) {
-        return has(version, "loaders", "neoforge") && has(version, "game_versions", Shop.gameVersion());
+    private static List<String> loaders(Filters.Kind kind) {
+        return switch (kind) {
+            case DATAPACK -> List.of("datapack");
+            case RESOURCEPACK -> List.of("minecraft");
+            case SHADER -> List.of("iris", "optifine");
+            default -> List.of("neoforge");
+        };
     }
 
-    private static boolean has(JsonObject version, String key, String wanted) {
+    private static boolean fits(JsonObject version, Filters.Kind kind) {
+        return loaders(kind).stream().anyMatch(l -> has(version, "loaders", l)) && has(version, "game_versions", Shop.gameVersion());
+    }
+
+    static boolean has(JsonObject version, String key, String wanted) {
         for (JsonElement e : version.getAsJsonArray(key)) {
             if (e.getAsString().equals(wanted)) {
                 return true;
@@ -262,13 +339,13 @@ final class Installer {
     }
 
     // La versión más reciente para NeoForge y este Minecraft: mejor una estable; si no hay, beta; y si no, alfa. null = ninguna
-    private static JsonObject newest(String projectId) throws Exception {
+    private static JsonObject newest(String projectId, Filters.Kind kind) throws Exception {
         JsonArray versions = Modrinth.getJson(Modrinth.API + "/project/" + Shop.encode(projectId) + "/version?include_changelog=false&loaders="
-                + Shop.encode("[\"neoforge\"]") + "&game_versions=" + Shop.encode("[\"" + Shop.gameVersion() + "\"]")).getAsJsonArray();
+                + Shop.encode("[\"" + String.join("\",\"", loaders(kind)) + "\"]") + "&game_versions=" + Shop.encode("[\"" + Shop.gameVersion() + "\"]")).getAsJsonArray();
         JsonObject best = null;
         for (JsonElement e : versions) {
             JsonObject version = e.getAsJsonObject();
-            if (fits(version) && (best == null || rank(version) > rank(best) || rank(version) == rank(best)
+            if (fits(version, kind) && (best == null || rank(version) > rank(best) || rank(version) == rank(best)
                     && String.valueOf(Modrinth.str(version, "date_published")).compareTo(String.valueOf(Modrinth.str(best, "date_published"))) > 0)) {
                 best = version;
             }
@@ -282,7 +359,7 @@ final class Installer {
     }
 
     // El archivo principal de una versión. Lo que venga raro (otro sitio web, un nombre con carpetas, sin huella) no se acepta
-    private static Item item(JsonObject version, String title, boolean main) throws Problem {
+    private static Item item(JsonObject version, String title, boolean main, Filters.Kind kind) throws Problem {
         JsonObject file = null;
         for (JsonElement e : version.getAsJsonArray("files")) {
             JsonObject f = e.getAsJsonObject();
@@ -296,7 +373,7 @@ final class Installer {
         String name = String.valueOf(Modrinth.str(file, "filename"));
         String url = String.valueOf(Modrinth.str(file, "url"));
         String sha512 = Modrinth.str(file.getAsJsonObject("hashes"), "sha512");
-        if (!name.matches("[^\\\\/:*?\"<>|\\p{Cntrl}]{1,200}\\.jar") || !Modrinth.isCdn(url) || sha512 == null || sha512.length() != 128) {
+        if (!name.matches("[^\\\\/:*?\"<>|\\p{Cntrl}]{1,200}\\." + (kind == Filters.Kind.MOD ? "jar" : "zip")) || !Modrinth.isCdn(url) || sha512 == null || sha512.length() != 128) {
             throw new Problem("bad_file", title);
         }
         return new Item(Modrinth.str(version, "project_id"), title, String.valueOf(Modrinth.str(version, "version_number")),
@@ -311,7 +388,7 @@ final class Installer {
             return;
         }
         downloaded = 0;
-        job = new Job(Phase.DOWNLOADING, plan.title(), plan.items(), null);
+        job = plan.to(Phase.DOWNLOADING);
         AtomicBoolean cancelled = stop;
         WORKER.execute(() -> install(plan, cancelled));
     }
@@ -338,7 +415,11 @@ final class Installer {
             if (cancelled.get()) {
                 return;
             }
-            finish(cancelled, new Job(Phase.CHECKING, plan.title(), plan.items(), null));
+            finish(cancelled, plan.to(Phase.CHECKING));
+            if (plan.kind() != Filters.Kind.MOD) {
+                placePack(plan, files, cancelled);
+                return;
+            }
             Map<Item, JarInfo> infos = new LinkedHashMap<>();
             for (Map.Entry<Item, Path> e : files.entrySet()) {
                 infos.put(e.getKey(), JarInfo.read(e.getValue()));
@@ -365,13 +446,43 @@ final class Installer {
             placed.clear();
             ComfysModMenu.LOGGER.info("Comfy's Mod Menu: installed from Modrinth, they load on the next start: {}",
                     added.stream().map(a -> a.item.fileName()).toList());
-            finish(cancelled, new Job(Phase.DONE, plan.title(), infos.keySet().stream().toList(), null));
+            finish(cancelled, plan.to(Phase.DONE, infos.keySet().stream().toList(), null, List.of()));
         } catch (Exception e) {
             remove(placed);
-            fail(cancelled, plan.title(), e);
+            fail(cancelled, plan, e);
         } finally {
             remove(files.values());
         }
+    }
+
+    // Un paquete tiene que llevar dentro lo que dice ser; entonces pasa a su carpeta
+    private static void placePack(Job plan, Map<Item, Path> files, AtomicBoolean cancelled) throws Exception {
+        Item item = plan.items().get(0);
+        Path part = files.get(item);
+        try (ZipFile zip = new ZipFile(part.toFile())) {
+            boolean good = plan.kind() == Filters.Kind.SHADER ? zip.stream().anyMatch(e -> e.getName().matches("(.*/)?shaders/.*"))
+                    : zip.getEntry("pack.mcmeta") != null;
+            if (!good) {
+                throw new Problem("bad_file", item.title());
+            }
+        }
+        Path folder = target;
+        Path file = folder.resolve(item.fileName());
+        if (Files.exists(file)) {
+            throw new Problem("file_exists", item.fileName());
+        }
+        if (cancelled.get()) {
+            return;
+        }
+        Files.createDirectories(folder);
+        Files.move(part, file);
+        if (plan.kind() != Filters.Kind.DATAPACK) {
+            Set<String> now = new HashSet<>(present);
+            now.add(item.projectId());
+            present = now;
+        }
+        ComfysModMenu.LOGGER.info("Comfy's Mod Menu: saved {} from Modrinth in {}", item.fileName(), folder.getFileName());
+        finish(cancelled, plan.to(Phase.DONE));
     }
 
     private static void download(Item item, Path part, AtomicBoolean cancelled) throws Exception {
@@ -513,9 +624,9 @@ final class Installer {
         }
     }
 
-    private static void fail(AtomicBoolean cancelled, String title, Exception e) {
-        ComfysModMenu.LOGGER.info("Comfy's Mod Menu: {} was not installed ({})", title, e.toString());
-        finish(cancelled, new Job(Phase.ERROR, title, List.of(),
-                e instanceof Problem p ? p.text : Component.translatable("comfysmodmenu.shop.error.network")));
+    private static void fail(AtomicBoolean cancelled, Job from, Exception e) {
+        ComfysModMenu.LOGGER.info("Comfy's Mod Menu: {} was not installed ({})", from.title(), e.toString());
+        finish(cancelled, from.to(Phase.ERROR, List.of(),
+                e instanceof Problem p ? p.text : Component.translatable("comfysmodmenu.shop.error.network"), List.of()));
     }
 }

@@ -46,6 +46,14 @@ public final class DevModMenuShot {
         }
         int t = ++ticks;
         String mode = testTarget(mc);
+        if (mode.startsWith("explorar")) {
+            exploreTest(mc, t);
+            return;
+        }
+        if (mode.startsWith("filtros")) {
+            filterTest(mc, t, mode.contains("noche"));
+            return;
+        }
         if (mode.startsWith("escalas")) {
             scaleTest(mc, t);
             return;
@@ -139,13 +147,15 @@ public final class DevModMenuShot {
             case 30 -> shot(mc, "tienda-0-boton");
             case 31 -> mc.setScreen(new ShopScreen(mc.screen));
             case 34 -> shot(mc, "tienda-1-cargando");
+            case 100 -> shop.devPress("tab:search");
             case 200 -> shopShot(mc, shop, "tienda-2-inicio");
-            case 201 -> shop.devPress("category");
+            case 201 -> shop.devPress("filters");
             case 210 -> shot(mc, "tienda-3-categorias");
-            case 211 -> shop.devPress("cat:MAGIC");
+            case 211 -> shop.devPress("f:category:magic");
             case 330 -> {
                 shopShot(mc, shop, "tienda-4-magia");
-                shop.devPress("cat:");
+                shop.devPress("filters-close");
+                shop.devPress("filters-reset");
                 shop.devSearch("jade");
             }
             case 450 -> shopShot(mc, shop, "tienda-5-ya-instalado");
@@ -187,6 +197,142 @@ public final class DevModMenuShot {
             }
             case 1210 -> {
                 shot(mc, "tienda-16-vuelta");
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    // Prueba de Explorar ("explorar" en el archivo de la prueba): la portada, bajar, abrir una tarjeta, volver, barajar, sorpresa y sin conexión
+    private static void exploreTest(Minecraft mc, int t) {
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        if (t > 21 && shop == null) {
+            return;
+        }
+        switch (t) {
+            case 20 -> mc.setScreen(new ShopScreen(null));
+            case 24 -> shot(mc, "explorar-1-cargando");
+            case 300 -> exploreShot(mc, shop, "explorar-2-portada");
+            case 301 -> shop.devScrollExplore(230);
+            case 420 -> shot(mc, "explorar-3-medio");
+            case 421 -> shop.devScrollExplore(9999);
+            case 540 -> shot(mc, "explorar-4-final");
+            case 541 -> shop.devPress("all:RISING");
+            case 600 -> shopShot(mc, shop, "explorar-5-ver-todos");
+            case 601 -> shop.devPress("tab:explore");
+            case 602 -> shop.devPress("shuffle");
+            case 604 -> Config.DARK_MODE.set(true);
+            case 840 -> exploreShot(mc, shop, "explorar-6-barajado-noche");
+            case 841 -> shop.devPress("surprise");
+            case 900 -> shopShot(mc, shop, "explorar-7-sorpresa");
+            case 901 -> shop.devPress("tab:search");
+            case 960 -> shopShot(mc, shop, "explorar-8-buscar");
+            case 961 -> {
+                Config.USE_MODRINTH.set(false);
+                shop.devPress("tab:explore");
+                shop.devPress("shuffle");
+            }
+            case 1000 -> exploreShot(mc, shop, "explorar-9-sin-conexion");
+            case 1001 -> {
+                Config.USE_MODRINTH.set(true);
+                Config.DARK_MODE.set(wasDark);
+                shop.devPress("shuffle");
+            }
+            case 1200 -> {
+                exploreShot(mc, shop, "explorar-10-reintento");
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void exploreShot(Minecraft mc, ShopScreen shop, String name) {
+        ComfysModMenu.LOGGER.info("[DevModMenuShot] {}: {}", name, shop.devExplore());
+        shot(mc, name);
+    }
+
+    // Prueba de los filtros ("filtros" en el archivo de la prueba): cada tipo, mods de otro cargador, y un paquete de recursos y uno de datos
+    private static void filterTest(Minecraft mc, int t, boolean night) {
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        if (t > 21 && shop == null) {
+            return;
+        }
+        switch (t) {
+            case 20 -> mc.setScreen(new ShopScreen(null));
+            case 90 -> Config.DARK_MODE.set(night);
+            case 21 -> {
+            }
+            case 30 -> shop.devPress("tab:search");
+            case 100 -> shop.devPress("filters");
+            case 150 -> shopShot(mc, shop, "filtros-1-abiertos");
+            case 151 -> shop.devScrollFilters(150);
+            case 170 -> shot(mc, "filtros-2-bajando");
+            case 171 -> {
+                shop.devPress("f:loader:neoforge");
+                shop.devPress("f:loader:forge");
+                shop.devPress("f:version:" + Shop.gameVersion());
+                shop.devPress("f:version:1.20.1");
+                shop.devPress("f:category:magic");
+                shop.devExclude("category:library");
+                shop.devPress("f:side:server");
+                shop.devPress("f:license:open_source");
+            }
+            case 260 -> shopShot(mc, shop, "filtros-3-forge");
+            case 261 -> {
+                shop.devPress("fold:version");
+                shop.devPress("snapshots");
+                shop.devScrollFilters(100);
+            }
+            case 280 -> shot(mc, "filtros-4-versiones");
+            case 281 -> {
+                shop.devPress("fold:version");
+                shop.devPress("snapshots");
+                shop.devPress("filters-reset");
+                shop.devPress("kind:MODPACK");
+            }
+            case 370 -> shopShot(mc, shop, "filtros-5-modpacks");
+            case 371 -> shop.devPress("kind:SHADER");
+            case 460 -> shopShot(mc, shop, "filtros-6-shaders");
+            case 461 -> shop.devPress("install");
+            case 540 -> shop.devPress("confirm");
+            case 640 -> {
+                shopShot(mc, shop, "filtros-7-shader-hecho");
+                shop.devPress("dismiss");
+                shop.devPress("kind:RESOURCEPACK");
+                shop.devPress("f:resolution:16x");
+            }
+            case 740 -> {
+                shopShot(mc, shop, "filtros-8-recursos");
+                shop.devPress("filters-close");
+                shop.devPress("install");
+            }
+            case 820 -> {
+                shopShot(mc, shop, "filtros-9-confirmar");
+                shop.devPress("confirm");
+            }
+            case 960 -> {
+                shopShot(mc, shop, "filtros-10-recursos-hecho");
+                shop.devPress("dismiss");
+                shop.devPress("kind:DATAPACK");
+            }
+            case 1060 -> {
+                shopShot(mc, shop, "filtros-11-datos");
+                shop.devPress("install");
+            }
+            case 1080 -> {
+                shot(mc, "filtros-12-mundos");
+                shop.devPress(new File(mc.gameDirectory, "saves").list() == null || new File(mc.gameDirectory, "saves").list().length == 0
+                        ? "worlds-close" : "world:0");
+            }
+            case 1160 -> {
+                shopShot(mc, shop, "filtros-13-datos-confirmar");
+                shop.devPress("confirm");
+            }
+            case 1260 -> {
+                shopShot(mc, shop, "filtros-14-datos-hecho");
                 Config.DARK_MODE.set(wasDark);
                 mc.stop();
             }

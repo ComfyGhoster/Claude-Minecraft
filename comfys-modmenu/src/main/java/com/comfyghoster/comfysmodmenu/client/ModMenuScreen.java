@@ -836,7 +836,7 @@ public class ModMenuScreen extends Screen {
             return;
         }
         if (ModIcons.isLoading(icon)) {
-            g.fill(x, y, x + size, y + size, T.separator());
+            Round.fill(g, x, y, x + size, y + size, Round.ofIcon(size), T.separator());
             return;
         }
         String remote = Modrinth.iconUrl(entry);
@@ -848,8 +848,7 @@ public class ModMenuScreen extends Screen {
             }
         }
         int color = 0xFF000000 | java.awt.Color.HSBtoRGB((entry.id.hashCode() & 0xFFFF) / 65535.0f, 0.45f, 0.75f);
-        g.fill(x, y, x + size, y + size, T.outline());
-        g.fill(x + 1, y + 1, x + size - 1, y + size - 1, color);
+        Round.fill(g, x, y, x + size, y + size, Round.ofIcon(size), color);
         String letter = entry.name.substring(0, 1).toUpperCase(Locale.ROOT);
         float s = size / 16.0f;
         g.pose().pushPose();
@@ -863,7 +862,7 @@ public class ModMenuScreen extends Screen {
         float k = size / (float) Math.max(w, h);
         int dw = Math.max(1, Math.round(w * k));
         int dh = Math.max(1, Math.round(h * k));
-        g.blit(texture, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh, 0, 0, w, h, w, h);
+        Round.image(g, texture, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh, 0, 0, w, h, w, h, Round.ofIcon(size));
     }
 
     // ---- Columna derecha: el mod elegido
@@ -1226,11 +1225,14 @@ public class ModMenuScreen extends Screen {
             String key = "photo:" + i;
             boolean on = mouseY >= cTop && mouseY < cBottom && over(key, cx, Math.max(cy, cTop), cx + cellW, Math.min(cy + cellH, cBottom), mouseX, mouseY);
             float h = hover(key, on);
-            g.fill(cx - 1, cy - 1, cx + cellW + 1, cy + cellH + 1, on ? T.accent() : T.outline());
-            g.fill(cx, cy, cx + cellW, cy + cellH, T.window());
+            // (el borde solo sale al pasar el ratón: así se ven redondeadas y limpias)
+            if (on) {
+                Round.fill(g, cx - 1, cy - 1, cx + cellW + 1, cy + cellH + 1, 5, T.accent());
+            }
+            Round.fill(g, cx, cy, cx + cellW, cy + cellH, 4, T.window());
             drawRemote(g, images.get(i), 256, cx, cy, cellW, cellH);
             if (h > 0.01f) {
-                g.fill(cx, cy, cx + cellW, cy + cellH, withAlpha(0x40FFFFFF, h));
+                Round.fill(g, cx, cy, cx + cellW, cy + cellH, 4, withAlpha(0x40FFFFFF, h));
             }
             String caption = images.get(i).title() == null ? "" : images.get(i).title();
             g.drawString(font, font.plainSubstrByWidth(caption, cellW), cx, cy + cellH + 3, T.subtext(), false);
@@ -1245,10 +1247,11 @@ public class ModMenuScreen extends Screen {
             image = RemoteImages.get(photo.url(), max, false);
         }
         if (image.texture() != null) {
-            float k = Math.min(w / (float) image.width(), h / (float) image.height());
-            int dw = Math.max(1, Math.round(image.width() * k));
-            int dh = Math.max(1, Math.round(image.height() * k));
-            g.blit(image.texture(), x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, 0, 0, image.width(), image.height(), image.width(), image.height());
+            if (max <= 256) {
+                Round.cover(g, image, x, y, w, h, 4);
+            } else {
+                Round.contain(g, image, x, y, w, h, 5);
+            }
         } else if (image == RemoteImages.LOADING) {
             int dots = (int) ((Util.getMillis() / 350) % 4);
             g.drawCenteredString(font, ".".repeat(dots + 1), x + w / 2, y + h / 2 - 4, T.subtext());

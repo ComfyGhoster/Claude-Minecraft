@@ -44,7 +44,7 @@ public final class Modrinth {
     record Project(String id, String slug, String title, String body, String iconUrl, List<GalleryImage> gallery, long downloads, long followers,
             List<String> categories) {
         String pageUrl() {
-            return "https://modrinth.com/mod/" + slug;
+            return "https://modrinth.com/project/" + slug;
         }
     }
 

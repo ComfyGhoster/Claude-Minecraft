@@ -183,8 +183,10 @@ final class Markdown {
             before = s;
             s = s.replaceAll("\\[([^\\[\\]]*)!\\[([^\\]]*)\\]\\([^)]*\\)([^\\[\\]]*)\\]\\(", "[$1$2$3](");
         } while (!s.equals(before));
+        // (un enlace que solo tiene una imagen dentro se queda sin texto: se enseña a qué sitio lleva)
+        s = A_TAG.matcher(s).replaceAll(m -> Matcher.quoteReplacement("[" + m.group(2).replaceAll("<[^>]+>", "").replaceAll("\\s+", " ").strip() + "](" + m.group(1) + ")"));
+        s = s.replaceAll("(?<!!)\\[\\s*\\]\\((https?://(?:www\\.)?([^/)\\s]+)[^)]*)\\)", "[$2]($1)");
         s = IMG_TAG.matcher(s).replaceAll("\n![]($1)\n");
-        s = A_TAG.matcher(s).replaceAll("[$2]($1)");
         s = s.replaceAll("(?i)<br\\s*/?>", "\n").replaceAll("(?i)</?(p|div|center|h\\d)[^>]*>", "\n").replaceAll("(?s)<!--.*?-->", "");
         s = s.replaceAll("<[^>]+>", "");
         // Los símbolos escritos con su número (&#183; o &#xB7;)
