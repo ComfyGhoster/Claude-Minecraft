@@ -1,0 +1,136 @@
+package com.comfyghoster.comfyscamera.client;
+
+import com.comfyghoster.comfyscamera.Config;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+// ENCUADRES SEGÚN LA SITUACIÓN: la cámara al hombro cambia sola (y suave) según lo que hace el jugador:
+//  - sobre una VALLA o un muro: algo más alta, más centrada y más lejos, para ver dónde pisas
+//  - en una ESCALERA (o enredadera): más centrada, más alta y algo más lejos, para ver hacia arriba
+//  - con ÉLITROS: centrada detrás, más lejos y alta, que se inclina con los giros y abre el campo de visión con la velocidad
+//  - apuntando a un bloque MUY CERCA: se quita casi todo el hombro y se acerca, para que la mira y el bloque coincidan
+//  - con un MAPA en la mano mirando abajo: se acerca por encima del hombro, centrada, para leerlo
+// Prioridad cuando coinciden varias: apuntar (arco, ballesta, tridente: ShoulderCamera) > mirar abajo > cerca / mapa > movimiento
+// Cada situación tiene un "peso" de 0 a 1 que sube y baja poco a poco; el resultado es una mezcla de todas
+final class Framing {
+    private static float fence;
+    private static float ladder;
+    private static float elytra;
+    private static float near;
+    private static float map;
+    // En una cueva (modo adaptativo): la cámara algo más cerca
+    private static float cave;
+    // Inclinación (grados) y campo de visión extra (multiplicador) con élitros, ya suavizados
+    private static float roll;
+    private static float fovBoost;
+    private static float lastYaw = Float.NaN;
+
+    // El resultado de este fotograma
+    static float extraDistance;
+    static float distanceScale = 1.0f;
+    static float extraHeight;
+    static float center;
+
+    private Framing() {
+    }
+
+    static float roll() {
+        return roll;
+    }
+
+    static float fovScale() {
+        return 1.0f + fovBoost;
+    }
+
+    // Lo llama ShoulderCamera.position cada fotograma. "higher" = lo que ya manda por encima (apuntar o mirar abajo, 0 a 1)
+    static void update(Entity entity, float pitch, float dt, float higher) {
+        boolean living = entity instanceof LivingEntity;
+        LivingEntity mob = living ? (LivingEntity) entity : null;
+        float k = 1.0f - (float) Math.pow(0.004, dt);
+        fence = approach(fence, Config.FENCE_CAMERA.get() && mob != null && onNarrow(entity) ? 1.0f : 0.0f, k);
+        ladder = approach(ladder, Config.LADDER_CAMERA.get() && mob != null && mob.onClimbable() && !mob.onGround() ? 1.0f : 0.0f, k);
+        elytra = approach(elytra, Config.ELYTRA_CAMERA.get() && mob != null && mob.isFallFlying() ? 1.0f : 0.0f, k * 0.6f);
+        near = approach(near, Config.PROXIMITY_CAMERA.get() && closeBlock(entity) ? 1.0f : 0.0f, k);
+        cave = approach(cave, Config.ADAPTIVE_CAMERA.get() && AdaptiveCamera.inCave ? 1.0f : 0.0f, k * 0.25f);
+        map = approach(map, Config.MAP_CAMERA.get() && mob != null && holdsMap(mob) && pitch > 25.0f ? 1.0f : 0.0f, k);
+
+        // Por prioridad: lo de arriba aplasta a lo de abajo
+        float free = 1.0f - higher;
+        float closeUp = Math.max(near, map) * free;
+        float movement = free * (1.0f - closeUp);
+        float f = fence * movement;
+        float l = ladder * movement;
+        float e = elytra * movement;
+
+        extraDistance = 0.6f * f + 0.8f * l + 1.6f * e;
+        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.1f * map * free;
+        distanceScale = (1.0f - 0.25f * near * free - 0.45f * map * free) * (1.0f - 0.2f * cave);
+        center = Math.max(Math.max(0.6f * f, l), Math.max(e, Math.max(0.75f * near * free, map * free)));
+
+        // Élitros: se inclina con el giro (lo rápido que cambia el rumbo) y abre el campo de visión con la velocidad
+        float yaw = entity.getYRot();
+        float turn = Float.isNaN(lastYaw) || dt <= 0.0f ? 0.0f : Mth.wrapDegrees(yaw - lastYaw) / dt;
+        lastYaw = yaw;
+        float wantRoll = Mth.clamp(turn * 0.08f, -18.0f, 18.0f) * e;
+        roll += (wantRoll - roll) * (1.0f - (float) Math.pow(0.02, dt));
+        float speed = (float) entity.getDeltaMovement().length();
+        float wantFov = Mth.clamp((speed - 0.5f) * 0.12f, 0.0f, 0.15f) * e;
+        fovBoost += (wantFov - fovBoost) * (1.0f - (float) Math.pow(0.05, dt));
+    }
+
+    private static float approach(float now, float target, float k) {
+        return now + (target - now) * k;
+    }
+
+    // ¿De pie sobre algo estrecho y alto (valla, muro, panel)? La misma idea que el equilibrio de Comfy's Movements
+    private static boolean onNarrow(Entity entity) {
+        if (!entity.onGround()) {
+            return false;
+        }
+        Level level = entity.level();
+        BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() - 0.05, entity.getZ());
+        VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+        if (shape.isEmpty() || shape.bounds().maxY < 0.9) {
+            BlockPos lower = pos.below();
+            VoxelShape tall = level.getBlockState(lower).getCollisionShape(level, lower);
+            if (tall.isEmpty() || tall.bounds().maxY <= 1.0) {
+                return false;
+            }
+            shape = tall;
+        }
+        return Math.min(shape.bounds().getXsize(), shape.bounds().getZsize()) <= 0.55;
+    }
+
+    // ¿Apunta a un bloque a menos de 2 bloques de los ojos?
+    private static boolean closeBlock(Entity entity) {
+        HitResult hit = Minecraft.getInstance().hitResult;
+        return hit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
+                && block.getLocation().distanceToSqr(entity.getEyePosition()) < 4.0;
+    }
+
+    private static boolean holdsMap(LivingEntity mob) {
+        for (ItemStack stack : new ItemStack[] { mob.getMainHandItem(), mob.getOffhandItem() }) {
+            if (stack.getItem() instanceof MapItem) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void reset() {
+        fence = ladder = elytra = near = map = cave = roll = fovBoost = 0.0f;
+        lastYaw = Float.NaN;
+        extraDistance = extraHeight = center = 0.0f;
+        distanceScale = 1.0f;
+    }
+}

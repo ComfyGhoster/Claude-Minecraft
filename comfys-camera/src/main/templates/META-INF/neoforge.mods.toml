@@ -1,0 +1,42 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+description='''
+A third-person camera with three views and a crosshair you can really aim with.
+
+- F5 goes through first person, over the shoulder, top-down and front, gliding from one view to the next.
+- Over the shoulder and top-down: the crosshair stays in the center and you hit, place and shoot what it points at, with your normal reach.
+- Free movement: the camera turns on its own and your character turns where it walks, and faces the crosshair when you attack or use something.
+- The camera follows softly, stops at blocks, and your character turns see-through when it is too close.
+- It reframes by itself when aiming a bow or trident, looking down, climbing, gliding, standing on fences or reading a map.
+- In tight places it switches to first person and comes back outside (can be turned off).
+- First person: smoother steps and steadier arms.
+- It remembers your view between worlds. Every distance and effect can be changed.
+
+Client-side only: it works on any server.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft (la cámara, la mira, el giro del ratón...)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"

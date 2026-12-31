@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfyscamera.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraMixin",
+    "EntityTurnMixin",
+    "GameRendererPickMixin",
+    "GuiCrosshairMixin",
+    "LivingEntityRendererMixin",
+    "LocalPlayerAccessor",
+    "MultiPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
