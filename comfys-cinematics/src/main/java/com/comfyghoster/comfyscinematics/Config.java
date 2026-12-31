@@ -15,6 +15,11 @@ public final class Config {
                     "Respawn / Title Screen window. (Hardcore worlds keep the normal death screen)")
             .define("deathCinematic", true);
 
+    public static final ModConfigSpec.BooleanValue SLEEP_CINEMATIC = BUILDER
+            .comment("When you sleep through the night, watch it go by: the moon, the stars and the clouds race across the sky until the sun",
+                    "rises. If you are awake while others sleep, only the sky speeds up")
+            .define("sleepCinematic", true);
+
     public static final ModConfigSpec.BooleanValue HORDE_CINEMATIC = BUILDER
             .comment("A quick look at the zombies (1.2 seconds, with black bars) when a horde is near and in sight")
             .define("hordeCinematic", true);

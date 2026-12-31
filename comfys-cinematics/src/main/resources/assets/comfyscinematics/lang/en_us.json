@@ -15,6 +15,8 @@
   "comfyscinematics.configuration.joinCinematic.tooltip": "The loading screen and the camera flight around your character when you enter a world.",
   "comfyscinematics.configuration.deathCinematic": "Death cinematic",
   "comfyscinematics.configuration.deathCinematic.tooltip": "When you die, a short cinematic plays and you respawn on your own, instead of seeing the Respawn / Title Screen window. Hardcore worlds keep the normal window.",
+  "comfyscinematics.configuration.sleepCinematic": "Sleep cinematic",
+  "comfyscinematics.configuration.sleepCinematic.tooltip": "When you sleep, watch the night go by: the moon, the stars and the clouds race across the sky until the sun rises. If others sleep while you are awake, only the sky speeds up. It is only visual: the world or server still keeps the time (Esc or Space skips it).",
   "comfyscinematics.configuration.hordeCinematic": "Horde cinematic",
   "comfyscinematics.configuration.hordeCinematic.tooltip": "A quick look at the zombies, with black bars, when a horde is near and in sight.",
   "comfyscinematics.configuration.hordeSize": "Zombies in a horde",

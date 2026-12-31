@@ -14,10 +14,12 @@ public class CinematicOverlay extends Overlay {
 
     // Un "Overlay" para el juego (en un mundo de un jugador) mientras se ve, como un menú. Salvo en las del teletransporte (tapado por
     // la luz, el mundo tiene que seguir funcionando para que llegue el terreno del destino, y las hojas y la luz tienen que moverse) y en
-    // la caída del cielo (el jugador cae de verdad: en pausa se vería a tirones y no gritaría)
+    // la caída del cielo (el jugador cae de verdad: en pausa se vería a tirones y no gritaría), y en la de dormir (las hojas, los animales y la
+    // lluvia que escampa siguen vivos)
     @Override
     public boolean isPauseScreen() {
-        return !Cinematics.isTeleport(CinematicDirector.current()) && !CinematicDirector.isFallState();
+        Cinematic current = CinematicDirector.current();
+        return !Cinematics.isTeleport(current) && !CinematicDirector.isFallState() && !(current != null && current.id().equals(Cinematics.SLEEP));
     }
 
     @Override
@@ -45,6 +47,12 @@ public class CinematicOverlay extends Overlay {
                     return;
                 }
                 drawBars(graphics, CinematicDirector.barOpenness());
+                // los ojos cerrados al dormir y al despertar (tapa también las franjas)
+                double asleep = CinematicDirector.sleepBlack();
+                if (asleep >= 0.0) {
+                    graphics.fill(0, 0, width, height, (int) Math.round(255.0 * asleep) << 24);
+                    return;
+                }
                 // fundido a negro al final (la muerte)
                 double fadeStart = cinematic.lengthTicks() - cinematic.fadeOutTicks();
                 if (cinematic.fadeOutTicks() > 0 && t > fadeStart) {

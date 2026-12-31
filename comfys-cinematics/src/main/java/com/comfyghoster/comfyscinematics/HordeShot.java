@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 // La toma de la HORDA (con franjas, 1,2 s): UNA sola toma, un golpe de vista. La cámara gira desde TU vista (primera o tercera persona,
 // la que tengas) hacia los zombis y se acerca un poco, se queda QUIETA un instante y vuelve a tu vista.
 // No es un camino fijo como las demás (Cinematics): en cada fotograma se mezcla tu vista DE AHORA con la toma ("cuánto de cada una"
-// = weight). Así nunca hay un salto: si te empujan o mueves el ratón mientras se ve, la vuelta acaba justo donde estás mirando, y si se
+// = weight). Así nunca hay un salto: si te empujan (o algo te gira) mientras se ve, la vuelta acaba justo donde estás mirando, y si se
 // corta a medias (daño, tecla) vuelve desde donde vaya, solo que más deprisa. Los tiempos son ticks (20 = 1 segundo)
 final class HordeShot {
     // Ida, pausa y vuelta: 0,35 s + 0,5 s + 0,35 s
@@ -141,7 +141,7 @@ final class HordeShot {
         Vec3 homePos = player.getEyePosition(partial).add(viewOffset.yRot(-turned * Mth.DEG_TO_RAD));
         float homeYaw = player.getYRot() + viewYaw;
         float homePitch = Mth.clamp(player.getXRot() + viewPitch, -90.0f, 90.0f);
-        // El giro, por el lado corto (y siempre por el mismo, aunque muevas el ratón)
+        // El giro, por el lado corto (y siempre por el mismo, aunque algo te gire a media toma)
         float wanted = Mth.wrapDegrees(shotYaw - homeYaw);
         turn = Float.isNaN(turn) ? wanted : turn + Mth.wrapDegrees(wanted - turn);
         return new View(homePos.lerp(shotPos, w), homeYaw + turn * (float) w, Mth.lerp((float) w, homePitch, shotPitch), Mth.lerp(w, 1.0, FOV));

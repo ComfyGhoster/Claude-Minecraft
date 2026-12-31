@@ -22,6 +22,10 @@ final class ClientInit {
         NeoForge.EVENT_BUS.register(CinematicDirector.class);
         NeoForge.EVENT_BUS.register(ScreenGuard.class);
         NeoForge.EVENT_BUS.register(HordeWatcher.class);
+        // Dormir: la noche que pasa deprisa
+        NeoForge.EVENT_BUS.register(SleepClient.class);
+        // El ratón no mueve a tu personaje durante las cinemáticas
+        NeoForge.EVENT_BUS.register(MouseLock.class);
         // El efecto del teletransporte (viento, hojas y luz; y el vuelo desde el cielo en los saltos largos)
         NeoForge.EVENT_BUS.register(TeleportFx.class);
         // En la toma de la horda en primera persona, la cámara está en tu cabeza: tu cuerpo no se dibuja

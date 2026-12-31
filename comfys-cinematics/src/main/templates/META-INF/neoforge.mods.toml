@@ -14,11 +14,15 @@ Short in-game cinematics with a directed camera and black bars.
 - Entering a world: a clean loading screen and a camera flight around your character.
 - Your first time in a world: you fall from above the clouds, and other players see it.
 - Dying: a short scene and you respawn on your own, without the usual window.
+- Sleeping: the moon, the stars and the clouds race across the sky until the sun rises.
 - Hordes: a quick look at the zombies when many of them are near.
 - Teleports: a gust of wind, leaves and light, and a flight down from the sky on long ones.
 
 Press Space or Esc to skip almost any of them. Each one can be turned off.
 '''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

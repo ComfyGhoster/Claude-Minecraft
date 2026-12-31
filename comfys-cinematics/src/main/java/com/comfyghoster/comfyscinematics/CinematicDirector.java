@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -87,7 +88,9 @@ public final class CinematicDirector {
     private static ClearPath clearPath;
     // La toma de la horda en marcha (null = no hay): calcula ella la cámara y las franjas
     private static HordeShot horde;
-    // ¿Ha estado suelta la tecla de omitir desde que empezó la de la horda? (si la tenías pulsada para saltar, no cuenta)
+    // La de dormir (null = no hay): igual, y además lleva a tu personaje y el negro
+    private static SleepShot sleep;
+    // ¿Ha estado suelta la tecla de omitir desde que empezó la de la horda o la de dormir? (si la tenías pulsada para saltar, no cuenta)
     private static boolean skipReleased;
     // La fracción de tick DE VERDAD de este fotograma. En un mundo de un jugador el juego se pausa durante las cinemáticas y Minecraft
     // congela la suya: con ella, la cámara avanzaba a 20 pasos por segundo por muchos FPS que hubiera
@@ -141,6 +144,10 @@ public final class CinematicDirector {
 
     // Lo mismo en este fotograma, suave aunque el juego esté en pausa
     public static double frameTime() {
+        // (la de dormir espera en negro a que se dibuje el sitio de la toma)
+        if (sleep != null && sleep.waiting()) {
+            return 0.0;
+        }
         return time(realPartial);
     }
 
@@ -196,6 +203,9 @@ public final class CinematicDirector {
         if (horde != null) {
             return horde.bars(t);
         }
+        if (sleep != null) {
+            return sleep.bars(t);
+        }
         double open = Mth.lerp(HordeShot.smooth(t / BAR_SLIDE_TICKS), barsFrom, 1.0);
         double close = HordeShot.smooth((current.lengthTicks() - t) / BAR_SLIDE_TICKS);
         double rush = state == State.RUSH ? Mth.clamp(1.0 - (rushTicks + realPartial - (rushLength() - 14)) / 14.0, 0.0, 1.0) : 1.0;
@@ -233,6 +243,7 @@ public final class CinematicDirector {
         }
         current = cinematic;
         horde = null;
+        endSleep(mc);
         blendFrom = null;
         barsFrom = 0.0;
         roll = 0.0;
@@ -243,9 +254,9 @@ public final class CinematicDirector {
         // (tras la muerte hay un jugador nuevo: la cámara vieja ya no sirve)
         camera = null;
         takeCamera(mc);
-        // (la de la horda ya lo mira ella, y el vuelo del teletransporte baja a cielo abierto)
+        // (las de la horda y dormir ya lo miran ellas, y el vuelo del teletransporte baja a cielo abierto)
         Vec3 head = cinematic.origin().add(0.0, mc.player.getEyeHeight(), 0.0);
-        clearPath = cinematic.id().equals("horde") || Cinematics.isTeleport(cinematic) ? null
+        clearPath = cinematic.id().equals("horde") || cinematic.id().equals(Cinematics.SLEEP) || Cinematics.isTeleport(cinematic) ? null
                 : new ClearPath(mc.level, head, cinematic.lengthTicks(), t -> cameraAt(cinematic, sample(cinematic, t)));
         state = State.PLAYING;
         mc.setOverlay(OVERLAY);
@@ -275,10 +286,53 @@ public final class CinematicDirector {
         return true;
     }
 
-    // Omitir lo que se esté viendo: la de la horda vuelve deprisa a tu vista; las demás se acaban
+    // La cinemática de dormir (SleepClient): bed = la cama; from y to = la hora de antes y la de después. false si no se pudo
+    static boolean playSleep(net.minecraft.core.BlockPos bed, long from, long to) {
+        Minecraft mc = Minecraft.getInstance();
+        if (state != State.IDLE || mc.player == null || !mc.player.isAlive() || mc.player.isSpectator() || mc.getCameraEntity() != mc.player) {
+            return false;
+        }
+        SleepShot shot = new SleepShot(mc, bed, to - from);
+        if (!play(Cinematics.sleep(mc.player.position(), mc.player.getYRot(), shot.lengthTicks()))) {
+            return false;
+        }
+        sleep = shot;
+        skipReleased = false;
+        shot.lieDown(mc.player);
+        NightClock.start(mc.level, from, to, (int) shot.nightEnd(), true);
+        return true;
+    }
+
+    // Lo que haya puesto la de dormir (tu personaje acostado, la hora) vuelve a ser lo de verdad
+    private static void endSleep(Minecraft mc) {
+        if (sleep != null) {
+            if (mc.player != null) {
+                sleep.standUp(mc.player);
+            }
+            sleep = null;
+            NightClock.finish();
+        }
+    }
+
+    // El servidor va a mover al jugador (ServerMoveMixin): la de dormir le devuelve antes su sitio de verdad, y se acaba en el siguiente tick
+    public static void beforeServerMove() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (sleep != null && player != null) {
+            sleep.moved(player);
+        }
+    }
+
+    // Cuánto negro hay por encima de la de dormir en este fotograma (-1 = no es esa)
+    static double sleepBlack() {
+        return sleep == null ? -1.0 : sleep.waiting() ? 1.0 : sleep.black(frameTime());
+    }
+
+    // Omitir lo que se esté viendo: la de la horda vuelve deprisa a tu vista y la de dormir cierra los ojos; las demás se acaban
     static void skip() {
         if (horde != null) {
             horde.cut(playTicks);
+        } else if (sleep != null) {
+            sleep.cut(playTicks);
         } else {
             finish();
         }
@@ -289,6 +343,9 @@ public final class CinematicDirector {
     static boolean hidesPlayer() {
         if (horde != null) {
             return horde.hidesPlayer();
+        }
+        if (sleep != null) {
+            return sleep.hidesPlayer(frameTime());
         }
         LocalPlayer player = Minecraft.getInstance().player;
         return state == State.PLAYING && camera != null && player != null && camera.getEyePosition().distanceToSqr(player.getEyePosition()) < 0.3;
@@ -359,6 +416,7 @@ public final class CinematicDirector {
         Minecraft mc = Minecraft.getInstance();
         boolean wasPlaying = state == State.PLAYING;
         boolean wasHorde = horde != null;
+        ChatScreen chat = sleep == null ? null : sleep.takeChat();
         // Dónde acabó la cámara (para que el traspaso de Comfy's Camera salga justo de ahí)
         boolean fromCamera = camera != null && mc.player != null && mc.player.isAlive() && mc.getCameraEntity() == camera;
         Vec3 from = fromCamera ? camera.getEyePosition() : null;
@@ -381,6 +439,9 @@ public final class CinematicDirector {
             ComfysCinematics.LOGGER.info("Cinematic finished");
         }
         ScreenGuard.release();
+        if (chat != null && mc.screen == null && mc.player != null) {
+            mc.setScreen(chat);
+        }
     }
 
     // El traspaso al jugador: con Comfy's Camera, la cámara vuela suave (como un dron, sin tirones) desde la última toma hasta su vista:
@@ -393,6 +454,7 @@ public final class CinematicDirector {
             // (la de la horda ya acaba justo en tu vista: no hay nada que recorrer)
             int ticks = alreadyThere ? 2 : (int) Mth.clamp(14 + distance * 4.0, 14, 40);
             if (CameraCompat.begin(from.x, from.y, from.z, yaw, pitch, roll, fov, target, ticks)) {
+                MouseLock.onFlight(ticks);
                 return;
             }
         }
@@ -434,6 +496,7 @@ public final class CinematicDirector {
             HordeShot.View from = camera == null ? null : new HordeShot.View(camera.getEyePosition(), camera.getYRot(), camera.getXRot(), fovScale);
             double bars = barOpenness();
             horde = null;
+            endSleep(mc);
             state = State.IDLE;
             if (!play(Cinematics.death(mc.player.position(), mc.player.getYRot(), mc.player.getXRot()))) {
                 return false;
@@ -461,6 +524,7 @@ public final class CinematicDirector {
             }
             sendStage(0);
         }
+        endSleep(mc);
         fallTeleported = false;
         readyStreak = 0;
         if (guiHiddenByUs) {
@@ -572,6 +636,10 @@ public final class CinematicDirector {
                 }
             }
             case PLAYING -> {
+                if (sleep != null) {
+                    tickSleep(mc);
+                    return;
+                }
                 playTicks++;
                 if (horde != null) {
                     tickHorde(mc);
@@ -645,6 +713,36 @@ public final class CinematicDirector {
         skipReleased |= !pressed;
         // (si algo le quitó la cámara, p. ej. un cambio de dimensión, se acaba)
         if (playTicks >= horde.lengthTicks() || mc.getCameraEntity() != camera || camera.level() != mc.level) {
+            finish();
+        }
+    }
+
+    // La de dormir, cada tick: espera en negro a que el sitio esté dibujado, pasa la noche y, tapado por el parpadeo, te levanta. Se corta en
+    // seco si te hacen daño (o si algo te mueve de sitio) y se omite con Espacio o Esc
+    private static void tickSleep(Minecraft mc) {
+        if (mc.player.getHealth() < healthAtStart || !sleep.hold(mc.player) || mc.getCameraEntity() != camera || camera.level() != mc.level) {
+            finish();
+            return;
+        }
+        // (comer o curarse mientras no cuenta como daño después)
+        healthAtStart = mc.player.getHealth();
+        if (sleep.waiting()) {
+            if (sleep.waitTerrain(mc)) {
+                NightClock.release();
+            }
+            return;
+        }
+        playTicks++;
+        boolean pressed = isDown(mc, 32) || isDown(mc, 256);
+        if (pressed && skipReleased) {
+            sleep.cut(playTicks);
+        }
+        skipReleased |= !pressed;
+        if (playTicks >= sleep.nightEnd()) {
+            sleep.standUp(mc.player);
+            NightClock.finish();
+        }
+        if (playTicks >= sleep.lengthTicks()) {
             finish();
         }
     }
@@ -929,6 +1027,12 @@ public final class CinematicDirector {
         }
         if (horde != null) {
             HordeShot.View view = horde.view(mc.player, frameTime(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
+            fovScale = view.fov();
+            setCamera(view.pos(), view.yaw(), view.pitch());
+            return;
+        }
+        if (sleep != null) {
+            HordeShot.View view = sleep.view(mc.player, frameTime(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
             fovScale = view.fov();
             setCamera(view.pos(), view.yaw(), view.pitch());
             return;

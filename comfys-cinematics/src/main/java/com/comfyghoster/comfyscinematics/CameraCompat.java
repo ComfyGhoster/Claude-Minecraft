@@ -11,6 +11,7 @@ final class CameraCompat {
     private static boolean resolved;
     private static Method takeSavedView;
     private static Method begin;
+    private static Method active;
 
     private CameraCompat() {
     }
@@ -28,6 +29,7 @@ final class CameraCompat {
             takeSavedView = c.getMethod("takeSavedView");
             begin = c.getMethod("begin", double.class, double.class, double.class, float.class, float.class, float.class, double.class,
                     String.class, int.class);
+            active = c.getMethod("active");
         } catch (ReflectiveOperationException | LinkageError e) {
             takeSavedView = null;
             begin = null;
@@ -52,6 +54,19 @@ final class CameraCompat {
         } catch (ReflectiveOperationException | RuntimeException e) {
             takeSavedView = null;
             return null;
+        }
+    }
+
+    // ¿Sigue volando Camera hasta la vista del jugador?
+    static boolean flying() {
+        if (active == null) {
+            return false;
+        }
+        try {
+            return Boolean.TRUE.equals(active.invoke(null));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            active = null;
+            return false;
         }
     }
 

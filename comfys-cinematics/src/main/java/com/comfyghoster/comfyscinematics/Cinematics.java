@@ -91,6 +91,15 @@ public final class Cinematics {
         return new Cinematic("horde", List.of(start, new Keyframe(lengthTicks, 0, 0, EYE, 1, 0, EYE, 1.0)), true, 0, 0, true, feet, yaw);
     }
 
+    // DORMIR (con franjas, unos 7 s): solo la ficha, como la de la horda. La cámara, el negro y las franjas los calcula SleepShot, y la hora
+    // del cielo, NightClock
+    public static final String SLEEP = "sleep";
+
+    static Cinematic sleep(Vec3 feet, float yaw, double lengthTicks) {
+        Keyframe start = new Keyframe(0, 0, 0, EYE, 1, 0, EYE, 1.0);
+        return new Cinematic(SLEEP, List.of(start, new Keyframe(lengthTicks, 0, 0, EYE, 1, 0, EYE, 1.0)), true, 0, 0, true, feet, yaw);
+    }
+
     // MORIR (con franjas, 2,5 s): la cámara sale de los ojos del personaje, se eleva y se aleja mirando su cuerpo caído, y se
     // funde a negro. Después el director reaparece solo (sin la ventana de "Reaparecer / salir al menú")
     public static Cinematic death(Vec3 feet, float yaw, float pitch) {
