@@ -1,0 +1,21 @@
+# Lo que Git no debe subir (cada mod tiene además su propio .gitignore)
+
+# Lo que Gradle genera solo: se vuelve a crear al compilar
+.gradle/
+build/
+run/
+
+# Registros, copias viejas y pruebas de este PC
+*.log
+jars-viejos*/
+respaldo-*/
+
+# Ajustes de este PC
+.vscode/
+.claude/settings.local.json
+
+# Claves: nunca en un repositorio público
+.env
+*.token
+*.key
+*.pem
