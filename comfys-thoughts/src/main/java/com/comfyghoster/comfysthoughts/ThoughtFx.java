@@ -33,6 +33,7 @@ public final class ThoughtFx {
     private static boolean cinematic;
     private static boolean vignetteOn;
     private static boolean zoomAllowed = true;
+    private static boolean zoomOn;
     private static float zoomAmount;
     private static Component text = Component.empty();
     private static long lastNanos = System.nanoTime();
@@ -43,6 +44,9 @@ public final class ThoughtFx {
     // Igual, pero para la MÚSICA, que baja mucho menos (opción musicDuckAmount)
     private static volatile float musicDuckFactor = 1.0f;
     private static float lastPushedDuck = 1.0f;
+    private static float lastPushedMusic = 1.0f;
+    // Lo mínimo que se deja a los demás sonidos (no se oye). Con 0 justo, Minecraft no los baja: los CORTA, y la música no volvía
+    private static final float MIN_FACTOR = 0.001f;
 
     private ThoughtFx() {
     }
@@ -51,7 +55,13 @@ public final class ThoughtFx {
         speaking = true;
         cinematic = thought.cinematic();
         vignetteOn = thought.vignette();
-        zoomAmount = cinematic ? thought.zoom() : 0f;
+        zoomOn = cinematic && thought.zoom() > 0;
+        // Si aún se está quitando el zoom de la frase anterior, se deja su medida: cambiarla de golpe daría un tirón a la cámara
+        if (zoomOn && ZOOM.value() < 0.01f) {
+            zoomAmount = thought.zoom();
+        }
+        Minecraft mc = Minecraft.getInstance();
+        zoomAllowed = zoomOn && mc.player != null && mc.level != null && !inCombat(mc);
         // Sin estilo propio: se dibuja con la fuente por defecto de Minecraft (y la de cualquier resource pack)
         text = Component.translatable(subtitleKey);
     }
@@ -61,7 +71,7 @@ public final class ThoughtFx {
         speaking = true;
         cinematic = false;
         vignetteOn = false;
-        zoomAmount = 0f;
+        zoomOn = false;
         text = message;
     }
 
@@ -83,7 +93,7 @@ public final class ThoughtFx {
         ZOOM.snap();
         duckFactor = 1.0f;
         musicDuckFactor = 1.0f;
-        lastPushedDuck = 1.0f;
+        // (lastPushed... no se toca: así, si algo sigue sonando bajito, el próximo tick le devuelve su volumen)
     }
 
     public static float duckFactor() {
@@ -119,15 +129,16 @@ public final class ThoughtFx {
     // Se llama cada tick del cliente
     public static void tick(Minecraft mc) {
         advance();
-        if (mc.player != null && mc.level != null && mc.player.tickCount % 4 == 0) {
+        if (speaking && zoomOn && mc.player != null && mc.level != null && mc.player.tickCount % 4 == 0) {
             zoomAllowed = !inCombat(mc);
         }
         // Los sonidos que ya están sonando solo cambian de volumen cuando se lo pedimos: este aviso
         // hace que el motor de sonido vuelva a calcular el volumen de todos (pasando por nuestro Mixin)
-        if (Math.abs(musicDuckFactor - lastPushedDuck) > 0.003f) {
+        if (changed(duckFactor, lastPushedDuck) || changed(musicDuckFactor, lastPushedMusic)) {
             try {
                 mc.getSoundManager().updateSourceVolume(SoundSource.MUSIC, mc.options.getSoundSourceVolume(SoundSource.MUSIC));
-                lastPushedDuck = musicDuckFactor;
+                lastPushedDuck = duckFactor;
+                lastPushedMusic = musicDuckFactor;
             } catch (RuntimeException e) {
                 // Para recalcular los volúmenes, Minecraft recorre la lista de sonidos que están sonando. Si OTRO mod añade o
                 // quita un sonido desde otro hilo justo a la vez, la lista cambia a mitad del recorrido y Java lanza
@@ -143,6 +154,11 @@ public final class ThoughtFx {
 
     private static boolean warnedSoundRace;
 
+    // ¿Ha cambiado lo bastante como para avisar? Al volver a 1 se avisa siempre, para que quede exacto
+    private static boolean changed(float now, float pushed) {
+        return Math.abs(now - pushed) > 0.003f || now == 1.0f && pushed != 1.0f;
+    }
+
     private static void advance() {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastNanos) / 1_000_000_000f);
@@ -150,9 +166,9 @@ public final class ThoughtFx {
         DUCK.step(dt, speaking && cinematic && Config.DUCK_ENABLED.get());
         VIGNETTE.step(dt, speaking && cinematic && vignetteOn);
         TEXT.step(dt, speaking);
-        ZOOM.step(dt, speaking && cinematic && zoomAllowed && zoomAmount > 0 && Config.ZOOM_ENABLED.get());
-        duckFactor = 1.0f - Config.DUCK_PERCENT.get() / 100.0f * DUCK.value();
-        musicDuckFactor = 1.0f - Config.MUSIC_DUCK_PERCENT.get() / 100.0f * DUCK.value();
+        ZOOM.step(dt, speaking && cinematic && zoomOn && zoomAllowed && Config.ZOOM_ENABLED.get());
+        duckFactor = Math.max(MIN_FACTOR, 1.0f - Config.DUCK_PERCENT.get() / 100.0f * DUCK.value());
+        musicDuckFactor = Math.max(MIN_FACTOR, 1.0f - Config.MUSIC_DUCK_PERCENT.get() / 100.0f * DUCK.value());
     }
 
     // Hay combate si te han herido hace poco, atacas a un ser o hay un monstruo muy cerca

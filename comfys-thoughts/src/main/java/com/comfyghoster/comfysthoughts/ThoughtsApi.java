@@ -49,13 +49,13 @@ public final class ThoughtsApi {
     // (JOIN_WORLD) acompañando a la animación. Con Cinematics instalado, Thoughts ya no la lanza por su cuenta al entrar
     public static void playJoinWorld() {
         ThoughtTriggers.cancelJoin();
-        ThoughtManager.force(Thought.JOIN_WORLD);
+        ThoughtManager.forceUnlessOff(Thought.JOIN_WORLD);
     }
 
     // Lo llama Comfy's Cinematics al empezar la cinemática de reaparecer: suena la frase de reaparición (RESPAWN). Con Cinematics
     // instalado, Thoughts ya no la lanza por su cuenta al reaparecer
     public static void playRespawn() {
         ThoughtTriggers.cancelRespawn();
-        ThoughtManager.force(Thought.RESPAWN);
+        ThoughtManager.forceUnlessOff(Thought.RESPAWN);
     }
 }

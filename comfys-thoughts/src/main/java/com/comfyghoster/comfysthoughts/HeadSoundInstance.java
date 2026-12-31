@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-// Un pensamiento: suena en el mundo, pegado a la CÁMARA (el oído del jugador), y la SIGUE cada tick. Al ser un sonido
+// Un pensamiento: suena en el mundo, pegado a la CÁMARA (el oído del jugador), y la SIGUE en cada fotograma. Al ser un sonido
 // posicional normal, mods como Sound Physics Remastered le aplican reverb y oclusión según el entorno (una cueva...).
 // Como la fuente está pegada al oído, el volumen no baja por distancia
 public class HeadSoundInstance extends AbstractTickableSoundInstance {
@@ -30,10 +30,26 @@ public class HeadSoundInstance extends AbstractTickableSoundInstance {
             // cámara (2026-12-31)
             net.minecraft.client.Camera camera = mc.gameRenderer.getMainCamera();
             Vec3 at = camera.isInitialized() ? camera.getPosition() : player.getEyePosition();
-            this.x = at.x;
-            this.y = at.y;
-            this.z = at.z;
+            moveTo(at);
         }
+    }
+
+    // La llama también el Mixin del motor de sonido en cada fotograma (ver SoundEngineMixin), para que no se quede atrás entre tick y tick
+    public void moveTo(Vec3 at) {
+        this.x = at.x;
+        this.y = at.y;
+        this.z = at.z;
+    }
+
+    // El audio ha llegado al final. Lo apunta el Mixin: con el juego en pausa Minecraft no quita de su lista los sonidos que acaban
+    private boolean finished;
+
+    public void markFinished() {
+        this.finished = true;
+    }
+
+    public boolean finished() {
+        return this.finished;
     }
 
     @Override

@@ -22,6 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -89,7 +90,7 @@ public final class ThoughtTriggers {
         lowToolsWarned.clear();
         darkReliefUntil = 0;
         // Con Comfy's Cinematics, la frase de entrada la lanza la cinemática (ThoughtsApi.playJoinWorld)
-        pendingJoin = !net.neoforged.fml.ModList.get().isLoaded("comfyscinematics");
+        pendingJoin = !CinematicsCompat.playsJoin();
         pendingRespawn = false;
     }
 
@@ -102,11 +103,12 @@ public final class ThoughtTriggers {
     }
 
     // El jugador ha reaparecido tras morir (o ha cambiado de dimensión: se distingue por si el anterior estaba muerto)
-    public static void onPlayerReplaced(boolean oldPlayerWasDead) {
+    public static void onPlayerReplaced(boolean oldPlayerWasDead, boolean deathScreen) {
         baselineReady = false;
         if (oldPlayerWasDead) {
             // Con Comfy's Cinematics, la frase de reaparecer la lanza su cinemática (ThoughtsApi.playRespawn)
-            pendingRespawn = !net.neoforged.fml.ModList.get().isLoaded("comfyscinematics");
+            ClientLevel level = Minecraft.getInstance().level;
+            pendingRespawn = !CinematicsCompat.playsRespawn(deathScreen, level != null && level.getLevelData().isHardcore());
         }
     }
 
@@ -199,7 +201,7 @@ public final class ThoughtTriggers {
 
         // --- Lluvia ---
         boolean raining = isRaining(level, dimension);
-        if (raining && !wasRaining) {
+        if (raining && !wasRaining && rainsHere(player, level)) {
             ThoughtManager.trigger(Thought.RAIN, 0);
         }
         wasRaining = raining;
@@ -209,7 +211,7 @@ public final class ThoughtTriggers {
             checkFall(player, health);
 
             // --- Vida baja: dispara al bajar del umbral y se rearma al recuperarte ---
-            if (!lowHealthArmed && health >= player.getMaxHealth() * 0.7f) {
+            if (!lowHealthArmed && health >= player.getMaxHealth() * 0.7f && health > Config.LOW_HEALTH_POINTS.get()) {
                 lowHealthArmed = true;
             }
             if (lowHealthArmed && health > 0 && health <= Config.LOW_HEALTH_POINTS.get()) {
@@ -218,7 +220,7 @@ public final class ThoughtTriggers {
             }
 
             // --- Hambre ---
-            if (!hungryArmed && food >= Config.HUNGRY_FOOD_LEVEL.get() + 4) {
+            if (!hungryArmed && food >= Math.min(20, Config.HUNGRY_FOOD_LEVEL.get() + 4)) {
                 hungryArmed = true;
             }
             if (hungryArmed && food <= Config.HUNGRY_FOOD_LEVEL.get()) {
@@ -377,6 +379,12 @@ public final class ThoughtTriggers {
         return dimension == Level.OVERWORLD && level.getRainLevel(1.0f) > 0.2f;
     }
 
+    // Llueve en todo el mundo a la vez, pero en el desierto no cae nada, en la nieve nieva y dentro de una cueva no te enteras
+    private static boolean rainsHere(LocalPlayer player, ClientLevel level) {
+        BlockPos eyes = BlockPos.containing(player.getEyePosition());
+        return level.getBiome(eyes).value().getPrecipitationAt(eyes) == Biome.Precipitation.RAIN && !isUnderground(level, eyes);
+    }
+
     private static boolean isDeepCave(LocalPlayer player, ClientLevel level, ResourceKey<Level> dimension) {
         return dimension == Level.OVERWORLD && player.getY() < 0 && !level.canSeeSky(player.blockPosition());
     }
@@ -474,5 +482,7 @@ public final class ThoughtTriggers {
         baselineReady = false;
         pendingJoin = false;
         pendingRespawn = false;
+        darkReliefUntil = 0;
+        lastAttackTick = -1;
     }
 }

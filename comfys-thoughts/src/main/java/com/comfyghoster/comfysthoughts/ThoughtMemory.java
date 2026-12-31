@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -78,7 +79,10 @@ public final class ThoughtMemory {
         JsonObject root = new JsonObject();
         root.add("diamondWorlds", worlds);
         try {
-            Files.writeString(file(), root.toString(), StandardCharsets.UTF_8);
+            // Primero en un archivo aparte y luego se cambia por el bueno: si el juego se cierra a la mitad, no queda a medio escribir
+            Path temp = file().resolveSibling("comfysthoughts-memory.json.tmp");
+            Files.writeString(temp, root.toString(), StandardCharsets.UTF_8);
+            Files.move(temp, file(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             ComfysThoughts.LOGGER.warn("Could not save comfysthoughts-memory.json", e);
         }

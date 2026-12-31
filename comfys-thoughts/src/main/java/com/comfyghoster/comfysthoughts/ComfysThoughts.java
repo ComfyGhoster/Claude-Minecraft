@@ -17,9 +17,6 @@ public class ComfysThoughts {
 
     // El constructor es lo primero que se ejecuta cuando NeoForge carga el mod
     public ComfysThoughts(IEventBus modEventBus, ModContainer modContainer) {
-        // Registramos los sonidos de los pensamientos
-        ModSounds.SOUNDS.register(modEventBus);
-
         // Crea config/comfysthoughts-client.toml. Es de tipo CLIENT porque todo (probabilidades, efectos...)
         // se decide en el juego de cada jugador, no en el servidor
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);

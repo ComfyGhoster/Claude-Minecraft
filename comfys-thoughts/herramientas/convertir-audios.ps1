@@ -7,7 +7,7 @@
 # La tabla de abajo dice qué frase es cada nombre. El número que sale es el de la frase en en_us.json
 # (comfysthoughts.thought.<id>.<n>), así el audio y el subtítulo siempre coinciden.
 param(
-    [string]$Origen = "C:\Users\xyeig\Downloads\Comfy's Thoughts",
+    [string]$Origen = (Join-Path $env:USERPROFILE "Downloads\Comfy's Thoughts"),
     [string]$Destino = (Join-Path $PSScriptRoot "..\src\main\resources\assets\comfysthoughts\sounds\thought"),
     # Ruta de ffmpeg.exe (versión portátil de https://www.gyan.dev/ffmpeg/builds/). Si ffmpeg está en el PATH no hace falta
     [string]$Ffmpeg = "ffmpeg"

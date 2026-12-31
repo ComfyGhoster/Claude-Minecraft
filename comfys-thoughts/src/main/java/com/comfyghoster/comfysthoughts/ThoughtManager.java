@@ -4,10 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
 // El "director": decide si un pensamiento suena o no (probabilidad, pausas, que no se pisen dos a la vez),
@@ -65,11 +62,11 @@ public final class ThoughtManager {
     // Pensamiento que está sonando ahora mismo
     private static final class Session {
         final Thought thought;
-        final SoundInstance sound;
+        final HeadSoundInstance sound;
         long age;
         boolean seenActive;
 
-        Session(Thought thought, SoundInstance sound) {
+        Session(Thought thought, HeadSoundInstance sound) {
             this.thought = thought;
             this.sound = sound;
         }
@@ -84,9 +81,19 @@ public final class ThoughtManager {
         return current != null && current.thought == thought;
     }
 
+    // La voz que está sonando, o null: el Mixin del motor de sonido la mantiene pegada al oído
+    @javax.annotation.Nullable
+    public static HeadSoundInstance currentVoice() {
+        return current == null ? null : current.sound;
+    }
+
     // Se llama cada tick del cliente: detecta cuándo termina el audio y lanza los pensamientos aplazados
     public static void tick(Minecraft mc) {
         if (mc.isPaused()) {
+            // En las cinemáticas de Comfy's Cinematics el juego está en pausa pero la voz suena: si acaba, el subtítulo y los efectos también
+            if (current != null && current.sound.finished()) {
+                finishCurrent();
+            }
             return;
         }
         ticks++;
@@ -186,6 +193,13 @@ public final class ThoughtManager {
         return play(mc, thought);
     }
 
+    // Para las cinemáticas de Comfy's Cinematics: suena siempre, salvo que el jugador haya apagado esa frase (probabilidad a 0)
+    static void forceUnlessOff(Thought thought) {
+        if (Config.chance(thought) > 0) {
+            force(thought);
+        }
+    }
+
     // Otro mod (Comfy's Companions) avisa de que el jugador está gritando una orden: es algo que hace él mismo y tiene
     // prioridad sobre cualquier pensamiento. Corta el pensamiento que suene (audio y subtítulo, en seco), descarta el
     // aplazado y no deja empezar ninguno nuevo durante "blockTicks" ticks
@@ -272,7 +286,7 @@ public final class ThoughtManager {
         }
         LAST_VARIANT.put(thought, index);
 
-        // Sonido posicional pegado a la cabeza del jugador (lo sigue cada tick): así Sound Physics Remastered y similares le
+        // Sonido posicional pegado a la cámara (lo sigue en cada fotograma): así Sound Physics Remastered y similares le
         // aplican el reverb y la oclusión del entorno. Va en la categoría VOICE (voz), la única que NO se baja cuando habla
         // el personaje
         SoundEvent event = ModSounds.get(thought, index);

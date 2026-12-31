@@ -7,6 +7,7 @@ import org.lwjgl.glfw.GLFW;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -66,7 +67,13 @@ public class ClientEvents {
     // Minecraft crea un jugador nuevo al reaparecer tras morir (y también al cambiar de dimensión)
     @SubscribeEvent
     static void onPlayerReplaced(ClientPlayerNetworkEvent.Clone event) {
-        ThoughtTriggers.onPlayerReplaced(event.getOldPlayer().isDeadOrDying());
+        LocalPlayer old = event.getOldPlayer();
+        boolean deathScreen = old.shouldShowDeathScreen();
+        // Si el mundo reaparece al momento (doImmediateRespawn), el jugador nuevo puede llegar antes de saberse que el viejo tenía 0 de vida.
+        // En la misma dimensión solo puede ser por morir: los portales siempre la cambian
+        boolean dead = old.isDeadOrDying()
+                || !deathScreen && old.level().dimension() == event.getNewPlayer().level().dimension();
+        ThoughtTriggers.onPlayerReplaced(dead, deathScreen);
     }
 
     // El zoom: reduce un poco el campo de visión de la cámara (no el de la mano, para que no se deforme)
@@ -89,12 +96,12 @@ public class ClientEvents {
                             for (Thought thought : Thought.values()) {
                                 if (thought.id().equals(id)) {
                                     boolean played = ThoughtManager.force(thought);
-                                    context.getSource().sendSuccess(() -> Component.literal(
-                                            played ? "Playing thought: " + id : "Could not play (sound volume at 0?): " + id), false);
+                                    context.getSource().sendSuccess(() -> Component.translatable(
+                                            played ? "comfysthoughts.command.playing" : "comfysthoughts.command.silent", id), false);
                                     return played ? 1 : 0;
                                 }
                             }
-                            context.getSource().sendFailure(Component.literal("Unknown thought: " + id));
+                            context.getSource().sendFailure(Component.translatable("comfysthoughts.command.unknown", id));
                             return 0;
                         })));
     }
