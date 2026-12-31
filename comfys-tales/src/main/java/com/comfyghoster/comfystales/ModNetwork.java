@@ -30,8 +30,8 @@ public final class ModNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         // "optional()": con Tales en tu ordenador puedes entrar a servidores que no lo tienen. Al revés no: el servidor manda objetos, bloques
-        // y efectos que un cliente sin Tales no conoce (ver requireTales). "6": la creación de personaje. "7": las caras (ojos, boca, expresiones)
-        PayloadRegistrar registrar = event.registrar("8").optional();
+        // y efectos que un cliente sin Tales no conoce (ver requireTales). "6": la creación de personaje. "7": las caras (ojos, boca, expresiones). "9": las caras de Minecraft
+        PayloadRegistrar registrar = event.registrar("9").optional();
         // La creación de personaje: cómo es cada uno (a todos los que le ven) y el personaje creado (al servidor)
         registrar.playToClient(RacePayloads.AppearanceSync.TYPE, RacePayloads.AppearanceSync.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientAppearance.onSync(

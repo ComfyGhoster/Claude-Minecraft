@@ -38,28 +38,28 @@ final class MantleCloth {
     private static final float DX = 2.0f * HALF_WIDTH / (COLS - 1);
     private static final float DY = HEIGHT / (ROWS - 1);
 
-    // ---- Ajustes de la tela. Primera versión "súper ligera" (gravedad 5, rozamiento 2,2, amortiguación 0,35): se movía exagerado al
+    // ---- Ajustes de la tela (los que no son private los usa también el pelo largo, HairPhysics). Primera versión "súper ligera" (gravedad 5, rozamiento 2,2, amortiguación 0,35): se movía exagerado al
     // correr y se descontrolaba. Ahora es ligera PERO CON PESO: más gravedad, mucho menos empuje del aire, más amortiguación y
     // dobleces más firmes. Para volver a más suelta: bajar GRAVITY/DAMPING y subir DRAG_NORMAL
     // Gravedad (bloques/s²; la real sería ~30) y su reducción dentro del agua
-    private static final double GRAVITY = 15.0;
-    private static final double WATER_GRAVITY_FACTOR = 0.15;
+    static final double GRAVITY = 15.0;
+    static final double WATER_GRAVITY_FACTOR = 0.15;
     // Rozamiento con el aire, por segundo: contra la cara de la tela (la hincha y la mece) y a lo largo de ella
     private static final double DRAG_NORMAL = 1.0;
     private static final double DRAG_SIDE = 0.6;
     // Tope de ese empuje (bloques/s²): corriendo, la tela se levanta unos 20-25°, no sale volando
     private static final double MAX_DRAG_ACCEL = 14.0;
     // Pérdida de velocidad por segundo (0 = nunca se frena): frena el aleteo y el rebote
-    private static final double DAMPING = 1.8;
+    static final double DAMPING = 1.8;
     // Brisa suave (bloques/s²) para que no parezca congelada cuando se está quieto
-    private static final double BREEZE_BACK = 0.3;
-    private static final double BREEZE_SIDE = 0.2;
+    static final double BREEZE_BACK = 0.3;
+    static final double BREEZE_SIDE = 0.2;
     // Restricciones: pasadas por subpaso y rigidez de los dobleces (menos = más suelta y ondulante)
     private static final int ITERATIONS = 8;
     private static final double BEND_STIFFNESS = 0.3;
     private static final double SHEAR_STIFFNESS = 0.6;
     // Pasos de simulación: máximo tamaño de cada uno (s) y cuántos como mucho por fotograma
-    private static final double SUBSTEP = 1.0 / 90.0;
+    static final double SUBSTEP = 1.0 / 90.0;
     private static final int MAX_SUBSTEPS = 4;
     private static final double MAX_FRAME_DT = 0.05;
     // Muro de la espalda y las piernas (en el espacio del torso): z mínima, mitad de ancho y rango de altura (bloques)

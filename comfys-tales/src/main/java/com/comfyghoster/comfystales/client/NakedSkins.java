@@ -128,6 +128,8 @@ public final class NakedSkins {
         }
         CACHE.clear();
         TONES.clear();
+        HAIR_EDGES.clear();
+        BESIDE_EDGES.clear();
     }
 
     // Qué píxeles de la última pintada son tela (bóxer y cinturilla): los tatuajes no los pisan
@@ -160,6 +162,83 @@ public final class NakedSkins {
         return tone;
     }
 
+    // El PELO DE LA SKIN que enmarca su cara: qué píxeles de la primera y la última columna de la cara son del color de su pelo (el de lo alto
+    // de la cabeza) y no de su piel. Un bit por píxel (fila * 8 + columna). El personaje creado lleva otro peinado, así que ahí se pinta piel
+    // (CharacterTextures). En las caras de Minecraft, también los mechones que entran en la cara desde esas columnas o desde la frente (el
+    // flequillo de Alex o de Sunny); en las demás no, que podrían ser las cejas o los ojos. 0 mientras la skin no está cargada
+    private static final Map<ResourceLocation, Long> HAIR_EDGES = new HashMap<>();
+
+    // Y la cara tal cual (abgr, 16x16 medios píxeles): lo que toca a esos píxeles se copia en la capa pintada, para que de lado no asome entre las
+    // dos una raya del pelo de la skin
+    private static final Map<ResourceLocation, int[]> BESIDE_EDGES = new HashMap<>();
+
+    static int[] besideEdges(ResourceLocation skinTexture) {
+        return BESIDE_EDGES.get(skinTexture);
+    }
+
+    static long hairEdges(ResourceLocation skinTexture) {
+        Long cached = HAIR_EDGES.get(skinTexture);
+        if (cached != null) {
+            return cached;
+        }
+        Integer tone = sampleTone(skinTexture);
+        Long edges = tone == null ? null : sampleEdges(skinTexture, tone);
+        if (edges == null) {
+            return 0;
+        }
+        HAIR_EDGES.put(skinTexture, edges);
+        return edges;
+    }
+
+    private static Long sampleEdges(ResourceLocation skinTexture, int tone) {
+        try {
+            RenderSystem.bindTexture(Minecraft.getInstance().getTextureManager().getTexture(skinTexture).getId());
+            int width = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
+            int height = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
+            try (NativeImage image = new NativeImage(width, height, false)) {
+                image.downloadTexture(0, false);
+                int scale = width / 64;
+                int half = scale / 2;
+                int skinTone = (tone & 0xFF) << 16 | tone & 0xFF00 | tone >> 16 & 0xFF;
+                long hair = 0L;
+                for (int p = 0; p < 64; p++) {
+                    int pixel = image.getPixelRGBA((8 + p % 8) * scale + half, (8 + p / 8) * scale + half);
+                    if (far(pixel, skinTone, 40)) {
+                        for (int i = 0; i < 64; i++) {
+                            if (!far(pixel, image.getPixelRGBA((8 + i % 8) * scale + half, i / 8 * scale + half), 34)) {
+                                hair |= 1L << p;
+                                break;
+                            }
+                        }
+                    }
+                }
+                // Las dos columnas de los lados (0x81 en cada fila)
+                long edges = hair & 0x8181818181818181L;
+                if (FaceSkins.isMinecraft(skinTexture)) {
+                    // Y lo que llega hasta ellas o hasta la frente (las 3 filas de arriba). Nunca la fila de los ojos ni el centro de la cara de ahí
+                    // para abajo (la barba de Steve se queda)
+                    long reach = hair & 0xC3C3C300FFFFFFFFL;
+                    edges |= hair & 0xFFFFFFL;
+                    for (int i = 0; i < 8; i++) {
+                        edges |= reach & (edges << 8 | edges >>> 8 | (edges & 0x7F7F7F7F7F7F7F7FL) << 1 | (edges & 0xFEFEFEFEFEFEFEFEL) >>> 1);
+                    }
+                }
+                int[] beside = new int[256];
+                for (int i = 0; i < 256; i++) {
+                    beside[i] = image.getPixelRGBA(8 * scale + i % 16 * scale / 2, 8 * scale + i / 16 * scale / 2) | 0xFF000000;
+                }
+                BESIDE_EDGES.put(skinTexture, beside);
+                return edges;
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static boolean far(int a, int b, int limit) {
+        return Math.abs((a & 0xFF) - (b & 0xFF)) + Math.abs((a >> 8 & 0xFF) - (b >> 8 & 0xFF)) + Math.abs((a >> 16 & 0xFF) - (b >> 16 & 0xFF)) > limit;
+    }
+
     // El color de piel de la skin: el más repetido en la parte de abajo de la cara (de la nariz a la barbilla, sin el pelo de
     // arriba). null si la skin aún no está cargada
     private static Integer sampleTone(ResourceLocation skinTexture) {
@@ -171,42 +250,47 @@ public final class NakedSkins {
             if (width < 64 || height < 32) {
                 return null;
             }
-            int[] counts = new int[4096];
-            long[][] sums = new long[4096][3];
             try (NativeImage image = new NativeImage(width, height, false)) {
                 image.downloadTexture(0, false);
-                int scale = width / 64;
-                for (int y = 11 * scale; y < 16 * scale; y++) {
-                    for (int x = 9 * scale; x < 15 * scale; x++) {
-                        int abgr = image.getPixelRGBA(x, y);
-                        if ((abgr >>> 24) < 200) {
-                            continue;
-                        }
-                        int r = abgr & 0xFF;
-                        int g = (abgr >> 8) & 0xFF;
-                        int b = (abgr >> 16) & 0xFF;
-                        int bucket = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
-                        counts[bucket]++;
-                        sums[bucket][0] += r;
-                        sums[bucket][1] += g;
-                        sums[bucket][2] += b;
-                    }
-                }
+                return toneIn(image);
             }
-            int best = -1;
-            for (int i = 0; i < counts.length; i++) {
-                if (counts[i] > 0 && (best < 0 || counts[i] > counts[best])) {
-                    best = i;
-                }
-            }
-            if (best < 0) {
-                return null;
-            }
-            int n = counts[best];
-            return (int) (sums[best][0] / n) << 16 | (int) (sums[best][1] / n) << 8 | (int) (sums[best][2] / n);
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    // Lo mismo, con la imagen de la skin ya leída
+    static Integer toneIn(NativeImage image) {
+        int[] counts = new int[4096];
+        long[][] sums = new long[4096][3];
+        int scale = image.getWidth() / 64;
+        for (int y = 11 * scale; y < 16 * scale; y++) {
+            for (int x = 9 * scale; x < 15 * scale; x++) {
+                int abgr = image.getPixelRGBA(x, y);
+                if ((abgr >>> 24) < 200) {
+                    continue;
+                }
+                int r = abgr & 0xFF;
+                int g = (abgr >> 8) & 0xFF;
+                int b = (abgr >> 16) & 0xFF;
+                int bucket = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
+                counts[bucket]++;
+                sums[bucket][0] += r;
+                sums[bucket][1] += g;
+                sums[bucket][2] += b;
+            }
+        }
+        int best = -1;
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > 0 && (best < 0 || counts[i] > counts[best])) {
+                best = i;
+            }
+        }
+        if (best < 0) {
+            return null;
+        }
+        int n = counts[best];
+        return (int) (sums[best][0] / n) << 16 | (int) (sums[best][1] / n) << 8 | (int) (sums[best][2] / n);
     }
 
     // ================================================================ el relieve de cada cara

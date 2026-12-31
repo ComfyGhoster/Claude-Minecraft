@@ -36,6 +36,8 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
     public GarmentLayer(RenderLayerParent<T, M> parent, EntityModelSet modelSet) {
         super(parent);
         this.models = GarmentModels.bake(modelSet);
+        // (que Player Animator no gire la capa entera con el pecho: se gira solo lo de arriba, ver GarmentBend.upperBody)
+        ((dev.kosmx.playerAnim.impl.IUpperPartHelper) this).setUpperPart(false);
     }
 
     // Se añade a los dos modelos de jugador y a los zombis (normal, momificado, ahogado y aldeano)
@@ -74,13 +76,11 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
             float narrow = HAT_WIDTH.getOrDefault(garment.id(), 1.0f);
             model.head.xScale = narrow;
             model.head.zScale = narrow;
-            // (zapatos, guantes...: la parte de debajo de la rodilla o del codo se dobla con ella)
-            GarmentBend.apply(getParentModel(), model);
             net.minecraft.resources.ResourceLocation texture = GarmentModels.texture(garment);
             com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+            // Los sombreros, y el resto del cuerpo con su relieve (doblándose con las rodillas, los codos y la cintura)
             model.renderToBuffer(pose, buffer, light, overlay, -1);
-            // El relieve (los cubitos que sobresalen, como la segunda capa de una skin)
-            GarmentRelief.render(garment.id(), texture, model, pose, buffer, light, overlay);
+            GarmentMesh.render(garment.id(), texture, getParentModel(), model, pose, buffer, light, overlay);
             // La bufanda: sus dos puntas son tela simulada (si este fotograma no se puede simular, o en un zombi, cuelgan rígidas)
             if (garment == Garments.WOOL_SCARF) {
                 renderScarfTails(entity, model, pose, buffer, light, overlay, partialTicks, limbSwingAmount);
@@ -104,7 +104,6 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
                 continue;
             }
             parent.copyPropertiesTo(model);
-            GarmentBend.apply(parent, model);
             model.head.visible = false;
             model.hat.visible = false;
             // (el torso de la prenda solo con el cuerpo entero de primera persona, cuando el pecho se ve)
@@ -115,8 +114,7 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
             model.leftLeg.visible = parent.leftLeg.visible;
             net.minecraft.resources.ResourceLocation texture = GarmentModels.texture(garment);
             com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-            model.renderToBuffer(pose, buffer, light, overlay, -1);
-            GarmentRelief.render(garment.id(), texture, model, pose, buffer, light, overlay);
+            GarmentMesh.render(garment.id(), texture, parent, model, pose, buffer, light, overlay);
             model.setAllVisible(true);
         }
     }
@@ -136,9 +134,10 @@ public class GarmentLayer<T extends LivingEntity, M extends HumanoidModel<T>> ex
         pose.pushPose();
         // (en un bebé, el cuerpo encogido como lo dibuja Minecraft)
         if (model.young) {
-            GarmentRelief.babyScale(pose, false);
+            GarmentMesh.babyScale(pose, false);
         }
         model.body.translateAndRotate(pose);
+        GarmentBend.followChest(pose, getParentModel().body);
         for (int i = 0; i < 2; i++) {
             Cloth cloth = i == 0 ? SCARF_FRONT : SCARF_BACK;
             pose.pushPose();

@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Vector3f;
+
 import com.comfyghoster.comfystales.ComfysTales;
 import com.comfyghoster.comfystales.GarmentShapes;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -18,73 +20,69 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 
-// El RELIEVE de las prendas, como la segunda capa de las skins con mods como 3D Skin Layers: cada caja con relieve (GarmentShapes) tiene
-// en la textura una "capa de relieve" con su misma distribución; cada píxel pintado ahí se convierte en un cubito que sale de esa cara del
-// modelo, del color de ese píxel (cuellos, puños, hebillas, botones, el pompón, la paja suelta del ala...). Así el dibujo decide la
-// forma: para cambiar el relieve basta con pintar la textura.
-// Los cubitos se calculan una vez por prenda (al primer uso, leyendo la textura) y se vuelven a calcular si se recargan los recursos
-public final class GarmentRelief {
-    // Una cara de un cubito: sus 4 esquinas (píxeles del modelo, en el espacio de la pieza), su normal y el píxel de la textura
-    private record Quad(float[] corners, float nx, float ny, float nz, float u, float v) {
+// LA MALLA DE LAS PRENDAS (lo que va en el torso, los brazos y las piernas; los sombreros son modelos normales, GarmentModels): sus cajas y
+// su RELIEVE, como la segunda capa de las skins con mods como 3D Skin Layers: cada caja con relieve (GarmentShapes) tiene en la textura una
+// "capa de relieve" con su misma distribución; cada píxel pintado ahí se convierte en un cubito que sale de esa cara del modelo, del color
+// de ese píxel (cuellos, puños, hebillas, botones, el pompón, la paja suelta del ala...). Así el dibujo decide la forma: para cambiar el
+// relieve basta con pintar la textura.
+// Todo se dobla con el cuerpo, vértice a vértice (GarmentBend). La malla se calcula una vez por prenda (al primer uso, leyendo la textura)
+// y se vuelve a calcular si se recargan los recursos
+public final class GarmentMesh {
+    // Una cara: sus 4 esquinas (píxeles del modelo, en el espacio de la pieza), su normal y las 4 esquinas de su dibujo (u, v)
+    private record Quad(float[] corners, float nx, float ny, float nz, float[] uv) {
+        float middle() {
+            return (corners[1] + corners[4] + corners[7] + corners[10]) / 4.0f;
+        }
     }
 
     private static final Map<String, Map<GarmentShapes.Part, List<Quad>>> MESHES = new HashMap<>();
-    // Los de las cajas de debajo de la rodilla o del codo (se dibujan con la bisagra de esa parte: ver GarmentBend)
-    private static final Map<String, Map<GarmentShapes.Part, List<Quad>>> LOWER_MESHES = new HashMap<>();
-    // Los de debajo del centro de una caja que bendy-lib dobla por su centro y no por la articulación (botas a media pierna...)
-    private static final Map<String, Map<GarmentShapes.Part, List<Quad>>> CENTER_MESHES = new HashMap<>();
+    private static final GarmentBend BEND = new GarmentBend();
+    private static final Vector3f POINT = new Vector3f();
+    private static final Vector3f NORMAL = new Vector3f();
 
-    private GarmentRelief() {
+    private GarmentMesh() {
     }
 
     // Al recargar los recursos (F3+T, packs de recursos): se vuelven a leer las texturas
-    // (solo para DevBendTest: false = como antes, todo el relieve de las mangas y perneras enteras con la parte de arriba, para comparar)
-    static boolean splitAtJoint = true;
-
     public static void clear() {
         MESHES.clear();
-        LOWER_MESHES.clear();
-        CENTER_MESHES.clear();
     }
 
-    // Dibuja el relieve de la prenda con la postura del modelo (ya copiada del cuerpo que la lleva)
-    public static void render(String id, ResourceLocation texture, HumanoidModel<?> model, PoseStack pose, VertexConsumer buffer, int light,
-            int overlay) {
-        Map<GarmentShapes.Part, List<Quad>> mesh = MESHES.computeIfAbsent(id, key -> build(key, texture));
-        draw(mesh, model, pose, buffer, light, overlay, null);
-        draw(LOWER_MESHES.getOrDefault(id, Map.of()), model, pose, buffer, light, overlay, GarmentBend.LOWER);
-        draw(CENTER_MESHES.getOrDefault(id, Map.of()), model, pose, buffer, light, overlay, GarmentBend.CENTER);
-    }
-
-    private static void draw(Map<GarmentShapes.Part, List<Quad>> mesh, HumanoidModel<?> model, PoseStack pose, VertexConsumer buffer,
-            int light, int overlay, String child) {
-        if (mesh.isEmpty()) {
-            return;
-        }
-        for (Map.Entry<GarmentShapes.Part, List<Quad>> entry : mesh.entrySet()) {
-            ModelPart part = partOf(model, entry.getKey());
+    // Dibuja la prenda con la postura de "model" (ya copiada del cuerpo que la lleva, "parent", del que se lee además cuánto se dobla)
+    public static void render(String id, ResourceLocation texture, HumanoidModel<?> parent, HumanoidModel<?> model, PoseStack pose,
+            VertexConsumer buffer, int light, int overlay) {
+        for (Map.Entry<GarmentShapes.Part, List<Quad>> entry : MESHES.computeIfAbsent(id, key -> build(key, texture)).entrySet()) {
+            GarmentShapes.Part kind = entry.getKey();
+            ModelPart part = partOf(model, kind);
             if (!part.visible || entry.getValue().isEmpty()) {
                 continue;
             }
             pose.pushPose();
-            // (en los bebés, como hace Minecraft con su modelo: la cabeza y el resto encogidos; si no, el relieve sale de tamaño adulto)
+            // (en los bebés, como hace Minecraft con su modelo: la cabeza y el resto encogidos; si no, la ropa sale de tamaño adulto)
             if (model.young) {
-                babyScale(pose, entry.getKey() == GarmentShapes.Part.HEAD);
+                babyScale(pose, kind == GarmentShapes.Part.HEAD);
+            }
+            if (kind == GarmentShapes.Part.HEAD || kind == GarmentShapes.Part.RIGHT_ARM || kind == GarmentShapes.Part.LEFT_ARM) {
+                GarmentBend.upperBody(pose, parent);
             }
             part.translateAndRotate(pose);
-            if (child != null) {
-                if (!part.hasChild(child)) {
-                    pose.popPose();
-                    continue;
-                }
-                part.getChild(child).translateAndRotate(pose);
-            }
+            boolean bent = BEND.load(kind, partOf(parent, kind));
             PoseStack.Pose last = pose.last();
             for (Quad quad : entry.getValue()) {
+                boolean moving = bent && BEND.moves(quad.middle());
+                NORMAL.set(quad.nx(), quad.ny(), quad.nz());
+                if (moving) {
+                    BEND.normal(NORMAL);
+                }
                 float[] c = quad.corners();
+                float[] uv = quad.uv();
                 for (int i = 0; i < 4; i++) {
-                    buffer.addVertex(last, c[i * 3] / 16.0f, c[i * 3 + 1] / 16.0f, c[i * 3 + 2] / 16.0f).setColor(-1).setUv(quad.u(), quad.v())
-                            .setOverlay(overlay).setLight(light).setNormal(last, quad.nx(), quad.ny(), quad.nz());
+                    POINT.set(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]);
+                    if (bent) {
+                        BEND.point(POINT, moving);
+                    }
+                    buffer.addVertex(last, POINT.x / 16.0f, POINT.y / 16.0f, POINT.z / 16.0f).setColor(-1).setUv(uv[i * 2], uv[i * 2 + 1])
+                            .setOverlay(overlay).setLight(light).setNormal(last, NORMAL.x, NORMAL.y, NORMAL.z);
                 }
             }
             pose.popPose();
@@ -115,7 +113,7 @@ public final class GarmentRelief {
         };
     }
 
-    // ---- Construir los cubitos a partir de la textura
+    // ---- Construir la malla: las cajas y, a partir de la textura, los cubitos
 
     private static Map<GarmentShapes.Part, List<Quad>> build(String id, ResourceLocation texture) {
         Map<GarmentShapes.Part, List<Quad>> mesh = new EnumMap<>(GarmentShapes.Part.class);
@@ -123,39 +121,14 @@ public final class GarmentRelief {
         if (shape == null) {
             return mesh;
         }
+        for (GarmentShapes.Box box : shape.boxes()) {
+            if (box.part() != GarmentShapes.Part.HEAD) {
+                addFaces(mesh.computeIfAbsent(box.part(), p -> new ArrayList<>()), box);
+            }
+        }
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(texture); NativeImage image = NativeImage.read(in)) {
-            // (la primera caja de cada brazo y pierna: bendy-lib solo dobla esa, y por su centro)
-            Map<GarmentShapes.Part, GarmentShapes.Box> firstBoxes = GarmentBend.firstBoxes(shape);
             for (GarmentShapes.Box box : shape.boxes()) {
-                boolean first = firstBoxes.get(box.part()) == box;
-                if (box.hasRelief() && GarmentBend.isLower(box)) {
-                    addBox(LOWER_MESHES.computeIfAbsent(id, k -> new EnumMap<>(GarmentShapes.Part.class))
-                            .computeIfAbsent(box.part(), p -> new ArrayList<>()), GarmentBend.shifted(box), image);
-                } else if (box.hasRelief() && first && splitAtJoint) {
-                    // La caja de brazo o pierna que dobla bendy-lib (mangas, perneras, botas): los cubitos de debajo de donde se dobla (su
-                    // centro: el codo o la rodilla si es entera) van con una pieza hija que se dobla igual (puños, bajos vueltos, la vuelta
-                    // de las botas); si no, se quedaban rectos, flotando fuera del brazo o de la pierna doblados
-                    List<Quad> all = new ArrayList<>();
-                    addBox(all, box, image);
-                    float joint = GarmentBend.bendCenter(box);
-                    List<Quad> upper = mesh.computeIfAbsent(box.part(), p -> new ArrayList<>());
-                    List<Quad> below = (GarmentBend.bendsOffJoint(box) ? CENTER_MESHES : LOWER_MESHES)
-                            .computeIfAbsent(id, k -> new EnumMap<>(GarmentShapes.Part.class))
-                            .computeIfAbsent(box.part(), p -> new ArrayList<>());
-                    for (Quad quad : all) {
-                        float[] c = quad.corners();
-                        float y = (c[1] + c[4] + c[7] + c[10]) / 4.0f;
-                        if (y > joint) {
-                            float[] shifted = c.clone();
-                            for (int i = 1; i < shifted.length; i += 3) {
-                                shifted[i] -= joint;
-                            }
-                            below.add(new Quad(shifted, quad.nx(), quad.ny(), quad.nz(), quad.u(), quad.v()));
-                        } else {
-                            upper.add(quad);
-                        }
-                    }
-                } else if (box.hasRelief()) {
+                if (box.hasRelief()) {
                     addBox(mesh.computeIfAbsent(box.part(), p -> new ArrayList<>()), box, image);
                 }
             }
@@ -163,6 +136,52 @@ public final class GarmentRelief {
             ComfysTales.LOGGER.warn("Could not read the relief layer of garment {}", id, e);
         }
         return mesh;
+    }
+
+    // Las seis caras de una caja con su dibujo (la distribución de siempre de Minecraft: ver ModelPart.Cube). Las cuatro de alrededor se
+    // parten por la articulación, para que se doblen por ahí, y las de los lados además en tiras de un píxel: al doblarse, cada tira se
+    // estira o se encoge distinto y así el dibujo no se tuerce
+    private static void addFaces(List<Quad> out, GarmentShapes.Box b) {
+        float x0 = b.x() - b.grow();
+        float x1 = b.x() + b.w() + b.grow();
+        float y0 = b.y() - b.grow();
+        float y1 = b.y() + b.h() + b.grow();
+        float z0 = b.z() - b.grow();
+        float z1 = b.z() + b.d() + b.grow();
+        int w = b.w();
+        int d = b.d();
+        int u = b.u();
+        int v = b.v();
+        // Arriba y abajo (la primera fila del dibujo es la de atrás)
+        out.add(new Quad(new float[] { x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1 }, 0, -1, 0, uv(u + d, v + d, u + d + w, v)));
+        out.add(new Quad(new float[] { x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1 }, 0, 1, 0, uv(u + d + w, v + d, u + d + 2 * w, v)));
+        float joint = GarmentBend.joint(b.part());
+        float[] cuts = joint > y0 + 0.01f && joint < y1 - 0.01f ? new float[] { y0, joint, y1 } : new float[] { y0, y1 };
+        for (int k = 0; k + 1 < cuts.length; k++) {
+            float ya = cuts[k];
+            float yb = cuts[k + 1];
+            float va = v + d + (ya - y0) / (y1 - y0) * b.h();
+            float vb = v + d + (yb - y0) / (y1 - y0) * b.h();
+            // Delante y detrás
+            out.add(new Quad(new float[] { x0, ya, z0, x1, ya, z0, x1, yb, z0, x0, yb, z0 }, 0, 0, -1, uv(u + d, va, u + d + w, vb)));
+            out.add(new Quad(new float[] { x1, ya, z1, x0, ya, z1, x0, yb, z1, x1, yb, z1 }, 0, 0, 1, uv(u + 2 * d + w, va, u + 2 * (d + w), vb)));
+            // Los lados
+            float step = (z1 - z0) / d;
+            for (int i = 0; i < d; i++) {
+                float back = z1 - i * step;
+                out.add(new Quad(new float[] { x0, ya, back, x0, ya, back - step, x0, yb, back - step, x0, yb, back }, -1, 0, 0,
+                        uv(u + i, va, u + i + 1, vb)));
+                float front = z0 + i * step;
+                out.add(new Quad(new float[] { x1, ya, front, x1, ya, front + step, x1, yb, front + step, x1, yb, front }, 1, 0, 0,
+                        uv(u + d + w + i, va, u + d + w + i + 1, vb)));
+            }
+        }
+    }
+
+    // Las 4 esquinas de un trozo del dibujo, en el orden de las caras de addFaces: arriba izquierda, arriba derecha, abajo derecha, abajo
+    // izquierda
+    private static float[] uv(float u0, float v0, float u1, float v1) {
+        return new float[] { u0 / 64.0f, v0 / 64.0f, u1 / 64.0f, v0 / 64.0f, u1 / 64.0f, v1 / 64.0f, u0 / 64.0f, v1 / 64.0f };
     }
 
     private static boolean painted(NativeImage image, int u, int v) {
@@ -250,23 +269,24 @@ public final class GarmentRelief {
     private static void voxel(List<Quad> out, float x0, float x1, float y0, float y1, float z0, float z1, int u, int v, int inner) {
         float tu = (u + 0.5f) / 64.0f;
         float tv = (v + 0.5f) / 64.0f;
+        float[] uv = { tu, tv, tu, tv, tu, tv, tu, tv };
         if (inner != 0) {
-            out.add(new Quad(new float[] { x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1 }, 0, -1, 0, tu, tv));
+            out.add(new Quad(new float[] { x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1 }, 0, -1, 0, uv));
         }
         if (inner != 1) {
-            out.add(new Quad(new float[] { x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0 }, 0, 1, 0, tu, tv));
+            out.add(new Quad(new float[] { x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0 }, 0, 1, 0, uv));
         }
         if (inner != 2) {
-            out.add(new Quad(new float[] { x0, y0, z1, x0, y1, z1, x0, y1, z0, x0, y0, z0 }, -1, 0, 0, tu, tv));
+            out.add(new Quad(new float[] { x0, y0, z1, x0, y1, z1, x0, y1, z0, x0, y0, z0 }, -1, 0, 0, uv));
         }
         if (inner != 3) {
-            out.add(new Quad(new float[] { x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1 }, 1, 0, 0, tu, tv));
+            out.add(new Quad(new float[] { x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1 }, 1, 0, 0, uv));
         }
         if (inner != 4) {
-            out.add(new Quad(new float[] { x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0 }, 0, 0, -1, tu, tv));
+            out.add(new Quad(new float[] { x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0 }, 0, 0, -1, uv));
         }
         if (inner != 5) {
-            out.add(new Quad(new float[] { x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1 }, 0, 0, 1, tu, tv));
+            out.add(new Quad(new float[] { x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1 }, 0, 0, 1, uv));
         }
     }
 }

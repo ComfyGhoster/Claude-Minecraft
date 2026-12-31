@@ -5,6 +5,7 @@ import com.comfyghoster.comfystales.client.DevBendTest;
 import com.comfyghoster.comfystales.client.DevCreatorTest;
 import com.comfyghoster.comfystales.client.DevEarsTest;
 import com.comfyghoster.comfystales.client.DevFaceTest;
+import com.comfyghoster.comfystales.client.DevHairTest;
 import com.comfyghoster.comfystales.client.DevMenuTest;
 import com.comfyghoster.comfystales.client.DevOutfitTest;
 import com.comfyghoster.comfystales.client.DevPreview;
@@ -29,5 +30,8 @@ public final class DevTests {
         DevTattooTest.init();
         DevOutfitTest.init();
         DevGalleryTest.init();
+        DevHairTest.init();
+        com.comfyghoster.comfystales.client.DevMinecraftFaceTest.init();
+        com.comfyghoster.comfystales.client.DevHairMoveTest.init();
     }
 }

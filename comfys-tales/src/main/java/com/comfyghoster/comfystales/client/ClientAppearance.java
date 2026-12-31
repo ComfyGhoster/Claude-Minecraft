@@ -56,8 +56,14 @@ public final class ClientAppearance {
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         KNOWN.clear();
         ThoughtsVoice.set(true);
+        clearPainted();
+    }
+
+    // Suelta todo lo pintado al vuelo para los personajes (al salir, al cerrar la creación y al recargar los recursos)
+    public static void clearPainted() {
         NakedSkins.clear();
         CharacterTextures.clear();
+        FaceSkins.clear();
     }
 
     // Comfy's Thoughts, por reflexión (si no está, no pasa nada)

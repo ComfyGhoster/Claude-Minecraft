@@ -59,13 +59,18 @@ public class ComfysTalesClient {
         NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.NakedLayer.class);
         // Las piernas del elfo se esconden (van sus patas de ciervo): ElfLayer.onRenderPlayer
         NeoForge.EVENT_BUS.register(ElfLayer.class);
+        NeoForge.EVENT_BUS.register(com.comfyghoster.comfystales.client.HairPhysics.class);
         modEventBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class,
                 com.comfyghoster.comfystales.client.GarmentModels::registerLayers);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, com.comfyghoster.comfystales.client.NakedLayer::register);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, com.comfyghoster.comfystales.client.GarmentLayer::register);
         // Al recargar los recursos, el relieve de las prendas se vuelve a leer de sus texturas
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, event -> event.registerReloadListener(
-                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> com.comfyghoster.comfystales.client.GarmentRelief.clear()));
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    com.comfyghoster.comfystales.client.GarmentMesh.clear();
+                    // (y las caras de Minecraft: con otro paquete de recursos pueden ser otras)
+                    com.comfyghoster.comfystales.client.ClientAppearance.clearPainted();
+                }));
         // Las orejas y el manto de los elfos, sobre el modelo del jugador
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, ElfLayer::register);
         // El personaje creado (pantalla de creación): su cabeza pintada, el pelo y la barba 3D y el pecho (la cabeza de la skin se esconde)

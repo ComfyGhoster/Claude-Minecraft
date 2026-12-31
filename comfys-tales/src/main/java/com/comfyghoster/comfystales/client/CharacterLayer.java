@@ -2,7 +2,10 @@ package com.comfyghoster.comfystales.client;
 
 import com.comfyghoster.comfystales.Appearance;
 import com.comfyghoster.comfystales.Garments;
+import com.comfyghoster.comfystales.PlayerRaces;
+import com.comfyghoster.comfystales.Races;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -24,8 +27,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 // El personaje creado (pantalla de creación) en el mundo: en vez de la cabeza de su skin, la suya pintada (CharacterTextures); encima,
-// el pelo y la barba en 3D (teñidos de su color) y, las mujeres, el pecho. Con casco o sombrero no se dibuja el pelo 3D (se saldría);
-// el pecho, con armadura o camisa, se dibuja con la tela de la armadura o de la prenda. Los jugadores sin personaje creado se ven como
+// el pelo y la barba en 3D (HairRenderer) y, las mujeres, el pecho. Con casco o sombrero se ve el pelo que asoma por debajo; el pecho, con armadura o camisa, se dibuja con la tela de la armadura o de la prenda. Los jugadores sin personaje creado se ven como
 // siempre. Las proporciones del cuerpo (músculo, contextura) van en CharacterBody, y los brazos finos o normales, en el mixin del
 // EntityRenderDispatcher
 public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -64,34 +66,40 @@ public class CharacterLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
         }
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
-        ResourceLocation texture = CharacterTextures.of(look, NakedSkins.toneOf(player));
-        // Lo pintado encima de su cabeza, el pelo y la barba siguen a la cabeza
-        pose.pushPose();
-        model.head.translateAndRotate(pose);
-        // (si la cabeza no se dibuja, por otro mod de primera persona, nada de esto)
-        if (model.head.visible && CharacterTextures.paintsHead(look)) {
-            CharacterModels.head().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
+        ResourceLocation texture = CharacterTextures.of(look, NakedSkins.toneOf(player), player.getSkin().texture());
+        // Lo pintado encima de su cabeza y las orejas siguen a la cabeza (si no se dibuja, por otro mod de primera persona, nada de esto)
+        if (model.head.visible) {
+            pose.pushPose();
+            model.head.translateAndRotate(pose);
+            if (CharacterTextures.paintsHead(look)) {
+                CharacterModels.head().render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
+            }
+            // Las orejas planas (CharacterEars), del tono de su piel. Con casco o sombrero, no (lo atravesarían)
+            boolean covered = headCovered(player);
+            if (look.hasEars() && !covered) {
+                CharacterEars.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterEars.texture(NakedSkins.toneOf(player)))),
+                        light, overlay, look.earStyle());
+            }
+            pose.popPose();
+            // El pelo y la barba (los mechones largos tienen en cuenta también dónde está el cuerpo)
+            boolean beard = !look.female() && look.beardStyle() >= 2;
+            if (look.hair3d() || beard) {
+                HairRenderer.Body body = HairRenderer.Body.of(model, player, pose, limbSwingAmount, partialTicks, ageInTicks, look.female());
+                VertexConsumer buffer = buffers.getBuffer(HairRenderer.renderType());
+                if (look.hair3d()) {
+                    boolean ears = !covered && (look.hasEars() || PlayerRaces.is(player, Races.ELF));
+                    HairRenderer.hair(pose, buffer, light, overlay, look.hairStyle(), look.hairRgb(), ears, HairRenderer.coverOf(player), body);
+                }
+                if (beard) {
+                    HairRenderer.beard(pose, buffer, light, overlay, look.beardStyle(), look.hairRgb(), body);
+                }
+            }
         }
-        int hairColor = 0xFF000000 | look.hairRgb();
-        if (model.head.visible && look.hair3d() && !headCovered(player)) {
-            CharacterModels.hair(look.hairStyle()).render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())),
-                    light, overlay, hairColor);
-        }
-        if (model.head.visible && !look.female() && look.beardStyle() >= 2) {
-            CharacterModels.beard(look.beardStyle()).render(pose,
-                    buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterTextures.hair())), light, overlay, hairColor);
-        }
-        // Las orejas planas (CharacterEars), del tono de su piel. Con casco o sombrero, no (lo atravesarían); y si la cabeza no se dibuja
-        // (primera persona de otros mods que esconden la cabeza), tampoco
-        if (look.hasEars() && model.head.visible && !headCovered(player)) {
-            CharacterEars.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CharacterEars.texture(NakedSkins.toneOf(player)))),
-                    light, overlay, look.earStyle());
-        }
-        pose.popPose();
         // El pecho sigue al torso
         if (look.female()) {
             pose.pushPose();
             model.body.translateAndRotate(pose);
+            GarmentBend.followChest(pose, model.body);
             renderChest(pose, buffers, light, overlay, player, texture, model);
             pose.popPose();
         }

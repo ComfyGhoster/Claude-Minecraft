@@ -33,13 +33,21 @@ public record Appearance(boolean custom, boolean female, boolean slimArms, float
     public static final int[] HAIR_COLORS = { 0x1D1917, 0x3A281C, 0x5E3F27, 0x8A6240, 0xB08A50, 0xDABE74, 0xEDE3C6, 0xB4562D,
             0x7E2F1E, 0x8E8E8E, 0xE6E6E6, 0x3B5BAA, 0x3D7A3A, 0xD47AA6, 0x6B44A0 };
     // Los nombres internos de los peinados y las barbas (sus textos: screen.comfystales.creator.hair.<nombre>). La CARA es siempre la
-    // de su skin: "skin" no le añade nada (su pelo, el de su skin); "bald" le pinta la cabeza rapada encima; los "painted_" le pintan el
-    // pelo encima (planos, al estilo de una skin); los demás llevan pelo 3D (y debajo, la cabeza pintada del mismo color para que no se
-    // vean huecos). Con cualquiera que no sea "skin", la segunda capa de la cabeza de su skin no se dibuja (taparía el peinado)
+    // de su skin: "skin" no le añade nada (su pelo, el de su skin); "bald" le pinta la cabeza rapada encima; los demás llevan pelo con
+    // volumen (client/HairStyles). Con cualquiera que no sea "skin", la segunda capa de la cabeza de su skin no se dibuja (taparía el peinado).
+    // SE GUARDAN Y SE ENVÍAN POR SU NÚMERO: los nuevos, SIEMPRE AL FINAL, y ninguno se quita ni cambia de sitio (los "painted_" eran planos,
+    // pintados; conservan su nombre interno para no cambiar los personajes ya creados)
     public static final String[] HAIR_STYLES = { "skin", "bald", "painted_short", "painted_fringe", "painted_long", "short", "messy", "bob",
-            "long", "ponytail", "bun", "mohawk", "braids", "curly", "spiky" };
-    // Desde qué número los peinados llevan pelo 3D
-    public static final int FIRST_3D_HAIR = 5;
+            "long", "ponytail", "bun", "mohawk", "braids", "curly", "spiky",
+            // (2026-12-31)
+            "slicked", "quiff", "undercut", "side_part", "pixie", "curtains", "emo", "wolf", "mullet", "afro", "dreads", "wavy", "hime",
+            "high_ponytail", "twintails", "half_up", "back_braid", "norse" };
+    // En qué orden se enseñan en la pantalla de creación: de más cortos a más largos y, al final, los recogidos
+    public static final String[] HAIR_ORDER = { "skin", "bald", "painted_short", "short", "slicked", "side_part", "quiff", "undercut", "pixie",
+            "messy", "spiky", "mohawk", "painted_fringe", "curtains", "emo", "bob", "wolf", "mullet", "curly", "afro", "dreads", "long",
+            "painted_long", "wavy", "hime", "half_up", "ponytail", "high_ponytail", "twintails", "bun", "braids", "back_braid", "norse" };
+    // Desde qué número los peinados tienen volumen
+    public static final int FIRST_3D_HAIR = 2;
     public static final String[] BEARD_STYLES = { "none", "stubble", "mustache", "goatee", "short", "full", "long" };
     // Orejas planas (2D, pixel art pintado a mano: CharacterEars) a los lados de la cabeza. "none" (sin orejas, lo de siempre) es el valor
     // por defecto: así no cambia nadie que ya tuviera su personaje creado
@@ -116,7 +124,7 @@ public record Appearance(boolean custom, boolean female, boolean slimArms, float
         return hairStyle == 1;
     }
 
-    // ¿Lleva pelo 3D encima de la cabeza? (si no, va pintado o es calvo)
+    // ¿Lleva pelo con volumen encima de la cabeza? (si no, es el de su skin o va rapado)
     public boolean hair3d() {
         return hairStyle >= FIRST_3D_HAIR;
     }

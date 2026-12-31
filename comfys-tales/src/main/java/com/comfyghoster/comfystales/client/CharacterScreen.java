@@ -107,11 +107,11 @@ public final class CharacterScreen extends Screen {
     protected void init() {
         Minecraft mc = Minecraft.getInstance();
         if (preview == null && mc.level != null) {
-            // (con TU skin: la cara del personaje es la de tu skin)
+            // (con TU skin; si se elige una cara de Minecraft, con esa cabeza)
             preview = new RemotePlayer(mc.level, new GameProfile(previewId, "Preview")) {
                 @Override
                 public net.minecraft.client.resources.PlayerSkin getSkin() {
-                    return mc.player != null ? mc.player.getSkin() : super.getSkin();
+                    return mc.player != null ? skinWith(face.preset()) : super.getSkin();
                 }
 
                 // La segunda capa de la skin (pelo en relieve, chaqueta, mangas...): las mismas partes que tienes activadas tú. Este
@@ -157,8 +157,7 @@ public final class CharacterScreen extends Screen {
         PlayerRaces.setKnown(previewId, "");
         ClientRaces.creatorClosed();
         // (las texturas de todo lo que se probó)
-        NakedSkins.clear();
-        CharacterTextures.clear();
+        ClientAppearance.clearPainted();
         super.removed();
     }
 
@@ -441,26 +440,25 @@ public final class CharacterScreen extends Screen {
                         Component.translatable(KEY + "muscle." + Math.min(3, (int) (draft.muscle() * 4.0f))), draft.muscle(), mouseX, mouseY);
                 // Tono de piel: el primero es el de su skin (el de su cara), y luego los demás
                 int[] tones = new int[Appearance.SKIN_TONES.length + 1];
-                tones[0] = Minecraft.getInstance().player != null ? NakedSkins.skinToneOf(Minecraft.getInstance().player.getSkin().texture())
+                tones[0] = Minecraft.getInstance().player != null ? NakedSkins.skinToneOf(FaceSkins.with(FaceSkins.raw(Minecraft.getInstance().player), face.preset(), -1).texture())
                         : Appearance.SKIN_TONES[2];
                 System.arraycopy(Appearance.SKIN_TONES, 0, tones, 1, Appearance.SKIN_TONES.length);
                 Component toneLabel = Component.translatable(KEY + "skin").append(draft.skinTone() < 0
-                        ? Component.literal(": ").append(Component.translatable(KEY + "skin_own")) : Component.empty());
+                        ? Component.literal(": ").append(Component.translatable(KEY + (face.preset() > 0 ? "skin_face" : "skin_own"))) : Component.empty());
                 y = swatches(g, x + 8, y, inner, toneLabel, tones, draft.skinTone() + 1, i -> set(draft.withSkinTone(i - 1)));
-                y = paragraph(g, x + 8, y - 2, inner, Component.translatable(KEY + "skin_note"), TEXT_DIM);
+                y = paragraph(g, x + 8, y - 2, inner, Component.translatable(KEY + (face.preset() > 0 ? "skin_note_face" : "skin_note")), TEXT_DIM);
             }
             case FACE -> {
-                y = faceOptions(g, x + 8, y, inner);
+                y = faceOptions(g, x + 8, y, inner, mouseX, mouseY);
             }
             case HAIR -> {
-                int count = Appearance.HAIR_STYLES.length;
                 y = choice(g, x + 8, y, inner, Component.translatable(KEY + "hair"),
-                        Component.translatable(KEY + "hair." + Appearance.HAIR_STYLES[draft.hairStyle()]),
-                        () -> set(draft.withHairStyle((draft.hairStyle() + count - 1) % count)),
-                        () -> set(draft.withHairStyle((draft.hairStyle() + 1) % count)));
-                y = paragraph(g, x + 8, y - 2, inner, Component.translatable(KEY + (draft.ownHair() ? "hair_kind.skin" : draft.bald() ? "hair_kind.bald"
-                        : draft.hair3d() ? "hair_kind.3d" : "hair_kind.painted")), TEXT_DIM);
-                y += 4;
+                        hairName(draft.hairStyle()), () -> stepHair(-1),
+                        () -> stepHair(1));
+                // El muestrario ocupa lo que sobra entre el nombre y lo de abajo (los colores y las orejas)
+                int perRow = Math.max(1, (inner + 3) / 15);
+                int below = (Appearance.HAIR_COLORS.length + perRow - 1) / perRow * 15 + (compact() ? 13 : 18) + (compact() ? 28 : 33);
+                y = hairGrid(g, x + 8, y - 3, inner, panelBottom() - below - y, mouseX, mouseY);
                 y = swatches(g, x + 8, y, inner, Component.translatable(KEY + "hair_color"), Appearance.HAIR_COLORS, draft.hairColor(),
                         i -> set(draft.withHairColor(i)));
                 // Las orejas planas (del tono de su piel)
@@ -549,12 +547,79 @@ public final class CharacterScreen extends Screen {
         syncPreview();
     }
 
-    private int faceOptions(GuiGraphics g, int x, int y, int inner) {
+    // ---- de dónde sale la cara: 0 = la de tu skin, 1 a 9 = las de Minecraft, 10 = la propia
+    private static final int FACES = com.comfyghoster.comfystales.Face.MINECRAFT.length + 2;
+
+    // Tu skin, con esa cara de Minecraft (0 = tal cual) y el tono de piel elegido
+    private net.minecraft.client.resources.PlayerSkin skinWith(int preset) {
+        return FaceSkins.with(FaceSkins.raw(Minecraft.getInstance().player), preset, draft.skinRgb());
+    }
+
+    private static Component faceName(int source) {
+        return Component.translatable(KEY + (source == 0 ? "face.skin" : source == FACES - 1 ? "face.custom"
+                : "face." + com.comfyghoster.comfystales.Face.MINECRAFT[source - 1]));
+    }
+
+    // Las caras, en miniatura (con su segunda capa: el flequillo, el pelo en relieve). Con poco sitio, todas en una fila y más pequeñas
+    private int faceGrid(GuiGraphics g, int x, int y, int w, boolean small, int mouseX, int mouseY) {
+        if (Minecraft.getInstance().player == null) {
+            return y;
+        }
+        int current = face.custom() ? FACES - 1 : face.preset();
+        int columns = small ? FACES : 6;
+        int cell = w / columns;
+        int size = small ? 8 : 16;
+        int gap = small ? 1 : 2;
+        int hovered = -1;
+        for (int i = 0; i < FACES; i++) {
+            int cx = x + i % columns * cell;
+            int cy = y + i / columns * cell;
+            boolean selected = i == current;
+            boolean over = mouseX >= cx && mouseX < cx + cell - gap && mouseY >= cy && mouseY < cy + cell - gap;
+            g.fill(cx, cy, cx + cell - gap, cy + cell - gap, selected ? GOLD : over ? 0x60FFFFFF : 0x40000000);
+            if (over) {
+                hovered = i;
+            }
+            int fx = cx + (cell - gap - size) / 2;
+            int fy = cy + (cell - gap - size) / 2;
+            int source = i;
+            boolean own = i == FACES - 1;
+            net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g, skinWith(own ? 0 : i).texture(), fx, fy, size, !own, false);
+            if (own) {
+                // (la propia, como se ve puesta: pintada encima de la de tu skin)
+                int tone = draft.skinRgb() >= 0 ? draft.skinRgb() : NakedSkins.skinToneOf(skinWith(0).texture());
+                int brow = draft.ownHair() ? 0x3A281C : FacePainter.shade(0xFF000000 | draft.hairRgb(), 0.8) & 0xFFFFFF;
+                int[] pixels = FacePainter.paint(face.withCustom(true), tone & 0xFFFFFF, brow, ClientFaces.Expression.NEUTRAL, false,
+                        ClientFaces.MouthPose.CLOSED);
+                int dot = size / 8;
+                for (int p = 0; p < 64; p++) {
+                    if (pixels[p] != 0) {
+                        g.fill(fx + p % 8 * dot, fy + p / 8 * dot, fx + p % 8 * dot + dot, fy + p / 8 * dot + dot, pixels[p]);
+                    }
+                }
+            }
+            hits.add(new Hit(cx, cy, cell - gap, cell - gap, () -> {
+                setFace(own ? face.withCustom(true) : face.withPreset(source));
+                click();
+            }, null));
+        }
+        if (hovered >= 0 && hovered != current) {
+            g.renderTooltip(font, faceName(hovered), mouseX, mouseY);
+        }
+        return y + (FACES + columns - 1) / columns * cell + 3;
+    }
+
+    private int faceOptions(GuiGraphics g, int x, int y, int inner, int mouseX, int mouseY) {
         com.comfyghoster.comfystales.Face f = face;
-        y = choice(g, x, y, inner, Component.translatable(KEY + "face"), Component.translatable(KEY + (f.custom() ? "face.custom" : "face.skin")),
-                () -> setFace(f.withCustom(!f.custom())), () -> setFace(f.withCustom(!f.custom())));
-        if (!f.custom()) {
-            y = paragraph(g, x, y - 2, inner, Component.translatable(KEY + "face.skin_note"), TEXT_DIM);
+        // (la cara propia tiene muchas opciones debajo: si la ventana es baja, el muestrario va en pequeño)
+        boolean small = f.custom() && height < 300;
+        g.drawString(font, Component.translatable(KEY + "face").append(": ").withColor(TEXT_DIM)
+                .append(faceName(f.custom() ? FACES - 1 : f.preset()).copy().withColor(TEXT)), x, y, TEXT, false);
+        y = faceGrid(g, x, y + 11, inner, small, mouseX, mouseY);
+        if (f.preset() > 0) {
+            y = paragraph(g, x, y, inner, Component.translatable(KEY + "face.minecraft_note"), TEXT_DIM);
+        } else if (!f.custom()) {
+            y = paragraph(g, x, y, inner, Component.translatable(KEY + "face.skin_note"), TEXT_DIM);
         } else {
             // (en partes, para que quepa también en una ventana pequeña: ojos, cejas y pestañas, boca, y probarla)
             y = choice(g, x, y, inner, Component.translatable(KEY + "face.part"), Component.translatable(KEY + "face.part." + (facePart == 0 ? "eyes" : facePart == 1 ? "brows" : facePart == 2 ? "mouth" : "try")),
@@ -711,6 +776,101 @@ public final class CharacterScreen extends Screen {
         }
     }
 
+    // ---- el muestrario de peinados: cabezas en miniatura con cada uno, del color elegido. Se recorre con la rueda
+    private static final int HAIR_COLUMNS = 5;
+    private int hairScroll;
+    private int hairRowsShown = 1;
+    private boolean hairReveal = true;
+    // Dónde está (para la rueda)
+    private int hairTop;
+    private int hairBottom;
+
+    private static int hairRows() {
+        return (Appearance.HAIR_ORDER.length + HAIR_COLUMNS - 1) / HAIR_COLUMNS;
+    }
+
+    private static int hairIndex(String name) {
+        return Math.max(0, java.util.Arrays.asList(Appearance.HAIR_STYLES).indexOf(name));
+    }
+
+    // (el "de tu skin", con una cara de Minecraft, es el de esa cara)
+    private Component hairName(int style) {
+        return Component.translatable(KEY + (style == 0 && face.preset() > 0 ? "hair.face" : "hair." + Appearance.HAIR_STYLES[style]));
+    }
+
+    private int hairPlace() {
+        return Math.max(0, java.util.Arrays.asList(Appearance.HAIR_ORDER).indexOf(Appearance.HAIR_STYLES[draft.hairStyle()]));
+    }
+
+    private void stepHair(int step) {
+        int n = Appearance.HAIR_ORDER.length;
+        set(draft.withHairStyle(hairIndex(Appearance.HAIR_ORDER[(hairPlace() + step + n) % n])));
+        hairReveal = true;
+    }
+
+    private int hairGrid(GuiGraphics g, int x, int y, int w, int available, int mouseX, int mouseY) {
+        int cell = (w - 5) / HAIR_COLUMNS;
+        int rows = Mth.clamp(available / cell, 1, hairRows());
+        hairRowsShown = rows;
+        hairTop = y;
+        hairBottom = y + rows * cell;
+        if (hairReveal) {
+            // (que se vea el elegido)
+            hairReveal = false;
+            int row = hairPlace() / HAIR_COLUMNS;
+            hairScroll = Mth.clamp(hairScroll, row - rows + 1, row);
+        }
+        hairScroll = Mth.clamp(hairScroll, 0, hairRows() - rows);
+        ResourceLocation skin = preview != null ? preview.getSkin().texture() : null;
+        int tone = preview != null ? NakedSkins.toneOf(preview) : Appearance.SKIN_TONES[2];
+        int hovered = -1;
+        for (int i = hairScroll * HAIR_COLUMNS; i < Math.min(Appearance.HAIR_ORDER.length, (hairScroll + rows) * HAIR_COLUMNS); i++) {
+            int cx = x + i % HAIR_COLUMNS * cell;
+            int cy = y + (i / HAIR_COLUMNS - hairScroll) * cell;
+            int style = hairIndex(Appearance.HAIR_ORDER[i]);
+            boolean selected = style == draft.hairStyle();
+            boolean over = mouseX >= cx && mouseX < cx + cell - 2 && mouseY >= cy && mouseY < cy + cell - 2;
+            g.fill(cx, cy, cx + cell - 2, cy + cell - 2, selected ? 0x66D9B865 : over ? 0x40FFFFFF : 0x40000000);
+            if (selected) {
+                g.fill(cx, cy + cell - 4, cx + cell - 2, cy + cell - 2, GOLD);
+            }
+            if (over) {
+                hovered = style;
+            }
+            if (skin != null) {
+                g.enableScissor(cx, cy, cx + cell - 2, cy + cell - 2);
+                CharacterThumbnail.draw(g, cx + (cell - 2) / 2.0f, cy + (cell - 2) * 0.68f, cell * 0.46f, over ? 70.0f : 32.0f, skin,
+                        draft.withHairStyle(style), tone);
+                g.disableScissor();
+            }
+            hits.add(new Hit(cx, cy, cell - 2, cell - 2, () -> {
+                set(draft.withHairStyle(style));
+                click();
+            }, null));
+        }
+        // La barrita de por dónde va
+        if (rows < hairRows()) {
+            int h = rows * cell - 2;
+            int bar = Math.max(8, h * rows / hairRows());
+            int top = y + (h - bar) * hairScroll / (hairRows() - rows);
+            g.fill(x + w - 3, y, x + w, y + h, 0x40000000);
+            g.fill(x + w - 3, top, x + w, top + bar, GOLD_DIM);
+        }
+        if (hovered >= 0 && hovered != draft.hairStyle()) {
+            g.renderTooltip(font, hairName(hovered), mouseX, mouseY);
+        }
+        return y + rows * cell + 2;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (introStart < 0L && tab == Tab.HAIR && mouseX >= optionsX() && mouseY >= hairTop && mouseY < hairBottom && scrollY != 0.0) {
+            hairScroll = Mth.clamp(hairScroll - (int) Math.signum(scrollY), 0, Math.max(0, hairRows() - hairRowsShown));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
     // En una ventana muy baja (o con la interfaz muy grande) las opciones se juntan un poco: si no, las últimas quedaban debajo de los botones
     private boolean compact() {
         return height < 270;
@@ -802,6 +962,7 @@ public final class CharacterScreen extends Screen {
 
     private void randomize() {
         draft = Appearance.random(RandomSource.create());
+        hairReveal = true;
         click();
         syncPreview();
     }
@@ -1187,6 +1348,7 @@ public final class CharacterScreen extends Screen {
         race = chosenRace;
         tab = Tab.valueOf(tabName);
         armor = armorIndex;
+        hairReveal = true;
         yaw = viewYaw;
         targetYaw = viewYaw;
         syncPreview();

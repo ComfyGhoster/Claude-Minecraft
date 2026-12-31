@@ -22,29 +22,28 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 // Herramienta de desarrollo: SOLO con runClient y si existe run/comfystales-dobleces.txt. Crea el personaje en un mundo plano nuevo, le
-// pone distintos conjuntos (mangas largas y pantalones largos sin zapatos; y también con botas, zapatillas y faldones, para ver que nada se
-// descoloca) y le fotografía de PERFIL y de cerca andando, corriendo y andando agachado, para ver que los puños y los bajos en relieve se
-// doblan con el codo y la rodilla (GarmentRelief). La cámara es un soporte de armadura invisible (solo en el cliente) que va a su lado.
-// Los dos primeros conjuntos se fotografían también "antes" (GarmentRelief.splitAtJoint = false), para comparar. Partículas al mínimo
-// (las de correr, trocitos de tierra, se confundían con piezas sueltas). Capturas en run/screenshots/comfystales-dobleces-*.png
+// pone distintos conjuntos (los tres largos de bota, zapatos, faldones, mangas y perneras) y le fotografía de PERFIL y de cerca corriendo,
+// andando agachado, sentado (en una vagoneta), gateando (con un techo bajo) y con una pose muy doblada, para ver que TODA la ropa y su
+// relieve se doblan con el codo, la rodilla y la cintura (GarmentBend). La cámara es un soporte de armadura invisible (solo en el cliente)
+// que va a su lado. Partículas al mínimo. Capturas en run/screenshots/comfystales-dobleces-*.png
 public final class DevBendTest {
     private static int ticks = -1;
     private static int screenAt = -1;
     private static int worldAt = -1;
     private static ArmorStand camera;
 
-    private record Run(String name, boolean split, Garments.Garment... pieces) {
+    private record Run(String name, Garments.Garment... pieces) {
     }
 
     private static final Run[] RUNS = {
-            new Run("vaqueros-antes", false, Garments.HOODIE, Garments.JEANS),
-            new Run("vaqueros-despues", true, Garments.HOODIE, Garments.JEANS),
-            new Run("tela-antes", false, Garments.LINEN_SHIRT, Garments.CLOTH_TROUSERS),
-            new Run("tela-despues", true, Garments.LINEN_SHIRT, Garments.CLOTH_TROUSERS),
-            new Run("tunica-botas", true, Garments.TUNIC, Garments.CLOTH_TROUSERS, Garments.LEATHER_BOOTS),
-            new Run("abrigo-zapatillas", true, Garments.WAYFARER_COAT, Garments.JEANS, Garments.SNEAKERS) };
-    private static final String[] POSES = { "andando", "corriendo", "agachado", "doblado" };
-    private static final int POSE_TICKS = 40;
+            new Run("cuero", Garments.LINEN_SHIRT, Garments.JEANS, Garments.LEATHER_BOOTS),
+            new Run("altas", Garments.HOODIE, Garments.CLOTH_TROUSERS, Garments.TALL_BOOTS),
+            new Run("alex", Garments.WAYFARER_COAT, Garments.ALEX_TROUSERS, Garments.ALEX_BOOTS),
+            new Run("tunica", Garments.KAI_ROBE, Garments.PURPLE_TROUSERS, Garments.WORN_BOOTS),
+            new Run("zapatillas", Garments.PILGRIM_CLOAK, Garments.OVERALLS, Garments.SNEAKERS),
+            new Run("zapatos", Garments.GAMBESON, Garments.MAKENA_TROUSERS, Garments.STEVE_SHOES) };
+    private static final String[] POSES = { "corriendo", "agachado", "sentado", "gateando", "doblado" };
+    private static final int POSE_TICKS = 34;
     private static final int RUN_TICKS = 20 + POSES.length * POSE_TICKS;
 
     private DevBendTest() {
@@ -91,6 +90,8 @@ public final class DevBendTest {
                     mc.setScreen(null);
                 }
                 mc.options.hideGui = true;
+                mc.options.fov().set(48);
+                mc.options.gamma().set(1.0);
                 mc.options.particles().set(ParticleStatus.MINIMAL);
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
@@ -121,8 +122,6 @@ public final class DevBendTest {
         int pose = (local - 20) / POSE_TICKS;
         int inPose = (local - 20) % POSE_TICKS;
         if (local == 1) {
-            GarmentRelief.splitAtJoint = run.split();
-            GarmentRelief.clear();
             if (server != null) {
                 server.execute(() -> {
                     var p = server.getPlayerList().getPlayer(id);
@@ -148,14 +147,40 @@ public final class DevBendTest {
                     if (p != null) {
                         var level = p.serverLevel();
                         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                        p.stopRiding();
+                        level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Minecart.class, p.getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::discard);
+                        for (int z = -2; z < 12; z++) {
+                            for (int x = -1; x < 2; x++) {
+                                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, -59, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                            }
+                        }
+                        y = -60;
                         p.teleportTo(level, 0.5, y, 0.5, 0.0f, 0.0f);
+                        if (POSES[pose].equals("gateando")) {
+                            for (int z = -2; z < 12; z++) {
+                                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(0, -59, z), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState());
+                            }
+                        } else if (POSES[pose].equals("sentado")) {
+                            var cart = new net.minecraft.world.entity.vehicle.Minecart(level, 0.5, y, 0.5);
+                            cart.setInvisible(true);
+                            level.addFreshEntity(cart);
+                        }
                     }
                 });
             }
         }
+        if (local >= 20 && inPose == 8 && POSES[pose].equals("sentado") && server != null) {
+            server.execute(() -> {
+                var p = server.getPlayerList().getPlayer(id);
+                if (p != null) {
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.vehicle.Minecart.class, p.getBoundingBox().inflate(5)).stream().findFirst()
+                            .ifPresent(cart -> p.startRiding(cart, true));
+                }
+            });
+        }
         if (local >= 20 && inPose == 3) {
             switch (POSES[pose]) {
-                case "andando" -> mc.options.keyUp.setDown(true);
+                case "gateando" -> mc.options.keyUp.setDown(true);
                 case "corriendo" -> {
                     mc.options.keyUp.setDown(true);
                     mc.options.keySprint.setDown(true);
@@ -179,7 +204,7 @@ public final class DevBendTest {
         // La cámara: a su derecha (-X... la que mira hacia -X), a media altura y cerca; le sigue cada tick
         if (camera != null) {
             camera.setOldPosAndRot();
-            camera.setPos(player.getX() + 2.4, player.getY() + 0.95 - camera.getEyeHeight(), player.getZ());
+            camera.setPos(player.getX() + 2.4, player.getY() + (POSES[Math.max(0, Math.min(POSES.length - 1, pose))].equals("gateando") ? 0.45 : 0.95) - camera.getEyeHeight(), player.getZ());
             camera.setYRot(90.0f);
             camera.setXRot(0.0f);
             camera.yRotO = 90.0f;

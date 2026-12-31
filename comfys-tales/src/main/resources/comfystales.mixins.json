@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PlayerModelMixin",
+    "AbstractClientPlayerMixin",
     "EntityRenderDispatcherMixin",
     "IntegratedServerMixin",
     "GameRendererMixin",

@@ -13,12 +13,12 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-// Las texturas del personaje creado (pantalla de creación), pintadas al vuelo como el cuerpo de NakedSkins:
-// - la de cada apariencia (128x128, una skin al doble de detalle; se usa con la medida de una skin normal, 64x64). La CARA ES LA DE SU
-//   SKIN: esta es una capa TRANSPARENTE que va encima de la cabeza (un pelín más grande) y solo lleva lo que se eligió: el pelo pintado
-//   (o la cabeza rapada, o la cresta), el que queda debajo del pelo 3D (para que no se vean huecos) y la barba pintada (la boca queda al
-//   aire). Y el PECHO de las mujeres (piel de su tono arriba y el top de la ropa interior, del mismo azul marino que el bóxer)
-// - la del pelo y la barba en 3D (64x64, en grises): mechones claros y oscuros que se tiñen del color elegido al dibujarlos
+// Las texturas del personaje creado (pantalla de creación), pintadas al vuelo como el cuerpo de NakedSkins: la de cada apariencia
+// (128x128, una skin al doble de detalle; se usa con la medida de una skin normal, 64x64). La CARA ES LA DE SU SKIN: esta es una capa
+// TRANSPARENTE que va encima de la cabeza (un pelín más grande) y solo tapa el pelo de la skin (si no, asomaría por debajo del peinado
+// elegido): el cuero cabelludo, con la sombra del pelo al nacer, y la frente despejada; también la barba de tres días. Y el PECHO de las
+// mujeres (piel de su tono arriba y el top de la ropa interior, del mismo azul marino que el bóxer). El pelo de verdad, con volumen, lo
+// dibuja HairRenderer
 // Dónde va cada cara de la cabeza (en una skin de 64x64): arriba (8,0), abajo (16,0), lado derecho (0,8), delante (8,8), lado izquierdo
 // (16,8) y detrás (24,8), de 8x8 cada una; aquí todo al doble. El pecho, una caja de 7x3x2 en (32,0)
 public final class CharacterTextures {
@@ -26,16 +26,17 @@ public final class CharacterTextures {
     private static final int UNDERWEAR = 0x2F3F66;
 
     private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
-    private static ResourceLocation hair;
     private static int counter;
 
     private CharacterTextures() {
     }
 
     // La capa de esta apariencia, con "tone" (el tono de su piel: el elegido o el de su skin). Solo desde el hilo de dibujo
-    public static ResourceLocation of(Appearance a, int tone) {
-        return CACHE.computeIfAbsent(a.textureKey() + "#" + Integer.toHexString(tone), key -> {
-            NativeImage image = paint(a, tone);
+    public static ResourceLocation of(Appearance a, int tone, ResourceLocation skin) {
+        long edges = a.ownHair() ? 0L : NakedSkins.hairEdges(skin);
+        int[] beside = edges == 0L ? null : NakedSkins.besideEdges(skin);
+        return CACHE.computeIfAbsent(a.textureKey() + "#" + Integer.toHexString(tone) + "#" + edges + (beside == null ? "" : "#" + skin), key -> {
+            NativeImage image = paint(a, tone, edges, beside);
             ResourceLocation location = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "character/" + (counter++));
             Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
             return location;
@@ -55,39 +56,16 @@ public final class CharacterTextures {
         return !a.ownHair() || (!a.female() && a.beardStyle() > 0);
     }
 
-    // La de los mechones en grises (pelo y barba 3D)
-    public static ResourceLocation hair() {
-        if (hair == null) {
-            NativeImage image = new NativeImage(64, 64, true);
-            Random random = new Random(77);
-            for (int x = 0; x < 64; x++) {
-                // Cada columna, un mechón con su tono; de vez en cuando uno más oscuro o un brillo
-                double strand = 0.78 + random.nextDouble() * 0.14 + (random.nextInt(7) == 0 ? -0.18 : 0.0);
-                for (int y = 0; y < 64; y++) {
-                    if (y % (3 + random.nextInt(3)) == 0) {
-                        strand = Mth.clamp(strand + (random.nextDouble() - 0.5) * 0.08, 0.55, 0.95);
-                    }
-                    double v = strand + (random.nextDouble() - 0.5) * 0.05 + (random.nextInt(19) == 0 ? 0.12 : 0.0);
-                    int g = Mth.clamp((int) (v * 255), 0, 255);
-                    image.setPixelRGBA(x, y, 0xFF000000 | g << 16 | g << 8 | g);
-                }
-            }
-            hair = ResourceLocation.fromNamespaceAndPath(ComfysTales.MODID, "character/hair");
-            Minecraft.getInstance().getTextureManager().register(hair, new DynamicTexture(image));
-        }
-        return hair;
-    }
-
     // ================================================================ la pintura
-    private static NativeImage paint(Appearance a, int tone) {
+    private static NativeImage paint(Appearance a, int tone, long edges, int[] beside) {
         NativeImage image = new NativeImage(64 * S, 64 * S, true);
         // Todo transparente: solo se pinta lo que se eligió
         image.fillRect(0, 0, 64 * S, 64 * S, 0);
-        Painter p = new Painter(image, a, tone, new Random(a.textureKey().hashCode()));
+        Painter p = new Painter(image, a, tone, edges, new Random(a.textureKey().hashCode()));
         p.top(8, 0);
         p.bottom(16, 0);
         p.side(0, 8, true);
-        p.front(8, 8);
+        p.front(8, 8, beside);
         p.side(16, 8, false);
         p.back(24, 8);
         if (a.female()) {
@@ -102,9 +80,12 @@ public final class CharacterTextures {
         final Random random;
         final int skin;
         final int hairColor;
+        // Qué píxeles de la cara son pelo de la skin (NakedSkins.hairEdges)
+        final long edges;
         final String style;
 
-        Painter(NativeImage image, Appearance a, int tone, Random random) {
+        Painter(NativeImage image, Appearance a, int tone, long edges, Random random) {
+            this.edges = edges;
             this.image = image;
             this.a = a;
             this.random = random;
@@ -114,69 +95,23 @@ public final class CharacterTextures {
         }
 
         // ---- qué lleva pintado (en píxeles de cada cara: 16x16)
-        boolean longHair() {
-            return style.equals("painted_long") || style.equals("long") || style.equals("bob") || style.equals("braids")
-                    || style.equals("curly");
-        }
-
         boolean mohawk() {
-            return style.equals("mohawk");
+            return style.equals("mohawk") || style.equals("norse");
         }
 
-        // La cara: el nacimiento del pelo (sin tapar nunca los ojos: de la fila 6 hacia abajo es la cara de su skin)
-        boolean frontHair(int x, int y) {
-            if (a.ownHair() || a.bald()) {
-                return false;
-            }
-            if (mohawk()) {
-                return y < 2 && x >= 6 && x <= 9;
-            }
-            if (style.equals("painted_fringe")) {
-                // Flequillo: hasta casi las cejas, con las puntas desiguales
-                int tip = (x / 2) % 2 == 0 ? 5 : 4;
-                return y < tip || ((x <= 1 || x >= 14) && y < 8);
-            }
-            if (style.equals("painted_long") && (x <= 1 || x >= 14)) {
-                return true;
-            }
-            // (con pelo 3D, solo una franja fina: el resto lo tapa el pelo de encima)
-            int line = a.hair3d() ? 2 : (x <= 1 || x >= 14) ? 4 : 3;
-            return y < line;
+        boolean fade() {
+            return style.equals("undercut");
         }
 
-        // Cabeza rapada (calvo y los lados de la cresta): la piel de su tono, encima de su pelo
-        boolean frontScalp(int x, int y) {
-            return (a.bald() || (mohawk() && !(x >= 6 && x <= 9))) && y < 2;
+        // Cuánto color del pelo tiene el cuero cabelludo: casi nada si va rapado; más donde el pelo empieza
+        double stubble(int y, int bottom) {
+            double fall = Math.max(0.0, Math.min(1.0, (bottom - y) / 5.0));
+            return (a.bald() ? 0.08 : mohawk() ? 0.3 : fade() ? 0.5 : 0.75) * (0.35 + 0.65 * fall);
         }
 
-        boolean sideHair(int x, int y, boolean frontEdgeRight) {
-            if (a.ownHair() || a.bald() || mohawk()) {
-                return false;
-            }
-            if (longHair()) {
-                return true;
-            }
-            int towardFront = frontEdgeRight ? x : 15 - x;
-            int line = towardFront >= 12 ? 8 : towardFront >= 6 ? 6 : 10;
-            return y < line;
-        }
-
-        boolean sideScalp(int y) {
-            return (a.bald() || mohawk()) && y < 7;
-        }
-
-        boolean backHair(int x, int y) {
-            if (a.ownHair() || a.bald()) {
-                return false;
-            }
-            if (mohawk()) {
-                return x >= 6 && x <= 9;
-            }
-            return longHair() || y < 12;
-        }
-
-        boolean backScalp(int x, int y) {
-            return (a.bald() || (mohawk() && !(x >= 6 && x <= 9))) && y < 11;
+        // Hasta dónde baja por los lados: la patilla llega más abajo y la oreja queda al aire
+        int sideLine(int towardFront) {
+            return towardFront >= 14 ? 8 : towardFront >= 11 ? 9 : towardFront >= 5 ? 7 : 11;
         }
 
         // ---- colores
@@ -189,9 +124,9 @@ public final class CharacterTextures {
             return shade(hairColor, light + strand);
         }
 
-        // Cabeza rapada: la piel con un poco del color del pelo (el de la cresta, o una sombra si es calvo)
-        int scalpAt(double light) {
-            return mix(skinAt(light), shade(hairColor, light), mohawk() ? 0.22 : 0.08);
+        // El cuero cabelludo: la piel con algo del color del pelo
+        int scalpAt(double light, double amount) {
+            return mix(skinAt(light), shade(hairColor, light), amount * (0.85 + random.nextDouble() * 0.3));
         }
 
         void set(int u, int v, int x, int y, int rgb) {
@@ -205,8 +140,7 @@ public final class CharacterTextures {
             }
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
-                    boolean strip = x >= 6 && x <= 9;
-                    set(u, v, x, y, a.bald() || (mohawk() && !strip) ? scalpAt(1.05) : hairAt(x, 1.05));
+                    set(u, v, x, y, scalpAt(1.02, stubble(0, 5)));
                 }
             }
         }
@@ -223,14 +157,13 @@ public final class CharacterTextures {
         }
 
         void back(int u, int v) {
+            if (a.ownHair()) {
+                return;
+            }
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
-                    double light = 0.9 - y * 0.008;
-                    if (backHair(x, y)) {
-                        set(u, v, x, y, hairAt(x, light));
-                    } else if (backScalp(x, y)) {
-                        set(u, v, x, y, scalpAt(light));
-                    }
+                    double light = 0.92 - y * 0.006;
+                    set(u, v, x, y, y < 12 ? scalpAt(light, stubble(y, 12)) : skinAt(light));
                 }
             }
         }
@@ -238,32 +171,43 @@ public final class CharacterTextures {
         void side(int u, int v, boolean frontEdgeRight) {
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
-                    double light = 0.93 - y * 0.008;
+                    double light = 0.95 - y * 0.006;
                     int towardFront = frontEdgeRight ? x : 15 - x;
+                    int line = sideLine(towardFront);
                     if (beardAt(towardFront, y, true)) {
                         set(u, v, x, y, beardColor(x, light));
-                    } else if (sideHair(x, y, frontEdgeRight)) {
-                        set(u, v, x, y, hairAt(x, light));
-                    } else if (sideScalp(y)) {
-                        set(u, v, x, y, scalpAt(light));
+                    } else if (!a.ownHair() && y < line) {
+                        set(u, v, x, y, scalpAt(light, stubble(y, line)));
+                    } else if (!a.ownHair()) {
+                        // (la piel, por si el pelo de la skin bajaba más)
+                        set(u, v, x, y, skinAt(light));
                     }
                 }
             }
         }
 
-        void front(int u, int v) {
+        // La cara: la frente despejada (sin tapar nunca los ojos ni las cejas: de la fila 6 hacia abajo es la cara de su skin)
+        void front(int u, int v, int[] beside) {
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     double light = 1.0 - Math.max(0, y - 11) * 0.015;
-                    if (frontHair(x, y)) {
-                        set(u, v, x, y, hairAt(x, light * 0.98));
-                    } else if (frontScalp(x, y)) {
-                        set(u, v, x, y, scalpAt(light));
+                    if (!a.ownHair() && y < 6) {
+                        set(u, v, x, y, y < 2 ? scalpAt(light, stubble(y, 3)) : skinAt(light));
+                    } else if (hair(x / 2, y / 2) && !beardAt(x, y, false)) {
+                        // (el pelo de la skin que enmarca la cara: patillas, melena... No va con el peinado nuevo)
+                        set(u, v, x, y, skinAt(light));
                     } else if (beardAt(x, y, false)) {
                         set(u, v, x, y, beardColor(x, light));
+                    } else if (beside != null && (hair(x / 2 - 1, y / 2) || hair(x / 2 + 1, y / 2) || hair(x / 2, y / 2 - 1) || hair(x / 2, y / 2 + 1))) {
+                        image.setPixelRGBA(u * S + x, v * S + y, beside[y * 16 + x]);
                     }
                 }
             }
+        }
+
+        // ¿Es pelo de la skin este píxel de la cara (de 8x8)?
+        boolean hair(int x, int y) {
+            return x >= 0 && x < 8 && y >= 0 && y < 8 && (edges >>> (y * 8 + x) & 1L) != 0L;
         }
 
         // ¿Barba pintada en este píxel? (en la cara; en los lados, "x" cuenta desde atrás). La boca, al aire

@@ -29,6 +29,8 @@
 
 ### Your character
 - The first time you enter a world, a character creator opens: hairstyle, beard, ears, face, skin tone, arms, build, height and tattoos.
+- The face can be your skin's, one of the nine default Minecraft characters' (Steve, Alex, Ari, Efe, Kai, Makena, Noor, Sunny or Zuri) or your own, feature by feature. The body matches its skin tone.
+- 31 hairstyles made of real 3D strands, short, medium, long and tied up, in 15 colors. Long hair, ponytails and braids swing as you run, fall and turn.
 - Height is real: it changes your size in the world, from 90% to 110%.
 - Every world has its own character, and other players see it. In single player, the world waits while you create it.
 
@@ -74,7 +76,7 @@ Voices generated with ElevenLabs.
 
 **Comfy's Tales** convierte el comienzo de un mundo en el comienzo de una historia: creas un personaje, eliges una raza y te vistes con la ropa que encuentras.
 
-- **Tu personaje:** la primera vez que entras a un mundo se abre un creador: peinado, barba, orejas, cara, tono de piel, brazos, complexión, altura y tatuajes. La altura es real, del 90 % al 110 %. Cada mundo tiene su personaje y los demás jugadores lo ven. En un jugador, el mundo espera mientras lo creas.
+- **Tu personaje:** la primera vez que entras a un mundo se abre un creador: peinado, barba, orejas, cara, tono de piel, brazos, complexión, altura y tatuajes. Hay 31 peinados con volumen de verdad (cortos, medios, largos y recogidos) en 15 colores, y el pelo largo, las coletas y las trenzas se mueven al correr, caer y girar. La cara puede ser la de tu skin, la de uno de los nueve personajes de Minecraft (Steve, Alex, Ari, Efe, Kai, Makena, Noor, Sunny o Zuri) o una propia, rasgo a rasgo, y el cuerpo toma su tono de piel. La altura es real, del 90 % al 110 %. Cada mundo tiene su personaje y los demás jugadores lo ven. En un jugador, el mundo espera mientras lo creas.
 - **Humano:** vida normal, sin dones ni debilidades.
 - **Elfo:** nueve corazones y un Bastón élfico que no se pierde al morir.
   - *Paso de ciervo:* corre un 5 % más rápido, y un 20 % y dando brincos tras ocho segundos corriendo.

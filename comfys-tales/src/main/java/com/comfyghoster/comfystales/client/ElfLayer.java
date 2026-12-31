@@ -120,6 +120,8 @@ public class ElfLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         if (mantle && player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
             pose.pushPose();
             model.body.translateAndRotate(pose);
+            // (cuelga de los hombros: si el torso se dobla por la cintura, va con el pecho)
+            GarmentBend.followChest(pose, model.body);
             // El faldón de atrás es una tela simulada (MantleCloth); si no se puede usar este fotograma, el rígido de siempre
             boolean cloth = MantleCloth.update(player, pose, partialTicks);
             var mantleBuffer = buffers.getBuffer(RenderType.entityCutout(ElfCosmetics.MANTLE_TEXTURE));

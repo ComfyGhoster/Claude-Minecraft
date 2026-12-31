@@ -26,8 +26,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 // Los modelos 3D de las prendas, hechos con las medidas de GarmentShapes (las mismas que usa el generador de sus texturas). Cada uno
 // tiene las mismas piezas que un humanoide (cabeza, cuerpo, brazos, piernas) para copiar la postura del jugador o del zombi que la
 // lleva (como hace Minecraft con la armadura); los sombreros con la punta doblada llevan además sus piezas giradas colgando de la
-// cabeza. Cada prenda tiene su textura (textures/entity/garment/<id>.png, 64x64): lo que no está pintado es transparente. El relieve
-// (los cubitos que sobresalen) lo dibuja GarmentRelief
+// cabeza. Cada prenda tiene su textura (textures/entity/garment/<id>.png, 64x64): lo que no está pintado es transparente. Aquí solo van las
+// cajas de la cabeza: las del torso, los brazos y las piernas, y el relieve (los cubitos que sobresalen), los dibuja GarmentMesh
 public final class GarmentModels {
     // Las prendas que se dibujan con un modelo de aquí (la capa del elfo la dibuja ElfLayer, con su tela simulada)
     private static final Map<String, ModelLayerLocation> LAYERS = new LinkedHashMap<>();
@@ -77,12 +77,9 @@ public final class GarmentModels {
         for (GarmentShapes.Part part : GarmentShapes.Part.values()) {
             cubes.put(part, CubeListBuilder.create());
         }
-        // (las cajas enteras por debajo de la rodilla o del codo van aparte: ver GarmentBend)
-        Map<GarmentShapes.Part, CubeListBuilder> lower = new EnumMap<>(GarmentShapes.Part.class);
+        // (las del torso, los brazos y las piernas las dibuja GarmentMesh, que las dobla con el cuerpo)
         for (GarmentShapes.Box box : shape.boxes()) {
-            if (GarmentBend.isLower(box)) {
-                add(lower.computeIfAbsent(box.part(), p -> CubeListBuilder.create()), GarmentBend.shifted(box));
-            } else {
+            if (box.part() == GarmentShapes.Part.HEAD) {
                 add(cubes.get(box.part()), box);
             }
         }
@@ -99,26 +96,6 @@ public final class GarmentModels {
                 PartPose.offset(-1.9f, 12.0f, 0.0f)));
         parts.put(GarmentShapes.Part.LEFT_LEG, root.addOrReplaceChild("left_leg", cubes.get(GarmentShapes.Part.LEFT_LEG),
                 PartPose.offset(1.9f, 12.0f, 0.0f)));
-        // Las partes de debajo de la articulación: cuelgan de su pieza, con la bisagra en la rodilla o el codo. Brazos y piernas la llevan
-        // siempre (aunque esté vacía): de ella cuelga también el relieve de debajo del codo o la rodilla de las mangas y perneras enteras
-        // (GarmentRelief), para que se doble con ellas
-        for (GarmentShapes.Part limb : new GarmentShapes.Part[] { GarmentShapes.Part.RIGHT_ARM, GarmentShapes.Part.LEFT_ARM,
-                GarmentShapes.Part.RIGHT_LEG, GarmentShapes.Part.LEFT_LEG }) {
-            lower.computeIfAbsent(limb, p -> CubeListBuilder.create());
-        }
-        for (Map.Entry<GarmentShapes.Part, CubeListBuilder> entry : lower.entrySet()) {
-            parts.get(entry.getKey()).addOrReplaceChild(GarmentBend.LOWER, entry.getValue(),
-                    PartPose.offset(0.0f, GarmentBend.joint(entry.getKey()), 0.0f));
-        }
-        // Si la primera caja (con relieve) se dobla por su centro y no por la articulación (botas a media pierna...), otra bisagra vacía
-        // en ese centro, para su relieve
-        for (Map.Entry<GarmentShapes.Part, GarmentShapes.Box> entry : GarmentBend.firstBoxes(shape).entrySet()) {
-            GarmentShapes.Box box = entry.getValue();
-            if (box.hasRelief() && GarmentBend.bendsOffJoint(box)) {
-                parts.get(entry.getKey()).addOrReplaceChild(GarmentBend.CENTER, CubeListBuilder.create(),
-                        PartPose.offset(0.0f, GarmentBend.bendCenter(box), 0.0f));
-            }
-        }
         // Las piezas giradas (en orden: una pieza puede colgar de otra anterior)
         Map<String, PartDefinition> pieces = new HashMap<>();
         for (GarmentShapes.Piece piece : shape.pieces()) {
