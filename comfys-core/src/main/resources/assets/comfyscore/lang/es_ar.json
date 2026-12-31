@@ -1,0 +1,13 @@
+{
+  "comfyscore.configuration.title": "Comfy's Core",
+  "comfyscore.configuration.limbBends": "Dobleces de codos y rodillas",
+  "comfyscore.configuration.limbBends.tooltip": "Codos y rodillas doblados en las animaciones de todos los mods Comfy's. Apagado: brazos y piernas rectos",
+  "comfyscore.configuration.bendMaxDistance": "Dobleces: distancia máxima (bloques)",
+  "comfyscore.configuration.bendMaxDistance.tooltip": "Más lejos de la cámara que esto, codos y rodillas se dibujan rectos (ahorra trabajo). De serie 32",
+  "comfyscore.configuration.bendMinAngle": "Dobleces: ángulo mínimo (grados)",
+  "comfyscore.configuration.bendMinAngle.tooltip": "Los dobleces más pequeños se dibujan rectos (ahorra trabajo). 0 = todos. De serie 2",
+  "comfyscore.configuration.firstPersonAnimations": "Brazos en primera persona",
+  "comfyscore.configuration.firstPersonAnimations.tooltip": "En los ataques y movimientos de Comfy's ves tus brazos de verdad, animados, en vez de las manos de siempre. No se usa con Comfy's First Person (lleva la suya) ni con el mod First-person Model",
+  "comfyscore.configuration.firstPersonYieldToPunchy": "Ceder la primera persona a Punchy",
+  "comfyscore.configuration.firstPersonYieldToPunchy.tooltip": "Con Punchy instalado, los brazos en primera persona solo salen en ataques y movimientos; andar, comer, nadar... se lo queda Punchy"
+}

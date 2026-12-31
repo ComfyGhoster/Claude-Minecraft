@@ -1,0 +1,55 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
+credits="KosmX, author of bendy-lib (MIT License), which is included in this jar, and of Player Animator"
+description='''
+Shared library of the Comfy's mods (Combat, Movements, Animations, First Person, Tales, Scary Monsters). It adds no content by itself.
+It provides an on/off switch and a cheaper path (far or tiny bends) for the bent elbows and knees of Player Animator animations,
+first-person arms during Comfy's moves and attacks, and compatibility with Entity Model Features / Fresh Animations.
+Includes bendy-lib by KosmX (MIT License). Requires Player Animator on the client.
+'''
+
+# Sodium dibuja las piezas de las entidades por su cuenta y se salta los dobleces de bendy-lib (codos y rodillas). Esta opción se la
+# apaga. Al estar en Core vale para cualquier mod Comfy's que anime (Combat, Movements, Animations, First Person)
+[mods."sodium:options"]
+"mixin.features.render.entity" = false
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Player Animator (KosmX) y bendy-lib: solo en el cliente (en un servidor dedicado no hacen falta).
+# bendy-lib ya va dentro de este jar (ver jarJar en build.gradle): el jugador solo tiene que instalar Player Animator
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="bendylib"
+    type="required"
+    versionRange="[5.0,)"
+    ordering="AFTER"
+    side="CLIENT"

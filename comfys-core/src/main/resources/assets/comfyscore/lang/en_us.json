@@ -1,0 +1,13 @@
+{
+  "comfyscore.configuration.title": "Comfy's Core",
+  "comfyscore.configuration.limbBends": "Bent elbows and knees",
+  "comfyscore.configuration.limbBends.tooltip": "Bent elbows and knees in the animations of all Comfy's mods. Off: arms and legs stay straight",
+  "comfyscore.configuration.bendMaxDistance": "Bends: max distance (blocks)",
+  "comfyscore.configuration.bendMaxDistance.tooltip": "Elbows and knees farther than this from the camera are drawn straight (saves work). Default 32",
+  "comfyscore.configuration.bendMinAngle": "Bends: smallest angle (degrees)",
+  "comfyscore.configuration.bendMinAngle.tooltip": "Smaller bends are drawn straight (saves work). 0 = all. Default 2",
+  "comfyscore.configuration.firstPersonAnimations": "First-person arms",
+  "comfyscore.configuration.firstPersonAnimations.tooltip": "See your real animated arms during Comfy's attacks and moves instead of the usual hands. Not used with Comfy's First Person (it has its own) or with the First-person Model mod",
+  "comfyscore.configuration.firstPersonYieldToPunchy": "Leave first person to Punchy",
+  "comfyscore.configuration.firstPersonYieldToPunchy.tooltip": "With Punchy installed, the first-person arms only take over during attacks and moves; walking, eating, swimming... are left to Punchy"
+}
