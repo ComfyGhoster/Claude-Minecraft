@@ -102,5 +102,7 @@ public class ComfysTalesClient {
         com.comfyghoster.comfystales.client.DevFaceTest.init();
         com.comfyghoster.comfystales.client.DevTattooTest.init();
         com.comfyghoster.comfystales.client.DevOutfitTest.init();
+        // La galería de capturas (run/comfystales-galeria.txt)
+        com.comfyghoster.comfystales.client.gallery.DevGalleryTest.init();
     }
 }

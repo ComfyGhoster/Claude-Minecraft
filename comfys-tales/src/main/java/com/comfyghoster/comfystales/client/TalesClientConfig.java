@@ -41,6 +41,10 @@ public final class TalesClientConfig {
                     "Chat) and expressions with a custom face. Off = the faces of the skins, still")
             .define("animatedFaces", true);
 
+    public static final ModConfigSpec.BooleanValue GALLERY_DARK = BUILDER
+            .comment("Dark mode for the screenshot gallery (the sun / moon button at the top)")
+            .define("galleryDarkMode", false);
+
     // El menú principal no tiene mundo cargado y no sabe qué raza eres: se guarda la última que tuviste para enseñarla
     public static final ModConfigSpec.ConfigValue<String> LAST_RACE = BUILDER
             .comment("The race your character had the last time you played (used by the main menu). You don't need to edit this")

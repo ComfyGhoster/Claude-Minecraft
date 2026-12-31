@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.lwjgl.glfw.GLFW;
 
 import com.comfyghoster.comfystales.ComfysTales;
+import com.comfyghoster.comfystales.client.gallery.GalleryScreen;
 import com.comfyghoster.comfystales.client.intro.IntroScreen;
 import com.comfyghoster.comfystales.client.ui.ModLookup;
 import com.comfyghoster.comfystales.client.ui.TalesSkin;
@@ -56,7 +57,7 @@ import net.neoforged.neoforgespi.language.IModInfo;
 public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
     public enum Category {
         SOUND("opt_sound"), VIDEO("opt_video"), CONTROLS("opt_controls"), KEYS("opt_keys"), LANGUAGE("opt_language"), CHAT("opt_chat"),
-        ACCESS("opt_access"), SKIN("opt_skin"), TALES("opt_tales"), COMFYS("opt_comfys"), MORE("opt_more"), BACK("opt_back");
+        ACCESS("opt_access"), SKIN("opt_skin"), TALES("opt_tales"), GALLERY("opt_gallery"), COMFYS("opt_comfys"), MORE("opt_more"), BACK("opt_back");
 
         final String key;
 
@@ -108,6 +109,11 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
 
     void devHover(KeyMapping key) {
         devHover = key;
+    }
+
+    // Un clic de verdad en una entrada de la izquierda
+    public void devClickMenu(Category c) {
+        mouseClicked(menuX + 5, menuTop + menu.indexOf(c) * itemH + 3, 0);
     }
 
     void devArmResetAll() {
@@ -557,6 +563,11 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
             onClose();
             return;
         }
+        // La galería de capturas es una pantalla aparte (con su ventana estilo Bedrock)
+        if (next == Category.GALLERY) {
+            Minecraft.getInstance().setScreen(new GalleryScreen(this));
+            return;
+        }
         if (next == Category.COMFYS) {
             Screen screen = comfysSettings();
             if (screen != null) {
@@ -861,8 +872,13 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
         if (search == null || !search.isFocused()) {
             if (keyCode == GLFW.GLFW_KEY_DOWN || keyCode == GLFW.GLFW_KEY_UP) {
                 int i = Math.max(0, menu.indexOf(category));
-                int next = keyCode == GLFW.GLFW_KEY_DOWN ? i + 1 : i - 1;
-                if (next >= 0 && next < menu.size() && menu.get(next) != Category.BACK && menu.get(next) != Category.COMFYS) {
+                int step = keyCode == GLFW.GLFW_KEY_DOWN ? 1 : -1;
+                int next = i + step;
+                // (las que abren otra pantalla se saltan: con las flechas solo se cambia de categoría)
+                while (next >= 0 && next < menu.size() && (menu.get(next) == Category.GALLERY || menu.get(next) == Category.COMFYS)) {
+                    next += step;
+                }
+                if (next >= 0 && next < menu.size() && menu.get(next) != Category.BACK) {
                     switchTo(menu.get(next));
                     return true;
                 }
