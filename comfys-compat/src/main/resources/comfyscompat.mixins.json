@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfyscompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "OxideDoorWaterloggedMixin",
+    "EndertechBlockLoadedMixin",
+    "EndertechFreshChunksMixin"
+  ],
+  "client": [
+    "SodiumRenderContextAccess",
+    "SodiumLeafLayerMixin",
+    "SodiumLeafCullMixin",
+    "WitherMusicConfigMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

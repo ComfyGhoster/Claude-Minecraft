@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Compatibility helpers for the Comfy's modpack. Structures: a diagnostic command (/comfycompat structures) that lists which structures
+can or cannot generate with the installed biome mods, and an automatic fix that lets structures limited to vanilla biomes also spawn
+in equivalent modded biomes (forest structures in modded forests, desert ones in modded deserts...).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Mixins de compatibilidad (arreglos entre mods de otros autores)
+[[mixins]]
+    config="comfyscompat.mixins.json"

@@ -1,0 +1,12 @@
+{
+  "comfyscompat.configuration.autoReport": "Informe automático: se genera al iniciar el mundo y muestra el resumen en el chat",
+  "comfyscompat.configuration.title": "Comfy's Compat",
+  "comfyscompat.configuration.autoBiomeCompat": "Arreglo automático de biomas de estructuras",
+  "comfyscompat.configuration.autoBiomeCompat.tooltip": "Las estructuras limitadas a biomas de Minecraft también salen en los biomas equivalentes de otros mods (mismas etiquetas, como bosque o desierto, o clima parecido). Solo en chunks nuevos",
+  "comfyscompat.configuration.minPossibleBiomes": "Mínimo de biomas posibles",
+  "comfyscompat.configuration.minPossibleBiomes.tooltip": "Una estructura recibe biomas extra cuando este mundo puede generar menos de estos biomas suyos",
+  "comfyscompat.configuration.onlyModdedBiomes": "Solo añadir biomas de mods",
+  "comfyscompat.configuration.onlyModdedBiomes.tooltip": "Nunca añade biomas de Minecraft de más, para respetar el diseño original",
+  "comfyscompat.configuration.blacklist": "Lista negra",
+  "comfyscompat.configuration.blacklist.tooltip": "Estructuras (modid:estructura) o mods enteros (modid) que no se deben tocar"
+}

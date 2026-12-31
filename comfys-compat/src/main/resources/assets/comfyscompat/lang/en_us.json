@@ -1,0 +1,12 @@
+{
+  "comfyscompat.configuration.autoReport": "Automatic report: written when the world starts, summary shown in chat",
+  "comfyscompat.configuration.title": "Comfy's Compat",
+  "comfyscompat.configuration.autoBiomeCompat": "Automatic structure biome fix",
+  "comfyscompat.configuration.autoBiomeCompat.tooltip": "Structures limited to vanilla biomes also spawn in equivalent modded biomes (same tags like forest or desert, or similar climate). New chunks only",
+  "comfyscompat.configuration.minPossibleBiomes": "Minimum possible biomes",
+  "comfyscompat.configuration.minPossibleBiomes.tooltip": "A structure gets extra biomes when fewer than this many of its biomes can generate in the world",
+  "comfyscompat.configuration.onlyModdedBiomes": "Only add modded biomes",
+  "comfyscompat.configuration.onlyModdedBiomes.tooltip": "Never add extra vanilla biomes, keeping vanilla design",
+  "comfyscompat.configuration.blacklist": "Blacklist",
+  "comfyscompat.configuration.blacklist.tooltip": "Structures (modid:structure) or whole mods (modid) that must not be touched"
+}
