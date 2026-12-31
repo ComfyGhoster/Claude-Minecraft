@@ -651,13 +651,13 @@ public class SettingsScreen extends Screen {
 
     // La ventana: borde oscuro, fondo lavanda, una sombra debajo, y las dos columnas
     private void drawWindow(GuiGraphics g) {
-        g.fill(left + 3, top + 4, right + 3, bottom + 4, 0x55000000);
-        g.fill(left - 1, top - 1, right + 1, bottom + 1, T.outline());
-        g.fill(left, top, right, bottom, T.window());
+        Round.fill(g, left + 3, top + 4, right + 3, bottom + 4, 5, 0x55000000);
+        Round.fill(g, left - 1, top - 1, right + 1, bottom + 1, 5, T.outline());
+        Round.fill(g, left, top, right, bottom, 4, T.window());
         // Barras de arriba y abajo
-        g.fill(left, top, right, top + 26, T.bar());
+        Round.top(g, left, top, right, top + 26, 4, T.bar());
         g.fill(left, top + 26, right, top + 27, T.barLine());
-        g.fill(left, footerTop, right, bottom, T.bar());
+        Round.bottom(g, left, footerTop, right, bottom, 4, T.bar());
         g.fill(left, footerTop - 1, right, footerTop, T.barLine());
         // Columnas (con su borde)
         panel(g, tabsLeft, tabsTop, tabsRight, tabsBottom);
@@ -665,8 +665,8 @@ public class SettingsScreen extends Screen {
     }
 
     private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, T.barLine());
-        g.fill(x0, y0, x1, y1, T.panel());
+        Round.fill(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 3, T.barLine());
+        Round.fill(g, x0, y0, x1, y1, 2, T.panel());
     }
 
     // El botón del modo claro / noche (a la izquierda del buscador): un sol en modo claro, una luna en modo noche
@@ -720,11 +720,11 @@ public class SettingsScreen extends Screen {
         int y1 = top + 21;
         boolean focused = search.isFocused();
         float h = hover("search", mouseX >= x0 && mouseX < x1 && mouseY >= y0 && mouseY < y1);
-        g.fill(x0, y0, x1, y1, focused ? T.accent() : T.outline());
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, lerpColor(T.searchFace(), T.searchHover(), h));
-        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, T.searchShadow());
+        Round.fill(g, x0, y0, x1, y1, 2, focused ? T.accent() : T.outline());
+        Round.fill(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 1, lerpColor(T.searchFace(), T.searchHover(), h));
+        g.fill(x0 + 1 + 1, y0 + 1, x1 - 1 - 1, y0 + 2, T.searchShadow());
         if (focused) {
-            g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, T.accentSoft());
+            g.fill(x0 + 1 + 1, y1 - 2, x1 - 1 - 1, y1 - 1, T.accentSoft());
         }
         drawIcon(g, MAGNIFIER, x0 + 5, y0 + 4, focused ? T.accent() : T.subtext());
         search.render(g, mouseX, mouseY, partialTick);
@@ -757,8 +757,8 @@ public class SettingsScreen extends Screen {
         float marker = approach(hoverAnim, "tab-marker", searching ? 0.0f : 1.0f, 0.15f);
         if (marker > 0.01f) {
             int my = Math.round(tabMarkerY);
-            g.fill(x0, my, x1, my + TAB_H - 2, withAlpha(T.accent(), marker));
-            g.fill(x0 + 1, my + 1, x1 - 1, my + TAB_H - 3, withAlpha(T.accentSoft(), marker));
+            Round.fill(g, x0, my, x1, my + TAB_H - 2, 2, withAlpha(T.accent(), marker));
+            Round.fill(g, x0 + 1, my + 1, x1 - 1, my + TAB_H - 3, 1, withAlpha(T.accentSoft(), marker));
             g.fill(x0 + 1, my + 1, x0 + 3, my + TAB_H - 3, withAlpha(T.accent(), marker));
         }
         for (int i = tabScroll; i < sections.size() && i < tabScroll + visible; i++) {
@@ -767,7 +767,7 @@ public class SettingsScreen extends Screen {
             boolean over = mouseX >= x0 && mouseX < x1 && mouseY >= y && mouseY < y + TAB_H - 2 && mouseY < tabsBottom;
             float h = hover("tab:" + i, over && (i != selected || searching));
             if (h > 0.01f) {
-                g.fill(x0, y, x1, y + TAB_H - 2, withAlpha(T.tabHover(), h));
+                Round.fill(g, x0, y, x1, y + TAB_H - 2, 2, withAlpha(T.tabHover(), h));
             }
             if (over) {
                 hovered = "tab:" + i;
@@ -953,8 +953,8 @@ public class SettingsScreen extends Screen {
         String key = "mod:" + sw.modId();
         float hv = hover("row:" + key, inside);
         if (hv > 0.01f) {
-            g.fill(listLeft + 2, y + 1, listRight - 6, y + h - 1, withAlpha(T.accent(), hv));
-            g.fill(listLeft + 3, y + 2, listRight - 7, y + h - 2, withAlpha(T.rowHover(), hv));
+            Round.fill(g, listLeft + 2, y + 1, listRight - 6, y + h - 1, 2, withAlpha(T.accent(), hv));
+            Round.fill(g, listLeft + 3, y + 2, listRight - 7, y + h - 2, 1, withAlpha(T.rowHover(), hv));
         } else {
             g.fill(listLeft + 6, y + h - 1, listRight - 10, y + h, T.separator());
         }
@@ -986,8 +986,8 @@ public class SettingsScreen extends Screen {
         // Al pasar el ratón: fondo lavanda con borde morado (como la fila elegida de la referencia), que aparece poco a poco
         float h = hover("row:" + key, inside);
         if (h > 0.01f) {
-            g.fill(listLeft + 2, y + 1, listRight - 6, y + ROW_H - 1, withAlpha(T.accent(), h));
-            g.fill(listLeft + 3, y + 2, listRight - 7, y + ROW_H - 2, withAlpha(T.rowHover(), h));
+            Round.fill(g, listLeft + 2, y + 1, listRight - 6, y + ROW_H - 1, 2, withAlpha(T.accent(), h));
+            Round.fill(g, listLeft + 3, y + 2, listRight - 7, y + ROW_H - 2, 1, withAlpha(T.rowHover(), h));
         } else {
             g.fill(listLeft + 6, y + ROW_H - 1, listRight - 10, y + ROW_H, T.separator());
         }
@@ -1104,19 +1104,19 @@ public class SettingsScreen extends Screen {
         int shadow = !enabled ? T.disabledShadow() : primary ? T.accentShadow() : T.buttonShadow();
         int lip = 2 - Math.round(2 * press);
         int y0 = y + (2 - lip);
-        g.fill(x, y0, x + w, y + h, T.outline());
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1, shadow);
-        g.fill(x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, face);
-        g.fill(x + 1, y0 + 1, x + w - 1, y0 + 2, primary ? 0x40FFFFFF : T.highlight());
+        Round.fill(g, x, y0, x + w, y + h, 2, T.outline());
+        Round.fill(g, x + 1, y0 + 1, x + w - 1, y + h - 1, 1, shadow);
+        Round.top(g, x + 1, y0 + 1, x + w - 1, y + h - 1 - lip, 1, face);
+        g.fill(x + 1 + 1, y0 + 1, x + w - 1 - 1, y0 + 2, primary ? 0x40FFFFFF : T.highlight());
     }
 
     // El interruptor "I / O": encendido, la parte izquierda morada con una "I" y la bolita a la derecha; apagado, la bolita a la izquierda y
     // una "O" a la derecha. "t" (0 a 1) es la posición de la bolita, que se desliza
     private static void drawToggle(GuiGraphics g, int x, int y, float t, boolean editable, float hover) {
         float e = t * t * (3.0f - 2.0f * t);
-        g.fill(x, y, x + TOGGLE_W, y + TOGGLE_H, T.outline());
+        Round.fill(g, x, y, x + TOGGLE_W, y + TOGGLE_H, 2, T.outline());
         int on = editable ? T.accent() : T.toggleOnDisabled();
-        g.fill(x + 1, y + 1, x + TOGGLE_W - 1, y + TOGGLE_H - 1, lerpColor(T.toggleOff(), on, e));
+        Round.fill(g, x + 1, y + 1, x + TOGGLE_W - 1, y + TOGGLE_H - 1, 1, lerpColor(T.toggleOff(), on, e));
         // La "I" (blanca, a la izquierda) y la "O" (gris, a la derecha)
         int iAlpha = Math.round(255 * e);
         if (iAlpha > 4) {
@@ -1133,9 +1133,9 @@ public class SettingsScreen extends Screen {
         }
         // La bolita: un botón blanco cuadrado con relieve
         int kx = x + Math.round((TOGGLE_W - TOGGLE_H) * e);
-        g.fill(kx, y, kx + TOGGLE_H, y + TOGGLE_H, T.outline());
-        g.fill(kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 1, T.buttonShadow());
-        g.fill(kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 3, editable ? lerpColor(T.button(), T.buttonHover(), hover) : T.disabledFace());
+        Round.fill(g, kx, y, kx + TOGGLE_H, y + TOGGLE_H, 2, T.outline());
+        Round.fill(g, kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 1, 1, T.buttonShadow());
+        Round.top(g, kx + 1, y + 1, kx + TOGGLE_H - 1, y + TOGGLE_H - 3, 1, editable ? lerpColor(T.button(), T.buttonHover(), hover) : T.disabledFace());
     }
 
     private int sliderLeft() {
@@ -1151,14 +1151,14 @@ public class SettingsScreen extends Screen {
         int sx = sliderLeft();
         int sw = controlRight() - sx;
         int ty = cy + 5;
-        g.fill(sx, ty, sx + sw, ty + 5, T.outline());
+        Round.fill(g, sx, ty, sx + sw, ty + 5, 1, T.outline());
         g.fill(sx + 1, ty + 1, sx + sw - 1, ty + 4, T.track());
         g.fill(sx + 1, ty + 1, sx + 1 + (int) ((sw - 2) * t), ty + 4, editable ? T.accent() : T.trackDisabled());
         int kw = 8;
         int kx = sx + (int) ((sw - kw) * t);
-        g.fill(kx, cy, kx + kw, cy + TOGGLE_H + 1, T.outline());
-        g.fill(kx + 1, cy + 1, kx + kw - 1, cy + TOGGLE_H, T.buttonShadow());
-        g.fill(kx + 1, cy + 1, kx + kw - 1, cy + TOGGLE_H - 2, editable ? lerpColor(T.button(), T.buttonHover(), hover) : T.disabledFace());
+        Round.fill(g, kx, cy, kx + kw, cy + TOGGLE_H + 1, 2, T.outline());
+        Round.fill(g, kx + 1, cy + 1, kx + kw - 1, cy + TOGGLE_H, 1, T.buttonShadow());
+        Round.top(g, kx + 1, cy + 1, kx + kw - 1, cy + TOGGLE_H - 2, 1, editable ? lerpColor(T.button(), T.buttonHover(), hover) : T.disabledFace());
         String text = format(number);
         g.drawString(font, text, sx - 5 - font.width(text), cy + 3, editable ? T.text() : T.disabled(), false);
     }
