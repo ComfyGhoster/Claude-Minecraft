@@ -164,10 +164,33 @@ public final class DevLayoutShot {
                 HudLayout.resetAll();
                 run(server, mc, "kill @e[tag=hud]");
             }
-            case 316 -> mc.stop();
+            // Las tres piezas que se apagan por separado: sin muñeco, sin vida, sin barra, y sin ninguna (con el mapa en tercera persona)
+            case 316 -> {
+                run(server, mc, "effect give @p absorption 600 1", "attribute @p generic.max_health base set 20", "effect clear @p speed");
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                pieces(true, true, false);
+            }
+            case 340 -> shot(mc, "12-sin-muneco");
+            case 342 -> pieces(true, false, true);
+            case 352 -> {
+                mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("Mensaje de prueba"), false);
+            }
+            case 356 -> shot(mc, "13-sin-vida");
+            case 358 -> pieces(false, true, true);
+            case 372 -> shot(mc, "14-sin-barra");
+            case 374 -> pieces(false, false, false);
+            case 388 -> shot(mc, "15-sin-nada");
+            case 390 -> pieces(true, true, true);
+            case 394 -> mc.stop();
             default -> {
             }
         }
+    }
+
+    private static void pieces(boolean hotbar, boolean health, boolean doll) {
+        Config.CUSTOM_HOTBAR.set(hotbar);
+        Config.SHOW_HEALTH.set(health);
+        Config.SHOW_PAPER_DOLL.set(doll);
     }
 
     private static void check(String name, boolean ok) {

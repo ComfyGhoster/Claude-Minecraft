@@ -218,6 +218,29 @@ public final class HudLayout {
         return Math.round(screenH - top);
     }
 
+    // La parte de abajo y del centro que ocupa Minecraft (su barra rápida, sus corazones...) si el jugador ha apagado las nuestras: la pieza
+    // que cae encima sube lo justo
+    static Box aboveVanilla(GuiGraphics g, Box box) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.gameMode == null) {
+            return box;
+        }
+        int tall = 0;
+        if (mc.gameMode.canHurtPlayer() && !StatusHud.healthShown()) {
+            // (los corazones en filas de 10, más juntas cuantas más hay; encima, la armadura o el aire)
+            int rows = Mth.ceil((mc.player.getMaxHealth() + mc.player.getAbsorptionAmount()) / 20.0f);
+            tall = 39 + 11 + (rows - 1) * Math.max(3, 12 - rows) + 10;
+        } else if (!Hotbar.active()) {
+            tall = StatusHud.experienceShown() ? 24 : 38;
+        }
+        // (91: la mitad de lo que mide la barra de Minecraft)
+        float limit = g.guiHeight() - tall - 2;
+        if (tall == 0 || box.bottom() <= limit || box.right() < g.guiWidth() / 2.0f - 93 || box.x() > g.guiWidth() / 2.0f + 93) {
+            return box;
+        }
+        return new Box(box.x(), Math.max(0.0f, snap(limit - box.height())), box.width(), box.height(), box.scale());
+    }
+
     // Recorta el dibujo a un rectángulo del elemento. (El recorte de Minecraft no tiene en cuenta la posición ni la escala puestas con
     // pose(), así que aquí se convierten las esquinas a coordenadas de la pantalla)
     static void scissor(GuiGraphics g, float x0, float y0, float x1, float y1) {

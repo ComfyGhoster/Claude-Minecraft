@@ -78,6 +78,8 @@ public class HudEditorScreen extends Screen {
         if (!AtlasMap.available()) {
             out.remove(Element.MAP);
         }
+        // Las piezas apagadas en los ajustes no se ven: tampoco se pueden coger
+        out.removeIf(element -> HudLayout.shown(element) == null);
         return out;
     }
 

@@ -114,11 +114,22 @@ public final class StatusHud {
 
     public static boolean visible() {
         Minecraft mc = Minecraft.getInstance();
-        return Config.SHOW_STATUS_HUD.get() && mc.player != null && mc.gameMode != null && !mc.options.hideGui
+        return mc.player != null && mc.gameMode != null && !mc.options.hideGui
                 && (HudLayout.editing() || mc.gameMode.canHurtPlayer() && !mc.getDebugOverlay().showDebugScreen());
     }
 
-    // Lo que sustituye este HUD: la barra de maná de Iron's Spells (si se pide) y, opcionalmente, corazones/comida/armadura
+    // ¿La vida, el hambre y la armadura son las nuestras? (si no, se ven las de Minecraft)
+    static boolean healthShown() {
+        return Config.SHOW_HEALTH.get() && visible();
+    }
+
+    // La rama de la experiencia: con el muñeco (se apoya en ella) o con nuestra barra rápida. Sin ninguno de los dos, la experiencia vuelve
+    // a su sitio de siempre, encima de la barra de Minecraft
+    static boolean experienceShown() {
+        return visible() && (Config.SHOW_PAPER_DOLL.get() || Config.CUSTOM_HOTBAR.get());
+    }
+
+    // Lo que sustituye este HUD: la barra de maná de Iron's Spells (si se pide), los corazones, la comida, la armadura y la experiencia
     @SubscribeEvent
     static void hideReplaced(RenderGuiLayerEvent.Pre event) {
         if (!visible()) {
@@ -127,14 +138,14 @@ public final class StatusHud {
         ResourceLocation name = event.getName();
         if (Config.REPLACE_MANA_BAR.get() && name.equals(IRONS_MANA_LAYER)) {
             event.setCanceled(true);
-        } else if ((Config.HIDE_VANILLA_BARS.get() || Hotbar.active()) && (name.equals(VanillaGuiLayers.PLAYER_HEALTH)
+        } else if (healthShown() && (name.equals(VanillaGuiLayers.PLAYER_HEALTH)
                 || name.equals(VanillaGuiLayers.FOOD_LEVEL) || name.equals(VanillaGuiLayers.ARMOR_LEVEL))) {
             event.setCanceled(true);
         } else if (name.equals(VanillaGuiLayers.VEHICLE_HEALTH) && Config.MOUNT_HUD.get()) {
             // (la vida de la montura la enseña su propio orbe)
             event.setCanceled(true);
-        } else if (name.equals(VanillaGuiLayers.EXPERIENCE_BAR) || name.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)
-                || name.equals(VanillaGuiLayers.JUMP_METER)) {
+        } else if (experienceShown() && (name.equals(VanillaGuiLayers.EXPERIENCE_BAR) || name.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)
+                || name.equals(VanillaGuiLayers.JUMP_METER))) {
             // (la experiencia y la fuerza del salto del caballo van en la barra que sostiene el retrato)
             event.setCanceled(true);
         }
@@ -187,6 +198,9 @@ public final class StatusHud {
         RenderSystem.enableBlend();
 
         portrait(g, mc.font, player, partial, time);
+        if (!Config.SHOW_HEALTH.get()) {
+            return;
+        }
 
         // --- Vida: el valor que se ve y su rastro ---
         float max = Math.max(1.0f, player.getMaxHealth());
@@ -260,8 +274,55 @@ public final class StatusHud {
 
     // --- EL RETRATO: el personaje con sus barras al lado (maná, calor, frío), sobre la barra de la experiencia ---
     private static void portrait(GuiGraphics g, Font font, LocalPlayer player, float partial, float time) {
-        HudLayout.Box box = HudLayout.locate(g, HudLayout.Element.PORTRAIT, GROUP_W, GROUP_H, 1.0f);
+        boolean doll = Config.SHOW_PAPER_DOLL.get();
+        boolean experience = experienceShown();
+        Optional<float[]> mana = Mana.read(player);
+        net.minecraft.world.entity.LivingEntity mount = Config.MOUNT_HUD.get()
+                && player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive() ? living : null;
+        int bars = (HudClimate.present() ? 2 : 0) + (mana.isPresent() ? 1 : 0) + (mount != null ? 1 : 0);
+        if (!doll && !experience && bars == 0) {
+            return;
+        }
+        // Sin muñeco la pieza es más baja: solo las barras y la rama. "cut" es la línea donde se apoya todo
+        int cut = doll ? CUT : bars * BAR_STEP + XP_H / 2 + 1;
+        HudLayout.Box box = HudLayout.locate(g, HudLayout.Element.PORTRAIT, GROUP_W, cut + (experience ? XP_H / 2 + 1 : 0), 1.0f);
         HudLayout.begin(g, HudLayout.Element.PORTRAIT, box);
+        PoseStack pose = g.pose();
+        if (doll) {
+            doll(g, player, partial);
+        }
+
+        // (por delante del personaje, que se dibuja más cerca de la cámara)
+        pose.pushPose();
+        pose.translate(0.0f, 0.0f, 400.0f);
+        // Las barras se apilan desde abajo; las que no tocan (sin mod de magia, sin temperatura, sin montura) no ocupan sitio. A la derecha del
+        // muñeco o, sin él, en el centro de la rama
+        int x = doll ? GROUP_W - BAR_W : (GROUP_W - BAR_W) / 2;
+        int y = cut - XP_H / 2 - BAR_H - 1;
+        if (HudClimate.present()) {
+            bar(g, font, BAR_COLD, ICE, x, y, HudClimate.cold(), time, null, true);
+            y -= BAR_STEP;
+            bar(g, font, BAR_HEAT, FIRE, x, y, HudClimate.heat(), time, null, true);
+            y -= BAR_STEP;
+        }
+        if (mana.isPresent()) {
+            float current = mana.get()[0];
+            bar(g, font, BAR_MANA, BLUE, x, y, current / Math.max(1.0f, mana.get()[1]), time, String.valueOf(Math.round(current)), false);
+            y -= BAR_STEP;
+        }
+        // La vida de la MONTURA (caballo, mula, camello...), encima de las demás, mientras vas montado
+        if (mount != null) {
+            bar(g, font, BAR_MOUNT, RED, x, y, mount.getHealth() / Math.max(1.0f, mount.getMaxHealth()), time, exact(mount.getHealth()), false);
+        }
+        if (experience) {
+            experience(g, font, player, cut - XP_H / 2);
+        }
+        pose.popPose();
+        HudLayout.end(g);
+    }
+
+    // El muñeco de papel
+    private static void doll(GuiGraphics g, LocalPlayer player, float partial) {
         // El personaje, de cintura para arriba (se recorta por la cintura; por arriba y por los lados puede sobresalir: sombreros, alas...)
         float headYaw = Mth.wrapDegrees(Mth.rotLerp(partial, player.yHeadRotO, player.yHeadRot)
                 - Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
@@ -276,38 +337,12 @@ public final class StatusHud {
         Portrait.render(g, player, DOLL_X, 50.0f * K - TRIM, 21.0f * K, FACING_YAW, -headYaw, pitch, true);
         pose.popPose();
         g.disableScissor();
-
-        // (por delante del personaje, que se dibuja más cerca de la cámara)
-        pose.pushPose();
-        pose.translate(0.0f, 0.0f, 400.0f);
-        // Las barras se apilan desde abajo; las que no tocan (sin mod de magia, sin temperatura, sin montura) no ocupan sitio
-        int y = CUT - XP_H / 2 - BAR_H - 1;
-        if (HudClimate.present()) {
-            bar(g, font, BAR_COLD, ICE, y, HudClimate.cold(), time, null, true);
-            y -= BAR_STEP;
-            bar(g, font, BAR_HEAT, FIRE, y, HudClimate.heat(), time, null, true);
-            y -= BAR_STEP;
-        }
-        Optional<float[]> mana = Mana.read(player);
-        if (mana.isPresent()) {
-            float current = mana.get()[0];
-            bar(g, font, BAR_MANA, BLUE, y, current / Math.max(1.0f, mana.get()[1]), time, String.valueOf(Math.round(current)), false);
-            y -= BAR_STEP;
-        }
-        // La vida de la MONTURA (caballo, mula, camello...), encima de las demás, mientras vas montado
-        if (Config.MOUNT_HUD.get() && player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity mount && mount.isAlive()) {
-            bar(g, font, BAR_MOUNT, RED, y, mount.getHealth() / Math.max(1.0f, mount.getMaxHealth()), time, exact(mount.getHealth()), false);
-        }
-        experience(g, font, player, CUT - XP_H / 2);
-        pose.popPose();
-        HudLayout.end(g);
     }
 
     // Una barra al lado del muñeco: el medallón y el tubo (textura) con su líquido marmolado, que fluye y se llena de izquierda a derecha
     // hasta una punta brillante. pulse: casi llena, late (el frío y el calor avisan de que estás al límite)
-    private static void bar(GuiGraphics g, Font font, ResourceLocation frame, ResourceLocation liquid, int y, float level, float time,
+    private static void bar(GuiGraphics g, Font font, ResourceLocation frame, ResourceLocation liquid, int x, int y, float level, float time,
             String text, boolean pulse) {
-        int x = GROUP_W - BAR_W;
         level = Mth.clamp(level, 0.0f, 1.0f);
         Orbs.blit(g, frame, x, y, BAR_W, BAR_H);
         int filled = level <= 0.0f ? 0 : Math.max(1, Math.round(BAR_TUBE_W * level));

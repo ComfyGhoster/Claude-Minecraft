@@ -31,6 +31,7 @@
 - A compass bar with the cardinal points, nearby players and your last death point.
 - A custom crosshair, and a vignette with heartbeats on low health.
 - **Live editor:** move and resize every piece while you play.
+- **Turn off what you do not want:** the hotbar, the health and the paper doll each have their own switch. Without ours, the Minecraft hotbar and hearts come back.
 
 ### Inventory
 - Your character next to a carved wooden panel, also in creative mode.
@@ -55,6 +56,7 @@ The HUD works on any server. The pouch, the trash can and the free hand also nee
 - Brújula con puntos cardinales, jugadores cercanos y el lugar de tu última muerte.
 - Mira propia y latidos con poca vida.
 - **Editor en vivo:** mueve y cambia de tamaño cada pieza mientras juegas.
+- **Apaga lo que no quieras:** la barra rápida, la vida y el muñeco de papel tienen su propio interruptor. Sin los nuestros vuelven la barra y los corazones de Minecraft.
 - Inventario con tu personaje y un panel que explica los efectos.
 - **Mochila de cadera** con 9 casillas más, que caen al morir como el resto.
 - Papelera que guarda lo último que tiras y casilla de mano libre.

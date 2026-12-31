@@ -6,6 +6,21 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+    // Las tres piezas del HUD que se pueden apagar por separado (van las primeras: es lo que más se busca). Al apagar la barra rápida o la
+    // vida vuelven las de Minecraft; el muñeco no tiene equivalente en Minecraft: desaparece sin más
+    public static final ModConfigSpec.BooleanValue CUSTOM_HOTBAR = BUILDER
+            .comment("Draw the Comfy's hotbar (carved wood, same style as the inventory). Off = the hotbar of Minecraft")
+            .define("customHotbar", true);
+
+    public static final ModConfigSpec.BooleanValue SHOW_HEALTH = BUILDER
+            .comment("Draw the health, hunger and armor of Comfy's HUD. Off = the hearts, food and armor of Minecraft")
+            .define("showHealth", true);
+
+    public static final ModConfigSpec.BooleanValue SHOW_PAPER_DOLL = BUILDER
+            .comment("Show the paper doll: your animated character in a corner of the screen. Off = only the experience and the mana, cold and "
+                    + "heat bars stay there (and with the hotbar of Minecraft, the experience goes back above it)")
+            .define("showPaperDoll", true);
+
     public static final ModConfigSpec.BooleanValue REPLACE_INVENTORY = BUILDER
             .comment("Open the fantasy inventory instead of the normal one (with the inventory key of Minecraft). "
                     + "The classic inventory (with the recipe book) is always one click away: the gem at the top of the panel")
@@ -49,10 +64,6 @@ public class Config {
     public static final ModConfigSpec.IntValue COMPASS_HUD_WIDTH = BUILDER
             .comment("Width of the compass bar (GUI pixels)")
             .defineInRange("compassHudWidth", 220, 100, 600);
-
-    public static final ModConfigSpec.BooleanValue SHOW_STATUS_HUD = BUILDER
-            .comment("Show your character portrait (with the experience, cold and heat) and the health, hunger and armor rows. Move them with the HUD editor")
-            .define("showStatusHud", true);
 
     // Cómo se ven la vida y el hambre: ICONS = filas de corazones, muslos y petos (client/StatIcons, por defecto);
     // GLASS = el estilo de antes (corazón de cristal o el orbe, y la manzana)
@@ -105,15 +116,6 @@ public class Config {
             .comment("Draw the Comfy's crosshair instead of the vanilla one: \"> <\" in the center (corners when aiming at a creature) and, while "
                     + "your weapon or tool recharges after a hit, a line on each side that fills from the center outwards")
             .define("customCrosshair", true);
-
-    public static final ModConfigSpec.BooleanValue CUSTOM_HOTBAR = BUILDER
-            .comment("Draw the fantasy hotbar (same style as the inventory) instead of the vanilla one. "
-                    + "With the portrait HUD on, the vanilla hearts, food and armor are hidden too")
-            .define("customHotbar", true);
-
-    public static final ModConfigSpec.BooleanValue HIDE_VANILLA_BARS = BUILDER
-            .comment("Hide the vanilla hearts, food and armor above the hotbar (they are already in the portrait HUD)")
-            .define("hideVanillaBars", false);
 
     public static final ModConfigSpec.BooleanValue REPLACE_MANA_BAR = BUILDER
             .comment("Hide the mana bar of Iron's Spells 'n Spellbooks (the mana is shown in the portrait HUD)")
