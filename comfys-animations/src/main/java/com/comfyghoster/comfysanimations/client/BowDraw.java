@@ -66,8 +66,11 @@ public final class BowDraw {
 
     // ---- La de primera persona (desde los ojos)
     private static final float EYES = -3.64f;
-    private static final Vector3f EYES_STRING_START = new Vector3f(-3.4f, 3.4f, -12.5f);
-    private static final Vector3f EYES_STRING_FULL = new Vector3f(-4.4f, 3.0f, -8.6f);
+    private static final Vector3f EYES_STRING_START = new Vector3f(-4.5f, 2.5f, -16.0f);
+    private static final Vector3f EYES_STRING_FULL = new Vector3f(-5.0f, 2.2f, -13.0f);
+    // Las puntas del arco vienen hacia los ojos, y la perspectiva las abre hacia fuera: a plomo se vería tumbado. Se inclina esto al revés
+    private static final float EYES_CANT_START = 0.07f;
+    private static final float EYES_CANT_FULL = 0.15f;
 
     private static final int RELEASE_BACK = 3;
     private static final int RELEASE_RETURN = 8;
@@ -285,6 +288,7 @@ public final class BowDraw {
         // Lo que viene de las capas de abajo para cada brazo de este dibujado (el hombro y el codo mezclados hacen falta para el arco)
         private float bowScale = 0.9f;
         private ItemTransform display;
+        private BowShape shape = BowShape.VANILLA;
         private Quaternionf look = new Quaternionf();
         private boolean frozen;
 
@@ -373,7 +377,8 @@ public final class BowDraw {
             bowOnLeft = state.mainHand && !state.swapped ? mainLeft : !mainLeft;
             display = Minecraft.getInstance().getItemRenderer().getModel(stack, player.level(), player, 0).getTransforms()
                     .getTransform(bowOnLeft ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
-            bowScale = display.scale.x();
+            shape = BowShape.of(stack);
+            bowScale = display.scale.x() * shape.size;
             look = BowAim.look(yaw, pitch);
 
             // ---- Dónde va cada puño
@@ -422,7 +427,7 @@ public final class BowDraw {
 
             // ---- El arco, en la mano que lo lleva
             Part carrier = bowOnLeft == side > 0.0f ? bowArm : stringArm;
-            BowAim.Item item = BowAim.hold(bowOnLeft, carrier.position, carrier.turn, carrier.bend, grip, look, side, display);
+            BowAim.Item item = BowAim.hold(bowOnLeft, carrier.position, carrier.turn, carrier.bend, grip, look, eyes ? side * Mth.lerp(drawn, EYES_CANT_START, EYES_CANT_FULL) : 0.0f, display, shape);
             bow.position.set(item.offset);
             bow.turn.set(item.turn);
         }
@@ -521,7 +526,7 @@ public final class BowDraw {
 
         // Dónde queda para que la empuñadura siga en el puño
         private Vec3f enterBowAt(Vec3f value0) {
-            Vector3f grip = BowAim.gripPoint(bowOnLeft, display);
+            Vector3f grip = shape.gripInHand(bowOnLeft, display);
             Vector3f held = bow.baseTurn.transform(new Vector3f(grip)).add(value0.getX(), value0.getY(), value0.getZ());
             held.lerp(bow.turn.transform(new Vector3f(grip)).add(bow.position), w).sub(bow.nowTurn.transform(grip));
             return new Vec3f(held.x, held.y, held.z);

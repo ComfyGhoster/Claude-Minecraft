@@ -122,6 +122,10 @@ public final class DevBowTest {
         boolean eyes = name.startsWith("ojos");
         boolean lefty = name.contains("zurdo");
         if (t == 0) {
+            if (scene == 0) {
+                BowShape s = BowShape.of(new ItemStack(Items.BOW));
+                ComfysAnimations.LOGGER.info("[DevBowTest] forma: flecha {} brazos {} empuñadura {} tamaño {}", s.arrow, s.limbs, s.grip, s.size);
+            }
             mc.options.mainHand().set(lefty ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
             mc.options.hideGui = !eyes;
             onServer(server, player.getUUID(), p -> {

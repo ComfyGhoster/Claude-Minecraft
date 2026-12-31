@@ -19,10 +19,8 @@ public final class BowAim {
     private static final float FOREARM = 5.5f;
     private static final float ARM_SIDE = 1.0f;
     private static final float MAX_FOLD = 2.5f;
-    // El dibujo del arco (16x16): la empuñadura está a 3,5 píxeles del centro, en la diagonal; la cuerda, al otro lado
+    // El dibujo del arco (16x16): de la empuñadura a la cuerda sin tensar
     private static final float GRIP = 3.54f;
-    // Cuánto se inclina el arco hacia el lado de la cuerda (radianes): nadie lo coge a plomo
-    private static final float CANT = 0.16f;
 
     private BowAim() {
     }
@@ -96,20 +94,20 @@ public final class BowAim {
     }
 
     // Cómo tiene que ir el arco EN LA MANO de un brazo (con su hombro, su giro y su codo de este fotograma) para que la empuñadura quede en
-    // "grip" y la flecha apunte a donde mira. bowSide: el lado de la mano que lo sujeta (para inclinarlo). leftHand: en qué mano se dibuja
-    public static Item hold(boolean leftHand, Vector3f shoulder, Quaternionf turn, float bend, Vector3f grip, Quaternionf look, float bowSide,
-            ItemTransform display) {
+    // "grip" y la flecha apunte a donde mira. leftHand: en qué mano se dibuja. cant: cuánto se inclina hacia la izquierda (radianes). shape: su modelo
+    public static Item hold(boolean leftHand, Vector3f shoulder, Quaternionf turn, float bend, Vector3f grip, Quaternionf look, float cant,
+            ItemTransform display, BowShape shape) {
         float side = leftHand ? 1.0f : -1.0f;
-        // Del dibujo al mundo: la flecha va en la diagonal (-1, 1) y los brazos del arco en la (1, 1)
-        Quaternionf canted = new Quaternionf(look).rotateZ(-bowSide * CANT);
+        // Del modelo al mundo: la flecha, hacia donde mira; los brazos del arco, de pie
+        Quaternionf canted = new Quaternionf(look).rotateZ(cant);
         Vector3f arrow = canted.transform(new Vector3f(0.0f, 0.0f, -1.0f));
         Vector3f limbs = canted.transform(new Vector3f(0.0f, -1.0f, 0.0f));
-        Quaternionf world = frame(arrow, limbs).mul(frame(new Vector3f(-1.0f, 1.0f, 0.0f).normalize(), new Vector3f(1.0f, 1.0f, 0.0f)).transpose())
+        Quaternionf world = frame(arrow, limbs).mul(frame(shape.arrow, shape.limbs).transpose())
                 .getNormalizedRotation(new Quaternionf());
         Item item = new Item();
         item.turn.set(inHand(leftHand, turn, bend, world, display));
         // Dónde cae la empuñadura con ese giro, y lo que hay que mover el objeto para que caiga en su sitio
-        Vector3f gripPoint = gripPoint(leftHand, display);
+        Vector3f gripPoint = shape.gripInHand(leftHand, display);
         item.turn.transform(gripPoint);
         Vector3f elbow = turn.transform(new Vector3f(0.0f, ELBOW, 0.0f)).add(shoulder);
         Vector3f wanted = new Quaternionf(turn).rotateX(bend).conjugate().transform(new Vector3f(grip).sub(elbow)).add(0.0f, ELBOW, 0.0f);
@@ -138,17 +136,6 @@ public final class BowAim {
     // Lo contrario: el giro que hay que darle en la mano para que quede así en el mundo
     public static Quaternionf inHand(boolean leftHand, Quaternionf turn, float bend, Quaternionf world, ItemTransform display) {
         return hand(turn, bend).conjugate().mul(world).mul(shown(leftHand, display).conjugate()).normalize();
-    }
-
-    // La empuñadura del arco, desde el punto de la mano (píxeles, antes del giro que se le da en la mano)
-    public static Vector3f gripPoint(boolean leftHand, ItemTransform display) {
-        float d = Mth.DEG_TO_RAD;
-        float s = side(leftHand);
-        Vector3f grip = new Vector3f(-GRIP * Mth.sqrt(0.5f), GRIP * Mth.sqrt(0.5f), 0.0f);
-        new Quaternionf().rotationXYZ(display.rightRotation.x() * d, s * display.rightRotation.y() * d, s * display.rightRotation.z() * d).transform(grip);
-        grip.mul(display.scale.x(), display.scale.y(), display.scale.z());
-        new Quaternionf().rotationXYZ(display.rotation.x() * d, s * display.rotation.y() * d, s * display.rotation.z() * d).transform(grip);
-        return grip.add(s * display.translation.x() * 16.0f, display.translation.y() * 16.0f, display.translation.z() * 16.0f);
     }
 
     // (hasta la mano: el hombro, el codo y el giro fijo de Minecraft)
