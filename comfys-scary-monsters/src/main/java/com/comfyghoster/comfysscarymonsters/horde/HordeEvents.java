@@ -55,6 +55,8 @@ public final class HordeEvents {
     private static final Map<UUID, Long> ROAR_HORDE_READY = new HashMap<>();
     private static final Map<UUID, Long> NIGHT_DECIDED = new HashMap<>();
     private static final Map<UUID, Long> NIGHT_HORDE_AT = new HashMap<>();
+    // Las noches en que la horda que viene es la GRAN horda (GreatHorde)
+    private static final java.util.Set<UUID> NIGHT_HORDE_GREAT = new java.util.HashSet<>();
 
     private HordeEvents() {
     }
@@ -62,7 +64,8 @@ public final class HordeEvents {
     // ---- 1) Grupos
 
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
-        if (event.getSpawnType() != MobSpawnType.NATURAL || !(event.getLevel().getLevel() instanceof ServerLevel level)) {
+        // (si otro mod ha cancelado esta aparición, tampoco trae grupo)
+        if (event.isSpawnCancelled() || event.getSpawnType() != MobSpawnType.NATURAL || !(event.getLevel().getLevel() instanceof ServerLevel level)) {
             return;
         }
         Mob mob = event.getEntity();
@@ -148,14 +151,23 @@ public final class HordeEvents {
             Long decided = NIGHT_DECIDED.get(id);
             if (decided == null || decided != night) {
                 NIGHT_DECIDED.put(id, night);
+                NIGHT_HORDE_GREAT.remove(id);
                 if (RANDOM.nextDouble() < Config.NIGHT_HORDE_CHANCE.get()) {
                     NIGHT_HORDE_AT.put(id, now + NIGHT_DELAY_MIN + RANDOM.nextInt(NIGHT_DELAY_MAX - NIGHT_DELAY_MIN));
+                    // De vez en cuando, la de esta noche es la gran horda
+                    if (GreatHorde.rollTonight(player, night)) {
+                        NIGHT_HORDE_GREAT.add(id);
+                    }
                 }
             }
             Long at = NIGHT_HORDE_AT.get(id);
             if (at != null && now >= at) {
                 NIGHT_HORDE_AT.remove(id);
-                nightHorde(level, player);
+                if (NIGHT_HORDE_GREAT.remove(id)) {
+                    GreatHorde.start(level, player);
+                } else {
+                    nightHorde(level, player);
+                }
             }
         }
     }
@@ -204,6 +216,7 @@ public final class HordeEvents {
         spawnPendingGroups();
         if (event.getServer().getTickCount() % 20 == 0) {
             tickNightHordes(event);
+            GreatHorde.tick(event.getServer());
         }
     }
 
@@ -212,5 +225,17 @@ public final class HordeEvents {
         ROAR_HORDE_READY.remove(id);
         NIGHT_DECIDED.remove(id);
         NIGHT_HORDE_AT.remove(id);
+        NIGHT_HORDE_GREAT.remove(id);
+    }
+
+    // Al cerrar el mundo
+    public static void clear() {
+        PENDING_GROUPS.clear();
+        ROAR_HORDE_READY.clear();
+        NIGHT_DECIDED.clear();
+        NIGHT_HORDE_AT.clear();
+        NIGHT_HORDE_GREAT.clear();
+        GreatHorde.clear();
+        HordeHunt.clear();
     }
 }

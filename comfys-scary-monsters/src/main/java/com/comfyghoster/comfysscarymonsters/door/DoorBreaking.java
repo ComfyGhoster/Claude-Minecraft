@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // La "vida" de las puertas de madera que aporrean los zombis. Cada golpe: sonido de golpe en la puerta, astillas de la
@@ -42,6 +43,11 @@ public final class DoorBreaking {
     private DoorBreaking() {
     }
 
+    // Al cerrar el mundo
+    public static void clear() {
+        DOORS.clear();
+    }
+
     // ¿Hay aquí una puerta de madera cerrada? Devuelve la posición de su mitad de abajo, o null
     public static BlockPos closedWoodenDoor(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
@@ -59,7 +65,8 @@ public final class DoorBreaking {
         }
         GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
         DoorDamage door = DOORS.computeIfAbsent(key, k -> new DoorDamage());
-        door.damage += 1.0F;
+        // (en luna zombie, cada golpe cuenta más: ver zombieMoonDoorDamage)
+        door.damage += com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.doorDamage(level);
         door.lastHit = level.getGameTime();
         // Golpe de zombi en puerta de madera (el sonido vanilla, con su tono al azar)
         level.levelEvent(1019, pos, 0);
@@ -68,7 +75,13 @@ public final class DoorBreaking {
                 10, 0.25, 0.5, 0.25, 0.15);
         int health = Config.DOOR_HEALTH.get();
         if (door.damage >= health) {
-            breakDoor(level, pos, state, key);
+            // Los mods de protección (parcelas, aldeas...) pueden prohibirlo, como con las puertas que rompe Minecraft: se queda a punto de romperse
+            if (EventHooks.onEntityDestroyBlock(zombie, pos, state)) {
+                breakDoor(level, pos, state, key);
+            } else {
+                door.damage = health * 0.95F;
+                showCracks(level, pos, door, health);
+            }
         } else {
             showCracks(level, pos, door, health);
         }
@@ -137,6 +150,7 @@ public final class DoorBreaking {
     // Las grietas van asociadas a "quién rompe": usamos un número propio por posición (negativo, para no coincidir con
     // ningún jugador o mob, cuyos números son positivos)
     private static int crackId(BlockPos pos) {
-        return -1 - (int) (pos.asLong() & 0x3FFFFFFFL);
+        // (con las tres coordenadas: dos puertas juntas no pueden compartir número, o sus grietas parpadearían)
+        return -1 - ((pos.getX() * 73856093 ^ pos.getY() * 19349663 ^ pos.getZ() * 83492791) & 0x3FFFFFFF);
     }
 }

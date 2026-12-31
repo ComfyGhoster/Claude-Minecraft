@@ -4,12 +4,15 @@
   "package": "com.comfyghoster.comfysscarymonsters.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CreeperAccessor",
     "EntityRiderSeatMixin",
     "MonsterDaySpawnMixin",
     "ZombieSunMixin"
   ],
   "client": [
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "LivingEntityHurtMixin",
+    "QuadrupedModelAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

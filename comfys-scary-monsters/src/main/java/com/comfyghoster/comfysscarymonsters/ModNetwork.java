@@ -14,8 +14,18 @@ public final class ModNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        // Versión 3: la 1 solo tenía el rugido; la 2, sin el arco a la espalda
-        PayloadRegistrar registrar = event.registrar("3");
+        // Versión 5: la 1 solo tenía el rugido; la 2, sin el arco a la espalda; la 3, sin el indicador del sigilo; la 4, sin la luna zombie
+        PayloadRegistrar registrar = event.registrar("5");
+        // Servidor -> clientes: el evento lunar de esta noche (la luna zombie depende de la semilla, que el cliente no tiene).
+        // Solo guarda dos números en una clase común: no hace falta separar el cliente
+        registrar.playToClient(com.comfyghoster.comfysscarymonsters.moon.MoonSyncPayload.TYPE,
+                com.comfyghoster.comfysscarymonsters.moon.MoonSyncPayload.CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.comfyghoster.comfysscarymonsters.moon.MoonClientState.set(payload.night(), payload.event())));
+        // Servidor -> un jugador: los monstruos que le han notado (el indicador de detección del sigilo)
+        registrar.playToClient(com.comfyghoster.comfysscarymonsters.stealth.StealthPayload.TYPE,
+                com.comfyghoster.comfysscarymonsters.stealth.StealthPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfysscarymonsters.client.StealthClient.onPayload(payload)));
         // Servidor -> clientes: un mob empieza una animación (rugir, abalanzarse, agarrar, tambalearse).
         // Los manejadores del cliente van dentro de lambdas para que esas clases solo se carguen en el cliente
         registrar.playToClient(MobAnimPayload.TYPE, MobAnimPayload.CODEC,

@@ -46,6 +46,8 @@ public final class CrawlLogic {
     private static final String TAG_LEGLESS = ComfysScaryMonsters.MODID + ":Legless";
     private static final String TAG_HURT_ROLLED = ComfysScaryMonsters.MODID + ":CrawlRolled";
     private static final String TAG_SPAWN_ROLLED = ComfysScaryMonsters.MODID + ":SpawnRolled";
+    // Está pasando tumbado por un hueco: si el mundo se cierra justo entonces, al volver sigue tumbado (de pie se asfixiaría en el techo)
+    private static final String TAG_TUNNEL = ComfysScaryMonsters.MODID + ":Tunnel";
     // Caja de un zombi tumbado: como la del jugador cuando gatea
     private static final EntityDimensions CRAWL_SIZE = EntityDimensions.scalable(0.6F, 0.6F).withEyeHeight(0.4F);
 
@@ -65,8 +67,7 @@ public final class CrawlLogic {
         boolean legless;
         boolean tunnel;
         long nextTunnelTry;
-        // Navegador aparte para "probar" caminos tumbado sin estropear el camino que el zombi está siguiendo
-        GroundPathNavigation probe;
+        // (OJO: nada aquí puede apuntar al zombi, o WeakHashMap no lo soltaría nunca y se iría llenando la memoria)
     }
 
     private CrawlLogic() {
@@ -101,7 +102,15 @@ public final class CrawlLogic {
         }
         if (data.getBoolean(TAG_LEGLESS)) {
             startCrawl(mob, true);
+        } else if (data.getBoolean(TAG_TUNNEL)) {
+            // (se levanta solo en cuanto quepa de pie: ver tryStandUp)
+            startCrawl(mob, false);
         }
+    }
+
+    // Al cerrar el mundo: olvida a sus zombis
+    public static void clear() {
+        STATES.clear();
     }
 
     // Tras recibir daño: si se queda muy herido, una tirada (solo una por zombi) para caer y gatear
@@ -156,7 +165,7 @@ public final class CrawlLogic {
         }
     }
 
-    // ---- Usado también por el comando /comfysscarymonsters
+    // ---- Usado también por el comando /scarymonsters
 
     // Cae al suelo y gatea para siempre
     public static void makeLegless(Mob mob) {
@@ -185,6 +194,7 @@ public final class CrawlLogic {
             state.legless = true;
         } else {
             state.tunnel = true;
+            mob.getPersistentData().putBoolean(TAG_TUNNEL, true);
         }
         setSpeed(mob, state.legless ? Config.LEGLESS_SPEED.get() : Config.TUNNEL_SPEED.get());
         keepCrawlPose(mob);
@@ -202,6 +212,7 @@ public final class CrawlLogic {
     }
 
     private static void standUp(Mob mob) {
+        mob.getPersistentData().remove(TAG_TUNNEL);
         AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(SPEED_ID);
@@ -235,13 +246,12 @@ public final class CrawlLogic {
         }
         State state = STATES.computeIfAbsent(mob, m -> new State());
         state.nextTunnelTry = now + TUNNEL_RETRY_TICKS;
-        if (state.probe == null) {
-            state.probe = new GroundPathNavigation(mob, mob.level());
-        }
+        // Navegador aparte para "probar" el camino tumbado sin estropear el que el zombi está siguiendo
+        GroundPathNavigation probe = new GroundPathNavigation(mob, mob.level());
         // Probamos con la caja baja (la postura cambia la caja al instante) y, si no sirve, la devolvemos en el mismo tick:
         // así los jugadores ni lo ven
         mob.setPose(Pose.SWIMMING);
-        Path crawlPath = state.probe.createPath(target, 0);
+        Path crawlPath = probe.createPath(target, 0);
         if (crawlPath != null && crawlPath.canReach()) {
             startCrawl(mob, false);
             mob.getNavigation().moveTo(crawlPath, 1.0);

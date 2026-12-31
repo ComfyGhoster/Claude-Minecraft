@@ -7,13 +7,19 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ComfyGhoster"
+logoFile="${mod_id}_logo.png"
 description='''
-Vanilla zombies and skeletons with new animations and behaviours. Badly hurt zombies can fall and keep crawling after you,
-and any zombie can crawl through one block high gaps. Part of the Comfy's series.
+Zombies, skeletons and creepers become a real threat, with new behaviours and animations.
+Zombies limp, roar to call others, leap at you and grab you (mash jump to break free), crawl through one block high gaps, follow
+you home, bash down wooden doors and knock on them at night. They roam by day, gather in groups and hordes, and take over the
+world on Zombie Moon nights. Skeletons keep their distance, lead their shots and punch when cornered. Creepers run and leap at you.
+Stealth matters: monsters have vision cones and hearing, so you can crouch, hide in plants or in the dark, sneak past them, strike
+from behind, and lose them while they search for you. Mobs also react to every hit and have new death animations.
+Everything can be configured. Part of the Comfy's series.
 '''
 
-# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Aquí uno solo, en el cliente: el que tumba a los
-# zombis que gatean y les coloca brazos, piernas y cabeza (ver mixin/LivingEntityRendererMixin)
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft. Unos van en los dos lados (la mecha del creeper, dónde se
+# sienta el zombi que te agarra, zombis de día) y otros solo en el cliente (posturas y reacciones): ver mixin/ y mixins.json
 [[mixins]]
 config="${mod_id}.mixins.json"
 
@@ -36,5 +42,13 @@ config="${mod_id}.mixins.json"
     modId="entity_model_features"
     type="optional"
     versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Comfy's Core: la librería de los mods Comfy's (aquí, la compatibilidad con Entity Model Features / Fresh Animations). Solo en el cliente
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="required"
+    versionRange="[1.0.2,)"
     ordering="AFTER"
     side="CLIENT"

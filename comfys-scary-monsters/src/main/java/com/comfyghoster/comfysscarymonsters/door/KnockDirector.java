@@ -45,7 +45,16 @@ public final class KnockDirector {
     private static final int ROUND_GAP = 90;
 
     // Una puerta elegida: su mitad de abajo y el bloque de fuera, delante de ella
-    record Door(BlockPos pos, BlockPos outside) {
+    // siegePlayer/siegeUntil: si el zombi va por haberte visto entrar a la casa (HouseWatch) en vez de por una llamada
+    // nocturna: el jugador al que perseguía y hasta cuándo (tiempo de juego) se acuerda de la puerta. Si no, null y 0
+    record Door(BlockPos pos, BlockPos outside, UUID siegePlayer, long siegeUntil) {
+        Door(BlockPos pos, BlockPos outside) {
+            this(pos, outside, null, 0L);
+        }
+
+        boolean isSiege() {
+            return siegePlayer != null;
+        }
     }
 
     // Órdenes para los zombis: "ve a llamar a esta puerta"
@@ -62,12 +71,25 @@ public final class KnockDirector {
     private KnockDirector() {
     }
 
+    // Al cerrar el mundo
+    public static void clear() {
+        ORDERS.clear();
+        NEXT_KNOCK.clear();
+        PENDING.clear();
+    }
+
     static Door orderOf(Mob mob) {
         return ORDERS.get(mob);
     }
 
     static void clearOrder(Mob mob) {
         ORDERS.remove(mob);
+    }
+
+    // Orden para un zombi que te ha visto entrar a una casa: ir a esa puerta, llamar y aporrearla (lo hace KnockGoal).
+    // Si ya tiene otra orden de puerta, la nueva la sustituye
+    static void orderSiege(Mob mob, Door door) {
+        ORDERS.put(mob, door);
     }
 
     // Suena un golpe en la puerta (lo usan el zombi que llama y las llamadas fantasma)
@@ -163,7 +185,7 @@ public final class KnockDirector {
     }
 
     // De los dos lados de la puerta, el de fuera: el que ve el cielo (si los dos o ninguno lo ven, el más lejano del jugador)
-    private static BlockPos outsideOf(ServerLevel level, BlockPos door, BlockState state, BlockPos player) {
+    static BlockPos outsideOf(ServerLevel level, BlockPos door, BlockState state, BlockPos player) {
         Direction facing = state.getValue(DoorBlock.FACING);
         BlockPos a = door.relative(facing);
         BlockPos b = door.relative(facing.getOpposite());
@@ -210,7 +232,8 @@ public final class KnockDirector {
             PendingKnock knock = it.next();
             if (tick >= knock.atTick()) {
                 it.remove();
-                if (DoorBlock.isWoodenDoor(knock.level().getBlockState(knock.pos()))) {
+                // (isLoaded: mirar un bloque de una zona descargada obligaría a cargarla de golpe)
+                if (knock.level().isLoaded(knock.pos()) && DoorBlock.isWoodenDoor(knock.level().getBlockState(knock.pos()))) {
                     knockSound(knock.level(), knock.pos());
                 }
             }

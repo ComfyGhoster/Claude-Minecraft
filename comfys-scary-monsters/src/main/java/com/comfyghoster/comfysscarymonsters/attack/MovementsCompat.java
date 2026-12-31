@@ -23,7 +23,7 @@ public final class MovementsCompat {
             if (ModList.get().isLoaded("comfysmovements")) {
                 try {
                     tryDodge = Class.forName("com.comfyghoster.comfysmovements.MovementsApi").getMethod("tryDodge", ServerPlayer.class);
-                    ComfysScaryMonsters.LOGGER.info("Comfy's Movements found: its dodge avoids zombie lunges");
+                    ComfysScaryMonsters.LOGGER.debug("Comfy's Movements found: its dodge avoids zombie lunges");
                 } catch (ReflectiveOperationException | LinkageError e) {
                     ComfysScaryMonsters.LOGGER.warn("Comfy's Movements is installed but too old to dodge zombie lunges (update it)");
                 }

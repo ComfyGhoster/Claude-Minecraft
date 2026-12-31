@@ -35,6 +35,11 @@ public final class CrawlClient {
     private CrawlClient() {
     }
 
+    // Al salir del mundo (los números de los mobs se repiten de un mundo a otro: el nuevo heredaría la postura del viejo)
+    public static void clear() {
+        PROGRESS.clear();
+    }
+
     // ¿El servidor lo ha tumbado?
     private static boolean wantsCrawl(LivingEntity entity) {
         return entity instanceof Mob && entity.hasPose(Pose.SWIMMING) && !entity.isBaby();
@@ -46,7 +51,7 @@ public final class CrawlClient {
         while (it.hasNext()) {
             Map.Entry<LivingEntity, float[]> entry = it.next();
             LivingEntity entity = entry.getKey();
-            if (entity == null || entity.isRemoved()) {
+            if (entity == null || entity.isRemoved() || entity.level() != net.minecraft.client.Minecraft.getInstance().level) {
                 it.remove();
                 continue;
             }

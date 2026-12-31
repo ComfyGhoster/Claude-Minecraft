@@ -34,6 +34,8 @@ public final class MobAnimClient {
             if (payload.anim() == MobAnim.NONE || payload.durationTicks() <= 0) {
                 ANIMS.remove(living);
             } else {
+                // (quitar antes de poner: el mapa compara por número de entidad y, si no, se quedaría con el cuerpo viejo de quien reaparece)
+                ANIMS.remove(living);
                 ANIMS.put(living, new int[] { payload.anim(), living.tickCount, payload.durationTicks() });
             }
         }
@@ -74,6 +76,13 @@ public final class MobAnimClient {
     // Para EMF: ¿tiene alguna animación nuestra en curso?
     public static boolean isAnimating(Object entity) {
         return entity instanceof LivingEntity living && ANIMS.containsKey(living);
+    }
+
+    // Postura de los creepers (su modelo no es humanoide)
+    public static void poseCreeper(net.minecraft.client.model.CreeperModel<?> model, int anim, float t) {
+        if (anim == MobAnim.CREEPER_RUN) {
+            CreeperPoses.run(model, t);
+        }
     }
 
     // Inclina el cuerpo entero según la animación (crawling = está tumbado: entonces no)

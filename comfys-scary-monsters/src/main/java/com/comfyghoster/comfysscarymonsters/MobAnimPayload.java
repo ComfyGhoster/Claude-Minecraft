@@ -25,6 +25,11 @@ public record MobAnimPayload(int entityId, int anim, int durationTicks) implemen
 
     // Lo envía a todos los jugadores que ven a ese mob (si es un jugador, también a él mismo)
     public static void send(Entity mob, int anim, int durationTicks) {
+        // (subido encima de alguien solo hace el agarre: otra tarea no se lo puede cortar y dejarlo sentado sin más)
+        if (anim != MobAnim.GRAB && mob instanceof net.minecraft.world.entity.Mob grabber
+                && com.comfyghoster.comfysscarymonsters.attack.GrabManager.isGrabbing(grabber)) {
+            return;
+        }
         MobAnimPayload payload = new MobAnimPayload(mob.getId(), anim, durationTicks);
         if (mob instanceof net.minecraft.server.level.ServerPlayer) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(mob, payload);

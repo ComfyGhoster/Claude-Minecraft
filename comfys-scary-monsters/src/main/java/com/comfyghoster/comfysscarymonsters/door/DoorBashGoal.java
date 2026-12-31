@@ -23,7 +23,7 @@ public class DoorBashGoal extends Goal {
     public static final int HIT_INTERVAL = 20;
     public static final int HIT_TICK = 8;
     // Como mucho un minuto seguido golpeando
-    private static final int MAX_TICKS = 1200;
+    static final int MAX_TICKS = 1200;
 
     private final Mob mob;
     private BlockPos doorPos;

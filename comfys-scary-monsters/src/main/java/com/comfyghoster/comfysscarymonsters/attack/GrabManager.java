@@ -47,7 +47,7 @@ public final class GrabManager {
     private static final float SLOW_DECAY_PER_TICK = 0.006F;
     private static final float FAST_DECAY_PER_TICK = 0.03F;
     private static final int FAST_DECAY_AFTER = 4;
-    // Pulsaciones como mucho por mensaje (el cliente manda uno por tick; nadie pulsa más rápido que eso)
+    // Pulsaciones como mucho por tick de agarre, sumando todos los mensajes que lleguen (nadie pulsa más rápido que eso)
     private static final int MAX_PRESSES_PER_TICK = 3;
     // Por seguridad, ningún agarre dura más de esto (30 s)
     private static final int MAX_TICKS = 20 * 30;
@@ -73,6 +73,8 @@ public final class GrabManager {
         int biteTicks;
         float sentProgress = -1.0F;
         long lastPress;
+        // Pulsaciones ya contadas en este agarre (para que un cliente tramposo no se suelte mandando muchos mensajes)
+        int presses;
         // ¿Va montado encima del jugador?
         boolean riding;
         // Cuándo lo lanza el jugador tras soltarse (0 = todavía no se ha soltado)
@@ -102,7 +104,7 @@ public final class GrabManager {
     // ¿Se puede agarrar a este jugador ahora?
     public static boolean canGrab(ServerPlayer player) {
         if (!Config.GRAB_ENABLED.get() || isGrabbed(player) || !player.isAlive() || player.isCreative() || player.isSpectator()
-                || player.isPassenger() || player.isFallFlying()) {
+                || player.isPassenger() || player.isVehicle() || player.isFallFlying() || CombatCompat.inDuel(player)) {
             return false;
         }
         Long immune = IMMUNE_UNTIL.get(player.getUUID());
@@ -185,10 +187,15 @@ public final class GrabManager {
         if (grab == null || grab.throwAt > 0) {
             return;
         }
-        int count = Mth.clamp(presses, 0, MAX_PRESSES_PER_TICK);
-        if (count > 0) {
-            grab.lastPress = player.level().getGameTime();
+        // (se cuenta desde que empezó el agarre, no en este tick: con mala conexión llegan varios mensajes juntos y son legítimos)
+        long ticks = Math.max(0L, player.level().getGameTime() - grab.start) + 1L;
+        int allowed = (int) Math.min(MAX_PRESSES_PER_TICK * ticks, Integer.MAX_VALUE) - grab.presses;
+        int count = Math.min(Mth.clamp(presses, 0, MAX_PRESSES_PER_TICK), allowed);
+        if (count <= 0) {
+            return;
         }
+        grab.presses += count;
+        grab.lastPress = player.level().getGameTime();
         grab.progress += count / (float) Config.GRAB_ESCAPE_PRESSES.get();
         if (grab.progress >= 1.0F) {
             startThrow(grab);
@@ -271,6 +278,12 @@ public final class GrabManager {
         IMMUNE_UNTIL.remove(event.getEntity().getUUID());
     }
 
+    // Al cerrar el mundo
+    public static void clear() {
+        GRABS.clear();
+        IMMUNE_UNTIL.clear();
+    }
+
     // ---- Interno
 
     private static boolean stillValid(Grab grab) {
@@ -330,6 +343,9 @@ public final class GrabManager {
         IMMUNE_UNTIL.put(player.getUUID(), player.level().getGameTime() + IMMUNITY_TICKS);
         if (zombie.getVehicle() == player) {
             zombie.stopRiding();
+        }
+        // (siempre, también si lo bajó otra cosa: si no, en tu pantalla se quedaría sentado en tu cabeza sin hacer nada)
+        if (grab.riding) {
             tellRiderToSelf(player);
         }
         if (zombie.isAlive() && !zombie.isRemoved()) {

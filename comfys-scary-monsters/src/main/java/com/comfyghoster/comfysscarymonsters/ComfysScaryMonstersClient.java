@@ -4,6 +4,7 @@ import com.comfyghoster.comfysscarymonsters.client.BowClient;
 import com.comfyghoster.comfysscarymonsters.client.CrawlClient;
 import com.comfyghoster.comfysscarymonsters.client.EmfCompat;
 import com.comfyghoster.comfysscarymonsters.client.GrabClient;
+import com.comfyghoster.comfysscarymonsters.client.StealthClient;
 import com.comfyghoster.comfysscarymonsters.client.MobAnimClient;
 
 import net.minecraft.resources.ResourceLocation;
@@ -36,14 +37,34 @@ public class ComfysScaryMonstersClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // Con los mods ya cargados: que EMF (Fresh Animations) no tape nuestras animaciones
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(EmfCompat::register));
+        // Al recargar los recursos, las caras pintadas (FaceExpressions) se rehacen con las texturas nuevas
+        modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent.class, event -> event.registerReloadListener(
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> com.comfyghoster.comfysscarymonsters.client.FaceExpressions.clear()));
+        // Pruebas de desarrollo (src/dev/java, ver build.gradle): solo existen al probar el mod con runClient, nunca en el jar que se publica
+        if (!net.neoforged.fml.loading.FMLEnvironment.production) {
+            try {
+                Class.forName("com.comfyghoster.comfysscarymonsters.client.DevTests").getMethod("init").invoke(null);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                // (sin las pruebas: no pasa nada)
+            }
+        }
         // La barra de "pulsa espacio para soltarte", justo debajo de la mira
         modEventBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(ComfysScaryMonsters.MODID, "grab_escape"), GrabClient::renderHud));
+        // Sigilo: el ojo de detección sobre los monstruos que te han notado (y flechas en el borde para los que no ves)
+        modEventBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(ComfysScaryMonsters.MODID, "stealth_indicator"), StealthClient::renderHud));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, StealthClient::onRenderLevel);
+        // Luna zombie: el aviso del anochecer (arriba, discreto)
+        modEventBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(ComfysScaryMonsters.MODID, "zombie_moon_warning"),
+                com.comfyghoster.comfysscarymonsters.client.ZombieMoonClient::renderHud));
         // Cada tick: caída al suelo de los que gatean, animaciones acabadas y pulsaciones para soltarse
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             CrawlClient.tick();
             MobAnimClient.tick();
             GrabClient.tick();
+            com.comfyghoster.comfysscarymonsters.client.ZombieMoonClient.tick();
         });
         // Agarrado: sin moverse ni atacar/usar, cámara que tiembla y brazos arriba en primera persona
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, GrabClient::onMovementInput);
@@ -57,6 +78,10 @@ public class ComfysScaryMonstersClient {
             GrabClient.reset();
             MobAnimClient.clear();
             BowClient.clear();
+            CrawlClient.clear();
+            StealthClient.clear();
+            com.comfyghoster.comfysscarymonsters.client.ZombieMoonClient.clear();
+            com.comfyghoster.comfysscarymonsters.moon.MoonClientState.clear();
         });
     }
 }

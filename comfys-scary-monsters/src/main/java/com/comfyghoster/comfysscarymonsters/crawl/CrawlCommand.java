@@ -27,7 +27,47 @@ public final class CrawlCommand {
                 .then(Commands.literal("crawl").executes(ctx -> apply(ctx.getSource(), true)))
                 .then(Commands.literal("stand").executes(ctx -> apply(ctx.getSource(), false)))
                 .then(Commands.literal("knock").executes(ctx -> knock(ctx.getSource())))
-                .then(Commands.literal("horde").executes(ctx -> horde(ctx.getSource()))));
+                .then(Commands.literal("horde").executes(ctx -> horde(ctx.getSource())))
+                .then(Commands.literal("greathorde").executes(ctx -> greatHorde(ctx.getSource())))
+                .then(Commands.literal("zombiemoon")
+                        .executes(ctx -> zombieMoonStatus(ctx.getSource()))
+                        .then(Commands.literal("on").executes(ctx -> zombieMoonForce(ctx.getSource(), Boolean.TRUE)))
+                        .then(Commands.literal("off").executes(ctx -> zombieMoonForce(ctx.getSource(), Boolean.FALSE)))
+                        .then(Commands.literal("auto").executes(ctx -> zombieMoonForce(ctx.getSource(), null)))
+                        .then(Commands.literal("horde").executes(ctx -> zombieMoonHorde(ctx.getSource())))));
+    }
+
+    // /scarymonsters zombiemoon [on|off|auto|horde]: ver si esta noche hay luna zombie, forzarla (on/off, hasta cerrar el mundo),
+    // volver a lo normal (auto) o hacer aparecer ya una horda de la luna zombie
+    private static int zombieMoonStatus(CommandSourceStack source) {
+        var level = source.getServer().overworld();
+        long night = com.comfyghoster.comfysscarymonsters.moon.MoonRules.nightIndex(level.getDayTime());
+        boolean zombie = com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.isZombieMoon(level);
+        boolean blood = com.comfyghoster.comfysscarymonsters.moon.MoonRules.bloodMoon(night);
+        String mode = com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.forced == null ? "auto"
+                : com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.forced ? "on" : "off";
+        source.sendSuccess(() -> Component.translatable("commands.comfysscarymonsters.zombie_moon.status", night,
+                Component.translatable(zombie ? "gui.yes" : "gui.no"), Component.translatable(blood ? "gui.yes" : "gui.no"), mode), false);
+        return zombie ? 1 : 0;
+    }
+
+    private static int zombieMoonForce(CommandSourceStack source, Boolean value) {
+        com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.forced = value;
+        com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.resync(source.getServer());
+        String mode = value == null ? "auto" : value ? "on" : "off";
+        source.sendSuccess(() -> Component.translatable("commands.comfysscarymonsters.zombie_moon.forced", mode), true);
+        return 1;
+    }
+
+    private static int zombieMoonHorde(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        int count = com.comfyghoster.comfysscarymonsters.moon.ZombieMoon.spawnHorde(player.serverLevel(), player);
+        if (count > 0) {
+            source.sendSuccess(() -> Component.translatable("commands.comfysscarymonsters.zombie_moon.horde", count), false);
+        } else {
+            source.sendFailure(Component.translatable("commands.comfysscarymonsters.horde.none"));
+        }
+        return count;
     }
 
     // /scarymonsters horde: la horda nocturna YA (lejos, con rugido), sin esperar a que toque
@@ -35,6 +75,18 @@ public final class CrawlCommand {
         int count = com.comfyghoster.comfysscarymonsters.horde.HordeEvents.forceNightHorde(source.getPlayerOrException());
         if (count > 0) {
             source.sendSuccess(() -> Component.translatable("commands.comfysscarymonsters.horde", count), false);
+        } else {
+            source.sendFailure(Component.translatable("commands.comfysscarymonsters.horde.none"));
+        }
+        return count;
+    }
+
+    // /scarymonsters greathorde: la gran horda YA (sus tres oleadas, desde tres lados)
+    private static int greatHorde(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        int count = com.comfyghoster.comfysscarymonsters.horde.GreatHorde.start(player.serverLevel(), player);
+        if (count > 0) {
+            source.sendSuccess(() -> Component.translatable("commands.comfysscarymonsters.great_horde", count), false);
         } else {
             source.sendFailure(Component.translatable("commands.comfysscarymonsters.horde.none"));
         }

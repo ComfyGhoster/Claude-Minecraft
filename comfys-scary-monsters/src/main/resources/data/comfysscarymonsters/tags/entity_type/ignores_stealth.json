@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:warden",
+    "minecraft:ghast",
+    "minecraft:phantom",
+    "minecraft:shulker",
+    "minecraft:vex",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:breeze",
+    "minecraft:elder_guardian",
+    "minecraft:ender_dragon",
+    "minecraft:wither"
+  ]
+}

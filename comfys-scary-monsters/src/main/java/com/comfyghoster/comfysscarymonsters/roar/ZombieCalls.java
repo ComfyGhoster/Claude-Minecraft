@@ -57,6 +57,12 @@ public final class ZombieCalls {
     private ZombieCalls() {
     }
 
+    // Al cerrar el mundo
+    public static void clear() {
+        RECENT_ROARS.clear();
+        CALLS.clear();
+    }
+
     // Al aparecer un zombi en el mundo: sus tareas nuevas (rugir, acudir a llamadas, gruñir mientras persigue)
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob) || !Config.isScaryZombie(mob.getType())) {

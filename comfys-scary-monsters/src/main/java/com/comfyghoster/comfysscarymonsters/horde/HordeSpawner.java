@@ -43,6 +43,13 @@ public final class HordeSpawner {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
     }
 
+    // Cuántos zombis más caben alrededor de este punto con otro tope (la gran horda)
+    public static int room(ServerLevel level, Vec3 around, int cap) {
+        int nearby = level.getEntitiesOfClass(Mob.class, new AABB(around, around).inflate(CAP_RADIUS),
+                mob -> mob.isAlive() && Config.isScaryZombie(mob.getType())).size();
+        return Math.max(0, cap - nearby);
+    }
+
     // Cuántos zombis más caben alrededor de este punto
     public static int room(ServerLevel level, Vec3 around) {
         int nearby = level.getEntitiesOfClass(Mob.class, new AABB(around, around).inflate(CAP_RADIUS),
@@ -82,6 +89,25 @@ public final class HordeSpawner {
             double dist = minDist + random.nextDouble() * (maxDist - minDist);
             int x = Mth.floor(center.x + Math.cos(angle) * dist);
             int z = Mth.floor(center.z + Math.sin(angle) * dist);
+            if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+                continue;
+            }
+            BlockPos spot = findFloor(level, type, x, Mth.floor(center.y), z, random);
+            if (spot != null && (hidden == null || !canSee(hidden, spot))) {
+                return spot;
+            }
+        }
+        return null;
+    }
+
+    // Igual que findSpot, pero hacia una dirección (ángulo en radianes, ±spread): las oleadas de la gran horda llegan cada una por su lado
+    public static BlockPos findSpotToward(ServerLevel level, EntityType<?> type, Vec3 center, double angle, double spread, double minDist,
+            double maxDist, Player hidden, RandomSource random) {
+        for (int attempt = 0; attempt < ATTEMPTS_PER_ZOMBIE * 2; attempt++) {
+            double a = angle + (random.nextDouble() - 0.5) * 2.0 * spread;
+            double dist = minDist + random.nextDouble() * (maxDist - minDist);
+            int x = Mth.floor(center.x + Math.cos(a) * dist);
+            int z = Mth.floor(center.z + Math.sin(a) * dist);
             if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
                 continue;
             }

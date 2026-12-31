@@ -198,6 +198,59 @@ public class Config {
             .comment("If no zombie is around to knock, sometimes you hear the knocks anyway... and nobody is there")
             .define("phantomKnocks", true);
 
+    public static final ModConfigSpec.BooleanValue HOUSE_CHASE = BUILDER
+            .comment("Zombies that SEE you walk into a house (from outside to under a roof, through a wooden door) go to that door by",
+                    "themselves, knock and then bash it, even if they were not chasing you. They remember the door for a while")
+            .define("houseChase", true);
+
+    public static final ModConfigSpec.DoubleValue HOUSE_CHASE_RADIUS = BUILDER
+            .comment("Zombies that see you go in must be within this many blocks (and have line of sight) to follow you to the door")
+            .defineInRange("houseChaseRadius", 24.0, 4.0, 64.0);
+
+    public static final ModConfigSpec.IntValue HOUSE_CHASE_SECONDS = BUILDER
+            .comment("Seconds a zombie remembers the door you went through (it gives up after that)")
+            .defineInRange("houseChaseSeconds", 45, 5, 600);
+
+    // ---- Creepers
+
+    public static final ModConfigSpec.BooleanValue CREEPER_PERCENT_DAMAGE = BUILDER
+            .comment("A creeper explosion takes a percentage of the health you have left instead of a fixed amount, so it never kills you")
+            .define("creeperPercentDamage", true);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_DAMAGE_FRACTION = BUILDER
+            .comment("Fraction of your current health a creeper explosion takes (0.5 = half: with 10 health it takes 5, with 5 it takes 2.5)")
+            .defineInRange("creeperDamageFraction", 0.5, 0.0, 0.95);
+
+    public static final ModConfigSpec.BooleanValue CREEPER_RUN = BUILDER
+            .comment("Creepers run after you (a little faster than vanilla, but always slower than a sprinting player)")
+            .define("creeperRun", true);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_RUN_SPEED = BUILDER
+            .comment("Movement speed attribute of a creeper that is chasing you. Vanilla creeper = 0.25. A sprinting player is a bit",
+                    "faster than 0.26 in these units, so keep it BELOW that (0.255 by default) so you can always outrun them")
+            .defineInRange("creeperRunSpeed", 0.255, 0.1, 0.27);
+
+    public static final ModConfigSpec.BooleanValue CREEPER_LUNGE = BUILDER
+            .comment("Creepers sometimes light the fuse from far away and hurl themselves at you, timed to blow up right next to you.",
+                    "Like the zombie lunge, it goes to the spot where you were: moving (or dodging with Comfy's Movements) avoids the blast")
+            .define("creeperLunge", true);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_LUNGE_CHANCE = BUILDER
+            .comment("Chance (0 to 1) that a creeper in range lunges (checked every 2 seconds)")
+            .defineInRange("creeperLungeChance", 0.3, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_LUNGE_MIN_DISTANCE = BUILDER
+            .comment("Closest distance (blocks) from which a creeper lunges (closer than this, the normal fuse is used)")
+            .defineInRange("creeperLungeMinDistance", 4.0, 2.0, 16.0);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_LUNGE_MAX_DISTANCE = BUILDER
+            .comment("Farthest distance (blocks) from which a creeper lunges (vanilla creepers light the fuse at 3 blocks)")
+            .defineInRange("creeperLungeRange", 9.0, 3.0, 16.0);
+
+    public static final ModConfigSpec.DoubleValue CREEPER_LUNGE_SPEED = BUILDER
+            .comment("Flight speed of the creeper lunge in blocks per tick (0.55 = 11 blocks per second)")
+            .defineInRange("creeperLungeSpeed", 0.55, 0.2, 2.0);
+
     // ---- Grupos y hordas (solo donde podría aparecer un zombi normal: a oscuras, sin Pacífico, con doMobSpawning)
 
     public static final ModConfigSpec.DoubleValue GROUP_CHANCE = BUILDER
@@ -241,9 +294,90 @@ public class Config {
             .comment("Most zombies in a night horde")
             .defineInRange("nightHordeMax", 15, 1, 80);
 
+    public static final ModConfigSpec.DoubleValue GREAT_HORDE_CHANCE = BUILDER
+            .comment("Chance (0 to 1) that a night horde is a GREAT horde instead: many more zombies (greatHordeMin-Max) in three waves",
+                    "from different directions, stronger (more health, damage and speed), some with iron weapons or armor and a few big",
+                    "brutes. 0 = never")
+            .defineInRange("greatHordeChance", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue GREAT_HORDE_MIN_NIGHTS = BUILDER
+            .comment("Nights that must pass after a great horde before another one can come for the same player")
+            .defineInRange("greatHordeMinNights", 5, 0, 1000);
+
+    public static final ModConfigSpec.IntValue GREAT_HORDE_MIN = BUILDER
+            .comment("Fewest zombies in a great horde (all three waves together)")
+            .defineInRange("greatHordeMin", 24, 3, 150);
+
+    public static final ModConfigSpec.IntValue GREAT_HORDE_MAX = BUILDER
+            .comment("Most zombies in a great horde (all three waves together)")
+            .defineInRange("greatHordeMax", 40, 3, 150);
+
     public static final ModConfigSpec.IntValue MAX_NEARBY_ZOMBIES = BUILDER
             .comment("Hordes and groups never add zombies if there are already this many within 64 blocks")
             .defineInRange("maxNearbyZombies", 30, 1, 300);
+
+    // ---- Luna zombie (ver moon/ZombieMoon). Los eventos lunares que afectan al juego son de este mod; Comfy's Atmosphere solo los dibuja
+
+    public static final ModConfigSpec.BooleanValue ZOMBIE_MOON = BUILDER
+            .comment("Zombie moon: some random nights (from the very first one) a green moon rises in the Overworld and the night fills",
+                    "with zombies: more spawns, small hordes coming for you, other monsters replaced by zombies, stronger zombies.",
+                    "Decided with the world seed (the same for every player), never two nights in a row nor on a blood moon")
+            .define("zombieMoon", true);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_CHANCE = BUILDER
+            .comment("Base chance (0 to 1) of a zombie moon each night. With the 'never two in a row' and 'not on a blood moon' rules,",
+                    "0.14 gives about one zombie moon every 9 nights")
+            .defineInRange("zombieMoonChance", 0.14, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_SPAWN_MULTIPLIER = BUILDER
+            .comment("On a zombie moon, every zombie that spawns naturally brings this many zombies in total (2 = one more on average)")
+            .defineInRange("zombieMoonSpawnMultiplier", 2.0, 1.0, 6.0);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_REPLACE_CHANCE = BUILDER
+            .comment("On a zombie moon, chance (0 to 1) that another night monster (skeleton, spider, creeper, witch...) spawns as a",
+                    "zombie instead: a husk in hot biomes, a drowned in water, sometimes a zombie villager")
+            .defineInRange("zombieMoonReplaceChance", 0.6, 0.0, 1.0);
+
+    public static final ModConfigSpec.BooleanValue ZOMBIE_MOON_HORDES = BUILDER
+            .comment("On a zombie moon, small hordes appear out of sight around each player every now and then and come for them")
+            .define("zombieMoonHordes", true);
+
+    public static final ModConfigSpec.IntValue ZOMBIE_MOON_HORDE_SECONDS = BUILDER
+            .comment("Average seconds between two small hordes for the same player on a zombie moon")
+            .defineInRange("zombieMoonHordeSeconds", 35, 5, 600);
+
+    public static final ModConfigSpec.IntValue ZOMBIE_MOON_HORDE_MIN = BUILDER
+            .comment("Fewest zombies in a zombie moon horde")
+            .defineInRange("zombieMoonHordeMin", 3, 1, 30);
+
+    public static final ModConfigSpec.IntValue ZOMBIE_MOON_HORDE_MAX = BUILDER
+            .comment("Most zombies in a zombie moon horde")
+            .defineInRange("zombieMoonHordeMax", 6, 1, 40);
+
+    public static final ModConfigSpec.IntValue ZOMBIE_MOON_EXTRA_CAP = BUILDER
+            .comment("On a zombie moon, the zombie moon may go this many mobs above the world's monster cap and above maxNearbyZombies")
+            .defineInRange("zombieMoonExtraCap", 20, 0, 200);
+
+    public static final ModConfigSpec.BooleanValue ZOMBIE_MOON_STRONGER = BUILDER
+            .comment("Zombies spawned on a zombie moon are faster and tougher (back to normal at dawn)")
+            .define("zombieMoonStronger", true);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_SPEED_BONUS = BUILDER
+            .comment("Extra speed of zombie moon zombies (0.15 = 15% faster)")
+            .defineInRange("zombieMoonSpeedBonus", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_HEALTH_BONUS = BUILDER
+            .comment("Extra health of zombie moon zombies (0.3 = 30% more)")
+            .defineInRange("zombieMoonHealthBonus", 0.3, 0.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue ZOMBIE_MOON_DOOR_DAMAGE = BUILDER
+            .comment("On a zombie moon, each zombie hit on a wooden door counts this much (1.5 = doors break in 2/3 of the hits)",
+                    "(door bashing works in any difficulty: see doorBreaking)")
+            .defineInRange("zombieMoonDoorDamage", 1.5, 1.0, 10.0);
+
+    public static final ModConfigSpec.BooleanValue ZOMBIE_MOON_SPARE_VILLAGES = BUILDER
+            .comment("Zombie moon zombies do not appear inside villages (they can still walk in)")
+            .define("zombieMoonSpareVillages", true);
 
     // ---- Esqueletos
 
@@ -271,9 +405,97 @@ public class Config {
             .comment("Skeletons put the bow on their back and punch when you are right next to them (or they are cornered)")
             .define("skeletonMelee", true);
 
+    public static final ModConfigSpec.DoubleValue SKELETON_CHARGE_CHANCE = BUILDER
+            .comment("Every second a skeleton that sees you (4 to 20 blocks away) has this chance to put the bow on its back and CHARGE at you to punch you for a while, then it takes the bow again. 0 = never. Needs skeletonMelee")
+            .defineInRange("skeletonChargeChance", 0.06, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue SKELETON_CHARGE_COOLDOWN_SECONDS = BUILDER
+            .comment("Seconds a skeleton waits after a charge before it can charge again")
+            .defineInRange("skeletonChargeCooldownSeconds", 25, 0, 600);
+
+    public static final ModConfigSpec.DoubleValue SKELETON_FIRE_DELAY_SCALE = BUILDER
+            .comment("Multiplier on the wait between arrows (1 = the old rate, 2 = half as many arrows)")
+            .defineInRange("skeletonFireDelayScale", 1.9, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SKELETON_SHOOTER_RATIO = BUILDER
+            .comment("In a group of skeletons that go after the same target, this fraction keeps shooting (at least one) and the rest put the bow away and charge you to punch you. 0.4 = with 5 skeletons, 2 shoot and 3 punch. Needs skeletonMelee")
+            .defineInRange("skeletonShooterRatio", 0.4, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SKELETON_REPOSITION_CHANCE = BUILDER
+            .comment("When you get close (about 7 blocks), a skeleton with a bow has this chance (checked about twice a second) to RUN to a new spot at a safe distance, with its bow in hand, and start shooting again from there. 0 = never (it just backs off like before)")
+            .defineInRange("skeletonRepositionChance", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue SKELETON_REPOSITION_COOLDOWN_SECONDS = BUILDER
+            .comment("Seconds a skeleton waits after repositioning before it can run to a new spot again")
+            .defineInRange("skeletonRepositionCooldownSeconds", 4, 0, 120);
+
     public static final ModConfigSpec.BooleanValue SKELETON_LEAD_AIM = BUILDER
             .comment("Skeletons aim where you are going (not where you are) and are more accurate")
             .define("skeletonLeadAim", true);
+
+    // ---- Sigilo (stealth.Stealth)
+
+    public static final ModConfigSpec.BooleanValue STEALTH = BUILDER
+            .comment("Stealth: hostile mobs see in a cone in front of them (not all around), so you can sneak behind them and hide in",
+                    "leaves, tall grass and bushes. They notice you little by little, hear your noise, and when they lose you they search",
+                    "for you (zombies knock and bash the door of the house you hid in). Hitting them reveals you at once")
+            .define("stealth", true);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_VISION_ANGLE = BUILDER
+            .comment("How wide the mobs' cone of vision is (degrees)")
+            .defineInRange("stealthVisionAngle", 120.0, 30.0, 300.0);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_SIGHT_RANGE = BUILDER
+            .comment("How far mobs can see you in the open, standing (blocks)")
+            .defineInRange("stealthSightRange", 24.0, 4.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_CROUCH_VISIBILITY = BUILDER
+            .comment("How visible you are while crouching (1 = like standing, 0.5 = they must be twice as close to see you)")
+            .defineInRange("stealthCrouchVisibility", 0.55, 0.05, 1.0);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_HIDING_VISIBILITY = BUILDER
+            .comment("How visible you are fully hidden in leaves, tall grass or bushes (the tag comfysscarymonsters:hiding_spots)")
+            .defineInRange("stealthHidingVisibility", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_DARK_VISIBILITY = BUILDER
+            .comment("How visible you are in the dark (light level below 7), unless you hold a torch or a lantern")
+            .defineInRange("stealthDarkVisibility", 0.6, 0.05, 1.0);
+
+    public static final ModConfigSpec.IntValue STEALTH_LOSE_SECONDS = BUILDER
+            .comment("Seconds a mob chasing you can go without seeing you before it loses you and starts searching")
+            .defineInRange("stealthLoseSeconds", 5, 1, 60);
+
+    public static final ModConfigSpec.IntValue STEALTH_SEARCH_SECONDS = BUILDER
+            .comment("Seconds a mob keeps searching for you after losing you, before it gives up")
+            .defineInRange("stealthSearchSeconds", 15, 0, 120);
+
+    public static final ModConfigSpec.BooleanValue STEALTH_HEARING = BUILDER
+            .comment("Mobs hear your noise (steps, more when sprinting and almost none when crouching; hits, blocks, doors, shots) and go to look")
+            .define("stealthHearing", true);
+
+    // Cuánto ruido haces: multiplica hasta dónde se oye todo (correr, saltar, aterrizar, bloques, puertas, cofres, golpes)
+    public static final ModConfigSpec.DoubleValue STEALTH_NOISE_RANGE = BUILDER
+            .comment("How far your noise carries (1 = normal, 2 = twice as far). Sprinting and jumping are loud, walking a bit,",
+                    "crouching almost silent. Walls muffle it, rain covers it, and wool or grass are quieter than stone or metal")
+            .defineInRange("stealthNoiseRange", 1.0, 0.0, 4.0);
+
+    // Agachado, tus pasos se oyen a esta fracción de lo normal (0 = nada)
+    public static final ModConfigSpec.DoubleValue STEALTH_CROUCH_NOISE = BUILDER
+            .comment("How loud your steps are while crouching (0 = silent, 1 = like walking)")
+            .defineInRange("stealthCrouchNoise", 0.15, 0.0, 1.0);
+
+    // Ataque por la espalda: más daño a un monstruo que no te ha descubierto, desde fuera de su cono de visión
+    public static final ModConfigSpec.BooleanValue STEALTH_BACKSTAB = BUILDER
+            .comment("Sneak attacks: hitting a mob from behind (outside its cone of vision) while it is not chasing you deals more damage")
+            .define("stealthBackstab", true);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_BACKSTAB_MULTIPLIER = BUILDER
+            .comment("Damage multiplier of a hit from behind on a mob that is not chasing you")
+            .defineInRange("stealthBackstabMultiplier", 1.75, 1.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue STEALTH_SNEAK_ATTACK_MULTIPLIER = BUILDER
+            .comment("Damage multiplier of a hit from behind while crouching, or on a mob that suspected nothing")
+            .defineInRange("stealthSneakAttackMultiplier", 2.5, 1.0, 10.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

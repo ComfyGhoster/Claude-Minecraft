@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:leaves",
+    "minecraft:tall_grass",
+    "minecraft:large_fern",
+    "minecraft:sweet_berry_bush",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:rose_bush",
+    "minecraft:lilac",
+    "minecraft:peony",
+    "minecraft:sunflower",
+    "minecraft:sugar_cane",
+    "minecraft:bamboo",
+    "minecraft:dead_bush",
+    "minecraft:tall_seagrass",
+    "minecraft:kelp_plant",
+    "minecraft:big_dripleaf",
+    "minecraft:hanging_roots",
+    "minecraft:cave_vines",
+    "minecraft:cave_vines_plant",
+    "minecraft:vine",
+    "minecraft:cobweb"
+  ]
+}

@@ -22,6 +22,9 @@ public final class MobAnim {
     // (Esqueletos) se echa la mano por encima del hombro: guarda el arco a la espalda o lo vuelve a sacar
     public static final int SWAP_WEAPON = 9;
 
+    // (Creepers) corre / se abalanza con el torso derecho y las patas tiradas hacia delante
+    public static final int CREEPER_RUN = 10;
+
     private MobAnim() {
     }
 }

@@ -29,6 +29,11 @@ public final class HordeHunt {
     private HordeHunt() {
     }
 
+    // Al cerrar el mundo
+    static void clear() {
+        HUNTS.clear();
+    }
+
     // Este zombi caza a este jugador durante tantos ticks; answerDelay >= 0 = gruñe al cabo de ese tiempo
     public static void hunt(Mob mob, Player player, int ticks, int answerDelay) {
         Hunt hunt = new Hunt();
@@ -96,7 +101,8 @@ public final class HordeHunt {
             }
             Player player = prey(hunt);
             if (player != null && --repathTicks <= 0) {
-                repathTicks = 40;
+                // (un poco al azar: si no, toda la horda buscaría camino en el mismo tick, y eso se nota como un tirón)
+                repathTicks = 35 + mob.getRandom().nextInt(11);
                 mob.getNavigation().moveTo(player, 1.0);
             }
         }

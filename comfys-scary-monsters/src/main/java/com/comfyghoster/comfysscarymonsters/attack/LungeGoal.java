@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-// Tarea de IA: abalanzarse. Un zombi a 3-8 bloques de ti, cuando NO lo estás mirando (o acaba de aparecer por una
+// Tarea de IA: abalanzarse. Un zombi a 3-5 bloques de ti (lungeMinDistance y lungeRange), cuando NO lo estás mirando (o acaba de aparecer por una
 // esquina) y con el camino despejado, se agacha un instante chillando y SE LANZA en línea recta, muy rápido (sin gravedad
 // mientras vuela). NO TE SIGUE: va al punto donde estabas cuando empezó el chillido, así que moviéndote a tiempo se esquiva.
 // Solo los zombis GRANDES (los bebé no). Cuantos más zombis hay alrededor, menos probable es que salte (lungeHordeDecay, hasta un
@@ -54,7 +54,7 @@ public class LungeGoal extends Goal {
     private int ticks;
     private int recoverTicks;
     private boolean finished;
-    private boolean noGravitySet;
+    private boolean flying;
     private Vec3 leapDir = Vec3.ZERO;
     // El sitio al que se lanza: donde estabas cuando empezó el chillido. Se fija ahí y no te sigue (si te mueves, falla)
     private Vec3 lockedTarget = Vec3.ZERO;
@@ -75,7 +75,7 @@ public class LungeGoal extends Goal {
     public boolean canUse() {
         // Los zombis bebé NO se lanzan: la zambullida es solo de los grandes
         if (!Config.LUNGE_ENABLED.get() || mob.isBaby() || !(mob.getTarget() instanceof Player player) || !player.isAlive()
-                || player.isCreative() || player.isSpectator()) {
+                || player.isCreative() || player.isSpectator() || player.isPassenger()) {
             return false;
         }
         long now = mob.level().getGameTime();
@@ -217,8 +217,8 @@ public class LungeGoal extends Goal {
         maxFlightTicks = Mth.ceil((startDist + Config.LUNGE_OVERSHOOT.get()) / speed) + 3;
         aim();
         // Sin gravedad mientras vuela: va recto, como un proyectil
-        mob.setNoGravity(true);
-        noGravitySet = true;
+        FlightGravity.off(mob);
+        flying = true;
         mob.setDeltaMovement(leapDir.scale(speed));
         mob.hasImpulse = true;
         phase = Phase.FLIGHT;
@@ -289,6 +289,8 @@ public class LungeGoal extends Goal {
             return;
         }
         mob.setDeltaMovement(leapDir.scale(0.2));
+        // (con su zarpazo: sin él, el golpe llegaba sin animación)
+        mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         mob.doHurtTarget(prey);
         recover(RECOVER_TICKS, true);
     }
@@ -305,9 +307,9 @@ public class LungeGoal extends Goal {
 
     // Le devuelve la gravedad
     private void endFlight() {
-        if (noGravitySet) {
-            mob.setNoGravity(false);
-            noGravitySet = false;
+        if (flying) {
+            FlightGravity.on(mob);
+            flying = false;
         }
     }
 
