@@ -26,6 +26,11 @@ final class Motion {
     // Agachado (0 a 1)
     float crouch;
     float crouchO;
+    // Con un arco en la mano (0 a 1): en la principal y en la otra
+    float bowMain;
+    float bowMainO;
+    float bowOff;
+    float bowOffO;
     int ticks;
 
     void tick(AbstractClientPlayer player) {
@@ -34,6 +39,10 @@ final class Motion {
         lagPitchO = lagPitch;
         vyO = vy;
         crouchO = crouch;
+        bowMainO = bowMain;
+        bowOffO = bowOff;
+        bowMain += ((player.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem ? 1.0f : 0.0f) - bowMain) * 0.45f;
+        bowOff += ((player.getOffhandItem().getItem() instanceof net.minecraft.world.item.BowItem ? 1.0f : 0.0f) - bowOff) * 0.45f;
         float yaw = player.getYRot();
         float pitch = player.getXRot();
         // (tras un rato sin contar, en tercera persona o con un mapa: sin tirón al volver)

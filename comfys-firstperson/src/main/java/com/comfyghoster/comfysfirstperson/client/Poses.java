@@ -51,6 +51,10 @@ final class Poses {
         return combat;
     }
 
+    // Lo que sube y se aparta del centro la mano que lleva un arco (píxeles del modelo)
+    private static final float BOW_UP = 2.4f;
+    private static final float BOW_OUT = 2.0f;
+
     // ---- 1) REPOSO VIVO: las dos manos delante, la derecha más arriba
     static Vec3f idleArm(AbstractClientPlayer player, Motion motion, boolean right, TransformType type, Vec3f value0, float look,
             float tickDelta) {
@@ -107,6 +111,11 @@ final class Poses {
                 y += land * 1.6f;
                 y += crouch * 0.8f;
                 float z = value0.getZ() + restForward() + Config.offZ(right);
+                // (el arco se coge por el CENTRO, no por abajo como una espada: con la mano a la altura de siempre, media parte quedaba
+                // fuera de la pantalla y parecía tumbado. Más arriba y más a su lado se ve de pie, como en Minecraft)
+                float bow = main ? Mth.lerp(tickDelta, motion.bowMainO, motion.bowMain) : Mth.lerp(tickDelta, motion.bowOffO, motion.bowOff);
+                x += (right ? -BOW_OUT : BOW_OUT) * bow;
+                y -= BOW_UP * bow;
                 return new Vec3f(x, y, z);
             }
             case BEND -> {
