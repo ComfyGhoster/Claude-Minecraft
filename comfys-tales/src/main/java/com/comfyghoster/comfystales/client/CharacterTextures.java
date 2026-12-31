@@ -71,6 +71,7 @@ public final class CharacterTextures {
         if (a.female()) {
             p.chest(32, 0);
         }
+        p.blocks();
         return image;
     }
 
@@ -83,6 +84,8 @@ public final class CharacterTextures {
         // Qué píxeles de la cara son pelo de la skin (NakedSkins.hairEdges)
         final long edges;
         final String style;
+        // Dónde hay barba pintada (en esta textura)
+        final boolean[] beard = new boolean[64 * S * 64 * S];
 
         Painter(NativeImage image, Appearance a, int tone, long edges, Random random) {
             this.edges = edges;
@@ -133,6 +136,28 @@ public final class CharacterTextures {
             image.setPixelRGBA(u * S + x, v * S + y, abgr(rgb));
         }
 
+        void setBeard(int u, int v, int x, int y, int rgb) {
+            set(u, v, x, y, rgb);
+            beard[(v * S + y) * 64 * S + u * S + x] = true;
+        }
+
+        // La piel, con los píxeles del tamaño de los de la cara: cada bloque de SxS, de un solo color. La barba se queda con su detalle
+        void blocks() {
+            for (int by = 0; by < 64 * S; by += S) {
+                for (int bx = 0; bx < 64 * S; bx += S) {
+                    boolean whole = true;
+                    for (int i = 0; i < S * S && whole; i++) {
+                        int x = bx + i % S;
+                        int y = by + i / S;
+                        whole = !beard[y * 64 * S + x] && image.getPixelRGBA(x, y) != 0;
+                    }
+                    for (int i = 1; i < S * S && whole; i++) {
+                        image.setPixelRGBA(bx + i % S, by + i / S, image.getPixelRGBA(bx, by));
+                    }
+                }
+            }
+        }
+
         // ---- caras
         void top(int u, int v) {
             if (a.ownHair()) {
@@ -151,7 +176,7 @@ public final class CharacterTextures {
             }
             for (int y = 0; y < 10; y++) {
                 for (int x = 0; x < 16; x++) {
-                    set(u, v, x, y, hairAt(x, 0.7));
+                    setBeard(u, v, x, y, hairAt(x, 0.7));
                 }
             }
         }
@@ -175,7 +200,7 @@ public final class CharacterTextures {
                     int towardFront = frontEdgeRight ? x : 15 - x;
                     int line = sideLine(towardFront);
                     if (beardAt(towardFront, y, true)) {
-                        set(u, v, x, y, beardColor(x, light));
+                        setBeard(u, v, x, y, beardColor(x, light));
                     } else if (!a.ownHair() && y < line) {
                         set(u, v, x, y, scalpAt(light, stubble(y, line)));
                     } else if (!a.ownHair()) {
@@ -197,7 +222,7 @@ public final class CharacterTextures {
                         // (el pelo de la skin que enmarca la cara: patillas, melena... No va con el peinado nuevo)
                         set(u, v, x, y, skinAt(light));
                     } else if (beardAt(x, y, false)) {
-                        set(u, v, x, y, beardColor(x, light));
+                        setBeard(u, v, x, y, beardColor(x, light));
                     } else if (beside != null && (hair(x / 2 - 1, y / 2) || hair(x / 2 + 1, y / 2) || hair(x / 2, y / 2 - 1) || hair(x / 2, y / 2 + 1))) {
                         image.setPixelRGBA(u * S + x, v * S + y, beside[y * 16 + x]);
                     }

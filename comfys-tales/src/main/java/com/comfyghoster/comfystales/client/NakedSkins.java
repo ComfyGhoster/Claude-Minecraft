@@ -24,8 +24,8 @@ import net.minecraft.util.Mth;
 // cuerpo: así tapan la ropa que traiga pintada la skin. La cabeza (y la cara) siguen siendo las suyas.
 //
 // Para que parezca un cuerpo de verdad (y no algo plano):
-// - va al doble de resolución que una skin normal (128x128): el pecho tiene 16x24 píxeles en vez de 8x12, con las sombras en
-//   escalones de color, como el pixel art de Minecraft
+// - sus píxeles son del mismo tamaño que los de la cara (el pecho, 8x12, como en una skin normal), con las sombras en escalones de
+//   color, como el pixel art de Minecraft. La textura es de 128x128 solo para que los tatuajes puedan tener más detalle
 // - cada cara del cuerpo se describe como un RELIEVE (pectorales, abdominales, clavículas, columna, omóplatos, deltoides,
 //   bíceps, tríceps, codos, rótulas, gemelos, nudillos, dedos de manos y pies...) y se calcula cómo le da la luz desde arriba
 //   y de frente, como en un render 3D: así las sombras salen suaves y con forma
@@ -35,8 +35,8 @@ import net.minecraft.util.Mth;
 // Una textura por skin (y por tipo de brazos: anchos o finos). Si su skin aún no se ha descargado, se usa un tono medio y se
 // vuelve a mirar un poco después
 public final class NakedSkins {
-    // Píxeles de esta textura por cada píxel de una skin normal (2 = el doble de detalle que una skin normal: con 4 se veía
-    // demasiado realista al lado de las texturas de 16x16 de Minecraft)
+    // Píxeles de esta textura por cada píxel de una skin normal. El cuerpo se pinta en bloques de SxS, todos del mismo color: con más
+    // detalle que la cara no pegaba con ella. Los tatuajes sí usan los píxeles pequeños
     private static final int S = 2;
     // Las sombras van en escalones (como en el pixel art), no en degradado continuo
     private static final double SHADE_STEP = 0.055;
@@ -621,7 +621,7 @@ public final class NakedSkins {
         }
     }
 
-    // ================================================================ la textura (256x256: una skin a 4 veces su tamaño)
+    // ================================================================ la textura (128x128: una skin al doble de su tamaño)
     // femaleTorso = el torso de mujer, con el top (va aparte de los brazos: una mujer puede llevar brazos normales)
     private static NativeImage paint(int tone, boolean slim, boolean femaleTorso) {
         NativeImage image = new NativeImage(64 * S, 64 * S, true);
@@ -657,14 +657,14 @@ public final class NakedSkins {
     // de los lados (el cuerpo es redondeado)
     private static void face(NativeImage image, int u, int v, int w, int h, int tone, Relief relief, double light, boolean mirror,
             boolean round) {
-        int width = w * S;
-        int height = h * S;
+        int width = w;
+        int height = h;
         double[][] heights = new double[height][width];
         Point[][] points = new Point[height][width];
         for (int py = 0; py < height; py++) {
             for (int px = 0; px < width; px++) {
-                double x = (px + 0.5) / S;
-                double y = (py + 0.5) / S;
+                double x = px + 0.5;
+                double y = py + 0.5;
                 Point p = new Point();
                 p.reset();
                 relief.at(mirror ? w - x : x, y, w, h, p);
@@ -677,9 +677,9 @@ public final class NakedSkins {
             for (int px = 0; px < width; px++) {
                 // La inclinación del relieve (en píxeles de skin) y la luz que recibe
                 double dx = (heights[py][Math.min(width - 1, px + 1)] - heights[py][Math.max(0, px - 1)])
-                        * S / (Math.min(width - 1, px + 1) - Math.max(0, px - 1));
+                        / (double) (Math.min(width - 1, px + 1) - Math.max(0, px - 1));
                 double dy = (heights[Math.min(height - 1, py + 1)][px] - heights[Math.max(0, py - 1)][px])
-                        * S / (Math.min(height - 1, py + 1) - Math.max(0, py - 1));
+                        / (double) (Math.min(height - 1, py + 1) - Math.max(0, py - 1));
                 double[] normal = normalize(-dx, -dy, 1.0);
                 double diffuse = Math.max(0.0, normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]);
                 double shade = (0.42 + 0.58 * diffuse / flat);
@@ -690,8 +690,13 @@ public final class NakedSkins {
                 Point p = points[py][px];
                 shade *= p.occlusion * light;
                 shade = Math.round(shade / SHADE_STEP) * SHADE_STEP;
-                image.setPixelRGBA(u * S + px, v * S + py, abgr(colorize(p, tone, shade)));
-                CLOTH_PIXELS[(v * S + py) * 64 * S + u * S + px] = p.material != SKIN;
+                int color = abgr(colorize(p, tone, shade));
+                for (int i = 0; i < S * S; i++) {
+                    int tx = (u + px) * S + i % S;
+                    int ty = (v + py) * S + i / S;
+                    image.setPixelRGBA(tx, ty, color);
+                    CLOTH_PIXELS[ty * 64 * S + tx] = p.material != SKIN;
+                }
             }
         }
     }
