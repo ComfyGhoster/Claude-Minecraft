@@ -41,7 +41,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class DevToolPoseTest {
     private static final String WORLD = "comfyscombat-herramientapose";
     private static int ticks = -1;
-    // 0 = de frente / espaldas, 1 = de perfil
+    // 0 = de frente / espaldas, 1 = de perfil (se ve su lado izquierdo), 2 = tres cuartos, 3 = de perfil (se ve su lado derecho)
     private static int view;
     private static boolean walking;
     private static boolean sprinting;
@@ -81,8 +81,8 @@ public final class DevToolPoseTest {
             return;
         }
         java.util.UUID id = player.getUUID();
-        if (view == 1 || view == 2) {
-            player.yBodyRot = player.getYRot() - (view == 1 ? 90.0f : 45.0f);
+        if (view != 0) {
+            player.yBodyRot = player.getYRot() - (view == 1 ? 90.0f : view == 2 ? 45.0f : -90.0f);
             player.yBodyRotO = player.yBodyRot;
             player.yHeadRot = player.yBodyRot;
             player.yHeadRotO = player.yBodyRot;
@@ -111,12 +111,98 @@ public final class DevToolPoseTest {
             mc.options.hideGui = true;
             player.setYRot(0.0f);
             player.setXRot(10.0f);
-            buildPlan(mc, player, server, id);
+            if (bowOnly(mc)) {
+                buildBowPlan(mc, player, server, id);
+            } else {
+                buildPlan(mc, player, server, id);
+            }
         }
         Runnable step = PLAN.get(t);
         if (step != null) {
             step.run();
         }
+    }
+
+    // Con la palabra "arco" en el archivo: solo el arco en la mano, diestro y zurdo (medio minuto)
+    private static boolean bowOnly(Minecraft mc) {
+        try {
+            return java.nio.file.Files.readString(new File(mc.gameDirectory, "comfyscombat-herramientapose.txt").toPath()).contains("arco");
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
+    private static void buildBowPlan(Minecraft mc, LocalPlayer player, MinecraftServer server, java.util.UUID id) {
+        int t = 20;
+        for (boolean left : new boolean[] {false, true}) {
+            String n = left ? "arco-zurdo-" : "arco-diestro-";
+            int side = left ? 1 : 3;
+            at(t, () -> {
+                mc.options.mainHand().set(left ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
+                mc.options.broadcastOptions();
+                hold(player, server, id, Items.BOW);
+                mc.options.hideGui = true;
+                view = side;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            });
+            at(t + 30, () -> shot(mc, n + "1-quieto-perfil"));
+            at(t + 31, () -> view = 0);
+            at(t + 38, () -> shot(mc, n + "2-quieto-espaldas"));
+            at(t + 39, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            at(t + 42, () -> shot(mc, n + "3-quieto-frente"));
+            at(t + 43, () -> {
+                view = side;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                walking = true;
+            });
+            at(t + 56, () -> shot(mc, n + "4-andando"));
+            at(t + 57, () -> sprinting = true);
+            at(t + 70, () -> shot(mc, n + "5-corriendo"));
+            at(t + 71, () -> {
+                walking = false;
+                sprinting = false;
+                player.setSprinting(false);
+                view = 0;
+                home(server, id, player);
+                // (con la interfaz oculta, Minecraft no dibuja los brazos)
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+            });
+            at(t + 95, () -> shot(mc, n + "6-ojos"));
+            at(t + 96, () -> player.setXRot(55.0f));
+            at(t + 104, () -> shot(mc, n + "7-ojos-abajo"));
+            // (control: como lo pinta Minecraft sin Comfy's First Person)
+            at(t + 105, () -> {
+                player.setXRot(10.0f);
+                setFirstPerson(false);
+            });
+            at(t + 125, () -> shot(mc, n + "7b-ojos-minecraft"));
+            at(t + 126, () -> setFirstPerson(true));
+            t += 25;
+            at(t + 105, () -> {
+                onServer(server, id, p -> p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                        "summon horse ~ ~ ~ {Tame:1b,Tags:[\"arcotest\"],SaddleItem:{id:\"minecraft:saddle\",count:1}}"));
+            });
+            at(t + 110, () -> onServer(server, id, p -> p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                    "ride @s mount @e[tag=arcotest,limit=1]")));
+            at(t + 112, () -> {
+                player.setXRot(10.0f);
+                mc.options.hideGui = true;
+                view = side;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            });
+            at(t + 130, () -> shot(mc, n + "8-caballo"));
+            at(t + 131, () -> onServer(server, id, p -> {
+                p.stopRiding();
+                p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4), "kill @e[tag=arcotest]");
+            }));
+            at(t + 134, () -> home(server, id, player));
+            t += 142;
+        }
+        at(t, () -> {
+            mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.RIGHT);
+            mc.stop();
+        });
     }
 
     private static void buildPlan(Minecraft mc, LocalPlayer player, MinecraftServer server, java.util.UUID id) {

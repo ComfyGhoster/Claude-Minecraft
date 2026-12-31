@@ -533,10 +533,11 @@ public final class SwordStance {
                 .mul(new org.joml.Quaternionf().rotationZYX((float) armRoll * d, (float) armYaw * d, (float) armPitch * d))
                 .mul(new org.joml.Quaternionf().rotationX((float) (elbow * Taijutsu.ARM_BEND) * d))
                 .rotateX((float) (-Math.PI / 2.0)).rotateY((float) Math.PI);
-        // Lo que queremos: brazos del arco hacia arriba y algo adelante; la cara del arco mirando hacia fuera (al lado del brazo)
+        // Lo que queremos: brazos del arco hacia arriba y algo adelante; la CUERDA HACIA EL CUERPO y la madera por delante (en el
+        // modelo, la cuerda queda del lado (1, -1, 0)). La cara plana mira siempre al mismo lado, en las dos manos: con la otra, el arco quedaría del revés
         double tilt = Math.toRadians(BOW_TILT);
         org.joml.Vector3f limbs = new org.joml.Vector3f(0.0f, (float) -Math.cos(tilt), (float) -Math.sin(tilt));
-        org.joml.Vector3f face = new org.joml.Vector3f(left ? 1.0f : -1.0f, 0.0f, 0.0f);
+        org.joml.Vector3f face = new org.joml.Vector3f(1.0f, 0.0f, 0.0f);
         org.joml.Matrix3f want = new org.joml.Matrix3f(limbs, face, new org.joml.Vector3f(limbs).cross(face));
         org.joml.Vector3f a0 = new org.joml.Vector3f(1.0f, 1.0f, 0.0f).normalize();
         org.joml.Vector3f n0 = new org.joml.Vector3f(0.0f, 0.0f, 1.0f);
