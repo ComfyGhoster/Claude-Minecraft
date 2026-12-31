@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="ComfyGhoster"
+description='''
+Dynamic zoom up to x6 that feels like squinting: an almond-shaped vignette with eyelashes and a little blink. In third person the
+camera glides into the head first, then zooms through the eyes (made for Comfy's Camera). Client-side only.
+'''
+
+# Los Mixins son pequeños "parches" que se aplican a clases de Minecraft (la cámara, la mira, el giro del ratón...)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
