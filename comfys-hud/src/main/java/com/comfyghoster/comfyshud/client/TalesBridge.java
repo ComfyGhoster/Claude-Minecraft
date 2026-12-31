@@ -25,7 +25,12 @@ final class TalesBridge {
     private TalesBridge() {
     }
 
+    // ¿Hay huecos de ropa ahora? (en un servidor sin Tales no hay ninguno: ni barra ni botón)
     static boolean available() {
+        return count() > 0;
+    }
+
+    private static boolean found() {
         if (!resolved) {
             resolved = true;
             if (ModList.get().isLoaded("comfystales")) {
@@ -50,7 +55,7 @@ final class TalesBridge {
     }
 
     private static Object call(Method method, Object... args) {
-        if (!available()) {
+        if (!found()) {
             return null;
         }
         try {
@@ -63,7 +68,7 @@ final class TalesBridge {
     }
 
     static int count() {
-        Object result = call(count);
+        Object result = found() ? call(count) : null;
         return result instanceof Integer n ? n : 0;
     }
 
