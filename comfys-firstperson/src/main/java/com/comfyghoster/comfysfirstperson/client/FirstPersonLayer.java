@@ -489,8 +489,9 @@ public final class FirstPersonLayer {
             // Volando como Superman (Comfy's Animations): el puño al frente; los dos a toda velocidad
             float[] flightNow = Bridges.flight(player, 1.0f);
             flyO = fly;
-            fly = approach(fly, flightNow != null ? flightNow[0] : 0.0f, 0.3f);
-            flyBoth = flightNow != null && flightNow[2] > 0.3f;
+            fly = approach(fly, flightNow != null ? Math.max(flightNow[0], flightNow[6]) : 0.0f, 0.3f);
+            // (sin correr y bajando se ven los dos brazos)
+            flyBoth = flightNow != null && (flightNow[2] > 0.3f || flightNow[5] < 0.5f || flightNow[6] > 0.3f);
             // (gateando, el brazo que golpea o se cubre se despega del suelo; el otro sigue apoyado)
             int raised = crawling ? StrikeBridge.crawlArms(player) : 0;
             crawlFreeRightO = crawlFreeRight;
@@ -1107,7 +1108,7 @@ public final class FirstPersonLayer {
                         float[] flight = Bridges.flight(player, tickDelta);
                         if (flight != null) {
                             boolean lead = right == (flight[3] > 0.5f);
-                            out = Poses.blend(out, Poses.flyArm(right, type, lead, flight[1], flight[2], motion.ticks + tickDelta, look), fw);
+                            out = Poses.blend(out, Poses.flyArm(right, type, lead, flight, motion.ticks + tickDelta, look), fw);
                         }
                     }
                     float cw = Mth.lerp(tickDelta, crawlO, crawl);
