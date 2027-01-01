@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.comfyghoster.comfyscore.api.client.WorldWind;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -166,7 +167,8 @@ final class MantleCloth {
             }
         }
 
-        long now = System.nanoTime();
+        // (en el mundo, el reloj del viento, que se para con la pausa; en el menú principal, el de siempre)
+        long now = feet == null ? System.nanoTime() : WorldWind.nanos();
         double dt = Mth.clamp((now - sim.lastNanos) / 1.0e9, 0.0, MAX_FRAME_DT);
         boolean teleported = sim.init && Math.sqrt(sq(pins[mid] - sim.pinPrev[mid]) + sq(pins[mid + 1] - sim.pinPrev[mid + 1])
                 + sq(pins[mid + 2] - sim.pinPrev[mid + 2])) > TELEPORT_DISTANCE;
@@ -207,8 +209,17 @@ final class MantleCloth {
             // La dirección del viento también cambia despacio (unos 28 grados a cada lado): no empuja siempre igual
             windVel.rotateY((float) (0.5 * Math.sin(time * 0.31) + 0.18 * Math.sin(time * 0.83 + 2.0)));
         }
+        // EL VIENTO DEL MUNDO (Comfy's Atmosphere), a la altura de los hombros. Cuanto más sopla, más ondas recorren la tela
+        double waves = windLocal != null ? 1.0 : 0.0;
+        if (feet != null && !water) {
+            WorldWind.at(pins[mid], pins[mid + 1], pins[mid + 2], windVel);
+            waves = Math.min(1.0, windVel.length() / 6.0);
+        }
         double floorY = feet != null ? feet.y : Double.NEGATIVE_INFINITY;
 
+        double moveX = 0.0;
+        double moveY = 0.0;
+        double moveZ = 0.0;
         if (dt > 1.0e-4) {
             int steps = Mth.clamp((int) Math.ceil(dt / SUBSTEP), 1, MAX_SUBSTEPS);
             double h = dt / steps;
@@ -223,21 +234,20 @@ final class MantleCloth {
                         sim.cur[k + c] = value;
                     }
                 }
-                integrate(sim, h, gravity, dragScale, back, side, time, windVel, windLocal == null);
+                integrate(sim, h, gravity, dragScale, back, side, time, windVel, windLocal == null, waves);
                 for (int it = 0; it < ITERATIONS; it++) {
                     constrain(sim);
                 }
                 collide(sim, toWorld, toLocal, camera, floorY, maxPinY + CEILING_MARGIN, v);
             }
+            System.arraycopy(pins, 0, sim.pinPrev, 0, pins.length);
         } else {
-            for (int i = 0; i < COLS; i++) {
-                int k = idx(i, 0) * 3;
-                sim.cur[k] = pins[i * 3];
-                sim.cur[k + 1] = pins[i * 3 + 1];
-                sim.cur[k + 2] = pins[i * 3 + 2];
-            }
+            // El tiempo no ha avanzado: es otra pasada del mismo fotograma (la sombra y la pantalla, que no colocan el cuerpo exactamente igual) o
+            // el juego está en pausa. La tela no se recalcula: se pinta entera, movida a donde están ahora los hombros
+            moveX = pins[mid] - sim.pinPrev[mid];
+            moveY = pins[mid + 1] - sim.pinPrev[mid + 1];
+            moveZ = pins[mid + 2] - sim.pinPrev[mid + 2];
         }
-        System.arraycopy(pins, 0, sim.pinPrev, 0, pins.length);
 
         // A comprobar que no se ha vuelto loca (números rotos) y pasar todo al espacio del torso para pintar
         for (int p = 0; p < POINTS; p++) {
@@ -246,8 +256,8 @@ final class MantleCloth {
                 sim.init = false;
                 return false;
             }
-            toLocal.transformPosition((float) (sim.cur[k] - camera.x), (float) (sim.cur[k + 1] - camera.y),
-                    (float) (sim.cur[k + 2] - camera.z), v);
+            toLocal.transformPosition((float) (sim.cur[k] + moveX - camera.x), (float) (sim.cur[k + 1] + moveY - camera.y),
+                    (float) (sim.cur[k + 2] + moveZ - camera.z), v);
             sim.local[k] = v.x;
             sim.local[k + 1] = v.y;
             sim.local[k + 2] = v.z;
@@ -257,7 +267,7 @@ final class MantleCloth {
 
     // Verlet: nueva posición = actual + velocidad (con algo de pérdida) + aceleración·h²
     private static void integrate(Sim sim, double h, double gravity, double dragScale, Vector3f back, Vector3f side, double time,
-            Vector3f wind, boolean breeze) {
+            Vector3f wind, boolean breeze, double waves) {
         double keep = Math.max(0.0, 1.0 - DAMPING * h);
         double[] normals = new double[POINTS * 3];
         computeNormals(sim, normals);
@@ -271,9 +281,9 @@ final class MantleCloth {
                 // en el bajo, que cuelga suelto, y con aleteo vertical. Así se pliega y ondea como la del juego en vez de quedar plana
                 double local = 1.0;
                 double flutter = 0.0;
-                if (!breeze) {
-                    local = (0.35 + 0.95 * lower) * (1.0 + 0.55 * Math.sin(time * 2.7 + i * 1.15 - j * 0.75) + 0.30 * Math.sin(time * 4.6 + j * 1.9 + i * 0.5));
-                    flutter = 4.5 * lower * Math.sin(time * 3.4 + i * 0.9 + j * 1.1);
+                if (waves > 0.0) {
+                    local = Mth.lerp(waves, 1.0, (0.35 + 0.95 * lower) * (1.0 + 0.55 * Math.sin(time * 2.7 + i * 1.15 - j * 0.75) + 0.30 * Math.sin(time * 4.6 + j * 1.9 + i * 0.5)));
+                    flutter = 4.5 * waves * lower * Math.sin(time * 3.4 + i * 0.9 + j * 1.1);
                 }
                 double vx = (sim.cur[k] - sim.prev[k]) / h - wind.x * local;
                 double vy = (sim.cur[k + 1] - sim.prev[k + 1]) / h - wind.y * local - flutter;

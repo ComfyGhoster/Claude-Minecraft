@@ -9,6 +9,8 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import com.comfyghoster.comfyscore.api.client.WorldWind;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
@@ -157,7 +159,9 @@ public final class HairPhysics {
         // (cada tamaño de muñeco, el suyo: el retrato y el inventario pueden verse a la vez)
         int key = screen ? 1 + Math.round((float) (Math.log(scale) * 6.0)) : 0;
         Sim sim = SIMS.computeIfAbsent(player, p -> new java.util.HashMap<>()).computeIfAbsent(key, k -> new Sim());
-        long now = System.nanoTime();
+        // (en el mundo, el reloj del viento, que se para con la pausa: si no, el pelo seguía ondeando con todo lo demás quieto. Los muñecos de las
+        // pantallas, el de siempre: algunas pausan el juego)
+        long now = screen ? System.nanoTime() : WorldWind.nanos();
         boolean advance = sim.frame != frame;
         double dt = advance ? Mth.clamp((now - sim.nanos) / 1.0e9, 0.0, MAX_FRAME_DT) : 0.0;
         if (advance) {
@@ -171,6 +175,10 @@ public final class HairPhysics {
         HairPhysics physics = new HairPhysics(sim, advance, dt, now, m, origin, floor, player.isInWater());
         if (screen) {
             m.transformDirection(physics.air.set(0.0f, -lift * 9.0f, wind * 7.0f)).mul(16.0f / 0.9375f);
+        } else {
+            // EL VIENTO DEL MUNDO (Comfy's Atmosphere), a la altura de la cabeza
+            Vec3 eye = player.getEyePosition(partialTicks);
+            WorldWind.at(eye.x, eye.y, eye.z, physics.air);
         }
         return physics;
     }
@@ -221,6 +229,12 @@ public final class HairPhysics {
         double drag = water ? DRAG * 2.5 : DRAG;
         double time = nanos / 1.0e9;
         double phase = lock.x() * 0.9 + lock.z();
+        // (con viento de verdad, cada mechón ondea a su ritmo: más deprisa cuanto más sopla)
+        double blow = air.length();
+        double wave = 1.0 + 0.4 * Math.sin(time * (2.0 + blow * 0.35) + phase) + 0.2 * Math.sin(time * 5.3 + phase * 1.7);
+        double airX = air.x * wave;
+        double airY = air.y + blow * 0.18 * Math.sin(time * (2.6 + blow * 0.3) + phase * 1.3);
+        double airZ = air.z * wave;
         int steps = dt > 1.0e-5 ? Math.max(1, (int) Math.ceil(dt / MantleCloth.SUBSTEP)) : 0;
         double h = steps == 0 ? 0.0 : dt / steps;
         double keep = Math.exp(-DAMPING * h);
@@ -242,9 +256,9 @@ public final class HairPhysics {
             for (int i = 1; i <= count; i++) {
                 int k = i * 3;
                 double lower = (double) i / count;
-                double ax = -drag * (vel[k] - air.x) + Math.sin(time * 0.8 + phase + i * 0.5) * MantleCloth.BREEZE_SIDE * lower;
-                double ay = -drag * (vel[k + 1] - air.y);
-                double az = -drag * (vel[k + 2] - air.z) + Math.sin(time * 1.1 + phase + i * 0.35) * MantleCloth.BREEZE_BACK * lower;
+                double ax = -drag * (vel[k] - airX) + Math.sin(time * 0.8 + phase + i * 0.5) * MantleCloth.BREEZE_SIDE * lower;
+                double ay = -drag * (vel[k + 1] - airY);
+                double az = -drag * (vel[k + 2] - airZ) + Math.sin(time * 1.1 + phase + i * 0.35) * MantleCloth.BREEZE_BACK * lower;
                 double push = Math.sqrt(ax * ax + ay * ay + az * az);
                 double cap = push > MAX_DRAG ? MAX_DRAG / push : 1.0;
                 vel[k] = root[0] + (vel[k] + ax * cap * h - root[0]) * keep;
