@@ -150,7 +150,8 @@ public class ComfysAtlasClient {
         }
     }
 
+    // (en creativo no hace falta llevarlo encima)
     public static boolean hasAtlas(LocalPlayer player) {
-        return player.getInventory().contains(stack -> HandBook.isAtlas(stack));
+        return player.isCreative() || player.getInventory().contains(stack -> HandBook.isAtlas(stack));
     }
 }
