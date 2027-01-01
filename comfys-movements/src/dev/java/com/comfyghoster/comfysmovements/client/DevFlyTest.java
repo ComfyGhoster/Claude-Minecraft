@@ -62,6 +62,8 @@ public final class DevFlyTest {
     private static int ticks = -1;
     private static int ground;
     private static Case current;
+    // Con la palabra "hombro" en el archivo: sin cámara propia, se ve como en el juego (con Comfy's Camera en run/mods)
+    private static boolean gameCamera;
     private static Method setPosition;
 
     private DevFlyTest() {
@@ -74,7 +76,7 @@ public final class DevFlyTest {
 
     private static void camera(ViewportEvent.ComputeCameraAngles event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (current == null || current.camera() == null || player == null) {
+        if (gameCamera || current == null || current.camera() == null || player == null) {
             return;
         }
         Vec3 middle = player.getPosition((float) event.getPartialTick()).add(0.0, 1.0, 0.0);
@@ -101,6 +103,7 @@ public final class DevFlyTest {
                 ticks = 0;
                 try {
                     String wanted = " " + java.nio.file.Files.readString(file.toPath()).trim() + " ";
+                    gameCamera = wanted.contains(" hombro ");
                     for (Case c : CASES) {
                         if (wanted.isBlank() || wanted.contains(" " + c.name() + " ")) {
                             RUN.add(c);
