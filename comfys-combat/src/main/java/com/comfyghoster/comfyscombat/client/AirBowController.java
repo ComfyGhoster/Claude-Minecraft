@@ -22,9 +22,10 @@ import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 // es preciso. Se hace en tu cliente (el movimiento de tu jugador lo decide tu juego)
 @EventBusSubscriber(modid = ComfysCombat.MODID, value = Dist.CLIENT)
 public final class AirBowController {
-    // Mientras flota: lo más rápido que cae (bloques por tick) y cuánto frena el impulso hacia los lados
+    // Mientras flota: lo más rápido que cae (bloques por tick) y cuánto frena el impulso hacia los lados (con 0,82 un salto
+    // corriendo se quedaba 1,6 bloques más corto que sin el arco)
     private static final double HANG_FALL = -0.02;
-    private static final double SIDE_KEEP = 0.82;
+    private static final double SIDE_KEEP = 0.95;
 
     // Ticks que le quedan para flotar en este salto
     private static int hangLeft;
@@ -73,7 +74,7 @@ public final class AirBowController {
             return;
         }
         hangLeft--;
-        // Flota: desde lo alto del salto casi no cae y apenas se desliza hacia los lados
+        // Flota: desde lo alto del salto casi no cae y va perdiendo el impulso hacia los lados
         player.setDeltaMovement(motion.x * SIDE_KEEP, Math.max(motion.y, HANG_FALL), motion.z * SIDE_KEEP);
         player.resetFallDistance();
     }
