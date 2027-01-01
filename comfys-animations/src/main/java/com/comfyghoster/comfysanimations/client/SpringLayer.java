@@ -85,6 +85,13 @@ public final class SpringLayer implements IAnimation {
     // ¿Está dando un golpe de Comfy's Combat? (se mira en cada fotograma)
     private boolean striking;
 
+    // Contra el VIENTO fuerte (Comfy's Atmosphere) el cuerpo se inclina: cabeceo y ladeo (radianes)
+    private static final float WIND_FROM = 4.5f;
+    private static final float WIND_LEAN = 0.022f;
+    private final org.joml.Vector3f air = new org.joml.Vector3f();
+    private float windPitch;
+    private float windRoll;
+
     private SpringLayer(AbstractClientPlayer player) {
         this.player = player;
     }
@@ -101,6 +108,7 @@ public final class SpringLayer implements IAnimation {
     // Cada tick: la inercia del cuerpo (aceleración, aterrizaje, golpes) se convierte en empujones a los resortes
     @Override
     public void tick() {
+        leanIntoWind();
         Vec3 pos = player.position();
         Vec3 vel = pos.subtract(lastPos);
         boolean follows = player.tickCount - lastTick == 1;
@@ -149,6 +157,24 @@ public final class SpringLayer implements IAnimation {
         }
     }
 
+    private void leanIntoWind() {
+        float pitch = 0.0f;
+        float roll = 0.0f;
+        if (isActive() && Config.SECONDARY_MOTION.get() && player.onGround() && !player.isPassenger() && !player.isVisuallyCrawling() && !player.isCrouching()) {
+            com.comfyghoster.comfyscore.api.client.WorldWind.at(player.getX(), player.getY() + 1.0, player.getZ(), air);
+            float speed = air.length();
+            if (speed > WIND_FROM) {
+                float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+                float k = WIND_LEAN * Math.min(speed - WIND_FROM, 8.0f) / speed;
+                // (de cara, hacia delante; de espaldas, hacia atrás; de lado, hacia donde viene)
+                pitch = (air.x * -Mth.sin(yaw) + air.z * Mth.cos(yaw)) * k;
+                roll = -(air.x * -Mth.cos(yaw) + air.z * -Mth.sin(yaw)) * k;
+            }
+        }
+        windPitch += (pitch - windPitch) * 0.12f;
+        windRoll += (roll - windRoll) * 0.12f;
+    }
+
     @Override
     public void setupAnim(float tickDelta) {
         striking = CombatBridge.isMidStrike(player);
@@ -170,6 +196,10 @@ public final class SpringLayer implements IAnimation {
         // hace entrar y salir suave
         if (bend && (modelName.equals("rightLeg") || modelName.equals("leftLeg")) && airborne()) {
             target[1] = Math.max(target[1], AIR_KNEE);
+        }
+        if (type == TransformType.ROTATION && modelName.equals("body")) {
+            target[0] += windPitch;
+            target[2] += windRoll;
         }
         // (una pose rota de otro mod: que no se quede dentro del muelle para siempre)
         if (!finite(target)) {
