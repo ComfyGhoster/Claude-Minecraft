@@ -32,6 +32,7 @@ public final class DevFirstPersonTest {
     private static boolean elf;
     private static boolean fallos;
     private static boolean atlas;
+    private static boolean items;
 
     private DevFirstPersonTest() {
     }
@@ -46,6 +47,14 @@ public final class DevFirstPersonTest {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (ticks < 0) {
+            if (mc.screen != null && mc.screen.getClass().getSimpleName().contains("TitleScreen")
+                    && new File(mc.gameDirectory, "comfysfirstperson-objetos.txt").exists()) {
+                items = true;
+                WORLD = "comfysfirstperson-objetos";
+                ticks = 0;
+                openWorld(mc);
+                return;
+            }
             if (mc.screen != null && mc.screen.getClass().getSimpleName().contains("TitleScreen")
                     && new File(mc.gameDirectory, "comfysfirstperson-atlas.txt").exists()) {
                 atlas = true;
@@ -102,6 +111,10 @@ public final class DevFirstPersonTest {
         }
         ticks++;
         int t = ticks;
+        if (items) {
+            DevHoldTest.tick(mc, t);
+            return;
+        }
         if (atlas) {
             DevAtlasTest.tick(mc, t);
             return;

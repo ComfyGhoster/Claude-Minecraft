@@ -58,7 +58,19 @@ final class Poses {
     // ---- 1) REPOSO VIVO: las dos manos delante, la derecha más arriba
     static Vec3f idleArm(AbstractClientPlayer player, Motion motion, boolean right, TransformType type, Vec3f value0, float look,
             float tickDelta) {
-        float sway = Config.SWAY.get().floatValue();
+        return idleArm(player, motion, right, type, value0, look, tickDelta, Config.SWAY.get().floatValue());
+    }
+
+    // LA MANO QUIETA DEL TODO: el reposo sin respirar, sin pasos y sin inercia, mirando al frente, ya separada del centro. Con ella se decide
+    // cómo agarra la mano cada objeto (FirstPersonLayer.vanillaItem)
+    static Vec3f stillArm(AbstractClientPlayer player, Motion motion, boolean right, TransformType type) {
+        float x = type == TransformType.POSITION ? (right ? -5.0f : 5.0f) : 0.0f;
+        Vec3f pose = idleArm(player, motion, right, type, new Vec3f(x, type == TransformType.POSITION ? 2.0f : 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
+        return separate(pose, type, right, Config.ARM_SEPARATION.get().floatValue());
+    }
+
+    private static Vec3f idleArm(AbstractClientPlayer player, Motion motion, boolean right, TransformType type, Vec3f value0, float look,
+            float tickDelta, float sway) {
         float height = Config.HAND_HEIGHT.get().floatValue();
         float spread = Config.HAND_SPREAD.get().floatValue();
         float t = motion.ticks + tickDelta;
@@ -86,13 +98,13 @@ final class Poses {
                 float vy = Mth.lerp(tickDelta, motion.vyO, motion.vy);
                 pitch += Mth.clamp(vy * 0.6f, -0.35f, 0.25f) * sway;
                 pitch += land * 0.3f;
-                pitch += crouch * 0.1f;
+                pitch += sway > 0.0f ? crouch * 0.1f : 0.0f;
                 float inward = 0.2f * (1.5f - 0.5f * spread);
                 float yaw = (right ? -inward : inward) + Mth.clamp(lagYaw * 0.012f, -0.3f, 0.3f) * sway;
                 float roll = (right ? 0.08f : -0.08f) + step * 0.04f * walkAmt * sway;
                 // minar / golpear SIN Comfy's Combat: la derecha baja de golpe hacia delante (como un martillazo) y vuelve. Con Combat, el golpe
                 // de minar es su animación de verdad (capa mining_swing), la misma que en tercera persona
-                if (main && !hasCombat()) {
+                if (main && sway > 0.0f && !hasCombat()) {
                     float attack = player.getAttackAnim(tickDelta);
                     if (attack > 0.0f) {
                         float chop = Mth.sin(Mth.sqrt(attack) * Mth.PI);
@@ -109,7 +121,7 @@ final class Poses {
                 y += Config.offY(right);
                 y += Math.abs(step) * 0.5f * walkAmt * run * sway;
                 y += land * 1.6f;
-                y += crouch * 0.8f;
+                y += sway > 0.0f ? crouch * 0.8f : 0.0f;
                 float z = value0.getZ() + restForward() + Config.offZ(right);
                 // (el arco se coge por el CENTRO, no por abajo como una espada: con la mano a la altura de siempre, media parte quedaba
                 // fuera de la pantalla y parecía tumbado. Más arriba y más a su lado se ve de pie, como en Minecraft)
@@ -507,6 +519,11 @@ final class Poses {
 
     // ---- AGACHADO EN SIGILO: las manos bajan en alerta. Vacías: los antebrazos delante del pecho, abajo y al centro, algo abiertos, con la
     // respiración contenida; andando agachado, un vaivén lento y cuidadoso. Con algo en la mano: esa mano baja y lista (codo poco doblado)
+    // Los hombros giran con la mirada alrededor de los ojos, como en el reposo, y van algo más abajo y atrás: al agacharse la cámara baja más
+    // que el cuerpo. (Antes se quedaban fijos delante: al mirar abajo, los brazos salían enteros en medio de la pantalla, sueltos)
+    private static final float CROUCH_DOWN = 2.0f;
+    private static final float CROUCH_BACK = 4.0f;
+
     static Vec3f crouchArm(AbstractClientPlayer player, boolean right, TransformType type, boolean holding, float tickDelta, float time,
             float look) {
         float walkPos = player.walkAnimation.position(tickDelta);
@@ -523,9 +540,9 @@ final class Poses {
             }
             case POSITION -> {
                 if (holding) {
-                    return new Vec3f(s * 4.3f, restDown() + 1.4f + Math.abs(sway) * 0.25f, restForward() + 0.8f);
+                    return followView(new Vec3f(s * 4.3f, restDown() + 1.4f + CROUCH_DOWN + Math.abs(sway) * 0.25f, restForward() + 0.8f + CROUCH_BACK), look);
                 }
-                return new Vec3f(s * 3.8f, restDown() + 2.6f + Math.abs(sway) * 0.25f, restForward() - 0.8f);
+                return followView(new Vec3f(s * 3.8f, restDown() + 2.6f + CROUCH_DOWN + Math.abs(sway) * 0.25f, restForward() - 0.8f + CROUCH_BACK), look);
             }
             case BEND -> {
                 return new Vec3f(0.0f, holding ? -0.55f : -1.25f, 0.0f);
@@ -1025,7 +1042,13 @@ final class Poses {
 
     // Cuánto cuelgan los brazos de los hombros (0 = encuadrados delante, 1 = como en tercera persona): de 45 a 65 grados mirando abajo
     static float hang(float look) {
-        float t = Mth.clamp((look - 0.78f) / 0.35f, 0.0f, 1.0f);
+        return hang(look, 0.0f);
+    }
+
+    // AGACHADO (crouch, de 0 a 1) cuelgan antes, de 20 a 37 grados: el torso va inclinado hacia delante y los hombros entran en la vista
+    // enseguida; con los brazos todavía encuadrados delante se veían flotando sueltos, despegados del cuerpo
+    static float hang(float look, float crouch) {
+        float t = Mth.clamp((look - Mth.lerp(crouch, 0.78f, 0.35f)) / Mth.lerp(crouch, 0.35f, 0.3f), 0.0f, 1.0f);
         return t * t * (3.0f - 2.0f * t);
     }
 

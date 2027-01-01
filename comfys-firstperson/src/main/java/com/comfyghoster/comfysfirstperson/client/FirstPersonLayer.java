@@ -73,6 +73,8 @@ public final class FirstPersonLayer {
     public static volatile String devState = "";
     // (SOLO para las pruebas de desarrollo: sin el giro según el rayo de la vista, para comparar)
     public static volatile boolean devNoViewFix;
+    // (solo pruebas: los objetos como antes, sin seguir a la mano)
+    public static volatile boolean devLooseItems;
     // (SOLO para las pruebas: el brazo de los golpes como antes, casi quieto, para comparar)
     public static volatile boolean devOldArm;
     // (SOLO para las pruebas: las cuentas del tamaño del objeto)
@@ -346,7 +348,9 @@ public final class FirstPersonLayer {
         private Vec3f drawnSizeRight;
         private Vec3f drawnSizeLeft;
         private float lookNow;
-        private float actionNow;
+        // (solo los golpes de Combat: en los saltos, dashes y demás el objeto va quieto en la mano, como al andar)
+        private float strikeNow;
+        private float moveNow;
         // Cuánto se está usando un objeto (tensar el arco, comer...): mientras, el objeto no va al reposo de Minecraft
         private float useNow;
         private float combat;
@@ -769,17 +773,16 @@ public final class FirstPersonLayer {
         // EL TAMAÑO DEL OBJETO. En Minecraft el objeto en primera persona va lejos de la cámara (unos 0,9 bloques) y con el tamaño de su
         // modelo para "firstperson" (la espada: 0,68). Aquí va en la mano del modelo, mucho más cerca de los ojos y con el tamaño de
         // "thirdperson" (0,85) por el del modelo (0,9375) y el del brazo: se veía enorme. En pantalla, lo que se ve es tamaño / distancia:
-        // se escala para que esa cuenta salga igual que en Minecraft (y por la opción "Tamaño de los objetos"). Sale de la posición de la mano
-        // en cada momento, así que en los golpes cambia poco a poco, sin saltos
+        // se escala para que esa cuenta salga igual que en Minecraft (y por la opción "Tamaño de los objetos"). Se calcula con la mano QUIETA
+        // (Poses.stillArm) y no cambia: el objeto mide siempre lo mismo y solo se ve más grande o más pequeño al acercarse o alejarse, como
+        // cualquier cosa. (Antes seguía a la mano en cada momento y, al correr, los objetos crecían hasta el doble y se salían del puño)
         private Vec3f itemScale(boolean right, Vec3f value0) {
             net.minecraft.world.item.ItemStack stack = handStack(right);
             // (el Atlas a dos manos: siempre del mismo tamaño, el que le da AtlasItemRenderer)
             if (holdsBook(player)) {
                 return value0;
             }
-            Vec3f drawn = right ? drawnRight : drawnLeft;
-            Vec3f drawnPos = right ? drawnPosRight : drawnPosLeft;
-            if (stack.isEmpty() || drawn == null || drawnPos == null) {
+            if (stack.isEmpty()) {
                 return value0;
             }
             var transforms = Minecraft.getInstance().getItemRenderer().getModel(stack, player.level(), player, 0).getTransforms();
@@ -787,34 +790,19 @@ public final class FirstPersonLayer {
                     : net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
             var tpT = transforms.getTransform(right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                     : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
-            float ours = handRay(right, drawn, drawnPos, right ? bendRight : bendLeft, lookNow).length() * (MODEL_SCALE / 16.0f);
+            float ours = handRay(right, Poses.stillArm(player, motion, right, TransformType.ROTATION),
+                    Poses.stillArm(player, motion, right, TransformType.POSITION), Poses.stillArm(player, motion, right, TransformType.BEND), 0.0f)
+                            .length() * (MODEL_SCALE / 16.0f);
             float theirs = vanillaGrip(right, fpT, displayTurn(fpT, !right)).length();
-            Vec3f armSize = right ? drawnSizeRight : drawnSizeLeft;
-            float armS = armSize == null ? 1.0f : armSize.getY();
+            float armS = Config.HAND_SIZE.get().floatValue();
             float fpS = Math.max(fpT.scale.y(), 1.0e-3f);
             float tpS = Math.max(tpT.scale.y(), 1.0e-3f);
             if (ours < 1.0e-3f || theirs < 1.0e-3f) {
                 return value0;
             }
-            // (la distancia que vale es la de REPOSO: en los golpes se congela, así el objeto mantiene su tamaño de verdad y se ve más grande
-            // o más pequeño solo por acercarse o alejarse, como cualquier cosa; si siguiera a la mano, en un tajo por encima de la cabeza
-            // la espada se encogería a la quinta parte)
-            float restW = (1.0f - Mth.clamp(actionNow, 0.0f, 1.0f)) * (1.0f - Mth.clamp(useNow, 0.0f, 1.0f))
-                    * (1.0f - (right ? realRight : realLeft));
-            float stored = right ? restDistRight : restDistLeft;
-            if (stored <= 0.0f || restW > 0.98f) {
-                stored = ours;
-                if (right) {
-                    restDistRight = ours;
-                } else {
-                    restDistLeft = ours;
-                }
-            }
-            // (al volver al reposo, de la distancia guardada a la de ahora poco a poco: sin saltos)
-            float dist = Mth.lerp(Mth.clamp((restW - 0.8f) / 0.18f, 0.0f, 1.0f), stored, ours);
-            float k = Mth.clamp(SCREEN_FIT * fpS * dist / (tpS * MODEL_SCALE * armS * theirs), 0.1f, 2.0f) * Config.ITEM_SIZE.get().floatValue();
+            float k = Mth.clamp(SCREEN_FIT * fpS * ours / (tpS * MODEL_SCALE * armS * theirs), 0.1f, 2.0f) * Config.ITEM_SIZE.get().floatValue();
             if (DEV) {
-                devItemScale = String.format("ours=%.2f dist=%.2f theirs=%.2f arm=%.2f k=%.2f", ours, dist, theirs, armS, k);
+                devItemScale = String.format("ours=%.2f theirs=%.2f arm=%.2f k=%.2f", ours, theirs, armS, k);
             }
             // (usando herramientas, el tamaño de tercera persona, el que le toca a esa mano)
             k = Mth.lerp(right ? realRight : realLeft, k, 1.0f);
@@ -823,9 +811,6 @@ public final class FirstPersonLayer {
 
         // (el modelo del jugador se dibuja a 0,9375 de su tamaño)
         private static final float MODEL_SCALE = 0.9375f;
-        // (la distancia de la mano en reposo, por mano: ver itemScale)
-        private float restDistRight;
-        private float restDistLeft;
         // (ajuste medido en capturas comparando con Minecraft sin mods: la cuenta de arriba deja el objeto aún bastante más grande, porque
         // la mano de verdad queda más cerca de los ojos de lo que da la cadena de huesos aproximada de handRay)
         private static final float SCREEN_FIT = 0.78f;
@@ -945,7 +930,8 @@ public final class FirstPersonLayer {
                     - Mth.lerp(tickDelta, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD;
             float look = Mth.lerp(tickDelta, player.xRotO, player.getXRot()) * Mth.DEG_TO_RAD;
             lookNow = look;
-            actionNow = action;
+            strikeNow = c;
+            moveNow = m * (1.0f - c);
             useNow = u;
             // EL ATLAS MANDA SOBRE CASI TODO: corriendo, saltando, agachado, junto a una pared... las dos manos siguen quietas delante, para
             // poder leer el mapa. Solo cede a los golpes, a picar, a usar algo, al gateo, al nado y al catalejo del zoom
@@ -1029,7 +1015,7 @@ public final class FirstPersonLayer {
                     // El Atlas a dos manos: las manos FIJAS delante (ver bookWeight)
                     float bw = bookWeight;
                     float room = Mth.lerp(tickDelta, bookRoomO, bookRoom);
-                    float hangW = bodyVisible ? Math.max(Poses.hang(look) * (1.0f - e) * (1.0f - bw), bodyEnvW * (1.0f - bw)) * (1.0f - action) * (1.0f - u)
+                    float hangW = bodyVisible ? Math.max(Poses.hang(look, Mth.lerp(tickDelta, motion.crouchO, motion.crouch)) * (1.0f - e) * (1.0f - bw), bodyEnvW * (1.0f - bw)) * (1.0f - action) * (1.0f - u)
                             * (1.0f - Mth.lerp(tickDelta, mineO, mine)) * (1.0f - placeReal) * (1.0f - Mth.lerp(tickDelta, crawlO, crawl))
                             * (1.0f - Mth.lerp(tickDelta, swimO, swim)) * (1.0f - Mth.lerp(tickDelta, reactO, react)) : 0.0f;
                     if (type == TransformType.SCALE) {
@@ -1220,7 +1206,7 @@ public final class FirstPersonLayer {
                     }
                     if (type == TransformType.ROTATION && out != null) {
                         // (con la animación tal cual, el objeto ya va bien en la mano: nada que corregir)
-                        rememberArmTurn(right, folded, out, look, action * (1.0f - realW) * (1.0f - bw));
+                        rememberArmTurn(right, folded, out, look, c * (1.0f - realW) * (1.0f - bw));
                         if (right) {
                             drawnRight = out;
                         } else {
@@ -1274,7 +1260,7 @@ public final class FirstPersonLayer {
                         return value0;
                     }
                     Vec3f inAction = itemTurn(value0, right ? armTurnRight : armTurnLeft, right ? bendRight : bendLeft);
-                    float rest = (1.0f - Mth.clamp(actionNow, 0.0f, 1.0f)) * (1.0f - Mth.clamp(useNow, 0.0f, 1.0f))
+                    float rest = (1.0f - Mth.clamp(strikeNow, 0.0f, 1.0f)) * (1.0f - Mth.clamp(useNow, 0.0f, 1.0f))
                             * (1.0f - (right ? realRight : realLeft));
                     net.minecraft.world.item.ItemStack blade = rest > 0.0f ? bladeIn(right) : net.minecraft.world.item.ItemStack.EMPTY;
                     if (blade.isEmpty()) {
@@ -1282,8 +1268,19 @@ public final class FirstPersonLayer {
                     }
                     // Espada o herramienta fuera de las acciones: como en Minecraft (vanillaItem), con un fundido según el peso de la acción
                     // (así al empezar y acabar un golpe la hoja pasa suave de una a otra)
-                    org.joml.Quaternionf restQ = vanillaItem(right, right ? drawnRight : drawnLeft, right ? drawnPosRight : drawnPosLeft,
-                            right ? bendRight : bendLeft, lookNow, blade);
+                    // Ese giro se calcula con la mano QUIETA y vale para todas las poses: el objeto queda fijo en la mano y va con ella. (Antes se
+                    // calculaba con el brazo de cada fotograma, para verse siempre igual desde la cámara: al andar o correr la mano giraba y
+                    // el objeto no, y se salía del puño)
+                    org.joml.Quaternionf restQ = vanillaItem(right, Poses.stillArm(player, motion, right, TransformType.ROTATION),
+                            Poses.stillArm(player, motion, right, TransformType.POSITION),
+                            Poses.stillArm(player, motion, right, TransformType.BEND), 0.0f, blade);
+                    // (en las volteretas y los saltos el brazo da giros enormes y la hoja acababa tumbada delante de la cara: ahí sigue en el puño,
+                    // pero apuntando como en Minecraft)
+                    float loose = devLooseItems ? 1.0f : moveNow;
+                    if (loose > 0.0f) {
+                        restQ.slerp(vanillaItem(right, right ? drawnRight : drawnLeft, right ? drawnPosRight : drawnPosLeft,
+                                right ? bendRight : bendLeft, lookNow, blade), loose);
+                    }
                     org.joml.Quaternionf actQ = new org.joml.Quaternionf().rotationZYX(inAction.getZ(), inAction.getY(), inAction.getX());
                     return eulerZYX(actQ.slerp(restQ, rest));
                 }
