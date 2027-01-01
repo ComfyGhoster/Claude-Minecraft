@@ -17,10 +17,9 @@ final class CrawlMove {
     // hay que soltarla antes de poder tumbarse otra vez
     private static int lastHurtTime;
     private static boolean crawlNeedsRelease;
-    // Para levantarse al empezar a correr o al saltar: cómo estaban las teclas el tick anterior (cuenta el momento de PULSARLAS, no
+    // Para levantarse al empezar a correr: cómo estaban las teclas el tick anterior (cuenta el momento de PULSARLAS, no
     // tenerlas mantenidas) y cuándo se pulsó "adelante" por última vez (dos veces seguidas = correr)
     private static boolean crawlSprintWasDown;
-    private static boolean crawlJumpWasDown;
     private static boolean crawlForwardWasDown;
     private static long crawlForwardPressedAt = -100;
 
@@ -57,10 +56,9 @@ final class CrawlMove {
             wanted = false;
             crawlNeedsRelease = true;
         }
-        // Empezar a correr (pulsar la tecla de correr, o dos veces "adelante" seguidas, como en Minecraft) o saltar también le levanta.
+        // Empezar a correr (pulsar la tecla de correr, o dos veces "adelante" seguidas, como en Minecraft) también le levanta. Saltar NO: se salta a gatas.
         // Solo cuenta el momento de pulsarlas: si ya corría al tumbarse, seguir con la tecla mantenida no le levanta
         boolean sprintKey = mc.options.keySprint.isDown();
-        boolean jumpKey = mc.options.keyJump.isDown();
         boolean forwardKey = mc.options.keyUp.isDown();
         boolean doubleTap = false;
         if (forwardKey && !crawlForwardWasDown) {
@@ -69,12 +67,11 @@ final class CrawlMove {
             crawlForwardPressedAt = MovementController.now();
         }
         if (crawling && mc.screen == null && Config.CRAWL_CANCEL_ON_MOVE.get()
-                && (sprintKey && !crawlSprintWasDown || jumpKey && !crawlJumpWasDown || doubleTap)) {
+                && (sprintKey && !crawlSprintWasDown || doubleTap)) {
             wanted = false;
             crawlNeedsRelease = true;
         }
         crawlSprintWasDown = sprintKey;
-        crawlJumpWasDown = jumpKey;
         crawlForwardWasDown = forwardKey;
         if (crawlNeedsRelease) {
             if (keyDown && !Config.CRAWL_TOGGLE.get()) {

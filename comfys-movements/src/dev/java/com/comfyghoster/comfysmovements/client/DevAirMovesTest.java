@@ -256,7 +256,7 @@ public final class DevAirMovesTest {
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(id)));
     }
 
-    private static void openWorld(Minecraft mc) {
+    static void openWorld(Minecraft mc) {
         String name = WORLD;
         for (int n = 2; mc.getLevelSource().levelExists(name); n++) {
             name = WORLD + "-" + n;

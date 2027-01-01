@@ -31,6 +31,7 @@ public final class DevTests {
         DevDrawSprintTest.init();
         // El culazo, la bola del esquive y el arco tensado en movimiento (run/comfysmovements-aire.txt)
         DevAirMovesTest.init();
+        DevCrawlJumpTest.init();
         // Remo rápido y hambre de correr rápido (run/comfysmovements-remo.txt)
         DevRowTest.init();
         // Con run/primera-persona.txt las pruebas se hacen en primera persona

@@ -521,7 +521,7 @@ public class Config {
             .define("crawlInterrupt", true);
 
     public static final ModConfigSpec.BooleanValue CRAWL_CANCEL_ON_MOVE = CLIENT_BUILDER
-            .comment("Stop crawling when you start sprinting or jump")
+            .comment("Stop crawling when you start sprinting (jumping does not: you keep crawling)")
             .define("crawlCancelOnMove", true);
 
     // CAMINAR LENTO (ver client/SlowWalk)
