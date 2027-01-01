@@ -1,5 +1,6 @@
 package com.comfyghoster.comfyscombat.client;
 
+import com.comfyghoster.comfyscombat.BlockedPayload;
 import com.comfyghoster.comfyscombat.FistAction;
 import com.comfyghoster.comfyscombat.FistAnimPayload;
 import com.comfyghoster.comfyscombat.FistBouncePayload;
@@ -132,6 +133,14 @@ public final class ClientPayloadHandler {
     }
 
     // A un jugador (tú también) se le agotó el escudo y empuja con él: se anima su personaje
+    // El "¡Bloqueado!" que flota en el aire sobre quien paró un filo con los puños
+    public static void onBlocked(BlockedPayload payload) {
+        if (com.comfyghoster.comfyscombat.Config.BLOCKED_TEXT.get()) {
+            com.comfyghoster.comfyscore.api.client.FloatingText.add(payload.entityId(),
+                    net.minecraft.network.chat.Component.translatable("comfyscombat.blocked"), 0xFFD98A);
+        }
+    }
+
     public static void onShieldBash(ShieldBashPayload payload) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.level.getEntity(payload.entityId()) instanceof AbstractClientPlayer player) {

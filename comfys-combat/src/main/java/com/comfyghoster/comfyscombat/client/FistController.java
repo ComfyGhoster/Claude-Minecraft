@@ -128,6 +128,11 @@ public final class FistController {
     static int strikeAim = -1;
     static boolean specialImpactDone;
 
+    // EN EL AIRE, un clic hecho en pleno golpe que se queda guardado: en cuanto ese golpe deja encadenar, sale el siguiente
+    static boolean airAgain;
+    // (solo pruebas: el ritmo de antes en el aire)
+    public static boolean devSlowAir;
+
     private FistController() {
     }
 
@@ -275,6 +280,17 @@ public final class FistController {
                         turnToLocked(player);
                     }
                 }
+                if (airAgain) {
+                    if (player.onGround() || !flowInAir(player)) {
+                        airAgain = false;
+                    } else if (elapsed >= chainOf(strike)) {
+                        airAgain = false;
+                        state = State.IDLE;
+                        recoveryUntil = 0;
+                        onClick(player);
+                        break;
+                    }
+                }
                 boolean last = Strike.isLast(combo, step);
                 if (combo == Combo.BACK_KICK.id || combo == Combo.FORWARD_FLIP.id) {
                     queued = false;
@@ -330,8 +346,30 @@ public final class FistController {
         }
     }
 
+    // PEGAR EN EL AIRE CON FLUIDEZ. Casi todos los golpes del aire son sueltos (combos de uno), y para el combo del suelo eso era "el final": había
+    // que esperar a que acabara entero y 4 ticks más, y los clics de mientras se perdían. En el aire, en cambio, tras cualquier golpe (también si
+    // falla) se encadena otro en cuanto ha impactado. Los remates que gastan el salto (piruetas, picados, el final del combo aéreo) no
+    private static boolean flowInAir(LocalPlayer player) {
+        Combo current = Combo.byId(combo);
+        return !devSlowAir && state == State.STRIKING && !player.onGround() && !player.isInWater() && !player.onClimbable() && !boxing
+                && (comboBroken || Strike.isLast(combo, step)) && combo != Combo.BACK_KICK.id && combo != Combo.FORWARD_FLIP.id
+                && combo != Combo.SKY_SWEEP.id && (current == null || !current.isSkyfight() && !current.isSpike())
+                && !Strike.isBackflipFinisher(combo);
+    }
+
     // Un clic de ataque con las manos
     static void onClick(LocalPlayer player) {
+        if (flowInAir(player)) {
+            if (ticks - stepStartedAt < chainOf(Strike.of(combo, step))) {
+                airAgain = true;
+                return;
+            }
+            state = State.IDLE;
+            recoveryUntil = 0;
+        } else if (!devSlowAir && state == State.IDLE && !player.onGround()) {
+            // (ni la pausa tras un combo del suelo: saltando se sigue pegando)
+            recoveryUntil = Math.min(recoveryUntil, ticks);
+        }
         boolean sword = currentKind(player) == Strike.Kind.SWORD;
         // Tras la patada de voltereta suelta (salto + atrás + ataque) no sigue ningún golpe: solo hace la voltereta
         if (ticks < backKickLockUntil) {
@@ -435,6 +473,14 @@ public final class FistController {
             return;
         }
         // Esquivando o en pleno dash no se golpea (taparía su animación)
+        // (en el AIRE sí: el clic corta el dash o el esquive y sale el golpe, conservando el impulso; si no, había que esperar a que acabara su
+        // animación y, como los saltos también cuentan, eso podía ser el salto entero)
+        if (evading && !devSlowAir && !player.onGround() && state != State.GUARDING && ticks - evadedAt >= EVADE_MIN_TICKS
+                && !MovementsCompat.isBodySlamming(player)) {
+            evadedAt = Long.MIN_VALUE / 2;
+            evading = false;
+            recoveryUntil = 0;
+        }
         if (evading || state == State.GUARDING) {
             return;
         }
@@ -482,7 +528,8 @@ public final class FistController {
                 startSingle(player, Combo.SWORD_UP.id);
                 return;
             }
-            if (Config.AIR_SLASH.get()) {
+            // (el primero del salto es el tajo en diagonal; los siguientes, un combo de verdad: así no se repite siempre el mismo)
+            if (Config.AIR_SLASH.get() && (devSlowAir || lastCombo != Combo.SWORD_AIR.id || ticks - stepStartedAt > 20)) {
                 startSingle(player, Combo.SWORD_AIR.id);
                 return;
             }
@@ -777,7 +824,9 @@ public final class FistController {
 
     // Desde qué tick de este golpe se puede lanzar el siguiente, y cuándo acaba (con Punchy, no antes de su ritmo)
     static int chainOf(Strike strike) {
-        return punchyPaced ? Math.max(strike.chainTick(), PunchyCompat.paceTicks(strike)) : strike.chainTick();
+        LocalPlayer self = Minecraft.getInstance().player;
+        int chain = self != null && !self.onGround() && !devSlowAir ? strike.airChainTick() : strike.chainTick();
+        return punchyPaced ? Math.max(chain, PunchyCompat.paceTicks(strike)) : chain;
     }
 
     static int lengthOf(Strike strike) {
@@ -823,6 +872,7 @@ public final class FistController {
         boxing = false;
         queued = false;
         queuedCombo = -1;
+        airAgain = false;
         comboBroken = false;
         evading = false;
         punchyPaced = false;

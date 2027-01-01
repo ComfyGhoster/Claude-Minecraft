@@ -382,12 +382,15 @@ public final class ServerFists {
         }
         int gap = now - last.tick();
         if (step == 0) {
-            int needed = Strike.isLast(last.combo(), last.step()) ? previous.length + Strike.RECOVERY_TICKS : previous.chainTick();
+            // (en el aire no hay pausa tras un final: ver FistController.flowInAir)
+            int needed = !player.onGround() ? previous.airChainTick()
+                    : Strike.isLast(last.combo(), last.step()) ? previous.length + Strike.RECOVERY_TICKS : previous.chainTick();
             return gap >= needed - SLACK_TICKS;
         }
         int window = Config.toTicks(Config.COMBO_WINDOW_SECONDS.get());
         // (con Punchy Moves animando los golpes, el cliente espera a su animación antes de encadenar: hasta 17 ticks por golpe)
-        return last.combo() == combo && last.step() == step - 1 && gap >= previous.chainTick() - SLACK_TICKS
+        return last.combo() == combo && last.step() == step - 1
+                && gap >= (player.onGround() ? previous.chainTick() : previous.airChainTick()) - SLACK_TICKS
                 && gap <= Math.max(previous.length, PUNCHY_PACE_ALLOWANCE) + window + SLACK_TICKS * 2;
     }
 

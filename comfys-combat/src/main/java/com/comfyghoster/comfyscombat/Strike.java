@@ -422,6 +422,12 @@ public enum Strike {
         return Math.min(length, impact + Math.max(2, (length - impact + 1) / 2));
     }
 
+    // EN EL AIRE se encadena antes: un salto dura unos 12 ticks y hay que aprovecharlo. Tras el impacto se ve un tercio de la vuelta (y nunca menos
+    // de 2 ticks: el golpe se ve igual). Vale también para el servidor (ServerFists.inTime)
+    public int airChainTick() {
+        return Math.min(chainTick(), impact + Math.max(2, (length - impact + 2) / 3));
+    }
+
     public int impactCount() {
         return impacts.length;
     }

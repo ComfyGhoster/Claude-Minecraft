@@ -210,6 +210,7 @@ public final class ServerGuard {
         if (share > 0.0 && Fists.kindOf(player.getMainHandItem()) == Strike.Kind.FIST && cuts(event.getSource())) {
             event.setAmount(event.getAmount() * (float) share);
             FightState.of(player).chippedAt = player.server.getTickCount();
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new BlockedPayload(player.getId()));
         } else {
             event.setCanceled(true);
         }

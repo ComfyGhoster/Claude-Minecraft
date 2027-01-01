@@ -28,7 +28,8 @@ public final class ModNetwork {
         // Versión "25": el giro y el gran giro en el aire (SpinAction.AIR_*, al final de la lista)
         // Versión "26": el mazazo en picado que golpea el suelo (FistAction.MACE_DIVE_LAND, al final de la lista)
         // Versión "27": el mazo amortigua la caída (FistAction.MACE_DIVE_TURN y MACE_DIVE_CUSHION, al final de la lista)
-        PayloadRegistrar registrar = event.registrar("27");
+        // Versión "28": el "¡Bloqueado!" al parar un filo con los puños (BlockedPayload)
+        PayloadRegistrar registrar = event.registrar("28");
         // El mazo: el azote al suelo y el remate bumerán (servidor -> quienes lo ven)
         registrar.playToClient(MaceFxPayload.TYPE, MaceFxPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onFx(payload)));
@@ -131,6 +132,9 @@ public final class ModNetwork {
         // Servidor -> quien empuja y quienes le ven: se agotó su escudo y empuja con él
         registrar.playToClient(ShieldBashPayload.TYPE, ShieldBashPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.onShieldBash(payload)));
+        // Servidor -> quien para un filo con los puños y quienes le ven
+        registrar.playToClient(BlockedPayload.TYPE, BlockedPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.onBlocked(payload)));
         // Servidor -> quien golpea y quienes le ven: un golpe acertó (pausa de impacto, destello, sacudida)
         registrar.playToClient(HitPayload.TYPE, HitPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.onHit(payload)));

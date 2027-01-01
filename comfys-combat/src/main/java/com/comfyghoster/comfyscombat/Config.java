@@ -187,6 +187,10 @@ public class Config {
             .comment("The attack trails take the light around the fighter: darker at night, in caves and in the shade (trees, roofs, clouds)")
             .define("trailLighting", true);
 
+    public static final ModConfigSpec.BooleanValue BLOCKED_TEXT = CLIENT
+            .comment("Show a floating 'Blocked!' in the air when someone stops a bladed weapon with their fists (a little damage gets through)")
+            .define("blockedText", true);
+
     public static final ModConfigSpec.BooleanValue FLOWING_FISTS = CLIENT
             .comment("Bare-handed fighting without the guard uses the flowing style: palms, full-body spins and high kicks. Boxing stays for the guard "
                     + "(right mouse button). Off = boxing also without the guard, as before")

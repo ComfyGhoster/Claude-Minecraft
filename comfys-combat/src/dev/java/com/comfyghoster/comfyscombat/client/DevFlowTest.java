@@ -231,8 +231,12 @@ public final class DevFlowTest {
                 ServerGuard.devGuard(p, false);
             });
         }
-        if (in == 32) {
-            shot(mc, "guardia-" + which);
+        // (la segunda, en primera persona)
+        if (in == 20) {
+            mc.options.setCameraType(which == 1 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+        }
+        if (in == 32 || in == 37) {
+            shot(mc, "guardia-" + which + (in == 37 ? "-texto" : ""));
         }
     }
 
