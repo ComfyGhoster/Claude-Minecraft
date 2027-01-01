@@ -106,6 +106,8 @@ public final class MovementController {
 
         DashMove.updateHandspring(player);
         DodgeMove.updateDodge(player);
+        DodgeBall.tick(player);
+        GroundPound.tick(player);
         ObstacleMoves.updateDoorBash(player);
         SlideMove.updateSlide(player);
         // Antes que la voltereta de aterrizaje: si se pulsó (E), esa tiene prioridad sobre la de la zambullida
@@ -126,7 +128,7 @@ public final class MovementController {
 
         // El doble salto se activa al PULSAR la tecla en el aire (no por mantenerla pulsada desde el suelo)
         boolean jumpDown = isDown(DOUBLE_JUMP_KEY, mc.options.keyJump);
-        if (jumpDown && !wasJumpDown && mc.screen == null && !jumpUsed && !ClimbController.isClimbing()) {
+        if (jumpDown && !wasJumpDown && mc.screen == null && !jumpUsed && !ClimbController.isClimbing() && !DodgeBall.tryStart(player)) {
             // Con el doble salto ya gastado (o desactivado), Espacio cayendo es la bomba
             boolean noDoubleJump = DoubleJumpMove.isUsed() || !Config.DOUBLE_JUMP.get();
             DoubleJumpMove.tryDoubleJump(player);
@@ -140,14 +142,19 @@ public final class MovementController {
         // así que nada de lo de arriba ni de abajo se mezcla con esto)
         SwimController.tick(mc, player, ticks, jumpUsed);
 
+        // (agacharse también suelta de la pared: esa pulsación no es un culazo)
+        boolean onWall = MovementsClientApi.isOnWall();
         ClimbController.tick(mc, player, ticks);
         WallSlideController.tick(mc, player);
         WallRunController.tick(mc, player, ticks);
 
-        // El deslizamiento, al pulsar la tecla de agacharse mientras corre
+        // El deslizamiento, al pulsar la tecla de agacharse mientras corre; en el aire, el culazo
         boolean slideDown = isDown(SLIDE_KEY, mc.options.keyShift);
         if (slideDown && !wasSlideDown && mc.screen == null) {
             SlideMove.trySlide(player, wasSprinting);
+            if (!onWall) {
+                GroundPound.tryStart(player);
+            }
         }
         wasSlideDown = slideDown;
 
@@ -170,6 +177,8 @@ public final class MovementController {
         FastRow.reset();
         DoubleJumpMove.reset();
         DodgeMove.reset();
+        DodgeBall.cancel();
+        GroundPound.reset();
         wasJumpDown = isDown(DOUBLE_JUMP_KEY, mc.options.keyJump);
         wasVanillaJumpDown = mc.options.keyJump.isDown();
         wasSlideDown = isDown(SLIDE_KEY, mc.options.keyShift);
@@ -192,6 +201,11 @@ public final class MovementController {
 
     // ¿Puede hacer movimientos ahora? (no volando, ni nadando, ni en escaleras, ni montado, ni gateando, ni aturdido...)
     static boolean canMove(LocalPlayer player) {
+        return isFree(player) && !GroundPound.isActive();
+    }
+
+    // Lo mismo, sin contar el culazo (él también tiene que saber si algo lo interrumpe)
+    static boolean isFree(LocalPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.isFallFlying()
                 && !player.isPassenger() && !player.isInWater() && !player.isInLava() && !player.onClimbable()
                 && !player.isSleeping() && !player.isSwimming() && !PlayerStates.isCrawling(player) && !isStunned() && !isBounceFlipping()
@@ -206,7 +220,7 @@ public final class MovementController {
             // En el agua, con el dash listo, Espacio no sube nadando (ver SwimController.filterInput)
             SwimController.filterInput(local, event.getInput());
         }
-        if (isStunned() || isBounceFlipping()) {
+        if (isStunned() || isBounceFlipping() || GroundPound.isActive()) {
             Input input = event.getInput();
             input.forwardImpulse = 0.0f;
             input.leftImpulse = 0.0f;
@@ -231,6 +245,7 @@ public final class MovementController {
 
     // Anima a tu personaje y avisa al servidor
     static void perform(LocalPlayer player, Move move) {
+        DodgeBall.onOtherMove(move);
         MoveAnimator.play(player, move);
         PacketDistributor.sendToServer(new MovePayload(move.ordinal()));
     }

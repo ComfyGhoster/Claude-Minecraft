@@ -74,19 +74,24 @@ final class MoveCamera {
         event.setFOV(event.getFOV() + kick * shape * shape);
     }
 
+    // La sacudida de un golpe: age = ticks desde que dio, strength = su fuerza (0 = nada)
+    private static void shake(ViewportEvent.ComputeCameraAngles event, double age, double power) {
+        if (power <= 0.0 || age < 0.0 || age >= DOOR_SHAKE_TICKS) {
+            return;
+        }
+        // Fuerte al principio y apagándose rápido; cada eje vibra a su ritmo para que no parezca un vaivén regular
+        double left = 1.0 - age / DOOR_SHAKE_TICKS;
+        double strength = power * left * left;
+        event.setRoll(event.getRoll() + (float) (DOOR_SHAKE_ROLL * strength * Math.sin(age * 2.6)));
+        event.setPitch(event.getPitch() + (float) (DOOR_SHAKE_PITCH * strength * Math.cos(age * 2.1)));
+        event.setYaw(event.getYaw() + (float) (DOOR_SHAKE_YAW * strength * Math.sin(age * 3.3 + 1.0)));
+    }
+
     @SubscribeEvent
     static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         double now = MovementController.now() + event.getPartialTick();
-        double shakeAge = now - ObstacleMoves.lastDoorBash() - MoveAnimator.DOOR_IMPACT_DELAY_TICKS;
-        double shake = Config.DOOR_BASH_CAMERA_SHAKE.get();
-        if (shake > 0.0 && shakeAge >= 0.0 && shakeAge < DOOR_SHAKE_TICKS) {
-            // Fuerte al principio y apagándose rápido; cada eje vibra a su ritmo para que no parezca un vaivén regular
-            double left = 1.0 - shakeAge / DOOR_SHAKE_TICKS;
-            double strength = shake * left * left;
-            event.setRoll(event.getRoll() + (float) (DOOR_SHAKE_ROLL * strength * Math.sin(shakeAge * 2.6)));
-            event.setPitch(event.getPitch() + (float) (DOOR_SHAKE_PITCH * strength * Math.cos(shakeAge * 2.1)));
-            event.setYaw(event.getYaw() + (float) (DOOR_SHAKE_YAW * strength * Math.sin(shakeAge * 3.3 + 1.0)));
-        }
+        shake(event, now - ObstacleMoves.lastDoorBash() - MoveAnimator.DOOR_IMPACT_DELAY_TICKS, Config.DOOR_BASH_CAMERA_SHAKE.get());
+        shake(event, now - GroundPound.landedAt(), Config.GROUND_POUND_CAMERA_SHAKE.get());
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             return;
         }

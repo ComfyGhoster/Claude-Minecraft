@@ -13,8 +13,8 @@ public final class ModNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         // Versión del "idioma" de red: cliente y servidor tienen que llevar la misma. "2": movimientos nuevos (subirse a la
         // orilla y abrir puertas de un golpe). "3": correr rápido. "4": hambre de los demás (cojera). "5": salto de valla (FENCE_VAULT). "6": salto libre desde la pared (CLING_JUMP)
-        // "8": tropezar corriendo con hambre (TRIP)
-        PayloadRegistrar registrar = event.registrar("8");
+        // "8": tropezar corriendo con hambre (TRIP). "9": el culazo y la bola del esquive
+        PayloadRegistrar registrar = event.registrar("9");
         // Cliente -> servidor: el jugador hizo un movimiento (dash, doble salto, esquive, deslizamiento...)
         registrar.playToServer(MovePayload.TYPE, MovePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

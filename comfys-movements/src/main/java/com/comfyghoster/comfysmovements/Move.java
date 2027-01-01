@@ -152,7 +152,14 @@ public enum Move {
     FAST_ROW_START(false, false),
     FAST_ROW_END(false, false),
     // TROPEZAR corriendo con hambre (client/HungrySprint): cae de bruces y se levanta
-    TRIP(false, false);
+    TRIP(false, false),
+
+    // EL CULAZO (agacharse en el aire, client/GroundPound): voltereta en el sitio y caída recta, sentado, hasta el suelo
+    GROUND_POUND(false, true),
+    // ...y el golpe contra el suelo: se queda sentado un instante y se levanta
+    GROUND_POUND_LAND(false, false),
+    // Saltar en pleno esquive (client/DodgeBall): hecho una bola que gira hasta caer. La dibuja client/BallAnimator
+    DODGE_BALL(false, true);
 
     // ¿Gasta el cooldown del dash?
     private final boolean dash;

@@ -141,6 +141,25 @@ public final class WindFx {
         IMPACTS.add(new Impact(player.getId(), pos, forward, mc.level.getGameTime(), RANDOM.nextDouble() * Math.PI * 2.0));
     }
 
+    // EL CULAZO contra el suelo: dos ondas grandes que se abren a ras de suelo y rachas que salen en todas direcciones
+    public static void groundPound(AbstractClientPlayer player) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        List<Streak> streaks = new ArrayList<>();
+        int count = 12;
+        for (int i = 0; i < count; i++) {
+            double angle = (i + RANDOM.nextDouble() * 0.6) * Math.PI * 2.0 / count;
+            boolean wisp = i % 3 == 2;
+            streaks.add(new Streak(wisp ? WISP : trail(), angle, 0.15 * (RANDOM.nextDouble() - 0.5), 0.45, 2.3 + RANDOM.nextDouble() * 0.9, 0.12,
+                    0.25 + RANDOM.nextDouble() * 0.45, wisp ? 0.08 : 0.34, RANDOM.nextDouble() * 0.5, 5.0, 3.5, 0.75f, RANDOM.nextDouble() * 6.0));
+        }
+        List<Ring> rings = List.of(new Ring(0.06, 0.4, 3.2, 0.0, 9.0, 0.8f, RANDOM.nextDouble() * Math.PI * 2.0),
+                new Ring(0.12, 0.3, 2.1, 1.5, 9.0, 0.6f, RANDOM.nextDouble() * Math.PI * 2.0));
+        GUSTS.add(new Gust(player.getId(), player.position(), mc.level.getGameTime(), streaks, rings));
+    }
+
     private static ResourceLocation trail() {
         return TRAILS[RANDOM.nextInt(TRAILS.length)];
     }

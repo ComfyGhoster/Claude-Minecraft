@@ -27,6 +27,8 @@ public final class DevTests {
         DevSlowWalkTest.init();
         // Correr tensando el arco (run/comfysmovements-tensar.txt)
         DevDrawSprintTest.init();
+        // El culazo, la bola del esquive y el arco tensado en movimiento (run/comfysmovements-aire.txt)
+        DevAirMovesTest.init();
         // Remo rápido y hambre de correr rápido (run/comfysmovements-remo.txt)
         DevRowTest.init();
         // Con run/primera-persona.txt las pruebas se hacen en primera persona

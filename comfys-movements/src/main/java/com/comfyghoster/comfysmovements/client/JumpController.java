@@ -89,6 +89,13 @@ final class JumpController {
     static void tick(LocalPlayer player) {
         boolean onGround = player.onGround();
         boolean inWater = player.isInWater();
+        if (GroundPound.isActive()) {
+            // (el culazo tiene su propia caída y su propio aterrizaje)
+            reset();
+            wasOnGround = onGround;
+            wasInWater = inWater;
+            return;
+        }
         Vec3 motion = player.getDeltaMovement();
 
         // Acaba de saltar: dejó el suelo hacia arriba con la tecla de saltar pulsada

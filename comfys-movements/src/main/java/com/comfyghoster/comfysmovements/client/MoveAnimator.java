@@ -130,8 +130,8 @@ public final class MoveAnimator {
             SwimFx.onMove(player, move);
             return;
         }
-        if (move.isDash()) {
-            // El viento del dash: ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
+        if (move.isDash() || move == Move.GROUND_POUND || move == Move.DODGE_BALL) {
+            // El viento del dash (y el del culazo y la bola): ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
             DashWindFx.start(player, move);
         }
         if (move == Move.DOUBLE_JUMP || move == Move.WALL_BACKFLIP) {
@@ -140,8 +140,20 @@ public final class MoveAnimator {
         } else if (move == Move.DOOR_BASH) {
             // El destello del golpe en la puerta, como el de los golpes de Comfy's Combat (un poco después: al llegar el brazo)
             WindFx.doorBash(player);
+        } else if (move == Move.GROUND_POUND_LAND) {
+            WindFx.groundPound(player);
         }
         ModifierLayer<IAnimation> layer = layerOf(player);
+        if (move == Move.DODGE_BALL) {
+            // La dibuja BallAnimator, partiendo de la pose del esquive que lleve (sin fotogramas clave)
+            if (layer != null && com.comfyghoster.comfysmovements.Config.animationEnabled(move)) {
+                Active dodge = ACTIVE.get(player);
+                BallAnimator.start(player, dodge == null ? Move.DODGE_FORWARD : dodge.move());
+                stop(player);
+                ACTIVE.put(player, new Active(move, move, ticks, -1, -1));
+            }
+            return;
+        }
         Move look = lookOf(player, move);
         KeyframeAnimation animation = MoveAnimations.get(look);
         // (apagada en los ajustes de Animaciones: el movimiento funciona igual, pero sin su animación)
@@ -219,6 +231,7 @@ public final class MoveAnimator {
         }
         updateLegBlends();
         FloorGuard.tickAll();
+        BallAnimator.tickAll();
     }
 
     // Cada tick: el peso de las piernas de cada jugador (ver LegBlend). Con cualquier animación mandan del todo, salvo al aterrizar EN
@@ -347,8 +360,24 @@ public final class MoveAnimator {
     // ¿Tiene ahora mismo una animación de movimiento puesta (contando el fundido de salida)? Lo pregunta la compatibilidad con EMF de Comfy's Core
     public static boolean isAnimating(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> layer = layerOf(player);
-        return layer != null && layer.isActive();
+        return layer != null && layer.isActive() || BallAnimator.isRolling(player);
     }
+
+    // ¿Está en un dash, un esquive, la bola o el culazo? Mientras, lo que lleve en las manos (el arco tensado de Comfy's Animations) deja ver
+    // ese movimiento. Los que duran hasta caer, solo al principio: luego, en pleno vuelo, se puede volver a apuntar
+    static boolean isDashing(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        if (active == null) {
+            return BallAnimator.isRolling(player);
+        }
+        Move move = active.move();
+        return switch (move) {
+            case DODGE_BALL, GROUND_POUND, GROUND_POUND_LAND, DIVE_ROLL, BREAKFALL, WALL_BACKFLIP -> true;
+            default -> move.isDodge() || move.isDash() && (!move.holdsUntilLanding() || ticks - active.startTick() < DASH_LOOK_TICKS);
+        };
+    }
+
+    private static final int DASH_LOOK_TICKS = 14;
 
     // Para Comfy's Combat (por reflexión: NO renombrar): ¿está haciendo una acción de verdad (dash, esquive, salto...)? Las poses pasivas
     // de caer y aterrizar no cuentan: si no, caer mientras se carga el giro contaría como un esquive

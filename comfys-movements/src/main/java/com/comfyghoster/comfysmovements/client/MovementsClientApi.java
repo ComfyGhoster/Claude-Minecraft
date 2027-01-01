@@ -21,6 +21,11 @@ public final class MovementsClientApi {
         return MoveAnimator.isAnimating(player);
     }
 
+    // ¿Está en pleno dash, esquive, bola o culazo? (Animations aparta la postura de tensar el arco para que se vea)
+    public static boolean isDashing(AbstractClientPlayer player) {
+        return MoveAnimator.isDashing(player);
+    }
+
     // ¿Está gateando (con la animación de gateo)?
     public static boolean isCrawling(AbstractClientPlayer player) {
         return CrawlAnimator.isAnimating(player);

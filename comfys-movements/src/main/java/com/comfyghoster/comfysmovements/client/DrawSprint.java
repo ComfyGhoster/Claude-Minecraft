@@ -1,10 +1,10 @@
 package com.comfyghoster.comfysmovements.client;
 
 import com.comfyghoster.comfysmovements.Config;
+import com.comfyghoster.comfysmovements.MovementsApi;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.UseAnim;
 
 // CORRER MIENTRAS SE TENSA EL ARCO (o se carga la ballesta). En Minecraft, usar un objeto te deja al 20 % de la velocidad y no deja empezar a
 // correr. Aquí, tensando, se puede seguir corriendo o echar a correr como siempre (la tecla de correr o doble toque de W), y con ello también
@@ -21,11 +21,7 @@ public final class DrawSprint {
 
     // ¿Está tensando un arco o cargando una ballesta (de Minecraft o de otro mod), y puede correr haciéndolo?
     public static boolean allows(LocalPlayer player) {
-        if (!Config.DRAW_SPRINT.get() || !player.isUsingItem() || player.isPassenger()) {
-            return false;
-        }
-        UseAnim anim = player.getUseItem().getUseAnimation();
-        return anim == UseAnim.BOW || anim == UseAnim.CROSSBOW;
+        return Config.DRAW_SPRINT.get() && !player.isPassenger() && MovementsApi.isDrawing(player);
     }
 
     // Cada tick, tras leer las teclas: ¿ha tocado W dos veces seguidas? (Minecraft no lo cuenta mientras se usa un objeto)

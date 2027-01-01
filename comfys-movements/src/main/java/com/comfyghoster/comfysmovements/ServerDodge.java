@@ -60,9 +60,11 @@ public final class ServerDodge {
             return true;
         }
         DODGES.put(player, new Dodge(now));
-        // Cansa algo más que el dash y baja el escudo (o deja de comer, de tensar el arco...)
+        // Cansa algo más que el dash y baja el escudo (o deja de comer...). El arco y la ballesta siguen tensándose
         player.causeFoodExhaustion(0.3f);
-        player.stopUsingItem();
+        if (!MovementsApi.isDrawing(player)) {
+            player.stopUsingItem();
+        }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 0.35f, 1.5f + player.getRandom().nextFloat() * 0.2f);
         return true;
@@ -152,6 +154,9 @@ public final class ServerDodge {
         // que pasa de 3). La caída fuerte mira la distancia de verdad
         float realDistance = event.getDistance();
         event.setDistance(Math.max(0.0f, realDistance - Config.SAFE_FALL_EXTRA.get().floatValue()));
+        if (GroundPoundServer.softenFall(player, event)) {
+            return;
+        }
         Integer until = BREAKFALL_UNTIL.remove(player);
         if (until == null || player.server.getTickCount() > until || !Config.BREAKFALL.get()) {
             // Sin voltereta: si la caída fue muy alta, aterriza agachado y aturdido

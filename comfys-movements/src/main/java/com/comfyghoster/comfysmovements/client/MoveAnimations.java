@@ -55,6 +55,7 @@ public final class MoveAnimations {
     public static boolean startsWithSpin(Move move) {
         return move == Move.DASH_LEFT || move == Move.DASH_RIGHT || move == Move.BACK_HANDSPRING
                 || move == Move.DODGE_LEFT || move == Move.DODGE_RIGHT || move == Move.BREAKFALL || move == Move.DIVE_ROLL
-                || move == Move.DODGE_FORWARD || move == Move.WALL_BACKFLIP || move == Move.JUMP_FLIP;
+                || move == Move.DODGE_FORWARD || move == Move.WALL_BACKFLIP || move == Move.JUMP_FLIP
+                || move == Move.GROUND_POUND;
     }
 }

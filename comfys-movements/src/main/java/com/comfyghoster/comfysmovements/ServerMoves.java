@@ -64,6 +64,8 @@ public final class ServerMoves {
             case WALL_SLIDE -> Config.WALL_SLIDE.get();
             case FENCE_VAULT -> Config.FENCE_VAULT.get();
             case CRAWL -> Config.CRAWL.get();
+            case GROUND_POUND, GROUND_POUND_LAND -> Config.GROUND_POUND.get();
+            case DODGE_BALL -> Config.DODGE_BALL.get();
             default -> !move.isClimb() || Config.CLIMB.get();
         };
     }
@@ -223,6 +225,19 @@ public final class ServerMoves {
                 server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.9, player.getZ(), 2, 0.25, 0.1,
                         0.25, 0.01);
             }
+        }
+        if (move == Move.GROUND_POUND) {
+            GroundPoundServer.start(player, now);
+        }
+        if (move == Move.GROUND_POUND_LAND && !GroundPoundServer.land(player)) {
+            return;
+        }
+        if (move == Move.DODGE_BALL) {
+            // La bola: un salto más, con el silbido del giro
+            player.resetFallDistance();
+            player.causeFoodExhaustion(0.1f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.4f,
+                    1.7f + player.getRandom().nextFloat() * 0.15f);
         }
         if (move == Move.DOUBLE_JUMP) {
             // El segundo salto frena la caída: lo que se había caído hasta ahora ya no hace daño al aterrizar

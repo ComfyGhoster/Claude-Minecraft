@@ -20,6 +20,7 @@ final class DashDodgeAnimations {
 
     // Lo llama MoveAnimations al cargarse (una vez)
     static void register() {
+        groundPound();
         // Dash de lado: un giro completo hacia el lado del dash, ladeándose un poco y con los brazos algo abiertos.
         // El giro va de -360 a 0 (y no de 0 a 360) para terminar en 0: así, al fundirse con la pose normal, no "desgira"
         ANIMATIONS.put(Move.DASH_LEFT, sideSpin("dash_left", 1));
@@ -341,5 +342,72 @@ final class DashDodgeAnimations {
             key(a.leftArm.roll, 3, -35, Ease.OUTQUAD);
             key(a.leftArm.roll, 10, 0, Ease.INOUTSINE);
         });
+    }
+
+    // EL CULAZO: una voltereta hacia delante hecho una bola, en el sitio, que se abre en la pose de caer sentado (el trasero abajo, las piernas
+    // al frente y arriba, los brazos en alto); y el golpe: sentado en el suelo, rebota un poco y se levanta
+    private static void groundPound() {
+        int spin = GroundPound.SPIN_TICKS;
+        ANIMATIONS.put(Move.GROUND_POUND, build("ground_pound", spin + 3, true, a -> {
+            key(a.body.pitch, 0, 360, Ease.INOUTSINE);
+            key(a.body.pitch, spin, 14, Ease.OUTQUAD);
+            key(a.body.pitch, spin + 3, 10, Ease.INOUTSINE);
+            key(a.head.pitch, 0, 0, Ease.LINEAR);
+            key(a.head.pitch, 2, 35, Ease.INOUTSINE);
+            key(a.head.pitch, spin, 10, Ease.INOUTSINE);
+            arms(a, 0, 0, 0);
+            arms(a, 2, -85, -6);
+            arms(a, spin - 2, -85, -6);
+            arms(a, spin + 1, -150, 32);
+            arms(a, spin + 3, -142, 38);
+            elbows(a, 0, 0, 0);
+            elbows(a, 2, 70, 70);
+            elbows(a, spin - 2, 70, 70);
+            elbows(a, spin + 1, 25, 25);
+            legs(a, 0, 0, 0);
+            legs(a, 2, -115, -110);
+            legs(a, spin, -100, -96);
+            legs(a, spin + 3, -98, -94);
+            knees(a, 0, 0, 0);
+            knees(a, 2, 130, 130);
+            knees(a, spin - 1, 120, 120);
+            knees(a, spin + 2, 38, 46);
+        }));
+        ANIMATIONS.put(Move.GROUND_POUND_LAND, build("ground_pound_land", 17, false, a -> {
+            key(a.body.pitch, 0, 10, Ease.OUTQUAD);
+            key(a.body.pitch, 3, 2, Ease.OUTQUAD);
+            key(a.body.pitch, 8, 6, Ease.INOUTSINE);
+            key(a.body.pitch, 12, -16, Ease.INOUTSINE);
+            key(a.body.pitch, 17, 0, Ease.INOUTSINE);
+            // (la cadera llega al suelo, rebota y se queda; luego sube con las piernas)
+            key(a.body.y, 0, -0.56, Ease.OUTQUAD);
+            key(a.body.y, 1, -0.6, Ease.OUTQUAD);
+            key(a.body.y, 3, -0.5, Ease.INOUTSINE);
+            key(a.body.y, 5, -0.6, Ease.LINEAR);
+            key(a.body.y, 8, -0.6, Ease.INOUTSINE);
+            key(a.body.y, 12, -0.3, Ease.INOUTSINE);
+            key(a.body.y, 17, 0, Ease.INOUTSINE);
+            arms(a, 0, -142, 38);
+            arms(a, 2, -40, 62);
+            arms(a, 5, -8, 40);
+            arms(a, 8, 8, 30);
+            arms(a, 12, -24, 14);
+            arms(a, 17, 0, 0);
+            elbows(a, 0, 25, 25);
+            elbows(a, 5, 10, 10);
+            elbows(a, 12, 30, 30);
+            elbows(a, 17, 0, 0);
+            legs(a, 0, -98, -94);
+            legs(a, 3, -84, -80);
+            legs(a, 5, -90, -86);
+            legs(a, 8, -90, -86);
+            legs(a, 12, -62, -40);
+            legs(a, 17, 0, 0);
+            knees(a, 0, 38, 46);
+            knees(a, 3, 12, 20);
+            knees(a, 8, 16, 26);
+            knees(a, 12, 96, 72);
+            knees(a, 17, 0, 0);
+        }));
     }
 }

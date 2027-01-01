@@ -91,6 +91,44 @@ public class Config {
             .comment("Allow dodging in the air too (once per jump). Falling with the ground right below, the key does the landing roll instead")
             .define("airDodge", true);
 
+    public static final ModConfigSpec.BooleanValue DODGE_BALL = COMMON_BUILDER
+            .comment("Press jump during a dodge to turn it into a spinning ball jump: it keeps the speed of the dodge, you can steer it a little and",
+                    "it rolls on for a moment when it lands. It does not use up the double jump")
+            .define("dodgeBall", true);
+
+    public static final ModConfigSpec.DoubleValue DODGE_BALL_LIFT = COMMON_BUILDER
+            .comment("Upward push of the ball jump (a normal jump is 0.42)")
+            .defineInRange("dodgeBallLift", 0.42, 0.1, 1.5);
+
+    public static final ModConfigSpec.BooleanValue GROUND_POUND = COMMON_BUILDER
+            .comment("Press crouch in the air to stop, flip and drop straight down on your backside. It hurts and throws back the monsters around")
+            .define("groundPound", true);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_MIN_HEIGHT = COMMON_BUILDER
+            .comment("The ground pound needs at least this many free blocks below your feet (a normal jump reaches 1.25), so that crouching just",
+                    "before landing does not trigger it")
+            .defineInRange("groundPoundMinHeight", 0.9, 0.0, 16.0);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_SPEED = COMMON_BUILDER
+            .comment("Falling speed of the ground pound (blocks per tick)")
+            .defineInRange("groundPoundSpeed", 1.3, 0.4, 3.5);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_DAMAGE = COMMON_BUILDER
+            .comment("Damage of the ground pound (2 = one heart), right below you; at the edge of the area, half of it")
+            .defineInRange("groundPoundDamage", 4.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_DAMAGE_PER_BLOCK = COMMON_BUILDER
+            .comment("Extra damage for each block fallen during the ground pound")
+            .defineInRange("groundPoundDamagePerBlock", 0.6, 0.0, 20.0);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_MAX_DAMAGE = COMMON_BUILDER
+            .comment("The ground pound never does more damage than this")
+            .defineInRange("groundPoundMaxDamage", 12.0, 0.0, 200.0);
+
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_RADIUS = COMMON_BUILDER
+            .comment("How far (blocks) the ground pound reaches around you")
+            .defineInRange("groundPoundRadius", 3.0, 0.5, 10.0);
+
     public static final ModConfigSpec.IntValue DODGE_INVULNERABLE_TICKS = COMMON_BUILDER
             .comment("Ticks (20 = 1 second) at the start of the dodge in which hits and projectiles do not touch you. "
                     + "Explosions, falls, fire, lava, potions and the void still hurt")
@@ -435,6 +473,10 @@ public class Config {
             .comment("How much the camera shakes when you bash a door open, in first and third person (1 = normal, 0 = off)")
             .defineInRange("doorBashCameraShake", 1.0, 0.0, 2.0);
 
+    public static final ModConfigSpec.DoubleValue GROUND_POUND_CAMERA_SHAKE = CLIENT_BUILDER
+            .comment("How much the camera shakes when a ground pound hits the floor (1 = normal, 0 = off)")
+            .defineInRange("groundPoundCameraShake", 1.0, 0.0, 2.0);
+
     public static final ModConfigSpec.BooleanValue SLIDE_WIND_HUD = CLIENT_BUILDER
             .comment("Wind effect on the screen (light vignette and speed lines) while you slide")
             .define("slideWindHud", true);
@@ -573,8 +615,8 @@ public class Config {
             case FALLING, FALL_GLIDE, LAND_LIGHT, LAND_SOFT, LAND_HEAVY, LAND_LIGHT_EARLY, LAND_SOFT_EARLY, LAND_HEAVY_EARLY, HARD_LANDING,
                     HAY_LANDING -> FALL_ANIMATIONS.get();
             case DASH_FORWARD, DASH_BACK, DASH_LEFT, DASH_RIGHT, LONG_JUMP, AIR_DIVE, CLIFF_DIVE, DOUBLE_JUMP, BACK_HANDSPRING,
-                    WALL_BACKFLIP, DOOR_BASH, CANNONBALL, FENCE_VAULT -> DASH_ANIMATIONS.get();
-            case DODGE_FORWARD, DODGE_LEFT, DODGE_RIGHT, DODGE_BACK, BACKSTEP, BREAKFALL, DIVE_ROLL -> DODGE_ANIMATIONS.get();
+                    WALL_BACKFLIP, DOOR_BASH, CANNONBALL, FENCE_VAULT, GROUND_POUND, GROUND_POUND_LAND -> DASH_ANIMATIONS.get();
+            case DODGE_FORWARD, DODGE_LEFT, DODGE_RIGHT, DODGE_BACK, BACKSTEP, BREAKFALL, DIVE_ROLL, DODGE_BALL -> DODGE_ANIMATIONS.get();
             case WALL_RUN_LEFT, WALL_RUN_RIGHT, WALL_RUN_UP, WALL_JUMP, WALL_SLIDE, CLIMB_HANG, CLIMB_SHIMMY_LEFT, CLIMB_SHIMMY_RIGHT,
                     CLIMB_UP, LEDGE_MANTLE, CLING_JUMP, WALL_JUMP_ALT, LEDGE_HANG, LEDGE_SHIMMY_LEFT, LEDGE_SHIMMY_RIGHT -> WALL_ANIMATIONS.get();
             case SLIDE -> SLIDE_ANIMATION.get();

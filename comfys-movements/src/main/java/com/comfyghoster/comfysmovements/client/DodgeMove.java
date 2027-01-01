@@ -3,6 +3,7 @@ package com.comfyghoster.comfysmovements.client;
 import com.comfyghoster.comfysmovements.Config;
 import com.comfyghoster.comfysmovements.Move;
 import com.comfyghoster.comfysmovements.MovePayload;
+import com.comfyghoster.comfysmovements.MovementsApi;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,6 +38,9 @@ final class DodgeMove {
     private static long dodgeStartedAt;
     private static int dodgeLength;
     private static double dodgeSpeed;
+    // El último esquive (también un poco después de acabar): saltar entonces lo convierte en una bola (DodgeBall)
+    private static final int BALL_MARGIN_TICKS = 4;
+    private static Vec3 lastDirection;
     // Ya esquivó en el aire en este salto (se recupera al tocar el suelo)
     private static boolean airDodgeUsed;
     // Voltereta de aterrizaje pulsada, esperando a tocar el suelo
@@ -49,6 +53,7 @@ final class DodgeMove {
     static void reset() {
         airDodgeUsed = false;
         dodgeDirection = null;
+        lastDirection = null;
         breakfallPending = false;
     }
 
@@ -62,6 +67,17 @@ final class DodgeMove {
 
     static void cancel() {
         dodgeDirection = null;
+        lastDirection = null;
+    }
+
+    // Hacia dónde va el esquive en curso o recién terminado (null = ninguno)
+    static Vec3 recentDirection() {
+        return lastDirection != null && MovementController.now() - dodgeStartedAt <= dodgeLength + BALL_MARGIN_TICKS ? lastDirection : null;
+    }
+
+    // La velocidad que lleva ahora el esquive
+    static double speedNow() {
+        return dodgeSpeed * Math.pow(DODGE_DECAY, Math.min(dodgeLength, MovementController.now() - dodgeStartedAt));
     }
 
     static boolean isBreakfallPending() {
@@ -110,12 +126,13 @@ final class DodgeMove {
         }
         boolean backstep = move == Move.BACKSTEP;
         dodgeDirection = direction;
+        lastDirection = direction;
         dodgeStartedAt = ticks;
         dodgeLength = backstep ? BACKSTEP_TICKS : DODGE_TICKS;
         dodgeSpeed = Config.DODGE_SPEED.get() * (backstep ? BACKSTEP_SPEED_FACTOR : 1.0);
 
-        // Baja el escudo (o deja de comer, de tensar el arco...) y corta lo que estuviera haciendo
-        if (player.isUsingItem() && mc.gameMode != null) {
+        // Baja el escudo (o deja de comer...) y corta lo que estuviera haciendo. El arco y la ballesta no: siguen tensándose
+        if (player.isUsingItem() && mc.gameMode != null && !MovementsApi.isDrawing(player)) {
             mc.gameMode.releaseUsingItem(player);
         }
         DashMove.cancelHandspring();

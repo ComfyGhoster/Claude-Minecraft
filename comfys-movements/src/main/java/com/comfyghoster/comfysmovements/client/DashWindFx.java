@@ -99,7 +99,9 @@ public final class DashWindFx {
     private static final class Dash {
         final int owner;
         final double start;
-        final int trackTicks;
+        int trackTicks;
+        // Ticks al empezar en los que estar quieto no cuenta como haberse parado
+        double patience = 3.0;
         // Altura del cuerpo (1,8 un jugador normal): las alturas del viento van en proporción
         final double height;
         final double phase;
@@ -167,7 +169,7 @@ public final class DashWindFx {
     // Empieza un dash (lo llaman MoveAnimator, para los jugadores, y MobMoveAnimator, para Asha)
     public static void start(LivingEntity entity, Move move) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !move.isDash() || (!Config.DASH_WIND.get() && !Config.DASH_AFTERIMAGES.get())) {
+        if (mc.level == null || (!Config.DASH_WIND.get() && !Config.DASH_AFTERIMAGES.get())) {
             return;
         }
         double now = mc.level.getGameTime();
@@ -183,6 +185,11 @@ public final class DashWindFx {
         Dash dash = new Dash(entity.getId(), now, (move.holdsUntilLanding() ? 14 : 8) + (boosted ? 5 : 0), entity.getBbHeight(), direction,
                 RANDOM.nextDouble() * 6.0);
         dash.boosted = boosted;
+        if (move == Move.GROUND_POUND) {
+            // (primero da la voltereta en el sitio: aún no se ha parado; y la caída puede ser larga)
+            dash.patience = GroundPound.SPIN_TICKS + 3;
+            dash.trackTicks = 40;
+        }
         dash.points.add(new Point(entity.position(), now));
         DASHES.add(dash);
         if (Config.DASH_WIND.get()) {
@@ -269,7 +276,7 @@ public final class DashWindFx {
                     dash.directionMeasured = true;
                 }
             }
-            if (age >= dash.trackTicks || (age >= 3.0 && moved < 0.05)) {
+            if (age >= dash.trackTicks || (age >= dash.patience && moved < 0.05)) {
                 stop(dash, now);
             }
         }

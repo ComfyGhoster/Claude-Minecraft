@@ -1,12 +1,23 @@
 package com.comfyghoster.comfysmovements;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.UseAnim;
 
 // Lo que otros mods de la serie pueden pedirle a Comfy's Movements (lo usan por reflexión, así que no cambiar los nombres
 // ni los parámetros de estos métodos):
 // - Comfy's Scary Monsters: el salto de un zombi se esquiva con E
 public final class MovementsApi {
     private MovementsApi() {
+    }
+
+    // ¿Está tensando un arco o cargando una ballesta (de Minecraft o de otro mod)? Esquivar y correr no se lo quitan
+    public static boolean isDrawing(Player player) {
+        if (!player.isUsingItem()) {
+            return false;
+        }
+        UseAnim anim = player.getUseItem().getUseAnimation();
+        return anim == UseAnim.BOW || anim == UseAnim.CROSSBOW;
     }
 
     // Comfy's Combat: un bloqueo perfecto (el golpe llega justo al levantar la guardia) congela el entorno como un esquive perfecto
