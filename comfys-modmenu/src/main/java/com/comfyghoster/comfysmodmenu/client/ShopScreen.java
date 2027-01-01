@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -93,10 +92,6 @@ public class ShopScreen extends Screen {
     private boolean closeArmed;
     private long closeArmedAt;
     private final InstallDialog dialog = new InstallDialog();
-    // El fondo difuminado de la cabecera, y desde cuándo se ve
-    private static final float BACKDROP_ZOOM = 1.35f;
-    private ResourceLocation backdrop;
-    private long backdropAt;
     // Cuándo se abrió el aviso de elegir mundo
     private long dialogAt;
 
@@ -948,39 +943,6 @@ public class ShopScreen extends Screen {
 
     // ---- Derecha: el mod elegido
 
-    // El fondo de la cabecera: su icono ampliado y difuminado, bajo un velo del color del panel (para que el texto se lea siempre)
-    private void drawBackdrop(GuiGraphics g, Shop.Entry e, int y1) {
-        RemoteImages.Image image = Backdrop.of(RemoteImages.get(e.project().iconUrl(), 96, true));
-        if (image == null) {
-            return;
-        }
-        if (!image.texture().equals(backdrop)) {
-            backdrop = image.texture();
-            backdropAt = Util.getMillis();
-        }
-        int w = detailRight - detailLeft;
-        int h = y1 - panelTop;
-        // El trozo del centro del icono que se ve: cuanto más pequeño, más zoom
-        float k = Math.max(w / (float) image.width(), h / (float) image.height()) * BACKDROP_ZOOM;
-        float uw = w / k;
-        float vh = h / k;
-        clip(g, detailLeft, panelTop, detailRight, y1);
-        // (2 píxeles más de alto, que no se ven: así solo se redondean las esquinas de arriba, como las del panel)
-        Round.image(g, image.texture(), detailLeft, panelTop, w, h + 2, (image.width() - uw) / 2, (image.height() - vh) / 2, uw, vh, image.width(),
-                image.height(), 2);
-        // Un icono claro se oscurece de noche, y uno oscuro se aclara de día: si no, las letras se perderían
-        float night = anim.getOrDefault("theme", 0.0f);
-        Round.top(g, detailLeft, panelTop, detailRight, y1, 2, withAlpha(0xFF000000, 0.6f * Backdrop.brightness() * night));
-        Round.top(g, detailLeft, panelTop, detailRight, y1, 2, withAlpha(0xFFFFFFFF, 0.5f * (1.0f - Backdrop.brightness()) * (1.0f - night)));
-        // Aparece poco a poco: el velo empieza tapándolo del todo
-        float shown = easeOut(clamp01((Util.getMillis() - backdropAt) / 350.0f));
-        int above = withAlpha(T.panel(), 1.0f - 0.5f * shown);
-        int below = withAlpha(T.panel(), 1.0f - 0.3f * shown);
-        Round.top(g, detailLeft, panelTop, detailRight, panelTop + 2, 2, above);
-        g.fillGradient(detailLeft, panelTop + 2, detailRight, y1, above, below);
-        g.disableScissor();
-    }
-
     private void drawDetail(GuiGraphics g, int mouseX, int mouseY) {
         Shop.Entry e = selected;
         if (e == null) {
@@ -992,7 +954,8 @@ public class ShopScreen extends Screen {
         int y = panelTop + 8;
         Installer.State state = Installer.state(e);
         clip(g, detailLeft, panelTop, detailRight, panelBottom);
-        drawBackdrop(g, e, panelTop + 79 + (state == Installer.State.NEXT_START ? 12 : 0));
+        Backdrop.draw(g, RemoteImages.get(e.project().iconUrl(), 96, true), detailLeft, panelTop, detailRight,
+                panelTop + 79 + (state == Installer.State.NEXT_START ? 12 : 0), anim.getOrDefault("theme", 0.0f));
         drawIconOf(g, e, x0, y, 40);
         int tx = x0 + 48;
         String name = e.title().toUpperCase(Locale.ROOT);

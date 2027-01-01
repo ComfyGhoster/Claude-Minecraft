@@ -872,6 +872,18 @@ public class ModMenuScreen extends Screen {
         g.pose().popPose();
     }
 
+    // La imagen de su icono, para el fondo de la cabecera: su logo o, si no tiene, el de Modrinth (sin textura = ninguno, o aún cargando)
+    private static RemoteImages.Image iconOf(ModEntry entry) {
+        if (entry.id.equals("minecraft") || entry.id.equals("neoforge")) {
+            return RemoteImages.FAILED;
+        }
+        ModIcons.Icon icon = ModIcons.get(entry);
+        if (icon != null && icon.texture() != null) {
+            return new RemoteImages.Image(icon.texture(), icon.width(), icon.height());
+        }
+        return ModIcons.isLoading(icon) ? RemoteImages.LOADING : RemoteImages.get(Modrinth.iconUrl(entry), 64, true);
+    }
+
     static void blitFitted(GuiGraphics g, net.minecraft.resources.ResourceLocation texture, int w, int h, int x, int y, int size) {
         float k = size / (float) Math.max(w, h);
         int dw = Math.max(1, Math.round(w * k));
@@ -892,17 +904,19 @@ public class ModMenuScreen extends Screen {
         int y0 = panelTop + 8;
         int x1 = detailRight - 8;
         clip(g, detailLeft, panelTop, detailRight, panelBottom);
-        // Cabecera: icono grande, nombre, versión y autores
+        // Cabecera: icono grande, nombre, versión y autores, sobre su icono difuminado (como en la tienda)
+        Backdrop.draw(g, iconOf(e), detailLeft, panelTop, detailRight, y0 + 62, clamp01(themeT));
+        int soft = lerpColor(T.subtext(), T.text(), 0.4f);
         drawModIcon(g, e, x0, y0, 36);
         int tx = x0 + 44;
         String name = e.name.toUpperCase(Locale.ROOT);
         float scale = font.width(Component.literal(name).withStyle(ChatFormatting.BOLD)) * 1.25f <= x1 - tx ? 1.25f : 1.0f;
         heading(g, font.plainSubstrByWidth(name, (int) ((x1 - tx) / scale) - 6), tx, y0 + 1, scale, T.text());
         String line2 = (e.version.isEmpty() ? "" : Component.translatable("comfysmodmenu.version", e.version).getString() + "  ·  ") + e.id;
-        g.drawString(font, font.plainSubstrByWidth(line2, x1 - tx), tx, y0 + 15, T.subtext(), false);
+        g.drawString(font, font.plainSubstrByWidth(line2, x1 - tx), tx, y0 + 15, soft, false);
         if (!e.authors.isEmpty()) {
             g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.authors", e.authors).getString(), x1 - tx), tx, y0 + 26,
-                    T.subtext(), false);
+                    soft, false);
         }
         // Pestañas: INFO / PÁGINA / GALERÍA / VERSIONES (si está en Modrinth)
         Updates.Update update = Updates.of(e);
@@ -1982,6 +1996,7 @@ public class ModMenuScreen extends Screen {
         // (al salir de verdad, no al abrir los ajustes de un mod o un enlace: entonces se vuelve aquí)
         if (closingAt >= 0) {
             RemoteImages.releaseTemporary();
+            Backdrop.release();
         }
     }
 

@@ -167,13 +167,12 @@ public final class DevModMenuShot {
         if (t == 20) {
             mc.setScreen(new ShopScreen(mc.screen));
         }
-        if (t < 40 || !(mc.screen instanceof ShopScreen shop)) {
+        int i = (t - 40) / 90;
+        if (t >= 40 && i >= HEADERS.length) {
+            listHeaderTest(mc, t - 40 - HEADERS.length * 90);
             return;
         }
-        int i = (t - 40) / 90;
-        if (i >= HEADERS.length) {
-            Config.DARK_MODE.set(wasDark);
-            mc.stop();
+        if (t < 40 || !(mc.screen instanceof ShopScreen shop)) {
             return;
         }
         String name = "cabecera-" + HEADERS[i].replace(' ', '-');
@@ -183,6 +182,35 @@ public final class DevModMenuShot {
             case 66 -> Config.DARK_MODE.set(true);
             case 80 -> {
                 shopShot(mc, shop, name + "-noche");
+                Config.DARK_MODE.set(false);
+            }
+            default -> {
+            }
+        }
+    }
+
+    // ...y lo mismo en la lista de mods instalados (minecraft no tiene icono: debe salir lisa)
+    private static final String[] LIST_HEADERS = { "jade", "clumps", "comfysmodmenu", "minecraft" };
+
+    private static void listHeaderTest(Minecraft mc, int t) {
+        int i = t / 50;
+        if (i >= LIST_HEADERS.length) {
+            Config.DARK_MODE.set(wasDark);
+            mc.stop();
+            return;
+        }
+        if (t == 0) {
+            mc.screen.onClose();
+        }
+        if (!(mc.screen instanceof ModMenuScreen list)) {
+            return;
+        }
+        switch (t % 50) {
+            case 2 -> list.devSelect(LIST_HEADERS[i]);
+            case 28 -> shot(mc, "cabecera-lista-" + LIST_HEADERS[i] + "-dia");
+            case 29 -> Config.DARK_MODE.set(true);
+            case 44 -> {
+                shot(mc, "cabecera-lista-" + LIST_HEADERS[i] + "-noche");
                 Config.DARK_MODE.set(false);
             }
             default -> {

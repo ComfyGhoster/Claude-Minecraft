@@ -2,10 +2,18 @@ package com.comfyghoster.comfysmodmenu.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.T;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.clamp01;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.clip;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.easeOut;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.lerpColor;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.withAlpha;
 
 // EL FONDO DE LA CABECERA: el icono del mod, ampliado y difuminado. Se calcula una sola vez, al elegir el mod, con el icono que ya se
 // descargó: se encoge a 64 píxeles, se difumina y la tarjeta gráfica lo estira suavizándolo. Solo se guarda el del mod elegido
@@ -15,9 +23,14 @@ final class Backdrop {
     private static final int PASSES = 3;
     // Al mezclar los colores vecinos se apagan: se avivan un poco
     private static final float VIVID = 1.25f;
+    private static final float ZOOM = 1.35f;
+    // Cuánto se sale por debajo de la línea, y en cuántos tramos se desvanece
+    private static final int FADE = 48;
+    private static final int FADE_STEPS = 8;
 
     private static ResourceLocation source;
     private static RemoteImages.Image blurred;
+    private static long madeAt;
     // Su brillo medio, de 0 (negro) a 1 (blanco)
     private static float brightness;
     private static int counter;
@@ -26,7 +39,7 @@ final class Backdrop {
     }
 
     // El fondo de un icono ya cargado (null = no se puede hacer). Siempre desde el hilo de dibujo
-    static RemoteImages.Image of(RemoteImages.Image icon) {
+    private static RemoteImages.Image of(RemoteImages.Image icon) {
         if (icon.texture() == null) {
             return null;
         }
@@ -43,12 +56,47 @@ final class Backdrop {
             result.setFilter(true, false);
             Minecraft.getInstance().getTextureManager().register(id, result);
             blurred = new RemoteImages.Image(id, image.getWidth(), image.getHeight());
+            madeAt = Util.getMillis();
         }
         return blurred;
     }
 
-    static float brightness() {
-        return brightness;
+    // Dibuja el fondo de una cabecera, de top a line, bajo un velo del color del panel (para que el texto se lea siempre). Por abajo rebasa
+    // la línea y se va deshaciendo sobre el panel. night = de 0 (modo claro) a 1 (modo noche)
+    static void draw(GuiGraphics g, RemoteImages.Image icon, int x0, int top, int x1, int line, float night) {
+        RemoteImages.Image image = of(icon);
+        if (image == null) {
+            return;
+        }
+        int w = x1 - x0;
+        int y1 = line + FADE;
+        int h = y1 - top;
+        // El trozo del centro del icono que se ve: cuanto más pequeño, más zoom
+        float k = Math.max(w / (float) image.width(), h / (float) image.height()) * ZOOM;
+        float uw = w / k;
+        float vh = h / k;
+        clip(g, x0, top, x1, y1);
+        // (2 píxeles más de alto, que no se ven: así solo se redondean las esquinas de arriba, como las del panel)
+        Round.image(g, image.texture(), x0, top, w, h + 2, (image.width() - uw) / 2, (image.height() - vh) / 2, uw, vh, image.width(),
+                image.height(), 2);
+        // Un icono claro se oscurece de noche, y uno oscuro se aclara de día: si no, las letras se perderían
+        Round.top(g, x0, top, x1, y1, 2, withAlpha(0xFF000000, 0.6f * brightness * night));
+        Round.top(g, x0, top, x1, y1, 2, withAlpha(0xFFFFFFFF, 0.5f * (1.0f - brightness) * (1.0f - night)));
+        // Aparece poco a poco: el velo empieza tapándolo del todo
+        float shown = easeOut(clamp01((Util.getMillis() - madeAt) / 350.0f));
+        int above = withAlpha(T.panel(), 1.0f - 0.5f * shown);
+        int below = withAlpha(T.panel(), 1.0f - 0.3f * shown);
+        Round.top(g, x0, top, x1, top + 2, 2, above);
+        g.fillGradient(x0, top + 2, x1, line, above, below);
+        // (en tramos, para que empiece y acabe suave: con uno solo se notaría dónde termina)
+        int from = below;
+        for (int i = 1; i <= FADE_STEPS; i++) {
+            float t = i / (float) FADE_STEPS;
+            int to = lerpColor(below, T.panel(), t * t * (3.0f - 2.0f * t));
+            g.fillGradient(x0, line + FADE * (i - 1) / FADE_STEPS, x1, line + FADE * i / FADE_STEPS, from, to);
+            from = to;
+        }
+        g.disableScissor();
     }
 
     static void release() {
