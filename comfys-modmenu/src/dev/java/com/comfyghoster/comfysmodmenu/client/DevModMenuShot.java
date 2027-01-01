@@ -62,6 +62,10 @@ public final class DevModMenuShot {
             togetherTest(mc, t, mode.substring(5).trim());
             return;
         }
+        if (mode.startsWith("cabecera")) {
+            headerTest(mc, t);
+            return;
+        }
         if (mode.startsWith("tienda")) {
             shopTest(mc, t);
             return;
@@ -151,6 +155,36 @@ public final class DevModMenuShot {
             case 402 -> shot(mc, "ajustes-propio");
             case 404 -> Config.DARK_MODE.set(wasDark);
             case 408 -> mc.stop();
+            default -> {
+            }
+        }
+    }
+
+    // Prueba del fondo difuminado de la cabecera ("cabecera"): varios iconos (con color, claros, con transparencia), de día y de noche
+    private static final String[] HEADERS = { "weavers paradise", "sodium", "jade", "create", "supplementaries" };
+
+    private static void headerTest(Minecraft mc, int t) {
+        if (t == 20) {
+            mc.setScreen(new ShopScreen(mc.screen));
+        }
+        if (t < 40 || !(mc.screen instanceof ShopScreen shop)) {
+            return;
+        }
+        int i = (t - 40) / 90;
+        if (i >= HEADERS.length) {
+            Config.DARK_MODE.set(wasDark);
+            mc.stop();
+            return;
+        }
+        String name = "cabecera-" + HEADERS[i].replace(' ', '-');
+        switch ((t - 40) % 90) {
+            case 0 -> shop.devSearch(HEADERS[i]);
+            case 65 -> shopShot(mc, shop, name + "-dia");
+            case 66 -> Config.DARK_MODE.set(true);
+            case 80 -> {
+                shopShot(mc, shop, name + "-noche");
+                Config.DARK_MODE.set(false);
+            }
             default -> {
             }
         }
