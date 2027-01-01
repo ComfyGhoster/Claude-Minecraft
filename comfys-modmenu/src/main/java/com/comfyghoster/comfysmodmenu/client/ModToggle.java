@@ -1,6 +1,9 @@
 package com.comfyghoster.comfysmodmenu.client;
 
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.util.Map;
+import java.util.HashMap;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,8 +23,9 @@ import net.neoforged.neoforgespi.language.IModInfo;
 // DESACTIVAR Y ACTIVAR MODS. Un mod de NeoForge no se puede apagar con el juego abierto, así que se hace como los launchers: su archivo pasa a
 // llamarse "<mod>.jar.disabled" y el juego ya no lo carga en el siguiente arranque. Siempre hay que REINICIAR:
 // - Apagar un mod cargado: Windows no deja renombrar un .jar mientras el juego lo usa, así que se apunta y se renombra AL CERRAR el juego.
-//   Si aún está en uso, lo termina DisableAfterExit: una clase Java de este mismo mod, abierta con el Java del juego, que espera a que se cierre
+//   Si aún está en uso, lo termina ApplyAfterExit: una clase Java de este mismo mod, abierta con el Java del juego, que espera a que se cierre
 // - Encender uno desactivado: su archivo no está en uso, así que se renombra al momento
+// - Las actualizaciones descargadas (Installer) también se ponen al cerrar, por lo mismo
 // - Un mod que otro encendido NECESITA no se puede apagar (NeoForge no arrancaría); al encender uno se encienden los que necesita
 // Ojo: un .jar puede llevar varios mods dentro; se apagan todos los de ese archivo. Minecraft, NeoForge y esta lista no se pueden apagar
 public final class ModToggle {
@@ -32,14 +36,46 @@ public final class ModToggle {
     private ModToggle() {
     }
 
-    // El .jar de un mod cargado, o null (los de dentro de otro jar y los de las pruebas, que son carpetas, no se pueden apagar)
+    // El .jar de un mod cargado, o null (las librerías de dentro de otro jar y los de las pruebas, que son carpetas, no se pueden apagar)
     public static Path jarOf(IModInfo mod) {
         if (mod.getOwningFile() == null || mod.getOwningFile().getFile() == null) {
             return null;
         }
         Path path = mod.getOwningFile().getFile().getFilePath();
         return path != null && Files.isRegularFile(path) && path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")
-                && path.getParent() != null && path.getParent().equals(modsDir()) ? path : null;
+                && path.getParent() != null && path.getParent().equals(modsDir()) ? path : Wrapped.JARS.get(mod.getModId());
+    }
+
+    // LOS MODS ENVUELTOS: el .jar de algunos (Sodium 0.8) es solo un arranque que carga el mod de verdad desde dentro, y NeoForge no dice de qué
+    // archivo salió. Se sabe porque el de fuera también declara el mod (mismo nombre y versión) pero no está cargado como tal. Se mira una vez
+    private static final class Wrapped {
+        static final Map<String, Path> JARS = find();
+
+        private static Map<String, Path> find() {
+            Map<String, Path> out = new HashMap<>();
+            Map<String, String> versions = new HashMap<>();
+            Set<Path> loaded = new HashSet<>();
+            for (IModInfo mod : ModList.get().getMods()) {
+                versions.put(mod.getModId(), mod.getVersion().toString());
+                if (mod.getOwningFile() != null && mod.getOwningFile().getFile() != null) {
+                    loaded.add(mod.getOwningFile().getFile().getFilePath());
+                }
+            }
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(modsDir(), "*.jar")) {
+                for (Path file : files) {
+                    if (!loaded.contains(file)) {
+                        JarInfo.declared(file).forEach((id, version) -> {
+                            if (version.equals(versions.get(id))) {
+                                out.put(id, file);
+                            }
+                        });
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                ComfysModMenu.LOGGER.debug("Comfy's Mod Menu: could not look inside the mods folder", e);
+            }
+            return Map.copyOf(out);
+        }
     }
 
     public static Path modsDir() {
@@ -154,14 +190,14 @@ public final class ModToggle {
         }
     }
 
-    // ---- Al cerrar el juego: se renombran los .jar de los mods apagados
+    // ---- Al cerrar el juego: se renombran los .jar de los mods apagados y se cambian los que tienen su versión nueva descargada
 
-    private static void addHook() {
+    static synchronized void addHook() {
         if (hookAdded) {
             return;
         }
         hookAdded = true;
-        Runtime.getRuntime().addShutdownHook(new Thread(ModToggle::renamePending, "Comfy's Mod Menu: desactivar mods"));
+        Runtime.getRuntime().addShutdownHook(new Thread(ModToggle::applyPending, "Comfy's Mod Menu: aplicar cambios"));
     }
 
     // ---- Cerrar el juego para aplicar los cambios (como el botón "Salir del juego": guarda el mundo). Se vuelve a abrir desde el launcher:
@@ -170,36 +206,24 @@ public final class ModToggle {
         Minecraft.getInstance().stop();
     }
 
-    private static void renamePending() {
-        List<Path> locked = new ArrayList<>();
-        for (Path jar : List.copyOf(PENDING_OFF)) {
+    private static void applyPending() {
+        List<List<String>> tasks = new ArrayList<>(Installer.replacements(PENDING_OFF));
+        for (Path jar : PENDING_OFF) {
+            // (los que además se actualizan ya entran desactivados)
+            if (tasks.stream().noneMatch(t -> t.get(1).equals(jar.toString()))) {
+                tasks.add(List.of("disable", jar.toString()));
+            }
+        }
+        Installer.commitNotes();
+        // (Windows: los archivos siguen en uso por este mismo Java; lo termina ApplyAfterExit cuando se cierre)
+        tasks.removeIf(ApplyAfterExit::done);
+        if (!tasks.isEmpty()) {
             try {
-                Files.move(jar, jar.resolveSibling(jar.getFileName() + ".disabled"));
-            } catch (IOException e) {
-                // (Windows: el archivo sigue en uso por este mismo Java)
-                locked.add(jar);
+                Helpers.start(ApplyAfterExit.class, 32, tasks.stream().flatMap(List::stream).toList());
+            } catch (IOException | RuntimeException e) {
+                // (el registro del juego ya puede estar cerrado)
+                System.err.println("Comfy's Mod Menu: could not apply " + tasks + ": " + e);
             }
-        }
-        if (!locked.isEmpty()) {
-            finishAfterExit(locked);
-        }
-    }
-
-    // Abre DisableAfterExit con el mismo Java del juego: espera a que este proceso termine, renombra esos archivos y se cierra
-    private static void finishAfterExit(List<Path> jars) {
-        try {
-            Path self = ModList.get().getModFileById(ComfysModMenu.MODID).getFile().getFilePath();
-            String java = ProcessHandle.current().info().command()
-                    .orElse(Path.of(System.getProperty("java.home"), "bin", "java").toString());
-            List<String> command = new ArrayList<>(List.of(java, "-Xmx32m", "-cp", self.toString(), DisableAfterExit.class.getName(),
-                    Long.toString(ProcessHandle.current().pid())));
-            for (Path jar : jars) {
-                command.add(jar.toString());
-            }
-            new ProcessBuilder(command).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-        } catch (IOException | RuntimeException e) {
-            // (el registro del juego ya puede estar cerrado)
-            System.err.println("Comfy's Mod Menu: could not disable " + jars + ": " + e);
         }
     }
 }

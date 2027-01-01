@@ -58,11 +58,30 @@ public final class DevModMenuShot {
             scaleTest(mc, t);
             return;
         }
+        if (mode.startsWith("junto")) {
+            togetherTest(mc, t, mode.substring(5).trim());
+            return;
+        }
         if (mode.startsWith("tienda")) {
             shopTest(mc, t);
             return;
         }
         ModMenuScreen screen = mc.screen instanceof ModMenuScreen s ? s : null;
+        if (mode.startsWith("romper")) {
+            // (un fallo a propósito, para ver el aviso de CrashNotice)
+            if (t == 20) {
+                throw new IllegalStateException("fallo de prueba");
+            }
+            return;
+        }
+        if (mode.startsWith("bajar")) {
+            switchTest(mc, screen, t, mode.substring(5).trim());
+            return;
+        }
+        if (mode.startsWith("actualizar")) {
+            installUpdateTest(mc, screen, t, mode.substring(10).trim());
+            return;
+        }
         if (t == 2) {
             ComfysModMenu.LOGGER.info("[DevModMenuShot] pantalla abierta: {}", mc.screen == null ? "null" : mc.screen.getClass().getName());
         }
@@ -414,12 +433,119 @@ public final class DevModMenuShot {
             case 216 -> screen.devTab(ModMenuScreen.Tab.INFO);
             case 226 -> shot(mc, "act-info");
             case 227 -> {
-                screen.devTab(ModMenuScreen.Tab.UPDATE);
+                screen.devTab(ModMenuScreen.Tab.VERSIONS);
                 Config.DARK_MODE.set(true);
             }
             case 240 -> shot(mc, "act-noche");
             case 242 -> Config.DARK_MODE.set(wasDark);
             case 246 -> mc.stop();
+            default -> {
+            }
+        }
+    }
+
+    // Prueba de ACTUALIZAR un mod de verdad ("actualizar <mod>" en el archivo de la prueba): aviso, descarga, deshacer, otra vez, y cerrar el
+    // juego. Después hay que mirar la carpeta de mods: el cambio se hace al cerrar
+    // Avanza un paso en cuanto el instalador termina el anterior
+    private static int step;
+    private static int stepAt;
+
+    private static void installUpdateTest(Minecraft mc, ModMenuScreen screen, int t, String mod) {
+        if (screen == null || t < stepAt + 15 || Installer.busy() || Updates.state() != Updates.State.DONE) {
+            return;
+        }
+        stepAt = t;
+        step++;
+        ComfysModMenu.LOGGER.info("[DevModMenuShot] actualizar, paso {}: {}", step, screen.devJob());
+        boolean asking = Installer.job().phase() == Installer.Phase.CONFIRM;
+        switch (step) {
+            case 1 -> {
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] actualizaciones: {}", screen.devUpdates());
+                screen.devSelect(mod);
+            }
+            case 2 -> {
+                shot(mc, "actualizar-1-info");
+                screen.devTab(ModMenuScreen.Tab.VERSIONS);
+            }
+            case 3 -> {
+                shot(mc, "actualizar-2-pestana");
+                screen.devUpdate("update-install");
+            }
+            case 4, 5, 11, 12 -> {
+                // (si hay que actualizar otro a la vez, vuelve a preguntar)
+                if (asking) {
+                    shot(mc, "actualizar-3-confirmar-" + step);
+                    screen.devUpdate("confirm");
+                }
+            }
+            case 6 -> shot(mc, "actualizar-4-hecho");
+            case 7 -> screen.devUpdate("dismiss");
+            case 8 -> shot(mc, "actualizar-5-lista");
+            case 9 -> screen.devUpdate("update-undo");
+            case 10 -> {
+                shot(mc, "actualizar-6-deshecho");
+                screen.devUpdate("update-install");
+            }
+            case 13 -> {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    // Prueba de instalar de la tienda un mod que pide otra versión de uno que ya tienes ("junto <búsqueda>")
+    private static void togetherTest(Minecraft mc, int t, String query) {
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        switch (t) {
+            case 31 -> mc.setScreen(new ShopScreen(mc.screen));
+            case 80 -> shop.devPress("tab:search");
+            case 100 -> shop.devSearch(query);
+            case 200 -> shop.devPress("install");
+            case 300 -> {
+                shopShot(mc, shop, "junto-1-confirmar");
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] junto: {}", Installer.job());
+                shop.devPress("confirm");
+            }
+            case 420 -> {
+                shopShot(mc, shop, "junto-2-hecho");
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] junto: {}", Installer.job().phase());
+            }
+            case 430 -> {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    // Prueba de BAJAR un mod a su versión anterior ("bajar <mod>")
+    private static void switchTest(Minecraft mc, ModMenuScreen screen, int t, String mod) {
+        if (screen == null || t < stepAt + 25 || Installer.busy() || Updates.state() != Updates.State.DONE) {
+            return;
+        }
+        stepAt = t;
+        ComfysModMenu.LOGGER.info("[DevModMenuShot] bajar, paso {}: {}", ++step, screen.devJob());
+        switch (step) {
+            case 1 -> screen.devSelect(mod.split(" ")[0]);
+            case 4 -> screen.devTab(ModMenuScreen.Tab.VERSIONS);
+            case 7 -> {
+                shot(mc, "bajar-1-versiones");
+                screen.devUpdate(mod.contains(" ") ? "number:" + mod.split(" ")[1] : "update-previous");
+            }
+            case 8 -> {
+                shot(mc, "bajar-2-confirmar");
+                screen.devUpdate("confirm");
+            }
+            case 9 -> shot(mc, "bajar-3-hecho");
+            case 10 -> screen.devUpdate("dismiss");
+            case 11 -> shot(mc, "bajar-4-lista");
+            case 12 -> {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
             default -> {
             }
         }

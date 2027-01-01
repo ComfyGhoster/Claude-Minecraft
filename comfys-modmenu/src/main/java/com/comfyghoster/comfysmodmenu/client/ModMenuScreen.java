@@ -89,9 +89,9 @@ public class ModMenuScreen extends Screen {
         ALL, CONFIG, COMFY, LIBS, DISABLED, UPDATES
     }
 
-    // (UPDATE: la versión nueva y su registro de cambios; solo sale si el mod tiene actualización)
+    // (VERSIONS: la versión nueva, si la hay, y todas las demás con sus cambios; solo sale si el mod está en Modrinth)
     enum Tab {
-        INFO, PAGE, GALLERY, UPDATE
+        INFO, PAGE, GALLERY, VERSIONS
     }
 
     private final Screen parent;
@@ -163,11 +163,12 @@ public class ModMenuScreen extends Screen {
     // La descripción de Modrinth ya partida en líneas (se rehace si cambia el ancho, el mod o el tema)
     private List<Markdown.Line> pageLines;
     private String pageKey;
-    // Lo mismo para el registro de cambios de la versión nueva
+    // Lo mismo para el registro de cambios de la versión abierta
     private List<Markdown.Line> changelogLines;
     private String changelogKey;
     // Las actualizaciones: cuántos mods tienen (sin repetir los que van en el mismo jar) y la última vez que se miró
     private int updateCount;
+    private final InstallDialog dialog = new InstallDialog();
     private int seenUpdatesVersion = -1;
 
     public ModMenuScreen(Screen parent) {
@@ -285,9 +286,10 @@ public class ModMenuScreen extends Screen {
         viewer = -1;
         pageLines = null;
         changelogLines = null;
+        openVersion = null;
         // En la lista de actualizaciones se ve directamente la versión nueva y sus cambios
         if (filter == Filter.UPDATES && Updates.of(entry) != null) {
-            tab = Tab.UPDATE;
+            tab = Tab.VERSIONS;
         }
         // (las fotos del mod anterior se liberan)
         RemoteImages.releaseTemporary();
@@ -432,6 +434,16 @@ public class ModMenuScreen extends Screen {
         if (viewer >= 0) {
             drawViewer(g, mouseX, mouseY);
         }
+        // El aviso de actualizar (el mismo que el de la tienda)
+        dialog.draw(g, font, left, top, right, bottom, () -> {
+            hits.clear();
+            hits.add(new Hit("dialog-bg", left, top, right, bottom));
+        }, color -> Round.fill(g, left, top, right, bottom, 4, color), (key, label, x, y, primary, enabled) -> {
+            int w = font.width(label) + 14;
+            float sink = pressed(key);
+            drawButton(g, x, y, w, 20, hover(key, enabled && over(key, x, y, x + w, y + 20, mouseX, mouseY)), sink, primary, enabled);
+            g.drawString(font, label, x + 7, y + 6 + Math.round(2 * sink), !enabled ? T.subtext() : primary ? 0xFFFFFFFF : T.text(), false);
+        });
 
         g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         g.pose().popPose();
@@ -455,7 +467,8 @@ public class ModMenuScreen extends Screen {
             int index = Integer.parseInt(hovered.substring(7));
             Updates.Update update = index < shown.size() ? Updates.of(shown.get(index)) : null;
             if (update != null) {
-                g.renderTooltip(font, Component.translatable("comfysmodmenu.updates.tooltip", versionOf(shown.get(index), update), update.newNumber()),
+                g.renderTooltip(font, Component.translatable(Installer.staged(shown.get(index)) ? "comfysmodmenu.updates.ready_tooltip"
+                        : "comfysmodmenu.updates.tooltip", versionOf(shown.get(index), update), update.newNumber()),
                         screenMouseX, screenMouseY);
             }
         }
@@ -783,7 +796,8 @@ public class ModMenuScreen extends Screen {
                 int ux = rowRight - badgeW - updateW - 2;
                 Round.fill(g, ux, ry + 2, ux + 11, ry + 12, 1, T.accentShadow());
                 g.fill(ux + 1, ry + 2, ux + 10, ry + 11, T.accent());
-                drawIcon(g, ARROW_UP, ux + 2, ry + 3, 0xFFFFFFFF);
+                // (una marca de hecho si ya está descargada)
+                drawIcon(g, Installer.staged(entry) ? CHECK : ARROW_UP, ux + 2, ry + 3, 0xFFFFFFFF);
                 if (mouseY >= listTop && mouseY < listBottom) {
                     hits.add(new Hit("rowupd:" + i, ux, ry + 2, ux + 11, ry + 12));
                 }
@@ -890,15 +904,17 @@ public class ModMenuScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.authors", e.authors).getString(), x1 - tx), tx, y0 + 26,
                     T.subtext(), false);
         }
-        // Pestañas: INFO / PÁGINA / GALERÍA (y ACTUALIZACIÓN si tiene una versión nueva)
+        // Pestañas: INFO / PÁGINA / GALERÍA / VERSIONES (si está en Modrinth)
         Updates.Update update = Updates.of(e);
-        if (tab == Tab.UPDATE && update == null) {
+        Modrinth.Result page = Modrinth.get(e);
+        boolean versions = update != null || page.project() != null;
+        if (tab == Tab.VERSIONS && !versions && page.status() != Modrinth.Status.LOADING) {
             tab = Tab.INFO;
         }
         int bx = x0;
         int by = y0 + 42;
         for (Tab t : Tab.values()) {
-            if (t == Tab.UPDATE && update == null) {
+            if (t == Tab.VERSIONS && !versions) {
                 continue;
             }
             Component label = Component.translatable("comfysmodmenu.tab." + t.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.BOLD);
@@ -907,8 +923,8 @@ public class ModMenuScreen extends Screen {
             boolean on = over(key, bx, by, bx + w, by + 17, mouseX, mouseY);
             float sink = pressed(key);
             drawButton(g, bx, by, w, 17, hover(key, on), sink, t == tab, true);
-            // (la de la actualización, en verde aunque no esté elegida, para que se vea)
-            int color = t == tab ? 0xFFFFFFFF : t == Tab.UPDATE ? T.accentText() : T.text();
+            // (la de las versiones, en verde si hay una nueva aunque no esté elegida, para que se vea)
+            int color = t == tab ? 0xFFFFFFFF : t == Tab.VERSIONS && update != null ? T.accentText() : T.text();
             g.drawString(font, label, bx + 7, by + 4 + Math.round(2 * sink), color, false);
             bx += w + 3;
         }
@@ -923,7 +939,7 @@ public class ModMenuScreen extends Screen {
             case INFO -> drawInfo(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
             case PAGE -> drawPage(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
             case GALLERY -> drawGallery(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
-            case UPDATE -> drawUpdate(g, e, update, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
+            case VERSIONS -> drawVersions(g, e, update, update != null ? update.projectId() : page.project() == null ? null : page.project().id(), x0, startY, x1, cTop, cBottom, mouseX, mouseY);
         };
         g.disableScissor();
         detailContentH = end - startY;
@@ -954,22 +970,26 @@ public class ModMenuScreen extends Screen {
     }
 
     private int drawInfo(GuiGraphics g, ModEntry e, int x0, int y, int x1, int cTop, int cBottom, int mouseX, int mouseY) {
-        // Si tiene actualización: un aviso verde arriba (versión que tienes → la nueva) con el botón para verla en Modrinth
+        // Si tiene actualización: un aviso verde arriba (versión que tienes → la nueva) con el botón para actualizar
+        // (o, si no se puede desde aquí, para verla en Modrinth)
         Updates.Update update = Updates.of(e);
         if (update != null) {
-            Component open = Component.translatable("comfysmodmenu.updates.open");
+            boolean staged = Installer.staged(e);
+            boolean can = !staged && Installer.canUpdate(e);
+            Component open = Component.translatable(staged ? "comfysmodmenu.updates.undo" : can ? "comfysmodmenu.updates.install" : "comfysmodmenu.updates.open");
             int bw = font.width(open) + 16;
             Round.fill(g, x0, y, x1, y + 38, 2, T.accent());
             Round.fill(g, x0 + 1, y + 1, x1 - 1, y + 37, 1, T.accentSoft());
             drawIcon(g, ARROW_UP, x0 + 7, y + 7, T.accentText());
             int room = x1 - x0 - bw - 30;
-            heading(g, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.updates.available").getString(), room), x0 + 18, y + 7, 1.0f,
+            heading(g, font.plainSubstrByWidth(Component.translatable(staged ? "comfysmodmenu.updates.ready"
+                    : "comfysmodmenu.updates.available").getString(), room), x0 + 18, y + 7, 1.0f,
                     T.accentText());
             String from = font.plainSubstrByWidth(versionOf(e, update), room / 2);
             g.drawString(font, from, x0 + 7, y + 22, T.subtext(), false);
             g.drawString(font, font.plainSubstrByWidth(" → " + update.newNumber(), room + 11 - font.width(from)), x0 + 7 + font.width(from), y + 22,
                     T.text(), false);
-            textButton(g, "update-page", open, x1 - 9 - bw, y + 9, true, mouseX, mouseY, cTop, cBottom);
+            textButton(g, staged ? "update-undo" : can ? "update-install" : "update-page", open, x1 - 9 - bw, y + 9, !staged, mouseX, mouseY, cTop, cBottom);
             y += 46;
         }
         // Botones: AJUSTES (si tiene), carpeta de mods, su página
@@ -1145,9 +1165,84 @@ public class ModMenuScreen extends Screen {
         return y;
     }
 
-    // La pestaña ACTUALIZACIÓN: la versión que tienes y la nueva, cuándo salió, los botones (verla en Modrinth / comprobar de nuevo) y su
-    // registro de cambios (Markdown, con enlaces que se pueden pulsar). No se descarga nada: se abre su página
-    private int drawUpdate(GuiGraphics g, ModEntry e, Updates.Update update, int x0, int y, int x1, int cTop, int cBottom, int mouseX, int mouseY) {
+    // La pestaña VERSIONES. Arriba, si hay una nueva: la que tienes y la nueva, y los botones (actualizar o deshacer / verla en Modrinth).
+    // Debajo, todas las de este Minecraft, como en la página de Modrinth: al pulsar una se ven sus cambios (Markdown, con enlaces que se pueden
+    // pulsar) y con su botón se cambia a ella, sea más nueva o más vieja
+    private int drawVersions(GuiGraphics g, ModEntry e, Updates.Update update, String projectId, int x0, int y, int x1, int cTop, int cBottom,
+            int mouseX, int mouseY) {
+        if (projectId == null) {
+            g.drawString(font, Component.translatable("comfysmodmenu.versions.loading"), x0, y + 2, T.subtext(), false);
+            return y + 14;
+        }
+        String staged = Installer.stagedVersion(e);
+        boolean can = staged == null && Installer.canChange(e);
+        if (update != null) {
+            y = drawUpdate(g, e, update, staged, can, x0, y, x1, cTop, cBottom, mouseX, mouseY);
+        } else if (staged != null) {
+            textButton(g, "update-undo", Component.translatable("comfysmodmenu.updates.undo"), x0, y, false, mouseX, mouseY, cTop, cBottom);
+            y += 26;
+        }
+        // Ya descargada, o por qué no se puede cambiar desde aquí
+        if (!can) {
+            String note = staged != null ? "ready_note" : e.loaded() && ModToggle.canToggle(e.info) || !e.loaded() ? "off_note" : "manual_note";
+            for (FormattedCharSequence line : font.split(Component.translatable("comfysmodmenu.updates." + note), x1 - x0)) {
+                g.drawString(font, line, x0, y, staged != null ? T.accentText() : T.subtext(), false);
+                y += 10;
+            }
+            y += 4;
+        }
+        heading(g, Component.translatable("comfysmodmenu.versions.title", Shop.gameVersion()).getString(), x0, y + 2, 1.0f, T.text());
+        y += 16;
+        Versions.Result result = Versions.of(e, projectId);
+        if (result.versions() == null || result.versions().isEmpty()) {
+            g.drawString(font, Component.translatable("comfysmodmenu.versions." + (result.failed() ? "failed" : result.versions() == null ? "loading" : "none")),
+                    x0, y, T.subtext(), false);
+            if (result.failed()) {
+                textButton(g, "versions-retry", Component.translatable("comfysmodmenu.retry"), x0, y + 14, false, mouseX, mouseY, cTop, cBottom);
+                y += 26;
+            }
+            return y + 14;
+        }
+        // (al entrar, abierta la nueva; si no hay, todas cerradas)
+        String open = openVersion != null ? openVersion : update != null ? update.newId() : "";
+        for (Versions.Version v : result.versions()) {
+            boolean ready = v.id().equals(staged);
+            if (y > cTop - 28 && y < cBottom) {
+                String key = "ver:" + v.id();
+                boolean over = mouseY >= cTop && mouseY < cBottom && over(key, x0, Math.max(y, cTop), x1, Math.min(y + 26, cBottom), mouseX, mouseY);
+                Round.fill(g, x0, y, x1, y + 26, 2, v.installed() || ready ? T.accentSoft() : lerpColor(T.window(), T.rowHover(), hover(key, over)));
+                int end = x1 - 6;
+                if (v.installed() || ready || !can) {
+                    String label = v.installed() ? Component.translatable("comfysmodmenu.versions.installed").getString()
+                            : ready ? Component.translatable("comfysmodmenu.versions.ready").getString() : "";
+                    end -= font.width(label);
+                    g.drawString(font, label, end, y + 9, T.accentText(), false);
+                } else {
+                    Component label = Component.translatable("comfysmodmenu.versions.install");
+                    end -= font.width(label) + 13;
+                    textButton(g, "verinst:" + v.id(), label, end, y + 3, false, mouseX, mouseY, cTop, cBottom);
+                }
+                int room = end - x0 - 12;
+                g.drawString(font, font.plainSubstrByWidth(v.number(), room), x0 + 6, y + 4, v.installed() ? T.accentText() : T.text(), false);
+                String type = "release".equals(v.type()) ? "" : v.type() + "  ·  ";
+                String detail = v.published().substring(0, Math.min(10, v.published().length())) + "  ·  "
+                        + Component.translatable("comfysmodmenu.versions.downloads", compact(v.downloads())).getString();
+                g.drawString(font, type, x0 + 6, y + 15, T.restart(), false);
+                g.drawString(font, font.plainSubstrByWidth(detail, room - font.width(type)), x0 + 6 + font.width(type), y + 15, T.subtext(), false);
+            }
+            y += 28;
+            if (v.id().equals(open)) {
+                y = drawChangelog(g, v.id(), v.changelog(), x0 + 6, y + 2, x1 - 4, cTop, cBottom) + 8;
+            }
+        }
+        return y;
+    }
+
+    // La versión con sus cambios abiertos (null = la que toque al entrar; "" = ninguna)
+    private String openVersion;
+
+    private int drawUpdate(GuiGraphics g, ModEntry e, Updates.Update update, String staged, boolean can, int x0, int y, int x1, int cTop, int cBottom,
+            int mouseX, int mouseY) {
         int half = (x1 - x0) / 2 - 4;
         g.drawString(font, Component.translatable("comfysmodmenu.updates.installed"), x0, y + 2, T.subtext(), false);
         g.drawString(font, Component.translatable("comfysmodmenu.updates.new"), x0 + half + 8, y + 2, T.subtext(), false);
@@ -1167,25 +1262,26 @@ public class ModMenuScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(detail, x1 - x0), x0, y, T.subtext(), false);
             y += 14;
         }
-        int bw = textButton(g, "update-page", Component.translatable("comfysmodmenu.updates.open"), x0, y, true, mouseX, mouseY, cTop, cBottom);
-        boolean busy = Updates.state() == Updates.State.CHECKING;
-        if (!busy) {
-            textButton(g, "recheck", Component.translatable("comfysmodmenu.updates.recheck"), x0 + bw + 4, y, false, mouseX, mouseY, cTop, cBottom);
+        int bx = x0;
+        if (staged != null || can) {
+            Component label = can ? Component.translatable("comfysmodmenu.updates.install").withStyle(ChatFormatting.BOLD)
+                    : Component.translatable("comfysmodmenu.updates.undo");
+            bx += textButton(g, can ? "update-install" : "update-undo", label, bx, y, can, mouseX, mouseY, cTop, cBottom) + 4;
         }
-        y += 28;
-        g.fill(x0, y, x1, y + 1, T.separator());
-        y += 7;
-        heading(g, Component.translatable("comfysmodmenu.updates.changelog").getString(), x0, y, 1.0f, T.text());
-        y += 14;
-        if (update.changelog() == null || update.changelog().isBlank()) {
+        textButton(g, "update-page", Component.translatable("comfysmodmenu.updates.open"), bx, y, staged == null && !can, mouseX, mouseY, cTop, cBottom);
+        return y + 26;
+    }
+
+    private int drawChangelog(GuiGraphics g, String id, String text, int x0, int y, int x1, int cTop, int cBottom) {
+        if (text == null || text.isBlank()) {
             g.drawString(font, Component.translatable("comfysmodmenu.updates.no_changelog"), x0, y, T.subtext(), false);
-            return y + 14;
+            return y + 12;
         }
-        int width = x1 - x0 - 4;
-        String key = update.newId() + "|" + width + "|" + Config.DARK_MODE.get();
+        int width = x1 - x0;
+        String key = id + "|" + width + "|" + Config.DARK_MODE.get();
         if (changelogLines == null || !key.equals(changelogKey)) {
             Theme theme = Config.DARK_MODE.get() ? DARK : LIGHT;
-            changelogLines = Markdown.render(update.changelog(), font, width, theme.text(), theme.accentText(), theme.subtext());
+            changelogLines = Markdown.render(text, font, width, theme.text(), theme.accentText(), theme.subtext());
             changelogKey = key;
         }
         for (Markdown.Line line : changelogLines) {
@@ -1314,8 +1410,8 @@ public class ModMenuScreen extends Screen {
     // ---- Abajo: el estado y "Hecho"
 
     private int changes() {
-        // (apagados, encendidos y los instalados desde la tienda)
-        int n = ModToggle.pendingCount() + Installer.count();
+        // (apagados, encendidos, instalados desde la tienda y actualizados)
+        int n = ModToggle.pendingCount() + Installer.count() + Installer.stagedCount();
         for (ModEntry entry : disabled) {
             if (!entry.file.getFileName().toString().endsWith(".disabled")) {
                 n++;
@@ -1346,7 +1442,9 @@ public class ModMenuScreen extends Screen {
         if (updateCount > 0) {
             String more = "  ·  " + Component.translatable("comfysmodmenu.updates.footer", updateCount).getString();
             int mx = left + 12 + font.width(statusText);
-            g.drawString(font, font.plainSubstrByWidth(more, Math.max(0, textEnd - mx - 12)), mx, footerTop + 11, T.accentText(), false);
+            if (mx + font.width(more) <= textEnd - 8) {
+                g.drawString(font, more, mx, footerTop + 11, T.accentText(), false);
+            }
         }
         // Con cambios pendientes: botón "Cerrar juego" junto a "Hecho" (al abrirlo otra vez desde el launcher ya están los cambios)
         if (showRestart) {
@@ -1410,6 +1508,7 @@ public class ModMenuScreen extends Screen {
     static final String[] ARROW_RIGHT = { "....X...", "....XX..", "XXXXXX..", "XXXXXXX.", "XXXXXX..", "....XX..", "....X...", "........" };
     static final String[] ARROW_UP = { "...X....", "..XXX...", ".XXXXX..", "XXXXXXX.", "..XXX...", "..XXX...", "..XXX...", "........" };
     static final String[] FUNNEL = { "XXXXXXXX", ".XXXXXX.", "..XXXX..", "...XX...", "...XX...", "...XX...", "...XXX..", "........" };
+    static final String[] CHECK = { "........", "......X.", ".....XX.", "X...XX..", "XX.XX...", ".XXX....", "..X.....", "........" };
     static final String[] CROSS = { "X.....X.", ".X...X..", "..X.X...", "...X....", "..X.X...", ".X...X..", "X.....X.", "........" };
 
     static void drawIcon(GuiGraphics g, String[] icon, int x, int y, int color) {
@@ -1462,6 +1561,15 @@ public class ModMenuScreen extends Screen {
                 break;
             }
         }
+        // Con el aviso de actualizar abierto, solo valen sus botones
+        if (Installer.job().phase() != Installer.Phase.IDLE) {
+            if (key != null && !key.equals("dialog-bg")) {
+                press(key);
+                click("confirm".equals(key) ? 1.2f : 0.95f);
+                dialogAction(key);
+            }
+            return true;
+        }
         if ("search".equals(key)) {
             search.setFocused(true);
             setFocused(search);
@@ -1506,7 +1614,7 @@ public class ModMenuScreen extends Screen {
             return true;
         }
         // Enlaces de la página de Modrinth
-        if (key == null && (tab == Tab.PAGE || tab == Tab.UPDATE) && my >= detailTop && my < detailBottom) {
+        if (key == null && (tab == Tab.PAGE || tab == Tab.VERSIONS) && my >= detailTop && my < detailBottom) {
             for (TextHit hit : textHits) {
                 if (my >= hit.y() && my < hit.y() + 9) {
                     Style style = font.getSplitter().componentStyleAtWidth(hit.line(), (int) mx - hit.x());
@@ -1532,8 +1640,8 @@ public class ModMenuScreen extends Screen {
             int index = Integer.parseInt(key.substring(7));
             if (index < shown.size()) {
                 select(shown.get(index), true);
-                if (tab != Tab.UPDATE && Updates.of(selected) != null) {
-                    tab = Tab.UPDATE;
+                if (tab != Tab.VERSIONS && Updates.of(selected) != null) {
+                    tab = Tab.VERSIONS;
                     detailScroll = 0;
                     detailScrollTarget = 0;
                     selectedAt = Util.getMillis();
@@ -1558,6 +1666,19 @@ public class ModMenuScreen extends Screen {
                 selectedAt = Util.getMillis();
                 sound(SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.6f);
             }
+            return true;
+        }
+        if (key.startsWith("ver:")) {
+            Updates.Update update = Updates.of(selected);
+            String id = key.substring(4);
+            boolean isOpen = id.equals(openVersion) || openVersion == null && update != null && id.equals(update.newId());
+            openVersion = isOpen ? "" : id;
+            click(isOpen ? 0.95f : 1.15f);
+            return true;
+        }
+        if (key.startsWith("verinst:")) {
+            click(1.2f);
+            Installer.planVersion(selected, key.substring(8));
             return true;
         }
         if (key.startsWith("photo:")) {
@@ -1622,6 +1743,20 @@ public class ModMenuScreen extends Screen {
                     openLink(update.pageUrl());
                 }
             }
+            case "update-install" -> {
+                click(1.2f);
+                Installer.planUpdate(selected);
+            }
+            case "update-undo" -> {
+                click(0.85f);
+                Installer.undoUpdate(selected);
+            }
+            case "versions-retry" -> {
+                click(1.0f);
+                Modrinth.Project project = Modrinth.get(selected).project();
+                Updates.Update update = Updates.of(selected);
+                Versions.retry(update != null ? update.projectId() : project.id());
+            }
             case "recheck" -> {
                 click(1.0f);
                 Updates.recheck();
@@ -1630,6 +1765,16 @@ public class ModMenuScreen extends Screen {
             }
         }
         return true;
+    }
+
+    private void dialogAction(String key) {
+        switch (key) {
+            case "confirm" -> Installer.confirm();
+            case "dismiss" -> Installer.dismiss();
+            case "close-now" -> ModToggle.closeGame();
+            default -> {
+            }
+        }
     }
 
     private void clickViewer(String key) {
@@ -1753,7 +1898,7 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double screenX, double screenY, double scrollX, double scrollY) {
-        if (viewer >= 0) {
+        if (viewer >= 0 || Installer.job().phase() != Installer.Phase.IDLE) {
             return true;
         }
         double mx = unscaleX(screenX);
@@ -1772,6 +1917,14 @@ public class ModMenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        Installer.Phase phase = Installer.job().phase();
+        if (phase != Installer.Phase.IDLE) {
+            // (Esc cierra el aviso; mientras comprueba y copia los archivos, se espera)
+            if (keyCode == 256 && phase != Installer.Phase.CHECKING) {
+                Installer.dismiss();
+            }
+            return true;
+        }
         if (viewer >= 0) {
             if (keyCode == 256) {
                 viewer = -1;
@@ -1898,6 +2051,36 @@ public class ModMenuScreen extends Screen {
             selected = null;
             select(shown.get(0), false);
         }
+    }
+
+    // Pulsa ACTUALIZAR / deshacer en el mod elegido, o un botón del aviso
+    void devUpdate(String key) {
+        switch (key) {
+            case "update-install" -> Installer.planUpdate(selected);
+            case "update-undo" -> Installer.undoUpdate(selected);
+            case "update-oldest", "update-previous" -> {
+                var all = Versions.of(selected, Modrinth.get(selected).project().id()).versions();
+                int mine = 0;
+                while (!all.get(mine).installed()) {
+                    mine++;
+                }
+                Installer.planVersion(selected, all.get(key.endsWith("oldest") ? all.size() - 1 : mine + 1).id());
+            }
+            default -> {
+                if (key.startsWith("number:")) {
+                    Versions.of(selected, Modrinth.get(selected).project().id()).versions().stream().filter(v -> v.number().contains(key.substring(7)))
+                            .findFirst().ifPresent(v -> Installer.planVersion(selected, v.id()));
+                } else {
+                    dialogAction(key);
+                }
+            }
+        }
+    }
+
+    String devJob() {
+        Installer.Job job = Installer.job();
+        return job.phase() + (job.error() == null ? "" : " [" + job.error().getString() + "]") + " archivos="
+                + job.items().stream().map(Installer.Item::fileName).toList() + " ademas=" + job.also() + " esperando=" + Installer.stagedCount();
     }
 
     String devUpdates() {

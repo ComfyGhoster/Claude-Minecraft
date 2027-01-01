@@ -10,9 +10,12 @@ authors="ComfyGhoster"
 logoFile="${mod_id}_logo.png"
 description='''
 A mod list with search, filters, icons, details and settings for every mod, and a shop to explore and install mods from Modrinth
-without leaving the game. Mods can be switched off or on. New and switched mods apply after restarting the game.
+without leaving the game. Mods can be switched off or on, updated, or changed to another version. Changes apply after restarting the game.
 Connects only to Modrinth (api.modrinth.com and cdn.modrinth.com); this can be turned off. Client-side only. Part of the Comfy's series.
 '''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

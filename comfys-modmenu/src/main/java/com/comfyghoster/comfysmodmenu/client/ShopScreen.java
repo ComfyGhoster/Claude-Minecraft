@@ -91,7 +91,8 @@ public class ShopScreen extends Screen {
     private int viewer = -1;
     private boolean closeArmed;
     private long closeArmedAt;
-    private Installer.Phase lastPhase = Installer.Phase.IDLE;
+    private final InstallDialog dialog = new InstallDialog();
+    // Cuándo se abrió el aviso de elegir mundo
     private long dialogAt;
 
     private final long openedAt = Util.getMillis();
@@ -1124,113 +1125,10 @@ public class ShopScreen extends Screen {
     // ---- El aviso de instalar: qué se va a descargar, cómo va, y el recordatorio de reiniciar
 
     private void drawDialog(GuiGraphics g, int mouseX, int mouseY) {
-        Installer.Job job = Installer.job();
-        Installer.Phase phase = job.phase();
-        if (phase != lastPhase) {
-            if (lastPhase == Installer.Phase.IDLE) {
-                dialogAt = Util.getMillis();
-            }
-            lastPhase = phase;
-            if (phase == Installer.Phase.DONE) {
-                sound(SoundEvents.PLAYER_LEVELUP, 1.4f, 0.35f);
-            } else if (phase == Installer.Phase.ERROR) {
-                sound(SoundEvents.VILLAGER_NO, 1.0f, 0.4f);
-            }
-        }
-        if (phase == Installer.Phase.IDLE) {
-            return;
-        }
-        float appear = easeOut(clamp01((Util.getMillis() - dialogAt) / 160.0f));
-        hits.clear();
-        hits.add(new Hit("dialog-bg", left, top, right, bottom));
-        int w = 380;
-        int inner = w - 24;
-        // Los textos, según el momento
-        Component text = switch (phase) {
-            case PLANNING -> Component.translatable("comfysmodmenu.shop.planning");
-            case CONFIRM -> job.kind() == Filters.Kind.MOD ? Component.translatable("comfysmodmenu.shop.confirm") : confirmPack(job);
-            case DOWNLOADING -> Component.translatable("comfysmodmenu.shop.downloading");
-            case CHECKING -> Component.translatable("comfysmodmenu.shop.checking");
-            case DONE -> job.kind() == Filters.Kind.MOD ? Component.translatable("comfysmodmenu.shop.done")
-                    : Component.translatable("comfysmodmenu.shop.done." + job.kind().api(), job.world());
-            default -> job.error();
-        };
-        List<FormattedCharSequence> lines = font.split(text, inner);
-        int files = phase == Installer.Phase.PLANNING || phase == Installer.Phase.ERROR ? 0 : Math.min(7, job.items().size());
-        boolean more = files < job.items().size() && files > 0;
-        int h = 30 + lines.size() * 10 + 8 + files * 12 + (more ? 12 : 0) + (phase == Installer.Phase.DOWNLOADING ? 16 : 0) + 34;
-        int x0 = (left + right - w) / 2;
-        int y0 = (top + bottom - h) / 2 + Math.round((1.0f - appear) * 10);
-        int x1 = x0 + w;
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        dim(g, withAlpha(0x90000000, appear));
-        Round.fill(g, x0 + 3, y0 + 4, x1 + 3, y0 + h + 4, 5, 0x55000000);
-        Round.fill(g, x0 - 1, y0 - 1, x1 + 1, y0 + h + 1, 5, T.outline());
-        Round.fill(g, x0, y0, x1, y0 + h, 4, T.panel());
-        Round.top(g, x0, y0, x1, y0 + 20, 4, T.bar());
-        g.fill(x0, y0 + 20, x1, y0 + 21, T.barLine());
-        g.fill(x0 + 8, y0 + 5, x0 + 11, y0 + 15, phase == Installer.Phase.ERROR ? T.restart() : T.accent());
-        heading(g, font.plainSubstrByWidth(job.title(), inner - 40), x0 + 16, y0 + 6, 1.0f, T.text());
-        int y = y0 + 28;
-        for (int i = 0; i < lines.size(); i++) {
-            g.drawString(font, lines.get(i), x0 + 12, y, T.text(), false);
-            y += 10;
-        }
-        if (phase == Installer.Phase.PLANNING || phase == Installer.Phase.CHECKING) {
-            g.drawString(font, dots(), x0 + 12 + font.width(lines.get(lines.size() - 1)), y - 10, T.text(), false);
-        }
-        y += 6;
-        for (int i = 0; i < files; i++) {
-            Installer.Item item = job.items().get(i);
-            String size = item.size() < 104858 ? Math.max(1, item.size() / 1024) + " KB" : String.format(Locale.ROOT, "%.1f MB", item.size() / 1048576.0);
-            String type = "release".equals(item.type()) ? "" : " (" + item.type() + ")";
-            g.fill(x0 + 13, y + 2, x0 + 17, y + 6, item.main() ? T.accent() : T.buttonShadow());
-            g.drawString(font, font.plainSubstrByWidth(item.title() + "  " + item.version() + type, inner - 60), x0 + 22, y,
-                    item.main() ? T.text() : T.subtext(), false);
-            g.drawString(font, size, x1 - 12 - font.width(size), y, T.subtext(), false);
-            y += 12;
-        }
-        if (more) {
-            g.drawString(font, "+" + (job.items().size() - files), x0 + 22, y, T.subtext(), false);
-        }
-        if (phase == Installer.Phase.DOWNLOADING) {
-            int by = y0 + h - 46;
-            Round.fill(g, x0 + 12, by, x1 - 12, by + 8, 2, T.outline());
-            Round.fill(g, x0 + 13, by + 1, x1 - 13, by + 7, 1, T.toggleOff());
-            Round.fill(g, x0 + 13, by + 1, x0 + 13 + Math.round((inner - 2) * Installer.progress()), by + 7, 1, T.accent());
-        }
-        // Los botones
-        int by = y0 + h - 28;
-        switch (phase) {
-            case CONFIRM -> {
-                Component install = Component.translatable("comfysmodmenu.shop.install").withStyle(ChatFormatting.BOLD);
-                int bx = x1 - 12 - font.width(install) - 14;
-                button(g, "confirm", install, bx, by, 20, true, true, mouseX, mouseY);
-                Component cancel = Component.translatable("gui.cancel");
-                button(g, "dismiss", cancel, bx - 4 - font.width(cancel) - 14, by, 20, false, true, mouseX, mouseY);
-            }
-            case DONE -> {
-                Component keep = Component.translatable("comfysmodmenu.shop.keep").withStyle(ChatFormatting.BOLD);
-                int bx = x1 - 12 - font.width(keep) - 14;
-                button(g, "dismiss", keep, bx, by, 20, true, true, mouseX, mouseY);
-                if (job.kind() == Filters.Kind.MOD) {
-                    Component close = Component.translatable("comfysmodmenu.restart_now");
-                    button(g, "close-now", close, bx - 4 - font.width(close) - 14, by, 20, false, true, mouseX, mouseY);
-                }
-            }
-            default -> {
-                Component label = Component.translatable(phase == Installer.Phase.ERROR ? "gui.ok" : "gui.cancel");
-                button(g, "dismiss", label, x1 - 12 - font.width(label) - 14, by, 20, false, phase != Installer.Phase.CHECKING, mouseX, mouseY);
-            }
-        }
-        g.pose().popPose();
-    }
-
-    // A dónde va el paquete y, si hace falta, lo que pide tener además
-    private static Component confirmPack(Installer.Job job) {
-        Component text = Component.translatable("comfysmodmenu.shop.confirm." + job.kind().api(), job.world());
-        return job.also().isEmpty() ? text : text.copy().append(" ").append(Component.translatable("comfysmodmenu.shop.also", String.join(", ", job.also())));
+        dialog.draw(g, font, left, top, right, bottom, () -> {
+            hits.clear();
+            hits.add(new Hit("dialog-bg", left, top, right, bottom));
+        }, color -> dim(g, color), (key, label, x, y, primary, enabled) -> button(g, key, label, x, y, 20, primary, enabled, mouseX, mouseY));
     }
 
     private static final String[] DOWNLOAD = { "...X....", "...X....", ".X.X.X..", "..XXX...", "...X....", "X.....X.", "XXXXXXX.", "........" };

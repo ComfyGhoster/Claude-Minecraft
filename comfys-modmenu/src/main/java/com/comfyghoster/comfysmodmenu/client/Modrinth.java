@@ -134,6 +134,11 @@ public final class Modrinth {
         if (!entry.loaded()) {
             return entry.file;
         }
+        // (primero el .jar de la carpeta de mods: en los envueltos, como Sodium 0.8, el cargado es uno de dentro)
+        Path jar = ModToggle.jarOf(entry.info);
+        if (jar != null) {
+            return jar;
+        }
         if (entry.info.getOwningFile() == null || entry.info.getOwningFile().getFile() == null) {
             return null;
         }

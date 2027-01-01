@@ -38,7 +38,9 @@ hasta que exista.
 - **Comfy's Monitor** solo se conecta a Modrinth si el jugador pulsa un botón de *Análisis* y acepta el aviso. Envía las huellas (SHA-1) de
   los archivos de los mods para saber sus nombres y versiones; no descarga archivos.
 - **Comfy's Mod Menu** también abre un momento el Java del propio juego al cerrarlo, para añadir `.disabled` al nombre de los
-  mods apagados. El código va dentro del jar (`DisableAfterExit`): no descarga ni crea programas.
+  mods apagados y poner las versiones cambiadas (ya descargadas y comprobadas). El código va dentro del jar (`ApplyAfterExit`): no usa internet.
+- **Comfy's Mod Menu**, tras cambiar mods, abre al arrancar otro Java pequeño (`CrashNotice`) que espera a que el juego se cierre. Si falló, enseña
+  una ventana con los mods cambiados y un botón para volver a los de antes. No usa internet ni envía nada.
 
 ## Para sacar una versión nueva
 

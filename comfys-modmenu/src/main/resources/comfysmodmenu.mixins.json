@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.comfyghoster.comfysmodmenu.mixin",
+  "plugin": "com.comfyghoster.comfysmodmenu.client.CrashWatch",
+  "compatibilityLevel": "JAVA_21",
+  "client": []
+}

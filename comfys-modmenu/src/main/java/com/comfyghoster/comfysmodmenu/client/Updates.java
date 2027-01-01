@@ -21,8 +21,8 @@ import com.google.gson.JsonObject;
 //  1) POST /version_files        → qué versión de Modrinth es la que tienes instalada
 //  2) POST /version_files/update → la versión más reciente para NeoForge y esta versión de Minecraft
 // Si son distintas (y la nueva es más reciente), hay actualización. Los mods que no están en Modrinth no salen en ninguna de las dos.
-// Todo en un hilo aparte, una sola vez por partida (se guarda en memoria); el botón "Comprobar de nuevo" lo repite. No se descarga ni se
-// cambia ningún archivo: solo se avisa. Si no hay conexión no pasa nada (solo un aviso discreto en la lista)
+// Todo en un hilo aparte, una sola vez por partida (se guarda en memoria); el botón "Comprobar de nuevo" lo repite. Aquí solo se
+// avisa: descargar y cambiar el archivo lo hace Installer, cuando el jugador pulsa ACTUALIZAR. Si no hay conexión no pasa nada (solo un aviso discreto en la lista)
 public final class Updates {
     private static final String API = "https://api.modrinth.com/v2";
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
@@ -65,10 +65,14 @@ public final class Updates {
 
     // La actualización de un mod (o null si no tiene, no está en Modrinth o aún no se sabe)
     static Update of(ModEntry entry) {
+        return ofFile(Modrinth.fileOf(entry));
+    }
+
+    // Lo mismo, por su archivo
+    static Update ofFile(Path file) {
         if (!enabled()) {
             return null;
         }
-        Path file = Modrinth.fileOf(entry);
         String hash = file == null ? null : HASH_OF.get(file.toAbsolutePath().normalize());
         return hash == null ? null : byHash.get(hash);
     }
@@ -165,7 +169,7 @@ public final class Updates {
     }
 
     // ¿La nueva es más reciente que la instalada? (si no se sabe la fecha, se da por buena)
-    private static boolean newer(String next, String have) {
+    static boolean newer(String next, String have) {
         if (next == null || have == null) {
             return true;
         }

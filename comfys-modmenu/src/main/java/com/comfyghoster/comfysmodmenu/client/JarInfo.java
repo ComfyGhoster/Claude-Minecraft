@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
@@ -33,6 +34,20 @@ record JarInfo(Map<String, String> mods, Map<String, String> bundled, List<Need>
             info.scan(in, 0);
         }
         return info;
+    }
+
+    // Solo los mods que declara el propio archivo, sin mirar los de dentro (rápido). Vacío si no es un mod o no se entiende
+    static Map<String, String> declared(Path file) {
+        JarInfo info = new JarInfo(new HashMap<>(), new HashMap<>(), new ArrayList<>());
+        try (ZipFile zip = new ZipFile(file.toFile())) {
+            ZipEntry toml = zip.getEntry("META-INF/neoforge.mods.toml");
+            if (toml != null) {
+                info.parse(new String(zip.getInputStream(toml).readNBytes(1 << 20), StandardCharsets.UTF_8), null, 0);
+            }
+        } catch (IOException e) {
+            return Map.of();
+        }
+        return info.mods;
     }
 
     private void scan(InputStream in, int depth) throws IOException {
