@@ -24,6 +24,8 @@ public final class DevTests {
         DevDirectionalTest.init();
         DevAxeTest.init();
         DevSpinTest.init();
+        // flujo (DevFlowTest): retraso del giro en el aire, luz de las estelas, filo contra puños y pasos de boxeo
+        DevFlowTest.init();
         DevDuelTest.init();
         DevAirBowTest.init();
         DevTreeTest.init();

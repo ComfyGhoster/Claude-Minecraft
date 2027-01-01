@@ -218,6 +218,11 @@ public final class ClashFx {
                 ScaryMonstersCompat.recoil(defender.getId(), attacker.getX(), attacker.getZ(), power);
             }
         }
+        // Parado con los puños: los antebrazos se cierran y aguantan el golpe (con espada, el gesto de la hoja lo manda la esgrima)
+        if (payload.kind() == ClashFxPayload.BLOCK && !payload.sword()
+                && defender instanceof net.minecraft.client.player.AbstractClientPlayer boxer && !FistAnimator.isMidStrike(boxer)) {
+            FistAnimator.playClash(boxer, BladeAnimations.block(), 1, BladeAnimations.BLOCK_LENGTH);
+        }
         // La cámara, si va contigo
         if (mc.player != null && (attacker == mc.player || defender == mc.player)) {
             CameraShake.kick(switch (payload.kind()) {

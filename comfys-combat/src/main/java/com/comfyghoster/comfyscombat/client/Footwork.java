@@ -55,6 +55,13 @@ final class Footwork {
             case PALM -> 0.6;
             case DOUBLE_PALM -> 1.0;
             case RISING_KICK -> 0.0;
+            case BODY_SHOT -> 0.4;
+            case FLOW_PALM -> 0.7;
+            case FLOW_BACKFIST -> 0.6;
+            case FLOW_CRESCENT -> 0.4;
+            case FLOW_SIDE_KICK -> 0.6;
+            case FLOW_HEEL -> 0.5;
+            case FLOW_BUTTERFLY -> 1.0;
             // ---- Estilo ágil: la patada frontal entra; la circular, un poco; los barridos, en el sitio
             case FRONT_KICK -> 0.5;
             case ROUNDHOUSE -> 0.3;

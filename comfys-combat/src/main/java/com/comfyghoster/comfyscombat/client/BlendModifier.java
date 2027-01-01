@@ -172,7 +172,7 @@ final class BlendModifier extends AbstractModifier {
             // Si el golpe no fija la altura del cuerpo, Player Animator deja pasar la de debajo (la bajada de cadera de los pasos de Movements),
             // pero con las piernas del golpe, hechas para la altura normal: los pies se hundían en el suelo. Cuenta como altura 0
             // (andando cubierto no: las piernas son las de los pasos, y necesitan su bajada de cadera)
-            if (hip(modelName, type) && animated.getY() == value0.getY() && stride.walking(tickDelta) <= 0.001f) {
+            if (hip(modelName, type) && animated.getY() == value0.getY() && !player.getAbilities().flying && stride.walking(tickDelta) <= 0.001f) {
                 animated = new Vec3f(animated.getX(), 0.0f, animated.getZ());
             }
             key = modelName + type.ordinal();

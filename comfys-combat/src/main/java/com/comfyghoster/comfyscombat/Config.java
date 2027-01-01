@@ -183,6 +183,15 @@ public class Config {
             .comment("How visible the attack trails are (they show how far each attack reaches). 0 = hidden")
             .defineInRange("trailOpacity", 1.0, 0.0, 2.0);
 
+    public static final ModConfigSpec.BooleanValue TRAIL_LIGHTING = CLIENT
+            .comment("The attack trails take the light around the fighter: darker at night, in caves and in the shade (trees, roofs, clouds)")
+            .define("trailLighting", true);
+
+    public static final ModConfigSpec.BooleanValue FLOWING_FISTS = CLIENT
+            .comment("Bare-handed fighting without the guard uses the flowing style: palms, full-body spins and high kicks. Boxing stays for the guard "
+                    + "(right mouse button). Off = boxing also without the guard, as before")
+            .define("flowingFists", true);
+
     public static final ModConfigSpec.BooleanValue CROSSBOW_STANCE = CLIENT
             .comment("Holding a crossbow (loaded or not) the character takes a shooter stance: both arms holding it, torso turned, knees bent,",
                     "and the torso and feet move when walking")
@@ -372,6 +381,14 @@ public class Config {
     public static final ServerValue<Double> GUARD_BREAK_DAMAGE = server(SERVER
             .comment("Fraction of the damage you take when the arm guard gives way (0.7 = 70%)")
             .defineInRange("guardBreakDamage", 0.7, 0.0, 1.0));
+
+    public static final ServerValue<Double> FIST_GUARD_BLADE_DAMAGE = server(SERVER
+            .comment("Guarding a bladed weapon (sword, axe, pickaxe, hoe) with your bare fists: fraction of the damage that still gets through (0 = none)")
+            .defineInRange("fistGuardBladeDamage", 0.25, 0.0, 1.0));
+
+    public static final ServerValue<Double> FIST_PARRY_BLADE_DAMAGE = server(SERVER
+            .comment("The same when you PARRY the bladed weapon with your fists (good or perfect parry)")
+            .defineInRange("fistParryBladeDamage", 0.1, 0.0, 1.0));
 
     public static final ServerValue<Double> HEAVY_MOVE_DAMAGE_REDUCTION = server(SERVER
             .comment("Damage you do not take while doing a heavy move that leaves you open (slide kick, dropkick, dive kick, dash slash, plunge): 0.6 = 60% less")

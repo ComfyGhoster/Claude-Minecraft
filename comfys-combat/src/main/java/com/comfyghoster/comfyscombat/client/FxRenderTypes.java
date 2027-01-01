@@ -68,10 +68,13 @@ final class FxRenderTypes {
                         .createCompositeState(false));
     }
 
+    // La luz que le da a lo que se dibuja ahora (1 = entera). La ponen las estelas de los golpes (TrailLight) y la devuelven a 1 al acabar
+    static float shade = 1.0f;
+
     // Un vértice: posición, coordenadas de la textura (u, v) y color con opacidad (0 a 255)
     static void vertex(VertexConsumer buffer, Matrix4f matrix, double x, double y, double z, float u, float v, int[] color,
             float alpha) {
         int a = Math.max(0, Math.min(255, (int) (alpha * 255.0f)));
-        buffer.addVertex(matrix, (float) x, (float) y, (float) z).setUv(u, v).setColor(color[0], color[1], color[2], a);
+        buffer.addVertex(matrix, (float) x, (float) y, (float) z).setUv(u, v).setColor((int) (color[0] * shade), (int) (color[1] * shade), (int) (color[2] * shade), a);
     }
 }

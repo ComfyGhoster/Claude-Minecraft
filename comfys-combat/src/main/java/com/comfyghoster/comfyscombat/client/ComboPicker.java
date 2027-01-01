@@ -110,6 +110,10 @@ final class ComboPicker {
         if (apply) {
             FlickAim.set(yaw, pitch, player.level().getGameTime());
         }
+        boolean flowing = kind == Strike.Kind.FIST && style == Strike.Style.DEFAULT && Config.FLOWING_FISTS.get();
+        if (diagonal && flowing) {
+            return pitch < 0.0 ? Combo.FLOW_FLICK_L.id : Combo.FLOW_DIAG_DOWN.id;
+        }
         if (diagonal) {
             // En diagonal: el golpe nuevo hacia arriba o hacia abajo según hacia dónde va la cámara
             return Combo.diagonal(kind, style, pitch < 0.0 ? 1 : -1).id;
@@ -126,6 +130,9 @@ final class ComboPicker {
         if (style == Strike.Style.AGILE) {
             // Con las piernas: media (circular) o baja (barrido) según miras
             return player.getXRot() >= Config.DOWN_ATTACK_DEGREES.get() ? Combo.AGILE_DOWN.id : Combo.FLICK_AGILE.id;
+        }
+        if (flowing) {
+            return toRight ? Combo.FLOW_FLICK_R.id : Combo.FLOW_FLICK_L.id;
         }
         // Cámara a la derecha: el derechazo (puño derecho); a la izquierda: el gancho de izquierda (como pidió el usuario)
         return toRight ? Combo.FLICK_RIGHT_HOOK.id : Combo.FLICK_HOOK.id;
@@ -192,6 +199,11 @@ final class ComboPicker {
         // Con los dos estilos de espada: el clic normal da los combos según la postura (la esgrima del sorteo queda para la guardia)
         if (kind == Strike.Kind.SWORD && !axe && self != null && SwordStyle.on(self)) {
             return SwordStyle.pickByStance(self);
+        }
+        // A mano y sin guardia: el estilo que fluye (con el ágil, mezclado con sus patadas)
+        if (kind == Strike.Kind.FIST && Config.FLOWING_FISTS.get()) {
+            return Combo.pickAvoiding(Styles.local() == Strike.Style.AGILE ? Combo.AGILE_FLOW_COMBOS : Combo.FLOW_COMBOS, lastCombo,
+                    ThreadLocalRandom.current()).id;
         }
         // A mano, los combos de tu estilo de combate (el que te dice Comfy's Tales según la raza); con espada, los de espada
         // (con hacha, los combos del hacha)

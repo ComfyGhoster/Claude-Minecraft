@@ -243,7 +243,22 @@ public enum Strike {
     MACE_GROUND_SMASH(18, 9, Power.HEAVY, 0.3f, 0.0f, false),
     // El remate BUMERÁN: lanza el mazo girando al enemigo que está en el aire (sale en el tick 7), lo golpea y vuelve a las manos (lo recoge
     // en el 24). El golpe llega cuando el mazo le alcanza (MaceToss), no en "impact"
-    MACE_TOSS(30, 7, Power.HEAVY, 0.4f, 0.0f, false);
+    MACE_TOSS(30, 7, Power.HEAVY, 0.4f, 0.0f, false),
+
+    // ---- A MANO, EL ESTILO QUE FLUYE (Combo.FLOW_*; client.FlowAnimations): los golpes sin guardia. Palmas, vueltas enteras y patadas altas; el
+    // boxeo queda para la guardia
+    // Palma en espiral con zancada
+    FLOW_PALM(8, 3, Power.NORMAL, 0.4f, 0.0f, false),
+    // Revés con el puño tras una vuelta entera: barre a los de delante
+    FLOW_BACKFIST(11, 5, Power.NORMAL, 0.5f, 0.0f, true),
+    // Patada de media luna, por delante de la cara
+    FLOW_CRESCENT(10, 4, Power.NORMAL, 0.45f, 0.0f, true),
+    // Remates: la patada lateral que aparta, el talonazo girando y la mariposa (en el aire, a todos los de delante)
+    FLOW_SIDE_KICK(12, 5, Power.FINISHER, 1.4f, 0.05f, false),
+    FLOW_HEEL(13, 7, Power.FINISHER, 1.0f, 0.0f, true),
+    FLOW_BUTTERFLY(15, 8, Power.FINISHER, 0.9f, 0.2f, true),
+    // ---- BOXEO: el golpe al cuerpo, agachándose de lado (Combo.BOX_*; client.BoxingAnimations)
+    BODY_SHOT(8, 4, Power.NORMAL, 0.25f, 0.0f, false);
 
     public enum Power { NORMAL, FINISHER, KICK, AIR_SMASH, DROPKICK, SLASH, HEAVY, STAB, FLURRY, LEAP }
 
@@ -350,6 +365,15 @@ public enum Strike {
     public boolean breaksGuard() {
         return this == GUARD_BREAKER || isShield() || isShieldHand() || this == HAFT_BASH || this == AXE_CHOP || this == AXE_SMASH
                 || this == AXE_LEAP || this == PICK_OVERHEAD || this == MACE_OVERHEAD || this == MACE_SLAM;
+    }
+
+    // ¿Es del estilo que fluye? ¿Y de sus patadas?
+    public boolean isFlow() {
+        return ordinal() >= FLOW_PALM.ordinal() && ordinal() <= FLOW_BUTTERFLY.ordinal();
+    }
+
+    public boolean isFlowKick() {
+        return ordinal() >= FLOW_CRESCENT.ordinal() && ordinal() <= FLOW_BUTTERFLY.ordinal();
     }
 
     // ¿Golpea hacia abajo? (hace más daño a los enemigos pequeños: arañas, slimes, lepismas, crías...)

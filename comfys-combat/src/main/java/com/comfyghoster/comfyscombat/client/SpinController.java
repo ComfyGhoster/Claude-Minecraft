@@ -54,6 +54,8 @@ public final class SpinController {
     private static final int LOSS_TICKS = 16;
     // ¿Estaba esquivando o haciendo dash en el tick anterior? (para cobrar la pérdida de carga una sola vez por movimiento)
     private static boolean wasEvading;
+    // Soltó el giro en pleno salto, dash o esquive: hasta que ese movimiento acabe, manda el giro
+    private static boolean releasedMoving;
 
     private SpinController() {
     }
@@ -74,7 +76,7 @@ public final class SpinController {
         if (player.isSprinting() && player.input.hasForwardImpulse()) {
             lastRunAt = ticks;
         }
-        airTicks = player.onGround() || player.isInWater() || player.onClimbable() || player.getAbilities().flying ? 0 : airTicks + 1;
+        airTicks = player.onGround() || player.isInWater() || player.onClimbable() ? 0 : airTicks + 1;
         SpinAnimator.tick();
         tickFlurryJump(player);
         tickRunSlashPlant(player);
@@ -90,8 +92,14 @@ public final class SpinController {
         // oculta la animación de carga mientras dura el movimiento (si no, nuestra capa, que va por encima, taparía su animación) y
         // vuelve al terminar. El desplazamiento lo pone Movements por su cuenta. No se empieza a cargar mientras dura, y si se suelta el
         // botón en pleno movimiento, el giro sale al terminar
-        boolean evading = MovementsCompat.isEvadePressed() || MovementsCompat.isEvading(player);
-        SpinAnimator.suspend(player, evading);
+        // (un salto no es un esquive: se ve su animación, pero ni quita carga ni retrasa el giro. Antes sí, y soltar el giro al saltar tardaba lo
+        // que durara la animación del salto)
+        boolean moving = MovementsCompat.isEvading(player);
+        boolean evading = MovementsCompat.isEvadePressed() || moving && !MovementsCompat.isJumping(player);
+        if (!moving && !evading) {
+            releasedMoving = false;
+        }
+        SpinAnimator.suspend(player, (moving || evading) && !releasedMoving);
         // Usarlos cargando cuesta parte de la carga que ya llevabas (evadeChargeLoss, un 30 %): para que no sea una ventaja. Una sola
         // vez por movimiento: al empezar (el cambio de no esquivar a esquivar)
         if (evading && !wasEvading && state == State.CHARGING) {
@@ -160,9 +168,11 @@ public final class SpinController {
                 }
                 if (!valid || !canCharge(player)) {
                     cancel(player);
-                } else if (!down && (!evading || MovementsCompat.peekBackflip())) {
-                    // (si se suelta en pleno esquive o dash, el giro espera a que termine para no tapar su animación; salvo en el mortal
-                    // hacia atrás: ahí el ataque sale en el acto, haciéndolo mientras se da la voltereta)
+                } else if (!down && (!evading || !player.onGround() && !MovementsCompat.isBodySlamming(player)
+                        || MovementsCompat.peekBackflip())) {
+                    // (si se suelta en pleno esquive o dash por el SUELO, el giro espera a que termine para no tapar su animación. En el aire
+                    // sale siempre en el acto)
+                    releasedMoving = moving || evading;
                     release(player);
                 }
             }

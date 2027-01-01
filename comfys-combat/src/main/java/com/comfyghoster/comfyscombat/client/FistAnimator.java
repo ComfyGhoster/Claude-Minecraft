@@ -29,7 +29,7 @@ public final class FistAnimator {
     private static final int LAYER_PRIORITY = 1100;
     // Fundidos cortos: los golpes son rápidos y así no se notan las transiciones
     private static final int STRIKE_FADE_TICKS = 2;
-    private static final int GUARD_FADE_TICKS = 2;
+    private static final int GUARD_FADE_TICKS = 3;
     private static final int FADE_OUT_TICKS = 4;
     // Al acabar un golpe, el fundido de salida solo en sus últimos ticks (cuando ya volvió a la guardia). Antes duraba 4 y en los
     // golpes rápidos (un jab dura 6) empezaba justo en el impacto: el brazo nunca llegaba a estirarse del todo ni se veía el paso
@@ -57,6 +57,8 @@ public final class FistAnimator {
     private static final java.util.Set<AbstractClientPlayer> GUARDING = ByIdentity.set();
     // La pose (de pie, agachado o gateando) con la que se puso la guardia de cada jugador: si cambia, se cambia de guardia (ver LowStance)
     private static final Map<AbstractClientPlayer, LowStance.Mode> GUARD_MODE = ByIdentity.map();
+    // Los que están de pie en la guardia de boxeo, o golpeando desde ella: llevan sus propios pasos (BoxerSteps)
+    private static final java.util.Set<AbstractClientPlayer> BOXING = ByIdentity.set();
     // Gateando: los brazos que la animación de ahora levanta del suelo (LowStance.bit)
     private static final Map<AbstractClientPlayer, Integer> CRAWL_ARMS = ByIdentity.map();
     // Cubierto, tras parar o desviar un golpe: en qué tick vuelve la guardia
@@ -72,12 +74,13 @@ public final class FistAnimator {
         // (Por fuera de todo, la pausa de impacto: congela la animación entera al acertar, ver HitStopModifier)
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY,
                 player -> {
-                    GuardStride stride = new GuardStride(player, () -> GUARDING.contains(player));
+                    GuardStride stride = new GuardStride(player, () -> GUARDING.contains(player) && !BOXING.contains(player));
                     BlendModifier blend = new BlendModifier(player, stride);
                     BLENDS.put(player, blend);
                     return new ModifierLayer<>(null, blend, new MaceDive.FirstPersonDive(player), new HitStopModifier(player), new AdjustmentModifier(part -> adjust(player, part)),
+                            new FlyingBody(player, () -> usesLegs(player)), new FlowAnimations.Turn(player),
                             // (pegado a la animación: los pasos al moverse cubriéndose, ver GuardStride)
-                            stride);
+                            stride, new BoxerSteps(player, () -> BOXING.contains(player)));
                 });
     }
 
@@ -246,7 +249,8 @@ public final class FistAnimator {
         int fade = strike == Strike.BACKFLIP_KICK || strike == Strike.SPIN_SWEEP || strike == Strike.AIR_SPIN_KICK ? 0
                 : STRIKE_FADE_TICKS;
         // (golpes normales: andando, las piernas siguen con el paso; patadas, giros y golpes especiales usan todo el cuerpo)
-        boolean legsFollow = !WaterCombat.isKick(strike) && (strike.power == Strike.Power.NORMAL || strike.power == Strike.Power.FINISHER
+        boolean boxing = Strike.keepsGuard(combo) && strike.kind == Strike.Kind.FIST && low == LowStance.Mode.NONE;
+        boolean legsFollow = !WaterCombat.isKick(strike) && !FlowAnimations.turns(strike) && !boxing && (strike.power == Strike.Power.NORMAL || strike.power == Strike.Power.FINISHER
                 || strike.power == Strike.Power.SLASH || strike.power == Strike.Power.HEAVY || strike.power == Strike.Power.STAB
                 || strike.power == Strike.Power.FLURRY);
         int length = strike.length;
@@ -259,6 +263,9 @@ public final class FistAnimator {
         if (play(player, animation, fade, legsFollow, swapped != null && !crawling)) {
             if (crawling) {
                 CRAWL_ARMS.put(player, LowStance.bit(LowStance.strikesLeft(player, strike)));
+            }
+            if (boxing) {
+                BOXING.add(player);
             }
             STRIKE_ENDS.put(player, ticks + length);
             CURRENT.put(player, strike);
@@ -378,9 +385,12 @@ public final class FistAnimator {
         boolean sword = com.comfyghoster.comfyscombat.Fists.kindOf(player.getMainHandItem()) == Strike.Kind.SWORD;
         LowStance.Mode low = LowStance.of(player);
         KeyframeAnimation guard = low != LowStance.Mode.NONE ? LowStance.guard(player, low)
-                : sword ? FistAnimations.swordGuard() : FistAnimations.guard();
+                : sword ? FistAnimations.swordGuard() : BoxingAnimations.guard();
         if (play(player, guard, fadeTicks, false)) {
             GUARDING.add(player);
+            if (!sword && low == LowStance.Mode.NONE) {
+                BOXING.add(player);
+            }
             GUARD_MODE.put(player, low);
             if (low == LowStance.Mode.CRAWL) {
                 CRAWL_ARMS.put(player, LowStance.clashArms(player));
@@ -394,6 +404,16 @@ public final class FistAnimator {
     static void playClash(AbstractClientPlayer player, KeyframeAnimation animation, int fadeTicks, int length) {
         LowStance.Mode low = LowStance.of(player);
         boolean guarding = GUARDING.contains(player) || GUARD_BACK.containsKey(player);
+        // A puño no hay hoja que mover: los gestos de boxeo
+        if (low == LowStance.Mode.NONE && com.comfyghoster.comfyscombat.Fists.kindOf(player.getMainHandItem()) == Strike.Kind.FIST) {
+            if (animation == BladeAnimations.block()) {
+                animation = BoxingAnimations.block();
+                length = BoxingAnimations.BLOCK_LENGTH;
+            } else if (animation == BladeAnimations.deflect()) {
+                animation = BoxingAnimations.parry();
+                length = BoxingAnimations.PARRY_LENGTH;
+            }
+        }
         if (!play(player, low == LowStance.Mode.NONE ? animation : LowStance.clash(player, animation, low), fadeTicks)) {
             return;
         }
@@ -434,6 +454,7 @@ public final class FistAnimator {
     // "mirror" = en espejo (la izquierda por la derecha)
     private static boolean play(AbstractClientPlayer player, KeyframeAnimation animation, int fadeTicks, boolean legsFollow, boolean mirror) {
         GUARDING.remove(player);
+        BOXING.remove(player);
         GUARD_BACK.remove(player);
         CRAWL_ARMS.remove(player);
         SPECIAL.remove(player);
@@ -521,6 +542,19 @@ public final class FistAnimator {
         return isAnimating(player) ? SPECIAL.get(player) : null;
     }
 
+    // El golpe que puede llevar una vuelta entera (FlowAnimations.Turn). No gateando, ni con el cuerpo libre para otros mods
+    static Strike turningStrike(AbstractClientPlayer player) {
+        Strike strike = CURRENT.get(player);
+        return strike == null || CRAWL_ARMS.containsKey(player)
+                || !com.comfyghoster.comfyscombat.Config.STRIKE_FULL_BODY.get() && !WaterCombat.isKick(strike) ? null : strike;
+    }
+
+    // Por qué tick va su animación (se para en la pausa de impacto)
+    static int strikeTick(AbstractClientPlayer player) {
+        ModifierLayer<IAnimation> layer = layerOf(player);
+        return layer != null && layer.getAnimation() instanceof KeyframeAnimationPlayer played ? played.getCurrentTick() : 0;
+    }
+
     // Por dónde va el golpe de ahora: {ticks desde que empezó (con la fracción del fotograma), tick del impacto, duración}; null si no hay.
     // Lo pregunta Comfy's First Person por reflexión para sus golpes de herramienta propios (pico, pala, azada, hacha)
 
@@ -549,7 +583,8 @@ public final class FistAnimator {
     private static final java.util.Set<String> LEG_STRIKES = java.util.Set.of("RISING_KICK", "DROPKICK", "FRONT_KICK", "ROUNDHOUSE",
             "LOW_SWEEP", "SPIN_SWEEP", "BACKFLIP_KICK", "AIR_STOMP", "AIR_SPIN_KICK", "SLIDE_KICK", "DIVE_KICK", "AXE_KICK",
             // (las patadas y pisotones de los remates al suelo: en primera persona se ve la pierna)
-            "GROUND_STOMP", "GROUND_TOE_KICK", "GROUND_PUNT", "JUMP_STOMP");
+            "GROUND_STOMP", "GROUND_TOE_KICK", "GROUND_PUNT", "JUMP_STOMP",
+            "FLOW_CRESCENT", "FLOW_SIDE_KICK", "FLOW_HEEL", "FLOW_BUTTERFLY");
 
     public static boolean isAnimating(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> layer = layerOf(player);
@@ -569,6 +604,7 @@ public final class FistAnimator {
 
     // Quitarla de golpe, sin fundido (al esquivar: que no tape ni un tick la animación de Comfy's Movements)
     public static void stopNow(AbstractClientPlayer player) {
+        BOXING.remove(player);
         GUARD_BACK.remove(player);
         CRAWL_ARMS.remove(player);
         GUARDING.remove(player);
@@ -589,6 +625,7 @@ public final class FistAnimator {
     }
 
     private static void stop(AbstractClientPlayer player, int fadeTicks) {
+        BOXING.remove(player);
         GUARD_BACK.remove(player);
         CRAWL_ARMS.remove(player);
         GUARDING.remove(player);

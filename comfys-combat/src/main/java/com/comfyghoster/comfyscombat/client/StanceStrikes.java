@@ -258,20 +258,20 @@ final class StanceStrikes {
         key(other.bend, tick, otherBend * Taijutsu.ARM_BEND, ease);
     }
 
-    private static void arm(StateCollection arm, int tick, double pitch, double yaw, double roll, Ease ease) {
+    static void arm(StateCollection arm, int tick, double pitch, double yaw, double roll, Ease ease) {
         key(arm.pitch, tick, pitch, ease);
         key(arm.yaw, tick, yaw, ease);
         key(arm.roll, tick, roll, ease);
     }
 
     // El torso: giro, inclinación (negativo = hacia delante) y altura de la cadera (bloques)
-    private static void torso(AnimationBuilder a, int tick, double yaw, double pitch, double y, Ease ease) {
+    static void torso(AnimationBuilder a, int tick, double yaw, double pitch, double y, Ease ease) {
         key(a.body.yaw, tick, yaw, ease);
         key(a.body.pitch, tick, pitch, ease);
         key(a.body.y, tick, y, ease);
     }
 
-    private static void leg(StateCollection leg, int tick, double pitch, double knee, Ease ease) {
+    static void leg(StateCollection leg, int tick, double pitch, double knee, Ease ease) {
         key(leg.pitch, tick, pitch, ease);
         key(leg.bend, tick, knee, ease);
     }

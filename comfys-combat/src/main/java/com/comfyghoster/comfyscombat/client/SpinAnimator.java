@@ -71,7 +71,8 @@ public final class SpinAnimator {
     public static void registerLayer() {
         // (Con la pausa de impacto por fuera, como los golpes: ver HitStopModifier)
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY,
-                player -> new ModifierLayer<>(null, new HitStopModifier(player), new FlurryFirstPerson(player)));
+                player -> new ModifierLayer<>(null, new HitStopModifier(player), new FlurryFirstPerson(player),
+                        new FlyingBody(player, () -> isSpinning(player))));
     }
 
     // La pausa de impacto alarga la animación que tiene puesta (estuvo congelada esos ticks)
@@ -104,6 +105,10 @@ public final class SpinAnimator {
             return;
         }
         KeyframeAnimationPlayer animationPlayer = new KeyframeAnimationPlayer(animation);
+        if (!action.isChargeStart()) {
+            // (soltado en pleno salto, con la carga oculta: el giro se ve ya)
+            HIDDEN.remove(player);
+        }
         if (action.isChargeStart()) {
             layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_IN_TICKS, Ease.OUTQUAD), animationPlayer);
         } else {
@@ -288,6 +293,12 @@ public final class SpinAnimator {
             float weight = Mth.clamp(Math.min(elapsed, (end - elapsed) / 3.0f), 0.0f, 1.0f);
             return new Vec3f(value.getX() - player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD * weight, value.getY(), value.getZ());
         }
+    }
+
+    // ¿Está girando (o en la ráfaga, el tajazo...)? Cargar no cuenta
+    static boolean isSpinning(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && !active.action.isChargeStart();
     }
 
     // ¿Está cargando o lanzando una patada giratoria (no un giro de espada)? Lo usa FistAnimator.usesLegs

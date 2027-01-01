@@ -22,9 +22,8 @@ import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 // es preciso. Se hace en tu cliente (el movimiento de tu jugador lo decide tu juego)
 @EventBusSubscriber(modid = ComfysCombat.MODID, value = Dist.CLIENT)
 public final class AirBowController {
-    // Mientras flota: lo más rápido que cae (bloques por tick), cuánto frena la subida del salto y cuánto el impulso hacia los lados
+    // Mientras flota: lo más rápido que cae (bloques por tick) y cuánto frena el impulso hacia los lados
     private static final double HANG_FALL = -0.02;
-    private static final double RISE_KEEP = 0.6;
     private static final double SIDE_KEEP = 0.82;
 
     // Ticks que le quedan para flotar en este salto
@@ -67,11 +66,15 @@ public final class AirBowController {
         if (!drawing || hangLeft <= 0 || !Config.AIR_BOW.get()) {
             return;
         }
-        hangLeft--;
-        // Flota: la subida del salto se apaga enseguida, casi no cae y apenas se desliza hacia los lados
+        // SUBIENDO no se toca nada: se salta igual de alto y de lejos que sin el arco. Tampoco en un dash, un esquive, la bola o el culazo de
+        // Movements: mandan ellos
         Vec3 motion = player.getDeltaMovement();
-        double y = motion.y > 0.0 ? motion.y * RISE_KEEP : Math.max(motion.y, HANG_FALL);
-        player.setDeltaMovement(motion.x * SIDE_KEEP, y, motion.z * SIDE_KEEP);
+        if (motion.y > 0.0 || MovementsCompat.isDashing(player)) {
+            return;
+        }
+        hangLeft--;
+        // Flota: desde lo alto del salto casi no cae y apenas se desliza hacia los lados
+        player.setDeltaMovement(motion.x * SIDE_KEEP, Math.max(motion.y, HANG_FALL), motion.z * SIDE_KEEP);
         player.resetFallDistance();
     }
 

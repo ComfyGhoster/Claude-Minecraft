@@ -274,7 +274,7 @@ public enum Combo {
     // ==== COMBOS AÉREOS: a un enemigo que está en el aire, quedándose los dos suspendidos (AirCombo y client.AirComboClient). El último golpe
     // es variable: mirando al frente, este remate, que lo despide; mirando arriba, el lanzador; mirando abajo, el que lo estrella (*_SPIKE)
     SWORD_SKYFIGHT(134, Pool.PICK, Who.ANY, SLASH_R, SLASH_L, RISING_SLASH, X_SLASH),
-    FIST_SKYFIGHT(135, Pool.PICK, Who.DEFAULT, JAB, CROSS, HOOK, DOUBLE_PALM),
+    FIST_SKYFIGHT(135, Pool.PICK, Who.DEFAULT, FLOW_PALM, FLOW_BACKFIST, FLOW_CRESCENT, DOUBLE_PALM),
     AGILE_SKYFIGHT(136, Pool.PICK, Who.AGILE, FRONT_KICK, ROUNDHOUSE, FRONT_KICK, AIR_SPIN_KICK),
     AXE_SKYFIGHT(137, Pool.PICK, Who.ANY, AXE_SWING_R, AXE_SWING_L, HAFT_BASH, AXE_AIR),
     PICK_SKYFIGHT(138, Pool.PICK, Who.ANY, PICK_PECK, PICK_PECK_BACK, PICK_PECK, PICK_OVERHEAD),
@@ -293,7 +293,29 @@ public enum Combo {
     SHIELD_SPIKE(150, Pool.PICK, Who.ANY, SHIELD_BACKHAND),
     MACE_SPIKE(151, Pool.PICK, Who.ANY, MACE_AIR),
     // El remate del mazo mirando arriba: solo el lanzador (MACE_UP sigue con el bumerán; aquí el siguiente clic salta a por el enemigo)
-    MACE_FINISH_UP(152, Pool.PICK, Who.ANY, MACE_UPPER);
+    MACE_FINISH_UP(152, Pool.PICK, Who.ANY, MACE_UPPER),
+
+    // ==== A MANO, EL ESTILO QUE FLUYE (opción flowingFists): lo que sale al golpear SIN guardia. Los elige el cliente (ComboPicker). El boxeo de
+    // siempre queda para la guardia, y los combos de sorteo de arriba, para los mobs y para quien apague la opción
+    // Río: palma, media luna y talonazo girando
+    FLOW_RIVER(153, Pool.PICK, Who.ANY, FLOW_PALM, FLOW_CRESCENT, FLOW_HEEL),
+    // Grulla: media luna, revés girando y patada lateral
+    FLOW_CRANE(154, Pool.PICK, Who.ANY, FLOW_CRESCENT, FLOW_BACKFIST, FLOW_SIDE_KICK),
+    // Loto: palma, barrido bajo y mariposa
+    FLOW_LOTUS(155, Pool.PICK, Who.ANY, FLOW_PALM, LOW_SWEEP, FLOW_BUTTERFLY),
+    // Viento: revés girando, palma, media luna y mariposa
+    FLOW_WIND(156, Pool.PICK, Who.ANY, FLOW_BACKFIST, FLOW_PALM, FLOW_CRESCENT, FLOW_BUTTERFLY),
+    // Tormenta: palma, revés girando, barrido bajo y talonazo girando
+    FLOW_STORM(157, Pool.PICK, Who.ANY, FLOW_PALM, FLOW_BACKFIST, LOW_SWEEP, FLOW_HEEL),
+    // Según la cámara: hacia la derecha, el revés; hacia la izquierda y en diagonal hacia arriba, la media luna; hacia abajo, el barrido bajo
+    FLOW_FLICK_R(158, Pool.PICK, Who.ANY, FLOW_BACKFIST),
+    FLOW_FLICK_L(159, Pool.PICK, Who.ANY, FLOW_CRESCENT),
+    FLOW_DIAG_DOWN(160, Pool.PICK, Who.ANY, LOW_SWEEP),
+    // ==== BOXEO (cubierto) con golpes al cuerpo
+    // Abajo y arriba: jab, golpe al cuerpo y gancho
+    BOX_BODY_HEAD(161, Pool.PICK, Who.ANY, JAB, BODY_SHOT, HOOK),
+    // Uno-dos, al cuerpo y uppercut
+    BOX_LIVER(162, Pool.PICK, Who.ANY, JAB, CROSS, BODY_SHOT, UPPERCUT);
 
     // ¿Sale al azar o lo elige el cliente por un gesto?
     public enum Pool {
@@ -383,7 +405,11 @@ public enum Combo {
     }
     // Los de boxeo (de ellos sale uno al azar al atacar cubierto a mano)
     public static final List<Combo> BOXING_COMBOS = List.of(BOX_DOUBLE_JAB, BOX_ONE_TWO_HOOK, BOX_DOUBLE_JAB_HOOK, BOX_CROSS_HOOK_CROSS,
-            BOX_UPPERCUT, BOX_DOUBLE_JAB_RIGHT);
+            BOX_UPPERCUT, BOX_DOUBLE_JAB_RIGHT, BOX_BODY_HEAD, BOX_LIVER);
+    // Los del estilo que fluye, y los que también le van al estilo ágil (casi todo piernas)
+    public static final List<Combo> FLOW_COMBOS = List.of(FLOW_RIVER, FLOW_CRANE, FLOW_LOTUS, FLOW_WIND, FLOW_STORM);
+    public static final List<Combo> AGILE_FLOW_COMBOS = List.of(LOW_SWEEPER, BACKFLIP_CHAIN, WHIRLPOOL, TORNADO_KICKS, QUICK_KICKS, FLOW_RIVER, FLOW_CRANE,
+            FLOW_LOTUS);
     private static final Set<Combo> BOXING = EnumSet.copyOf(BOXING_COMBOS);
     private static final Set<Combo> WATER = EnumSet.of(WATER_FIST, WATER_AGILE, WATER_SWORD);
     private static final Set<Combo> SWORD_GUARD = EnumSet.of(GUARD_BREAK, GUARD_POMMEL, GUARD_LOW_CUT, SWORD_RIPOSTE, AXE_GUARD,

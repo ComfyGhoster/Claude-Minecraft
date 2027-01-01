@@ -297,6 +297,24 @@ public final class SwingTrails {
             case CROSS -> line(player, 2, 1, 0, shoulder, aim, -0.3, 0.4, fist, 0.48, 1.2, FIST, 0.9f);
             case PALM -> line(player, 2, 1, 0, shoulder - 0.1, aim, -0.25, 0.4, fist, 0.55, 1.4, FIST, 0.9f);
             case DOUBLE_PALM -> line(player, 3, 2, 0, 1.3, 1.25, 0.0, 0.4, fist, 0.7, 2.0, FIST, 0.95f);
+            case FLOW_PALM -> line(player, 2, 1, 0, shoulder - 0.15, aim, -0.15, 0.4, fist, 0.65, 1.7, FIST, 0.95f);
+            case BODY_SHOT -> armSweep(player, 2, 2, 70, -10, 0.95, fist, FIST, 0.9f);
+            case FLOW_BACKFIST -> armSweep(player, 3, 3, 140, -45, 1.4, fist, FIST, 0.95f);
+            case FLOW_SIDE_KICK -> line(player, 3.5, 1.5, 0, 0.95, 1.05, 0.0, 0.45, fist, 0.7, 1.9, LEG, 1.0f);
+            case FLOW_CRESCENT -> {
+                Swing s = base(player, 2, LEG, 0.95f);
+                s.from = -95.0;
+                s.to = 70.0;
+                s.tilt = 24.0;
+                s.height = 1.25;
+                s.inner = 0.45;
+                s.bandWidth = 1.0;
+                s.outer = fist;
+                s.duration = 3.0;
+                s.tail = 3.0;
+                s.ease = Ease.OUT;
+                addArc(s, true, 3);
+            }
             case HOOK -> armSweep(player, 2, 2, 75, -15, 1.4, fist, FIST, 0.9f);
             case RIGHT_HOOK -> armSweep(player, 1, 2, -75, 15, 1.4, fist, FIST, 0.9f);
             case ELBOW -> armSweep(player, 2, 2, -60, 30, 1.35, fist, FIST, 0.85f);
@@ -822,6 +840,7 @@ public final class SwingTrails {
             }
         }
         if (SWINGS.isEmpty()) {
+            TrailLight.forgetOld(level);
             return;
         }
         PoseStack poseStack = event.getPoseStack() != null ? event.getPoseStack() : new PoseStack();
@@ -843,6 +862,7 @@ public final class SwingTrails {
                     buffer = buffers.getBuffer(FxRenderTypes.soft(texture));
                 }
                 float dim = firstPerson && s.owner == localId ? FIRST_PERSON_ALPHA : 1.0f;
+                FxRenderTypes.shade = TrailLight.of(level, owner);
                 Vec3 origin = owner.getPosition(partialTick);
                 poseStack.pushPose();
                 poseStack.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
@@ -874,6 +894,7 @@ public final class SwingTrails {
                 ringBuffer = buffers.getBuffer(FxRenderTypes.soft(RING));
             }
             float dim = firstPerson && s.owner == localId ? FIRST_PERSON_ALPHA : 1.0f;
+            FxRenderTypes.shade = TrailLight.of(level, owner);
             Vec3 origin = owner.getPosition(partialTick);
             poseStack.pushPose();
             poseStack.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
@@ -883,6 +904,7 @@ public final class SwingTrails {
         if (ringBuffer != null) {
             buffers.endBatch(FxRenderTypes.soft(RING));
         }
+        FxRenderTypes.shade = 1.0f;
     }
 
     // ---- Qué trozo del recorrido se ve: de la cola (tailTime) a la punta (headTime), en ticks desde que empieza el recorrido
@@ -1176,5 +1198,6 @@ public final class SwingTrails {
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         SWINGS.clear();
+        TrailLight.clear();
     }
 }

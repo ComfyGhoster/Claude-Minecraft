@@ -181,7 +181,7 @@ public final class FistController {
             evadedAt = ticks;
         }
         long sinceEvade = ticks - evadedAt;
-        evading = sinceEvade < EVADE_MIN_TICKS || (sinceEvade < EVADE_MAX_TICKS && MovementsCompat.isEvading(player));
+        evading = MovementsCompat.isBodySlamming(player) || sinceEvade < EVADE_MIN_TICKS || (sinceEvade < EVADE_MAX_TICKS && MovementsCompat.isEvading(player));
         // La patada de voltereta hacia delante: viento blanco mientras dura, y al tocar el suelo (o si pasa mucho) se puede volver a atacar
         if (flipLock) {
             if (ticks - flipStartedAt < 40 && !(player.onGround() && ticks - flipStartedAt > 6) && !player.isInWater()) {
@@ -491,11 +491,11 @@ public final class FistController {
         // golpe es el normal: el combo de puñetazos o, con el estilo ágil, la patada giratoria de frente. Así se puede seguir
         // encadenando golpes sin rebotar (con espada, el combo sale igual en el aire)
         if (!player.onGround() && !sword) {
-            // En el agua, trepando, volando o agarrado a una pared (Comfy's Movements) no se golpea
-            if (player.isInWater() || player.onClimbable() || player.getAbilities().flying || MovementsCompat.isBusyInAir()) {
+            // En el agua, trepando o agarrado a una pared (Comfy's Movements) no se golpea
+            if (player.isInWater() || player.onClimbable() || MovementsCompat.isBusyInAir()) {
                 return;
             }
-            if (player.fallDistance >= Config.AIR_SMASH_MIN_FALL.get() && tryAirSmash(player)) {
+            if (!player.getAbilities().flying && player.fallDistance >= Config.AIR_SMASH_MIN_FALL.get() && tryAirSmash(player)) {
                 return;
             }
         }

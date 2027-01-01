@@ -1,4 +1,12 @@
 {
+  "comfyscombat.configuration.trailLighting": "La luz del mundo afecta a las estelas",
+  "comfyscombat.configuration.trailLighting.tooltip": "Las estelas de ataque se oscurecen de noche, en las cuevas y a la sombra de árboles, techos y nubes",
+  "comfyscombat.configuration.flowingFists": "Estilo de pelea fluido sin guardia",
+  "comfyscombat.configuration.flowingFists.tooltip": "A mano y sin cubrirte: palmas, giros de cuerpo entero y patadas altas. El boxeo queda para la guardia. Apagado = boxeo siempre",
+  "comfyscombat.configuration.fistGuardBladeDamage": "Daño de filo que pasa la guardia a puño",
+  "comfyscombat.configuration.fistGuardBladeDamage.tooltip": "Al cubrirte con los puños de un arma de filo, fracción del daño que pasa (0,25 = 25 %)",
+  "comfyscombat.configuration.fistParryBladeDamage": "Daño de filo que pasa el parry a puño",
+  "comfyscombat.configuration.fistParryBladeDamage.tooltip": "Al hacer parry con los puños a un arma de filo, fracción del daño que pasa (0,1 = 10 %)",
   "comfyscombat.configuration.crossbowFreeMove": "Ballesta: recargar sin frenarse",
   "comfyscombat.configuration.crossbowFreeMove.tooltip": "Recargar la ballesta no te frena (en Minecraft andas al 20% de velocidad mientras recargas)",
   "comfyscombat.configuration.bowLocksHorse": "Arco a caballo: sin riendas",

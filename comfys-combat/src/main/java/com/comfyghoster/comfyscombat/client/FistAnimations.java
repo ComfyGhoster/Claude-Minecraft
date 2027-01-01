@@ -564,6 +564,10 @@ public final class FistAnimations {
             }
             return diveStomp;
         }
+        KeyframeAnimation own = strike.isFlow() ? FlowAnimations.of(strike) : BoxingAnimations.of(strike, combo);
+        if (own != null) {
+            return own;
+        }
         // Los golpes del estilo ágil (piernas) están en LegAnimations
         KeyframeAnimation legs = LegAnimations.of(strike, combo, step);
         if (legs != null) {

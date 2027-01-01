@@ -22,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // La guardia en el SERVIDOR (parte de ServerFists): el daño que llega a quien se cubre (con los brazos o la espada), la parada
 // perfecta, la guardia que cede tras varios golpes, el contraataque y lo que protege la estocada del salto o un ataque pesado
 @EventBusSubscriber(modid = ComfysCombat.MODID)
-final class ServerGuard {
+public final class ServerGuard {
     private ServerGuard() {
     }
 
@@ -128,7 +128,7 @@ final class ServerGuard {
             // PARRY (perfecto o bueno): nada de daño y NO gasta cargas (ni con 0 cargas: el parry siempre vale). El atacante queda ABIERTO
             // un momento y pierde aguante de su guardia (Parry.parry: pausa de impacto, desvío de la hoja, sonido y destellos). El perfecto
             // lo deja abierto más rato y tu primer golpe le hace más daño; el bueno solo lo frena un instante
-            event.setCanceled(true);
+            stop(event, player, Config.FIST_PARRY_BLADE_DAMAGE.get());
             // (abre la ventana del contraataque: riposte; su bonus no se suma al de la apertura del parry: ServerStrikes)
             noteBlocked(player);
             if (parry == ParryLevel.PERFECT) {
@@ -178,7 +178,7 @@ final class ServerGuard {
             // (abre la ventana del contraataque: riposte)
             noteBlocked(player);
             if (holds) {
-                event.setCanceled(true);
+                stop(event, player, Config.FIST_GUARD_BLADE_DAMAGE.get());
                 swordParry(player, source, chest);
                 // (con la espada, las chispas salen donde chocan las hojas: más adelante que el pecho, para que se vean también desde detrás)
                 Vec3 contact = sword ? player.position().add(0.0, player.getBbHeight() * 0.72, 0.0).add(toSource.normalize().scale(0.9)) : chest;
@@ -203,6 +203,38 @@ final class ServerGuard {
                 CombatFx.guardBreak(level, chest, source.getEntity(), player, sword);
             }
         }
+    }
+
+    // La guardia o el parry paran el golpe. Con los PUÑOS contra un filo, pasa un poco del daño (share): las manos se cortan
+    private static void stop(LivingIncomingDamageEvent event, ServerPlayer player, double share) {
+        if (share > 0.0 && Fists.kindOf(player.getMainHandItem()) == Strike.Kind.FIST && cuts(event.getSource())) {
+            event.setAmount(event.getAmount() * (float) share);
+            FightState.of(player).chippedAt = player.server.getTickCount();
+        } else {
+            event.setCanceled(true);
+        }
+    }
+
+    // Ese poco de daño no es un golpe que entra: sin el empujón de Minecraft (el retroceso de parar lo pone swordParry)
+    @SubscribeEvent
+    static void onKnockBack(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent event) {
+        if (!pushing && event.getEntity() instanceof ServerPlayer player) {
+            Integer chipped = FightState.of(player).chippedAt;
+            if (chipped != null && chipped == player.server.getTickCount()) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    private static boolean pushing;
+
+    // ¿Es un golpe cuerpo a cuerpo con un arma de filo en la mano?
+    private static boolean cuts(DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) {
+            return false;
+        }
+        Weapons.Weapon weapon = Weapons.of(attacker.getMainHandItem());
+        return weapon == Weapons.Weapon.SWORD || weapon == Weapons.Weapon.AXE || weapon == Weapons.Weapon.PICKAXE || weapon == Weapons.Weapon.HOE;
     }
 
     // ¿Puede hacer parry con lo que lleva en la mano? Con el PICO no (sí se cubre, pero solo bloquea); con el resto de armas y a puño, sí
@@ -244,7 +276,9 @@ final class ServerGuard {
             // (knockback empuja en dirección contraria a la que se le pasa: a cada uno, la que va hacia el otro)
             attacker.knockback(PARRY_PUSH, -dx, -dz);
             attacker.hurtMarked = true;
+            pushing = true;
             player.knockback(PARRY_PUSH, dx, dz);
+            pushing = false;
             player.hurtMarked = true;
         }
     }

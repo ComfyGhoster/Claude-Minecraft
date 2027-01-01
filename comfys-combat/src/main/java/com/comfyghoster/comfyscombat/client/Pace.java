@@ -8,17 +8,28 @@ import net.minecraft.client.player.AbstractClientPlayer;
 final class Pace {
     private double x;
     private double z;
+    private double dx;
+    private double dz;
     private int tick = Integer.MIN_VALUE / 2;
 
     // Se llama una vez por tick. (Si la capa estuvo parada, o fue un teletransporte, cuenta como quieto)
     double step(AbstractClientPlayer player) {
-        double dx = player.getX() - x;
-        double dz = player.getZ() - z;
+        dx = player.getX() - x;
+        dz = player.getZ() - z;
         boolean known = player.tickCount - tick == 1;
         x = player.getX();
         z = player.getZ();
         tick = player.tickCount;
         double speed = Math.sqrt(dx * dx + dz * dz);
         return known && speed < 4.0 ? speed : 0.0;
+    }
+
+    // Hacia dónde fue ese último paso
+    double dx() {
+        return dx;
+    }
+
+    double dz() {
+        return dz;
     }
 }

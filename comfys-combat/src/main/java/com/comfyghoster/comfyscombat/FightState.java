@@ -42,6 +42,8 @@ final class FightState {
     Integer guardLockUntil;
     // Cuándo bloqueó por última vez (con la guardia o con el escudo): el contraataque que llega pronto hace más daño
     Integer lastBlock;
+    // Cuándo pasó un poco de daño de un filo por la guardia a puño: ese golpe no empuja (ServerGuard)
+    Integer chippedAt;
 
     // ---- Ataques especiales y en el aire (AirBounce)
     // Último martillazo o patada voladora

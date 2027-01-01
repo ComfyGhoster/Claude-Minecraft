@@ -32,7 +32,7 @@ public final class StrikeShape {
     // ¿Es un golpe recto que apunta a un punto?
     public static boolean isAimed(Strike strike) {
         return switch (strike) {
-            case THRUST, LUNGE_STAB, FLURRY, JAB, CROSS, PALM, GUARD_THRUST, RIPOSTE -> true;
+            case THRUST, LUNGE_STAB, FLURRY, JAB, CROSS, PALM, GUARD_THRUST, RIPOSTE, FLOW_PALM -> true;
             default -> false;
         };
     }
@@ -93,6 +93,12 @@ public final class StrikeShape {
             // La voltereta: primero la patada hacia arriba y, al caer, el barrido
             case BACKFLIP_KICK -> index == 0 ? new double[] { 0.8, 2.5 } : new double[] { 0.1, 1.2 };
             case AIR_SPIN_KICK -> new double[] { 0.4, 1.9 };
+            // El estilo que fluye: el revés, del pecho a la cabeza; las patadas, de la cintura a la cabeza
+            case BODY_SHOT -> new double[] { 0.3, 1.5 };
+            case FLOW_BACKFIST -> new double[] { 0.8, 2.1 };
+            case FLOW_CRESCENT, FLOW_HEEL -> new double[] { 0.6, 2.4 };
+            case FLOW_SIDE_KICK -> new double[] { 0.4, 1.8 };
+            case FLOW_BUTTERFLY -> new double[] { 0.2, 2.4 };
             // Según hacia dónde se mira: hacia arriba, por encima de la cabeza (enemigos altos o voladores); hacia abajo, a ras de
             // suelo (enemigos pequeños, piernas). El tajo en el aire, en diagonal: casi todo el alto
             case SKY_SLASH -> new double[] { 1.0, 4.2 };

@@ -30,7 +30,7 @@ final class WaterCombat {
     // ¿Es un golpe de pierna (patada)?
     static boolean isKick(Strike strike) {
         // (los remates al suelo y los lanzadores de las herramientas, igual: necesitan todo el cuerpo, y Punchy Moves no los tiene)
-        return strike == Strike.FRONT_KICK || strike == Strike.ROUNDHOUSE || strike == Strike.RISING_KICK || strike.isLegSweep()
+        return strike == Strike.FRONT_KICK || strike == Strike.ROUNDHOUSE || strike == Strike.RISING_KICK || strike.isFlowKick() || strike.isLegSweep()
                 || GroundAnimations.handles(strike);
     }
 

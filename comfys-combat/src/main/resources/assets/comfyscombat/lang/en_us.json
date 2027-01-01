@@ -1,4 +1,12 @@
 {
+  "comfyscombat.configuration.trailLighting": "Trails take the light of the world",
+  "comfyscombat.configuration.trailLighting.tooltip": "The attack trails get darker at night, in caves and in the shade of trees, roofs and clouds",
+  "comfyscombat.configuration.flowingFists": "Flowing fighting style without guard",
+  "comfyscombat.configuration.flowingFists.tooltip": "Bare-handed, without the guard: palms, full-body spins and high kicks. Boxing stays for the guard. Off = boxing always",
+  "comfyscombat.configuration.fistGuardBladeDamage": "Blade damage through a fist guard",
+  "comfyscombat.configuration.fistGuardBladeDamage.tooltip": "Guarding a bladed weapon with bare fists: fraction of the damage that still gets through (0.25 = 25%)",
+  "comfyscombat.configuration.fistParryBladeDamage": "Blade damage through a fist parry",
+  "comfyscombat.configuration.fistParryBladeDamage.tooltip": "Parrying a bladed weapon with bare fists: fraction of the damage that still gets through (0.1 = 10%)",
   "comfyscombat.configuration.crossbowFreeMove": "Crossbow: reload while moving",
   "comfyscombat.configuration.crossbowFreeMove.tooltip": "Loading a crossbow does not slow you down (in Minecraft you walk at 20% speed while loading)",
   "comfyscombat.configuration.bowLocksHorse": "Bow on horseback: no reins",

@@ -131,7 +131,7 @@ public final class DevFastTest {
         if (ticks < 0) {
             if (mc.screen != null && mc.screen.getClass().getSimpleName().contains("TitleScreen") && mc.level == null && new File(mc.gameDirectory, "comfyscombat-rapido.txt").exists()) {
                 ticks = 0;
-                openWorld(mc);
+                openWorld(mc, "comfyscombat-rapido");
             }
             return;
         }
@@ -220,10 +220,10 @@ public final class DevFastTest {
         });
     }
 
-    private static void openWorld(Minecraft mc) {
-        String world = "comfyscombat-rapido";
+    static void openWorld(Minecraft mc, String base) {
+        String world = base;
         for (int n = 2; mc.getLevelSource().levelExists(world); n++) {
-            world = "comfyscombat-rapido-" + n;
+            world = base + "-" + n;
         }
         GameRules rules = new GameRules();
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);

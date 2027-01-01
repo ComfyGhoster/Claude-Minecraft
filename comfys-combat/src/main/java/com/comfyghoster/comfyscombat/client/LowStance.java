@@ -163,7 +163,7 @@ public final class LowStance {
         if (strike.isShield()) {
             return !leftHanded(player);
         }
-        return strike.kind == Strike.Kind.SWORD ? leftHanded(player) : strike == Strike.JAB || strike == Strike.HOOK;
+        return strike.kind == Strike.Kind.SWORD ? leftHanded(player) : strike == Strike.JAB || strike == Strike.HOOK || strike == Strike.BODY_SHOT;
     }
 
     static KeyframeAnimation shield(KeyframeAnimation standing, boolean left, Mode mode) {

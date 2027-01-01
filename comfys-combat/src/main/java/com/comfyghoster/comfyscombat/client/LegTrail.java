@@ -45,6 +45,9 @@ public final class LegTrail {
                     new Arc(12, 3, -60, 60, 0.45, 0.6, 2.0, 90, true, 2.6) };
             // Patada giratoria en el aire: solo el último tramo de la vuelta, el de delante, a la altura del pecho; sin hojas
             case AIR_SPIN_KICK -> new Arc[] { new Arc(5, 3, -70, 25, 1.0, 0.6, 2.1, 90, true, 0) };
+            // El talonazo, a la altura de la cabeza, de izquierda a derecha; la mariposa, casi la vuelta entera en el aire
+            case FLOW_HEEL -> new Arc[] { new Arc(4, 4, 150, -70, 1.45, 0.6, 2.1, 170, true, 0) };
+            case FLOW_BUTTERFLY -> new Arc[] { new Arc(4, 5, -250, 60, 1.3, 0.6, 2.1, 220, true, 2.4) };
             default -> new Arc[0];
         };
     }

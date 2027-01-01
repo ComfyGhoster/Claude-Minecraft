@@ -20,6 +20,8 @@ final class MovementsCompat {
     private static Method isStunned;
     private static Method isAnimating;
     private static Method isActing;
+    private static Method currentMove;
+    private static Method dashing;
     private static Method isOnAllFours;
     private static Method[] busyChecks;
     private static Field diving;
@@ -48,6 +50,16 @@ final class MovementsCompat {
             } catch (NoSuchMethodException e) {
                 // (versión de Movements sin ella: se usa isAnimating)
                 isActing = isAnimating;
+            }
+            try {
+                currentMove = Class.forName("com.comfyghoster.comfysmovements.client.MoveAnimator").getMethod("current", AbstractClientPlayer.class);
+            } catch (NoSuchMethodException e) {
+                currentMove = null;
+            }
+            try {
+                dashing = Class.forName("com.comfyghoster.comfysmovements.client.MovementsClientApi").getMethod("isDashing", AbstractClientPlayer.class);
+            } catch (ReflectiveOperationException e) {
+                dashing = null;
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             ComfysCombat.LOGGER.warn("Comfy's Movements is installed but could not be reached; dodging will not cancel punch combos", e);
@@ -352,7 +364,8 @@ final class MovementsCompat {
                     return true;
                 }
             }
-            return diving != null && diving.getBoolean(null);
+            net.minecraft.client.player.LocalPlayer self = net.minecraft.client.Minecraft.getInstance().player;
+            return diving != null && diving.getBoolean(null) || self != null && isBodySlamming(self);
         } catch (ReflectiveOperationException | RuntimeException e) {
             busyChecks = null;
             return false;
@@ -369,6 +382,46 @@ final class MovementsCompat {
             return (boolean) isActing.invoke(null, player);
         } catch (ReflectiveOperationException | RuntimeException e) {
             isActing = null;
+            return false;
+        }
+    }
+
+    // ¿Lo que hace es solo SALTAR (normal, doble o desde la pared)? Para Movements también es una acción, pero no un esquive
+    static boolean isJumping(AbstractClientPlayer player) {
+        String move = moveName(player);
+        return move.startsWith("JUMP_") || move.equals("DOUBLE_JUMP") || move.equals("WALL_JUMP");
+    }
+
+    // ¿Va hecho una bola o cayendo de culo? Esos movimientos ya golpean por su cuenta: mientras duran no se ataca encima
+    static boolean isBodySlamming(AbstractClientPlayer player) {
+        String move = moveName(player);
+        return move.equals("GROUND_POUND") || move.equals("DODGE_BALL");
+    }
+
+    // El movimiento que anima ahora Movements (su nombre), o "" si ninguno
+    private static String moveName(AbstractClientPlayer player) {
+        resolve();
+        if (currentMove == null) {
+            return "";
+        }
+        try {
+            return currentMove.invoke(null, player) instanceof Enum<?> move ? move.name() : "";
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            currentMove = null;
+            return "";
+        }
+    }
+
+    // ¿Está en pleno dash, esquive, bola o culazo? (MovementsClientApi.isDashing: los saltos normales no cuentan)
+    static boolean isDashing(AbstractClientPlayer player) {
+        resolve();
+        if (dashing == null) {
+            return false;
+        }
+        try {
+            return (boolean) dashing.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            dashing = null;
             return false;
         }
     }
