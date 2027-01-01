@@ -23,7 +23,13 @@ public final class SlideWindFx {
     private static final float STREAK_SECONDS = 0.42f;
     private static final int WIND_RGB = 0xE6F3FF;
 
+    // Volando la viñeta clara es más suave que deslizándose (se vuela mucho rato seguido)
+    private static final float FLIGHT_VIGNETTE = 0.35f;
+
     private static float strength;
+    private static float vignette = 1.0f;
+    // El reloj de las líneas: con más viento corre más deprisa
+    private static float clock;
     private static long lastMillis = Util.getMillis();
 
     private SlideWindFx() {
@@ -37,6 +43,12 @@ public final class SlideWindFx {
         boolean on = Config.SLIDE_WIND_HUD.get() && mc.player != null && MovementController.isSliding();
         // Con más velocidad, más viento (andando despacio casi no se nota; a toda velocidad, al máximo)
         float target = on ? Mth.clamp((float) MovementController.slideSpeedNow() / 0.6f, 0.0f, 1.0f) : 0.0f;
+        // Volando en creativo: lo mismo, según la velocidad (FlyMoves)
+        float flight = FlyMoves.screenWind();
+        if (on || flight > 0.0f) {
+            vignette = on ? 1.0f : FLIGHT_VIGNETTE;
+        }
+        target = Math.max(target, flight);
         strength = strength < target ? Math.min(target, strength + FADE_IN_PER_SECOND * dt)
                 : Math.max(target, strength - FADE_OUT_PER_SECOND * dt);
         if (strength <= 0.01f) {
@@ -52,7 +64,7 @@ public final class SlideWindFx {
         int depthY = Math.round(h * 0.22f);
         for (int i = 0; i < steps; i++) {
             float t = 1.0f - i / (float) steps;
-            int alpha = Math.round(255 * 0.32f * strength * t * t);
+            int alpha = Math.round(255 * 0.32f * vignette * strength * t * t);
             if (alpha <= 0) {
                 continue;
             }
@@ -69,7 +81,8 @@ public final class SlideWindFx {
 
         // Las líneas de velocidad: cada una tiene su ángulo y su ritmo; nacen lejos del centro, crecen hacia los bordes y se apagan
         PoseStack pose = g.pose();
-        float time = now / 1000.0f;
+        clock = (clock + dt * (on ? 1.0f : 0.55f + 0.75f * strength)) % 1000.0f;
+        float time = clock;
         float cx = w / 2.0f;
         float cy = h / 2.0f;
         float reach = (float) Math.sqrt(cx * cx + cy * cy);

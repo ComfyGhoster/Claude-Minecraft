@@ -260,8 +260,33 @@ final class Poses {
     }
 
     // ---- VOLANDO COMO SUPERMAN (el vuelo de Comfy's Animations): el puño delantero estirado al frente, a un lado de la vista (sin tapar el
-    // centro), con un temblor a toda velocidad; el otro brazo pegado al costado (fuera de la vista) o, a toda velocidad, también delante
-    static Vec3f flyArm(boolean right, TransformType type, boolean lead, float speed, float both, float time, float look) {
+    // centro), con un temblor a toda velocidad; el otro brazo pegado al costado (fuera de la vista) o, a toda velocidad, también delante. Sin correr, los
+    // dos brazos atrás y abiertos (las manos asoman por las esquinas de abajo); bajando, los dos en alto a los lados
+    // flight = lo de Bridges.flight
+    static Vec3f flyArm(boolean right, TransformType type, boolean lead, float[] flight, float time, float look) {
+        if (type == TransformType.SCALE) {
+            return null;
+        }
+        float speed = flight[1];
+        float both = flight[2];
+        float run = flight[5];
+        float down = flight[6];
+        float away = right ? -1.0f : 1.0f;
+        float sway = Mth.sin(time * 0.22f + (right ? 0.0f : 1.7f));
+        Vec3f loose = switch (type) {
+            case ROTATION -> new Vec3f(-1.1f + 0.6f * look + 0.04f * sway, away * 0.3f, 0.0f);
+            case POSITION -> new Vec3f(away * 5.6f, restDown() + 0.6f + 0.25f * sway, restForward() - 1.0f);
+            default -> new Vec3f(0.0f, -0.35f, 0.0f);
+        };
+        Vec3f raised = switch (type) {
+            case ROTATION -> new Vec3f(-2.2f + look + 0.05f * sway, -away * 0.1f, away * 0.12f);
+            case POSITION -> new Vec3f(away * 6.2f, restDown() + 1.0f, restForward() - 2.0f);
+            default -> new Vec3f(0.0f, -0.4f, 0.0f);
+        };
+        return blend(blend(loose, fistArm(right, type, lead, speed, both, time, look), run), raised, down);
+    }
+
+    private static Vec3f fistArm(boolean right, TransformType type, boolean lead, float speed, float both, float time, float look) {
         float side = right ? -1.0f : 1.0f;
         float jitter = (Mth.sin(time * 3.1f) + Mth.sin(time * 4.7f + 1.3f)) * 0.5f * 0.025f * speed;
         float k = lead ? 1.0f : both;

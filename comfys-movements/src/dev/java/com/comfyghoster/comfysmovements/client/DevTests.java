@@ -21,6 +21,8 @@ public final class DevTests {
         DevSwimTest.init();
         DevJumpTest.init();
         DevDashTest.init();
+        // Volar en creativo (run/comfysmovements-vuelo.txt)
+        DevFlyTest.init();
         // Flotar en lo alto del salto: alturas, tiempos y distancias con y sin flotar (run/comfysmovements-flotar.txt)
         DevHangTest.init();
         // Caminar lento y levantarse al correr o saltar (run/comfysmovements-lento.txt)

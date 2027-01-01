@@ -347,6 +347,19 @@ public class Config {
                     + "block: 0.05 = 50 % more). 0 = no extra cost")
             .defineInRange("fastSprintExhaustion", 0.05, 0.0, 0.5);
 
+    public static final ModConfigSpec.BooleanValue FLIGHT_MOVES = COMMON_BUILDER
+            .comment("Creative flight: fast sprint, dash (Q) and dodge (E) while flying, sprinting straight up and down, and flying straight up",
+                    "when looking up. Elytra are not affected")
+            .define("flightMoves", true);
+
+    public static final ModConfigSpec.DoubleValue FLIGHT_FAST_MULTIPLIER = COMMON_BUILDER
+            .comment("Fast sprint while flying in creative, compared to sprinting in flight (1.6 = 60 % faster)")
+            .defineInRange("flightFastMultiplier", 1.6, 1.0, 4.0);
+
+    public static final ModConfigSpec.DoubleValue FLIGHT_DASH_SPEED = COMMON_BUILDER
+            .comment("Speed of the dash while flying in creative, in blocks per tick (2.4 = about 14 blocks)")
+            .defineInRange("flightDashSpeed", 2.4, 0.5, 6.0);
+
     public static final ModConfigSpec.BooleanValue FAST_ROW = COMMON_BUILDER
             .comment("Fast rowing: in a boat, hold the sprint key while rowing forward to row faster (the oars move faster too). "
                     + "Costs some hunger, and needs more than 3 hunger shanks, like sprinting")
@@ -480,6 +493,10 @@ public class Config {
     public static final ModConfigSpec.BooleanValue SLIDE_WIND_HUD = CLIENT_BUILDER
             .comment("Wind effect on the screen (light vignette and speed lines) while you slide")
             .define("slideWindHud", true);
+
+    public static final ModConfigSpec.DoubleValue FLIGHT_WIND = CLIENT_BUILDER
+            .comment("Wind on the screen while flying in creative: the faster you fly, the more wind (0 = off, 1 = full)")
+            .defineInRange("flightWind", 0.7, 0.0, 1.0);
 
     public static final ModConfigSpec.BooleanValue DASH_WIND = CLIENT_BUILDER
             .comment("Wind when you dash (Q): air rings when you start, wind streaks and low mist along the way (HD trails, not particles)")
@@ -615,8 +632,9 @@ public class Config {
             case FALLING, FALL_GLIDE, LAND_LIGHT, LAND_SOFT, LAND_HEAVY, LAND_LIGHT_EARLY, LAND_SOFT_EARLY, LAND_HEAVY_EARLY, HARD_LANDING,
                     HAY_LANDING -> FALL_ANIMATIONS.get();
             case DASH_FORWARD, DASH_BACK, DASH_LEFT, DASH_RIGHT, LONG_JUMP, AIR_DIVE, CLIFF_DIVE, DOUBLE_JUMP, BACK_HANDSPRING,
-                    WALL_BACKFLIP, DOOR_BASH, CANNONBALL, FENCE_VAULT, GROUND_POUND, GROUND_POUND_LAND -> DASH_ANIMATIONS.get();
-            case DODGE_FORWARD, DODGE_LEFT, DODGE_RIGHT, DODGE_BACK, BACKSTEP, BREAKFALL, DIVE_ROLL, DODGE_BALL -> DODGE_ANIMATIONS.get();
+                    WALL_BACKFLIP, DOOR_BASH, CANNONBALL, FENCE_VAULT, GROUND_POUND, GROUND_POUND_LAND, FLY_DASH -> DASH_ANIMATIONS.get();
+            case DODGE_FORWARD, DODGE_LEFT, DODGE_RIGHT, DODGE_BACK, BACKSTEP, BREAKFALL, DIVE_ROLL, DODGE_BALL, FLY_DODGE_LEFT, FLY_DODGE_RIGHT,
+                    FLY_DODGE_BACK, FLY_DODGE_FORWARD, FLY_ROLL_LEFT, FLY_ROLL_RIGHT -> DODGE_ANIMATIONS.get();
             case WALL_RUN_LEFT, WALL_RUN_RIGHT, WALL_RUN_UP, WALL_JUMP, WALL_SLIDE, CLIMB_HANG, CLIMB_SHIMMY_LEFT, CLIMB_SHIMMY_RIGHT,
                     CLIMB_UP, LEDGE_MANTLE, CLING_JUMP, WALL_JUMP_ALT, LEDGE_HANG, LEDGE_SHIMMY_LEFT, LEDGE_SHIMMY_RIGHT -> WALL_ANIMATIONS.get();
             case SLIDE -> SLIDE_ANIMATION.get();

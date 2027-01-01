@@ -146,10 +146,12 @@ final class Bridges {
     }
 
     // El vuelo de Comfy's Animations: {cuánto vuela como Superman, lo rápido (0 a 1), los dos puños delante, 1 si el puño delantero es el
-    // derecho, cuánto flota quieto} o null
+    // derecho, cuánto flota quieto, cuánto va corriendo, cuánto baja con los brazos en alto} o null
     static float[] flight(AbstractClientPlayer player, float delta) {
         resolveAir();
-        return call(flight, player, delta);
+        float[] now = call(flight, player, delta);
+        // (un Animations anterior no da los dos últimos: siempre de Superman y nunca con los brazos en alto)
+        return now == null || now.length >= 7 ? now : new float[] { now[0], now[1], now[2], now[3], now[4], 1.0f, 0.0f };
     }
 
     private static float[] call(Method m, AbstractClientPlayer player, float delta) {

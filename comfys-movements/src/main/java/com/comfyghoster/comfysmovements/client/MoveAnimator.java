@@ -130,6 +130,11 @@ public final class MoveAnimator {
             SwimFx.onMove(player, move);
             return;
         }
+        if (move.isFlight()) {
+            // Volando en creativo: su capa, calculada sobre la postura del vuelo
+            FlyMoveLayer.play(player, move);
+            return;
+        }
         if (move.isDash() || move == Move.GROUND_POUND || move == Move.DODGE_BALL) {
             // El viento del dash (y el del culazo y la bola): ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
             DashWindFx.start(player, move);
@@ -360,7 +365,7 @@ public final class MoveAnimator {
     // ¿Tiene ahora mismo una animación de movimiento puesta (contando el fundido de salida)? Lo pregunta la compatibilidad con EMF de Comfy's Core
     public static boolean isAnimating(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> layer = layerOf(player);
-        return layer != null && layer.isActive() || BallAnimator.isRolling(player);
+        return layer != null && layer.isActive() || BallAnimator.isRolling(player) || FlyMoveLayer.isAnimating(player);
     }
 
     // ¿Está en un dash, un esquive, la bola o el culazo? Mientras, lo que lleve en las manos (el arco tensado de Comfy's Animations) deja ver
@@ -368,7 +373,7 @@ public final class MoveAnimator {
     static boolean isDashing(AbstractClientPlayer player) {
         Active active = ACTIVE.get(player);
         if (active == null) {
-            return BallAnimator.isRolling(player);
+            return BallAnimator.isRolling(player) || FlyMoveLayer.isAnimating(player);
         }
         Move move = active.move();
         return switch (move) {

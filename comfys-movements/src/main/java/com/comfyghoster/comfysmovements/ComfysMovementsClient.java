@@ -49,6 +49,7 @@ public class ComfysMovementsClient {
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
             MoveAnimator.registerLayer();
             com.comfyghoster.comfysmovements.client.BallAnimator.registerLayer();
+            com.comfyghoster.comfysmovements.client.FlyMoveLayer.registerLayer();
             CrawlAnimator.registerLayer();
             com.comfyghoster.comfysmovements.client.FloorGuard.registerLayer();
             SwimAnimator.registerLayer();
@@ -66,6 +67,7 @@ public class ComfysMovementsClient {
     private static void registerWithCore() {
         FirstPersonActions.addLayer(layer("moves"), FirstPersonActions.Kind.MOVE);
         FirstPersonActions.addLayer(layer("ball"), FirstPersonActions.Kind.MOVE);
+        FirstPersonActions.addLayer(layer("fly_moves"), FirstPersonActions.Kind.MOVE);
         FirstPersonActions.addSoftLayer(layer("swim"), FirstPersonActions.Kind.MOVE);
         FirstPersonActions.addSoftLayer(layer("crawl"), FirstPersonActions.Kind.CRAWL);
         EmfPoses.register(ComfysMovements.MODID,

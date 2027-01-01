@@ -276,5 +276,13 @@
   "comfysmovements.configuration.jumpHangGravity": "Gravity while floating",
   "comfysmovements.configuration.jumpHangGravity.tooltip": "Gravity at the start of the float (1 normal, 0 none); it eases back to normal",
   "comfysmovements.configuration.jumpHangKeepDistance": "Same jump distance",
-  "comfysmovements.configuration.jumpHangKeepDistance.tooltip": "While floating the air slows you a little, so a sprint jump reaches as far as in vanilla (parkour gaps stay the same)"
+  "comfysmovements.configuration.jumpHangKeepDistance.tooltip": "While floating the air slows you a little, so a sprint jump reaches as far as in vanilla (parkour gaps stay the same)",
+  "comfysmovements.configuration.flightMoves": "Creative flight moves (fast sprint, dash and dodge)",
+  "comfysmovements.configuration.flightMoves.tooltip": "While flying in creative: fast sprint (release and hold the sprint key again), dash, dodge, sprinting straight up or down, and flying straight up when looking up. Elytra are not affected",
+  "comfysmovements.configuration.flightFastMultiplier": "Fast sprint speed while flying",
+  "comfysmovements.configuration.flightFastMultiplier.tooltip": "Fast sprint while flying in creative compared to sprinting in flight (1.6 = 60 % faster)",
+  "comfysmovements.configuration.flightDashSpeed": "Dash speed while flying",
+  "comfysmovements.configuration.flightDashSpeed.tooltip": "Speed of the dash while flying in creative, in blocks per tick (2.4 = about 14 blocks)",
+  "comfysmovements.configuration.flightWind": "Wind on the screen while flying",
+  "comfysmovements.configuration.flightWind.tooltip": "Speed lines while flying in creative: the faster you fly, the more wind (0 = off, 1 = full)"
 }

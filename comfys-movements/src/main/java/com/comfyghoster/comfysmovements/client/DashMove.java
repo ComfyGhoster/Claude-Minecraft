@@ -79,6 +79,9 @@ final class DashMove {
     }
 
     static void tryDash(LocalPlayer player) {
+        if (FlyMoves.tryDash(player)) {
+            return;
+        }
         long ticks = MovementController.now();
         if (!MovementController.DASH.isReady(ticks) || DodgeMove.isDodging() || !MovementController.canMove(player)) {
             return;
