@@ -23,6 +23,9 @@ public class ComfysCoreClient {
         ConfigMigration.prepare();
         container.registerConfig(ModConfig.Type.CLIENT, CoreConfig.CLIENT_SPEC);
         modEventBus.addListener(ModConfigEvent.Loading.class, ConfigMigration::onLoading);
+        // El reloj del viento (se para con la pausa)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class,
+                com.comfyghoster.comfyscore.api.client.WorldWind::onFrame);
         // El botón "Config" en el menú de Mods
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // Con todos los mods ya construidos, en el hilo principal:
