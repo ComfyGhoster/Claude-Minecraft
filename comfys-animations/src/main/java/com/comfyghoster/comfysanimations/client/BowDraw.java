@@ -66,8 +66,12 @@ public final class BowDraw {
 
     // ---- La de primera persona (desde los ojos)
     private static final float EYES = -3.64f;
-    private static final Vector3f EYES_STRING_START = new Vector3f(-4.5f, 2.5f, -16.0f);
-    private static final Vector3f EYES_STRING_FULL = new Vector3f(-5.0f, 2.2f, -13.0f);
+    // (recogida hacia el cuerpo: más adelante, los antebrazos cruzaban media pantalla. A tope, el puño de la cuerda queda en el borde)
+    private static final Vector3f EYES_STRING_START = new Vector3f(-6.0f, 3.0f, -14.0f);
+    private static final Vector3f EYES_STRING_FULL = new Vector3f(-8.0f, 4.0f, -8.0f);
+    // Los hombros, detrás de la vista
+    private static final Vector3f EYES_BOW_SHOULDER = new Vector3f(5.0f, 11.0f, -2.0f);
+    private static final Vector3f EYES_STRING_SHOULDER = new Vector3f(10.0f, 9.0f, 5.0f);
     // Las puntas del arco vienen hacia los ojos, y la perspectiva las abre hacia fuera: a plomo se vería tumbado. Se inclina esto al revés
     private static final float EYES_CANT_START = 0.07f;
     private static final float EYES_CANT_FULL = 0.15f;
@@ -149,6 +153,9 @@ public final class BowDraw {
         // Quieto (los pies también de perfil)
         private float still;
         private float stillO;
+        // En pleno dash o esquive de Comfy's Movements: la postura se aparta (1) para que se vea, sin dejar de tensar
+        private float aside;
+        private float asideO;
         // Ticks desde que soltó (-1 = tensando) y ticks con el arco a tope
         private int released = -1;
         private int full;
@@ -161,7 +168,11 @@ public final class BowDraw {
         }
 
         float weight(float partial) {
-            return smooth(Mth.lerp(partial, weightO, weight));
+            return smooth(Mth.lerp(partial, weightO, weight)) * (1.0f - smooth(aside(partial)));
+        }
+
+        float aside(float partial) {
+            return Mth.lerp(partial, asideO, aside);
         }
 
         // El lado de la mano del arco: +1 el izquierdo (diestros)
@@ -179,6 +190,10 @@ public final class BowDraw {
             heldO = held;
             recoilO = recoil;
             stillO = still;
+            asideO = aside;
+            // (se aparta en el acto, que un esquive dura poco, y vuelve sin prisa)
+            boolean dashing = MovementsBridge.isDashing(player);
+            aside = Mth.approach(aside, dashing ? 1.0f : 0.0f, dashing ? 0.5f : 0.2f);
             boolean can = enabled && upright(player);
             boolean drawing = can && player.isUsingItem() && isBow(player.getUseItem());
             double dx = player.getX() - player.xo;
@@ -332,7 +347,8 @@ public final class BowDraw {
             w = ready() ? state.weight(tickDelta) : 0.0f;
             bowArm.entering = stringArm.entering = bow.entering = false;
             // Al empezar a tensar se parte de la pose que hubiera en ESE momento: si a la vez salta, los brazos ya no suben con el salto
-            frozen = w > 0.0f && state.released < 0 && (frozen || !bowArm.baseKnown);
+            // (volviendo de un dash no: la pose de abajo sigue moviéndose)
+            frozen = w > 0.0f && state.released < 0 && state.aside(tickDelta) <= 0.0f && (frozen || !bowArm.baseKnown);
             if (w <= 0.0f) {
                 bowArm.baseKnown = stringArm.baseKnown = bow.baseKnown = false;
                 return;
@@ -407,8 +423,8 @@ public final class BowDraw {
             Vector3f bowShoulder;
             Vector3f stringShoulder;
             if (eyes) {
-                bowShoulder = look.transform(new Vector3f(side * 5.5f, 9.5f, -5.0f)).add(pivot);
-                stringShoulder = look.transform(new Vector3f(-side * 6.0f, 9.5f, -1.0f)).add(pivot);
+                bowShoulder = look.transform(new Vector3f(EYES_BOW_SHOULDER).mul(side, 1.0f, 1.0f)).add(pivot);
+                stringShoulder = look.transform(new Vector3f(EYES_STRING_SHOULDER).mul(-side, 1.0f, 1.0f)).add(pivot);
             } else {
                 float y = shoulder == null ? 2.0f : shoulder.getY();
                 float z = shoulder == null ? 0.0f : shoulder.getZ();

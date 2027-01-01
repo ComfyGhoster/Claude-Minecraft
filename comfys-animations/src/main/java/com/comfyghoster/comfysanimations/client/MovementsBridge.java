@@ -80,6 +80,7 @@ public final class MovementsBridge {
     // ¿Tiene puesta ahora una animación de movimiento de Movements (dash, doble salto, caída, aterrizaje...)? Mientras, la pose de caída
     // de FlightPose se aparta. Y cuándo fue el último dash en el agua del jugador propio (el nado de tortuga deja ver su planeo)
     private static MethodHandle animating;
+    private static MethodHandle dashing;
     private static MethodHandle swimDash;
     private static boolean resolvedMore;
 
@@ -99,6 +100,26 @@ public final class MovementsBridge {
         } catch (ReflectiveOperationException | LinkageError e) {
             animating = null;
             swimDash = null;
+        }
+        try {
+            dashing = MethodHandles.publicLookup().findStatic(Class.forName(API), "isDashing", MethodType.methodType(boolean.class, AbstractClientPlayer.class));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // (un Movements de antes de 2027)
+            dashing = null;
+        }
+    }
+
+    // ¿Está en pleno dash, esquive, bola o culazo? Mientras, la postura del arco tensado (BowDraw) se aparta
+    public static boolean isDashing(AbstractClientPlayer player) {
+        resolveMore();
+        if (dashing == null) {
+            return false;
+        }
+        try {
+            return (boolean) dashing.invokeExact(player);
+        } catch (Throwable t) {
+            dashing = null;
+            return false;
         }
     }
 
