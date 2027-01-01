@@ -172,7 +172,6 @@ public final class SlowMotionFx {
         SLOWED.clear();
         RINGS.clear();
         fxEnd = 0;
-        DodgedText.clear();
     }
 
     // Capa de la interfaz: velo, bordes, ondas y motas, con entrada y salida suaves
