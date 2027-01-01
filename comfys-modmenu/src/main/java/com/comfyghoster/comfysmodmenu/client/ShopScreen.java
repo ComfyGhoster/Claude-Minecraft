@@ -22,6 +22,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -72,6 +73,8 @@ public class ShopScreen extends Screen {
     private List<Path> worlds;
     // La portada (Explorar) o la lista con el buscador. exploring pasa a false al buscar
     private boolean exploring = true;
+    // La lista enseña los favoritos
+    private boolean favorites;
     private double exploreScroll;
     private double exploreScrollTarget;
     // La fila de Explorar que enseña la lista; null = es una búsqueda
@@ -169,6 +172,7 @@ public class ShopScreen extends Screen {
 
     private void newSearch() {
         exploring = false;
+        favorites = false;
         listTitle = null;
         typedAt = -1;
         searched = search.getValue().trim();
@@ -251,6 +255,14 @@ public class ShopScreen extends Screen {
         Shop.View view = shop.view();
         if (!exploring && selected == null && !view.entries().isEmpty()) {
             select(view.entries().get(0));
+        }
+        if (favorites && selected != null) {
+            // (al llegar su página de Modrinth, el elegido pasa a ser el que está al día)
+            Shop.Entry updated = view.entries().stream().filter(e -> e.id().equals(selected.id())).findFirst().orElse(selected);
+            if (updated != selected) {
+                selected = updated;
+                pageLines = null;
+            }
         }
         float night = approach("theme", Config.DARK_MODE.get() ? 1.0f : 0.0f, 0.3f);
         T = ModMenuScreen.Theme.lerp(ModMenuScreen.LIGHT, ModMenuScreen.DARK, night * night * (3.0f - 2.0f * night));
@@ -417,7 +429,11 @@ public class ShopScreen extends Screen {
         heading(g, title.getString(), left + 52, barTop + 9, 1.25f, T.text());
         int tabX = left + 62 + Math.round(font.width(Component.literal(title.getString().toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.BOLD)) * 1.25f);
         tabX += button(g, "tab:explore", Component.translatable("comfysmodmenu.explore"), tabX, barTop + 4, 17, exploring, true, mouseX, mouseY) + 3;
-        button(g, "tab:search", Component.translatable("comfysmodmenu.explore.search"), tabX, barTop + 4, 17, !exploring, true, mouseX, mouseY);
+        tabX += button(g, "tab:search", Component.translatable("comfysmodmenu.explore.search"), tabX, barTop + 4, 17, !exploring && !favorites, true, mouseX,
+                mouseY) + 3;
+        int saved = Favorites.count();
+        Component favoritesTab = Component.translatable("comfysmodmenu.shop.favorites");
+        button(g, "tab:favorites", saved == 0 ? favoritesTab : favoritesTab.copy().append(" " + saved), tabX, barTop + 4, 17, favorites, true, mouseX, mouseY);
         int x0 = search.getX() - 18;
         int x1 = right - 8;
         int y0 = barTop + 5;
@@ -448,6 +464,11 @@ public class ShopScreen extends Screen {
     private void drawList(GuiGraphics g, Shop.View view, int mouseX, int mouseY) {
         int x = listLeft + 4;
         int y = panelTop + 4;
+        if (favorites) {
+            heading(g, I18n.get("comfysmodmenu.shop.favorites"), x + 3, y + 4, 1.0f, T.text());
+            drawResults(g, view, y - 2, mouseX, mouseY);
+            return;
+        }
         if (listTitle != null) {
             // Una fila de Explorar: en vez del orden y los filtros, de dónde viene
             button(g, "tab:explore", Component.translatable("comfysmodmenu.explore.back"), x, y, 16, false, true, mouseX, mouseY);
@@ -528,7 +549,8 @@ public class ShopScreen extends Screen {
             }
             String line = compact(e.downloads()) + " · " + e.author();
             drawIcon(g, DOWNLOAD, tx, ry + 18, T.subtext());
-            g.drawString(font, font.plainSubstrByWidth(line, room - 11), tx + 11, ry + 18, T.subtext(), false);
+            g.drawString(font, font.plainSubstrByWidth(line, room - 25), tx + 11, ry + 18, T.subtext(), false);
+            drawHeart(g, e, x1 - 15, ry + 15, hot, listTop, listBottom, mouseX, mouseY);
         }
         int ty = listTop + entries.size() * ROW_H - scroll;
         int mid = (listLeft + listRight) / 2;
@@ -540,12 +562,34 @@ public class ShopScreen extends Screen {
             if (ty + 18 < listBottom) {
                 button(g, "retry", retry, listLeft + 10, ty + 16, 16, false, true, mouseX, mouseY);
             }
+        } else if (entries.isEmpty() && favorites) {
+            int line = ty + 24;
+            drawIcon(g, ModMenuScreen.HEART_EMPTY, mid - 3, line - 12, T.subtext());
+            for (FormattedCharSequence text : font.split(Component.translatable("comfysmodmenu.shop.favorites.empty"), listRight - listLeft - 40)) {
+                g.drawString(font, text, mid - font.width(text) / 2, line, T.subtext(), false);
+                line += 11;
+            }
         } else if (entries.isEmpty()) {
             g.drawCenteredString(font, Component.translatable("comfysmodmenu.empty"), mid, ty + 20, T.subtext());
         }
         g.disableScissor();
         scrollbar(g, listRight - 4, listTop, listBottom, content, listScroll);
     }
+
+    // El corazón de un mod en la lista o en una tarjeta (13 x 13): lleno si está guardado; vacío, solo con el ratón encima del mod
+    private void drawHeart(GuiGraphics g, Shop.Entry e, int x, int y, boolean shown, int clip0, int clip1, int mouseX, int mouseY) {
+        boolean saved = Favorites.has(e.id());
+        int y0 = Math.max(y, clip0);
+        int y1 = Math.min(y + 13, clip1);
+        if (!saved && !shown || y1 <= y0) {
+            return;
+        }
+        float h = hover("fav:" + e.id(), over("fav:" + e.id(), x, y0, x + 13, y1, mouseX, mouseY));
+        drawIcon(g, saved ? ModMenuScreen.HEART : ModMenuScreen.HEART_EMPTY, x + 3, y + 3 + Math.round(pressed("fav:" + e.id())),
+                saved ? lerpColor(HEART_RED, 0xFFFF7B7B, h) : lerpColor(T.subtext(), HEART_RED, h));
+    }
+
+    private static final int HEART_RED = 0xFFE0403F;
 
     // ---- Explorar: un destacado grande y filas de tarjetas con foto
 
@@ -665,6 +709,11 @@ public class ShopScreen extends Screen {
         g.drawString(font, cut(e.title(), room), x + 27, y + 67 - lift, T.text(), false);
         drawIcon(g, DOWNLOAD, x + 27, y + 78 - lift, T.subtext());
         g.drawString(font, cut(compact(e.downloads()) + " · " + e.author(), room - 10), x + 37, y + 78 - lift, T.subtext(), false);
+        // (sobre la foto, con un fondo oscuro para que se vea en cualquiera)
+        if (on || Favorites.has(e.id())) {
+            Round.fill(g, x + 5, Math.max(y + 5 - lift, clip0), x + 18, Math.min(y + 18 - lift, clip1), 2, 0xB0101112);
+            drawHeart(g, e, x + 5, y + 5 - lift, true, clip0, clip1, mouseX, mouseY);
+        }
         if (Installer.state(e) == Installer.State.NEXT_START) {
             Round.fill(g, x + w - 16, y + 5 - lift, x + w - 5, y + 15 - lift, 1, T.restart());
             drawIcon(g, CHECK, x + w - 14, y + 7 - lift, 0xFFFFFFFF);
@@ -720,6 +769,7 @@ public class ShopScreen extends Screen {
         }
         shop.show(entries);
         exploring = false;
+        favorites = false;
         filtersOpen = false;
         listTitle = rowTitle(row);
         int i = 0;
@@ -985,7 +1035,9 @@ public class ShopScreen extends Screen {
         boolean enabled = fits && (state == Installer.State.AVAILABLE || state == Installer.State.NEXT_START) && !Installer.busy();
         int bw = button(g, state == Installer.State.NEXT_START ? "undo" : "install", label, x0, y, 20, fits && state == Installer.State.AVAILABLE, enabled,
                 mouseX, mouseY);
-        button(g, "modrinth", Component.translatable("comfysmodmenu.open_modrinth"), x0 + bw + 4, y, 20, false, true, mouseX, mouseY);
+        int hx = x0 + bw + 8 + button(g, "modrinth", Component.translatable("comfysmodmenu.open_modrinth"), x0 + bw + 4, y, 20, false, true, mouseX, mouseY);
+        boolean saved = Favorites.has(e.id());
+        smallButton(g, "fav:" + e.id() + ":big", saved ? ModMenuScreen.HEART : ModMenuScreen.HEART_EMPTY, hx, y, saved ? HEART_RED : T.text(), mouseX, mouseY);
         y += 25;
         if (state == Installer.State.NEXT_START) {
             g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.will_load").getString(), x1 - x0), x0, y, T.restart(),
@@ -1102,9 +1154,13 @@ public class ShopScreen extends Screen {
     }
 
     private void smallButton(GuiGraphics g, String key, String[] icon, int x, int y, int mouseX, int mouseY) {
+        smallButton(g, key, icon, x, y, T.text(), mouseX, mouseY);
+    }
+
+    private void smallButton(GuiGraphics g, String key, String[] icon, int x, int y, int color, int mouseX, int mouseY) {
         boolean on = over(key, x, y, x + 20, y + 20, mouseX, mouseY);
         drawButton(g, x, y, 20, 20, hover(key, on), pressed(key), false, true);
-        drawIcon(g, icon, x + 6, y + 6, T.text());
+        drawIcon(g, icon, x + 6, y + 6 + Math.round(2 * pressed(key)), color);
     }
 
     // ---- Abajo: de dónde salen los mods, los que esperan al reinicio, y los botones
@@ -1213,6 +1269,9 @@ public class ShopScreen extends Screen {
                 select(entries.get(i));
             }
             pitch = 1.35f;
+        } else if (key.startsWith("fav:")) {
+            Shop.Entry entry = find(key.split(":")[1]);
+            pitch = entry != null && Favorites.toggle(entry) ? 1.7f : 0.8f;
         } else if (key.startsWith("sort:")) {
             sort = Shop.Sort.valueOf(key.substring(5));
             newSearch();
@@ -1238,8 +1297,10 @@ public class ShopScreen extends Screen {
             pitch = 1.4f;
         } else {
             switch (key) {
+                case "tab:favorites" -> openFavorites();
                 case "tab:explore" -> {
                     exploring = true;
+                    favorites = false;
                     filtersOpen = false;
                     selected = null;
                     // (lo escrito a medias en el buscador no te saca de aquí)
@@ -1247,7 +1308,7 @@ public class ShopScreen extends Screen {
                     searched = search.getValue().trim();
                 }
                 case "tab:search" -> {
-                    if (exploring || listTitle != null) {
+                    if (exploring || favorites || listTitle != null) {
                         newSearch();
                     }
                 }
@@ -1302,6 +1363,28 @@ public class ShopScreen extends Screen {
             }
         }
         sound(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.45f);
+    }
+
+    private void openFavorites() {
+        exploring = false;
+        favorites = true;
+        filtersOpen = false;
+        listTitle = null;
+        typedAt = -1;
+        searched = search.getValue().trim();
+        selected = null;
+        listScroll = 0;
+        listScrollTarget = 0;
+        shop.showFavorites();
+    }
+
+    // El mod con ese id, entre todo lo que se está viendo
+    private Shop.Entry find(String id) {
+        if (selected != null && selected.id().equals(id)) {
+            return selected;
+        }
+        return java.util.stream.Stream.concat(shop.view().entries().stream(), Explore.rows().stream().flatMap(r -> r.entries().stream()))
+                .filter(e -> e.id().equals(id)).findFirst().orElse(null);
     }
 
     private void openLink(String url) {
@@ -1393,6 +1476,20 @@ public class ShopScreen extends Screen {
 
     void devPress(String key) {
         press(key);
+    }
+
+    // Un clic de verdad en el centro de ese botón (false = no está a la vista)
+    boolean devClick(String prefix) {
+        for (Hit hit : hits) {
+            if (hit.key().startsWith(prefix)) {
+                float cx = (left + right) / 2.0f;
+                float cy = (top + bottom) / 2.0f;
+                double x = cx + ((hit.x0() + hit.x1()) / 2.0 - cx) * windowScale();
+                double y = cy + ((hit.y0() + hit.y1()) / 2.0 - cy) * windowScale();
+                return mouseClicked(x, y, 0);
+            }
+        }
+        return false;
     }
 
     void devScrollExplore(double y) {

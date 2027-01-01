@@ -1525,6 +1525,8 @@ public class ModMenuScreen extends Screen {
     static final String[] ARROW_UP = { "...X....", "..XXX...", ".XXXXX..", "XXXXXXX.", "..XXX...", "..XXX...", "..XXX...", "........" };
     static final String[] FUNNEL = { "XXXXXXXX", ".XXXXXX.", "..XXXX..", "...XX...", "...XX...", "...XX...", "...XXX..", "........" };
     static final String[] CHECK = { "........", "......X.", ".....XX.", "X...XX..", "XX.XX...", ".XXX....", "..X.....", "........" };
+    static final String[] HEART = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
+    static final String[] HEART_EMPTY = { ".XX.XX.", "X..X..X", "X.....X", ".X...X.", "..X.X..", "...X..." };
     static final String[] CROSS = { "X.....X.", ".X...X..", "..X.X...", "...X....", "..X.X...", ".X...X..", "X.....X.", "........" };
 
     static void drawIcon(GuiGraphics g, String[] icon, int x, int y, int color) {

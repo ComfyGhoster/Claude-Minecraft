@@ -159,6 +159,8 @@
   "comfysmodmenu.shop.source": "De Modrinth. Se instala para NeoForge %s",
   "comfysmodmenu.shop.waiting": "Mods nuevos: %s. Se cargan al reiniciar la instancia",
   "comfysmodmenu.shop.back": "Volver a mis mods",
+  "comfysmodmenu.shop.favorites": "Favoritos",
+  "comfysmodmenu.shop.favorites.empty": "Aún no has guardado nada. Pulsa el corazón de cualquier mod para tenerlo aquí y decidir después.",
   "comfysmodmenu.shop.planning": "Buscando la versión correcta y los mods que necesita",
   "comfysmodmenu.shop.confirm": "Se descargarán estos archivos de Modrinth a tu carpeta de mods. Los hacen otras personas: instala solo mods en los que confíes.",
   "comfysmodmenu.shop.downloading": "Descargando...",

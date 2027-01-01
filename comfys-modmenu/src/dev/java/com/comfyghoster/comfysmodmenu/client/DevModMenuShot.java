@@ -62,6 +62,10 @@ public final class DevModMenuShot {
             togetherTest(mc, t, mode.substring(5).trim());
             return;
         }
+        if (mode.startsWith("favoritos")) {
+            favoritesTest(mc, t);
+            return;
+        }
         if (mode.startsWith("cabecera")) {
             headerTest(mc, t);
             return;
@@ -158,6 +162,52 @@ public final class DevModMenuShot {
             default -> {
             }
         }
+    }
+
+    // Prueba de los favoritos ("favoritos"), con clics de verdad: vacío, guardar uno desde su ficha, otro desde la lista y otro desde Explorar,
+    // verlos, quitar uno y comprobar que siguen al volver a abrir la tienda
+    private static void favoritesTest(Minecraft mc, int t) {
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        if (t > 20 && shop == null) {
+            return;
+        }
+        switch (t) {
+            case 20 -> mc.setScreen(new ShopScreen(mc.screen));
+            case 40 -> say("pestaña", shop.devClick("tab:favorites"));
+            case 50 -> shot(mc, "favoritos-0-vacio");
+            case 51 -> shop.devSearch("create");
+            case 110 -> say("corazón de la ficha", shop.devClick("fav:"));
+            case 111 -> shop.devSearch("weavers paradise");
+            case 165 -> say("ficha 2", shop.devClick("fav:"));
+            case 170 -> shot(mc, "favoritos-1-buscar");
+            case 171 -> say("explorar", shop.devClick("tab:explore"));
+            case 230 -> shop.devPress("fav:" + Explore.rows().get(2).entries().get(0).id());
+            case 240 -> shot(mc, "favoritos-2-explorar");
+            case 241 -> say("pestaña", shop.devClick("tab:favorites"));
+            case 290 -> shopShot(mc, shop, "favoritos-3-lista");
+            case 291 -> {
+                Config.DARK_MODE.set(true);
+                say("quitar", shop.devClick("fav:"));
+            }
+            case 310 -> shopShot(mc, shop, "favoritos-4-quitado-noche");
+            case 311 -> {
+                shop.onClose();
+                mc.setScreen(new ShopScreen(mc.screen));
+            }
+            case 330 -> say("pestaña", shop.devClick("tab:favorites"));
+            case 370 -> shopShot(mc, shop, "favoritos-5-otra-vez");
+            case 372 -> {
+                Config.DARK_MODE.set(wasDark);
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] guardados: {}", Favorites.all().stream().map(Shop.Entry::title).toList());
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void say(String what, boolean ok) {
+        ComfysModMenu.LOGGER.info("[DevModMenuShot] clic en {}: {}", what, ok ? "bien" : "NO ESTABA");
     }
 
     // Prueba del fondo difuminado de la cabecera ("cabecera"): varios iconos (con color, claros, con transparencia), de día y de noche
