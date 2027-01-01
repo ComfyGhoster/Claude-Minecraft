@@ -103,6 +103,10 @@ public final class Config {
             .comment("Flying with elytra the camera goes centered behind, farther and higher, tilts with your turns and widens with speed")
             .define("elytraCamera", true);
 
+    public static final ModConfigSpec.BooleanValue FLIGHT_CAMERA = BUILDER
+            .comment("Flying fast in creative mode the camera goes centered behind you and a little farther (slowly, to build, it stays at the shoulder)")
+            .define("flightCamera", true);
+
     public static final ModConfigSpec.BooleanValue PROXIMITY_CAMERA = BUILDER
             .comment("Aiming at a block very close to you the camera loses most of the shoulder offset and gets closer, so the crosshair",
                     "and the block match")

@@ -57,6 +57,8 @@
   "comfyscamera.configuration.ladderCamera.tooltip": "Trepando escaleras y enredaderas la cámara se centra, sube y se aleja un poco para ver hacia arriba",
   "comfyscamera.configuration.elytraCamera": "Cámara con élitros",
   "comfyscamera.configuration.elytraCamera.tooltip": "Volando con élitros la cámara va centrada detrás, más lejos y alta, se inclina en los giros y se abre con la velocidad",
+  "comfyscamera.configuration.flightCamera": "Cámara al volar en creativo",
+  "comfyscamera.configuration.flightCamera.tooltip": "Volando deprisa en creativo la cámara va centrada detrás de ti y algo más lejos. Despacio, para construir, se queda en el hombro",
   "comfyscamera.configuration.proximityCamera": "Cámara con bloques cerca",
   "comfyscamera.configuration.proximityCamera.tooltip": "Apuntando a un bloque muy cercano la cámara quita casi todo el hombro y se acerca, para que la mira coincida con el bloque",
   "comfyscamera.configuration.adaptiveCamera": "Modo adaptativo",

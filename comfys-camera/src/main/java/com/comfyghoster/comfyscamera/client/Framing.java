@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //  - sobre una VALLA o un muro: algo más alta, más centrada y más lejos, para ver dónde pisas
 //  - en una ESCALERA (o enredadera): más centrada, más alta y algo más lejos, para ver hacia arriba
 //  - con ÉLITROS: centrada detrás, más lejos y alta, que se inclina con los giros y abre el campo de visión con la velocidad
+//  - VOLANDO en creativo deprisa: centrada detrás y algo más lejos (despacio, para construir, se queda en el hombro)
 //  - apuntando a un bloque MUY CERCA: se quita casi todo el hombro y se acerca, para que la mira y el bloque coincidan
 //  - con un MAPA en la mano mirando abajo: se acerca por encima del hombro, centrada, para leerlo
 // Prioridad cuando coinciden varias: apuntar (arco, ballesta, tridente: ShoulderCamera) > mirar abajo > cerca / mapa > movimiento
@@ -26,6 +28,7 @@ final class Framing {
     private static float fence;
     private static float ladder;
     private static float elytra;
+    private static float flight;
     private static float near;
     private static float map;
     // En una cueva (modo adaptativo): la cámara algo más cerca
@@ -60,6 +63,10 @@ final class Framing {
         fence = approach(fence, Config.FENCE_CAMERA.get() && mob != null && onNarrow(entity) ? 1.0f : 0.0f, k);
         ladder = approach(ladder, Config.LADDER_CAMERA.get() && mob != null && mob.onClimbable() && !mob.onGround() ? 1.0f : 0.0f, k);
         elytra = approach(elytra, Config.ELYTRA_CAMERA.get() && mob != null && mob.isFallFlying() ? 1.0f : 0.0f, k * 0.6f);
+        // (bloques por tick: volando normal va a ~0,5 y corriendo a ~1)
+        float flying = Config.FLIGHT_CAMERA.get() && entity instanceof Player player && player.getAbilities().flying
+                ? Mth.clamp(((float) entity.getDeltaMovement().length() - 0.25f) / 0.35f, 0.0f, 1.0f) : 0.0f;
+        flight = approach(flight, flying, k * 0.6f);
         near = approach(near, Config.PROXIMITY_CAMERA.get() && closeBlock(entity) ? 1.0f : 0.0f, k);
         cave = approach(cave, Config.ADAPTIVE_CAMERA.get() && AdaptiveCamera.inCave ? 1.0f : 0.0f, k * 0.25f);
         map = approach(map, Config.MAP_CAMERA.get() && mob != null && holdsMap(mob) && pitch > 25.0f ? 1.0f : 0.0f, k);
@@ -71,11 +78,12 @@ final class Framing {
         float f = fence * movement;
         float l = ladder * movement;
         float e = elytra * movement;
+        float c = flight * movement;
 
-        extraDistance = 0.6f * f + 0.8f * l + 1.6f * e;
-        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.1f * map * free;
+        extraDistance = 0.6f * f + 0.8f * l + 1.6f * e + 0.9f * c;
+        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.3f * c + 0.1f * map * free;
         distanceScale = (1.0f - 0.25f * near * free - 0.45f * map * free) * (1.0f - 0.2f * cave);
-        center = Math.max(Math.max(0.6f * f, l), Math.max(e, Math.max(0.75f * near * free, map * free)));
+        center = Math.max(Math.max(0.6f * f, l), Math.max(Math.max(e, c), Math.max(0.75f * near * free, map * free)));
 
         // Élitros: se inclina con el giro (lo rápido que cambia el rumbo) y abre el campo de visión con la velocidad
         float yaw = entity.getYRot();
@@ -128,7 +136,7 @@ final class Framing {
     }
 
     static void reset() {
-        fence = ladder = elytra = near = map = cave = roll = fovBoost = 0.0f;
+        fence = ladder = elytra = flight = near = map = cave = roll = fovBoost = 0.0f;
         lastYaw = Float.NaN;
         extraDistance = extraHeight = center = 0.0f;
         distanceScale = 1.0f;

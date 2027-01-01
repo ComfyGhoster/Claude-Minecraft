@@ -139,7 +139,7 @@ public final class DevAimTest {
                 Config.HEIGHT.get());
     }
 
-    private static void onServer(MinecraftServer server, UUID id, Consumer<ServerPlayer> action) {
+    static void onServer(MinecraftServer server, UUID id, Consumer<ServerPlayer> action) {
         if (server == null) {
             return;
         }
@@ -151,7 +151,7 @@ public final class DevAimTest {
         });
     }
 
-    private static void openWorld(Minecraft mc) {
+    static void openWorld(Minecraft mc) {
         if (mc.getLevelSource().levelExists(WORLD)) {
             mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
             return;
@@ -167,7 +167,7 @@ public final class DevAimTest {
                 new TitleScreen());
     }
 
-    private static void shot(Minecraft mc, String name) {
+    static void shot(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, "comfyscamera-" + name + ".png", mc.getMainRenderTarget(),
                 message -> ComfysCamera.LOGGER.info("[DevAimTest] {}", message.getString()));
     }

@@ -68,8 +68,13 @@ public final class ShoulderCamera {
     private static float aim;
     // Mirando hacia abajo: 0 = normal, 1 = centrada sobre el jugador (la mira queda encima de él, para poner bloques bajo los pies)
     private static float down;
-    // El punto que sigue la cámara (los ojos con un poco de retraso)
+    // El punto que sigue la cámara (los ojos con un poco de retraso), cuánto se ha quedado atrás y los ojos del fotograma anterior
     private static Vec3 followEye;
+    private static Vec3 lag = Vec3.ZERO;
+    private static Vec3 lastEye;
+    // El retraso es libre hasta aquí (andando y corriendo) y nunca pasa de LAG_MAX (bloques), por muy rápido que se vuele
+    private static final double LAG_FREE = 0.4;
+    private static final double LAG_MAX = 0.75;
     private static long lastNanos;
     // Lo visible que es el personaje (1 = entero)
     private static float alpha = 1.0f;
@@ -333,15 +338,24 @@ public final class ShoulderCamera {
         };
     }
 
-    // Los ojos con algo de retraso (suave); si se aleja mucho (teletransporte), de golpe
+    // Los ojos con algo de retraso (suave); con un salto grande de un fotograma a otro (teletransporte), de golpe.
+    // El retraso se calcula como si los ojos fueran a velocidad constante durante el fotograma: así, a la misma velocidad sale siempre el mismo,
+    // dure lo que dure cada fotograma (antes cambiaba con ellos y, volando rápido, el personaje temblaba en la pantalla)
     private static void follow(Vec3 eye, float dt) {
         double smoothing = Config.SMOOTHING.get();
-        if (followEye == null || followEye.distanceToSqr(eye) > 16.0 || smoothing <= 0.0) {
-            followEye = eye;
+        if (lastEye == null || lastEye.distanceToSqr(eye) > 64.0 || smoothing <= 0.0) {
+            lag = Vec3.ZERO;
         } else {
-            double k = 1.0 - Math.pow(smoothing, dt * 20.0);
-            followEye = followEye.add(eye.subtract(followEye).scale(k));
+            double rate = -20.0 * Math.log(smoothing) * dt;
+            double keep = Math.exp(-rate);
+            double moved = rate < 1.0e-6 ? 1.0 : (1.0 - keep) / rate;
+            lag = lag.scale(keep).add(eye.subtract(lastEye).scale(moved));
         }
+        lastEye = eye;
+        double length = lag.length();
+        double room = LAG_MAX - LAG_FREE;
+        double shown = length <= LAG_FREE ? length : LAG_FREE + room * (1.0 - Math.exp(-(length - LAG_FREE) / room));
+        followEye = length < 1.0e-6 ? eye : eye.subtract(lag.scale(shown / length));
     }
 
     private static float scaleOf(Entity entity) {
@@ -487,6 +501,8 @@ public final class ShoulderCamera {
     // Al quitarse la cámara (o cambiar de mundo): todo de nuevo
     static void reset() {
         followEye = null;
+        lastEye = null;
+        lag = Vec3.ZERO;
         topReach = -1.0;
         Framing.reset();
         lastNanos = 0L;

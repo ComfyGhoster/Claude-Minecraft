@@ -12,5 +12,6 @@ public final class DevTests {
         DevAimTest.init();
         DevViewTest.init();
         DevShootTest.init();
+        DevFlightTest.init();
     }
 }

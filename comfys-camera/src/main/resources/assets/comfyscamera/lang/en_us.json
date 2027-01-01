@@ -57,6 +57,8 @@
   "comfyscamera.configuration.ladderCamera.tooltip": "Climbing ladders and vines the camera centers, rises and moves back a little to see upwards",
   "comfyscamera.configuration.elytraCamera": "Elytra camera",
   "comfyscamera.configuration.elytraCamera.tooltip": "Flying with elytra the camera goes centered behind, farther and higher, tilts with your turns and widens with speed",
+  "comfyscamera.configuration.flightCamera": "Creative flight camera",
+  "comfyscamera.configuration.flightCamera.tooltip": "Flying fast in creative mode the camera goes centered behind you and a little farther. Slowly, to build, it stays at the shoulder",
   "comfyscamera.configuration.proximityCamera": "Close block camera",
   "comfyscamera.configuration.proximityCamera.tooltip": "Aiming at a very close block the camera drops most of the shoulder offset and gets closer, so the crosshair matches the block",
   "comfyscamera.configuration.adaptiveCamera": "Adaptive mode",
