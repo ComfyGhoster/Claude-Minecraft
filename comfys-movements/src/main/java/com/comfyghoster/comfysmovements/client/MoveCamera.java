@@ -65,7 +65,7 @@ final class MoveCamera {
         if (kick <= 0.0 || !event.usedConfiguredFov()) {
             return;
         }
-        double age = MovementController.now() + event.getPartialTick() - DashMove.boostedAt();
+        double age = MovementController.now() + event.getPartialTick() - Math.max(DashMove.boostedAt(), FlyMoves.dashedAt());
         if (age < 0.0 || age >= BOOST_FOV_TICKS) {
             return;
         }

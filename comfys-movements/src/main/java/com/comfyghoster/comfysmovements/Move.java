@@ -152,7 +152,16 @@ public enum Move {
     FAST_ROW_START(false, false),
     FAST_ROW_END(false, false),
     // TROPEZAR corriendo con hambre (client/HungrySprint): cae de bruces y se levanta
-    TRIP(false, false);
+    TRIP(false, false),
+    // VOLANDO EN CREATIVO (client/FlyMoves; las dibuja FlyMoveLayer): el dash hacia donde se mira; esquivar quieto (de lado, atrás y adelante) y
+    // esquivar desplazándose (un tonel)
+    FLY_DASH(true, false),
+    FLY_DODGE_LEFT(false, false),
+    FLY_DODGE_RIGHT(false, false),
+    FLY_DODGE_BACK(false, false),
+    FLY_DODGE_FORWARD(false, false),
+    FLY_ROLL_LEFT(false, false),
+    FLY_ROLL_RIGHT(false, false);
 
     // ¿Gasta el cooldown del dash?
     private final boolean dash;
@@ -170,7 +179,14 @@ public enum Move {
 
     // ¿Es uno de los esquives de E? (dan unos instantes de invulnerabilidad y gastan el cooldown del esquive)
     public boolean isDodge() {
-        return this == DODGE_FORWARD || this == DODGE_LEFT || this == DODGE_RIGHT || this == DODGE_BACK || this == BACKSTEP;
+        return this == DODGE_FORWARD || this == DODGE_LEFT || this == DODGE_RIGHT || this == DODGE_BACK || this == BACKSTEP
+                || isFlight() && this != FLY_DASH;
+    }
+
+    // ¿Es uno de los movimientos del vuelo de creativo?
+    public boolean isFlight() {
+        return this == FLY_DASH || this == FLY_DODGE_LEFT || this == FLY_DODGE_RIGHT || this == FLY_DODGE_BACK || this == FLY_DODGE_FORWARD
+                || this == FLY_ROLL_LEFT || this == FLY_ROLL_RIGHT;
     }
 
     // ¿Es uno de los saltos normales? (su animación se corta al aterrizar, aunque no haya terminado)

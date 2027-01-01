@@ -43,17 +43,18 @@ public final class FastSprint {
 
     // Cada tick, para el jugador de este ordenador (lo llama MovementController)
     static void tick(Minecraft mc, LocalPlayer player) {
-        boolean held = devHeld != null ? devHeld : mc.screen == null && physicallyDown(mc);
+        boolean held = held(mc);
+        boolean flying = FlyMoves.isFlying(player);
         if (!player.isSprinting()) {
             armed = false;
         } else if (!held) {
             armed = true;
         }
         boolean can = Config.FAST_SPRINT.get() && player.isSprinting() && player.input.hasForwardImpulse() && !player.isInWater()
-                && !player.isSwimming() && !player.isFallFlying() && !player.isPassenger() && !player.getAbilities().flying
+                && !player.isSwimming() && !player.isFallFlying() && !player.isPassenger() && (flying || !player.getAbilities().flying)
                 && !player.isCrouching() && !MovementController.isStunned()
                 // (con hambre se corre, pero a duras penas: HungrySprint)
-                && !HungrySprint.isHungry(player);
+                && (flying || !HungrySprint.isHungry(player));
         fast = can && armed && held;
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -73,6 +74,11 @@ public final class FastSprint {
             notified = fast;
             PacketDistributor.sendToServer(new MovePayload((fast ? Move.FAST_SPRINT_START : Move.FAST_SPRINT_END).ordinal()));
         }
+    }
+
+    // ¿Mantiene la tecla de correr? (con un menú abierto, no)
+    static boolean held(Minecraft mc) {
+        return devHeld != null ? devHeld : mc.screen == null && physicallyDown(mc);
     }
 
     // ¿Está la tecla de correr físicamente pulsada? (teclado o botón del ratón)

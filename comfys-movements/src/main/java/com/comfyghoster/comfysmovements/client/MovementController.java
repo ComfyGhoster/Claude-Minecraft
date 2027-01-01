@@ -94,6 +94,7 @@ public final class MovementController {
         MoveAnimator.tick();
         CrawlAnimator.tick();
         FastSprint.tick(mc, player);
+        FlyMoves.tick(mc, player);
         HungrySprint.tick(mc, player);
         FastRow.tick(mc, player);
         SwimAnimator.tick();
@@ -167,6 +168,7 @@ public final class MovementController {
 
     private static void resetForNewPlayer(Minecraft mc) {
         FastSprint.reset();
+        FlyMoves.reset();
         FastRow.reset();
         DoubleJumpMove.reset();
         DodgeMove.reset();

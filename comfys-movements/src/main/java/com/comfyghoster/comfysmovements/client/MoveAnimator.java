@@ -130,6 +130,11 @@ public final class MoveAnimator {
             SwimFx.onMove(player, move);
             return;
         }
+        if (move.isFlight()) {
+            // Volando en creativo: su capa, calculada sobre la postura del vuelo
+            FlyMoveLayer.play(player, move);
+            return;
+        }
         if (move.isDash()) {
             // El viento del dash: ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
             DashWindFx.start(player, move);
@@ -347,7 +352,7 @@ public final class MoveAnimator {
     // ¿Tiene ahora mismo una animación de movimiento puesta (contando el fundido de salida)? Lo pregunta la compatibilidad con EMF de Comfy's Core
     public static boolean isAnimating(AbstractClientPlayer player) {
         ModifierLayer<IAnimation> layer = layerOf(player);
-        return layer != null && layer.isActive();
+        return layer != null && layer.isActive() || FlyMoveLayer.isAnimating(player);
     }
 
     // Para Comfy's Combat (por reflexión: NO renombrar): ¿está haciendo una acción de verdad (dash, esquive, salto...)? Las poses pasivas

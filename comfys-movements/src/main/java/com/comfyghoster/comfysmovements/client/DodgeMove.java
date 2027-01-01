@@ -75,6 +75,9 @@ final class DodgeMove {
     }
 
     static void tryDodge(Minecraft mc, LocalPlayer player) {
+        if (FlyMoves.tryDodge(player)) {
+            return;
+        }
         long ticks = MovementController.now();
         if (!MovementController.DODGE.isReady(ticks) || dodgeDirection != null || !MovementController.canMove(player)) {
             return;

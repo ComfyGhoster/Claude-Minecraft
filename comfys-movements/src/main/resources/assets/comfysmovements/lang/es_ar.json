@@ -256,5 +256,13 @@
   "comfysmovements.configuration.jumpHangGravity": "Gravedad al flotar",
   "comfysmovements.configuration.jumpHangGravity.tooltip": "La gravedad al empezar a flotar (1 normal, 0 nada); vuelve poco a poco a la normal",
   "comfysmovements.configuration.jumpHangKeepDistance": "Misma distancia de salto",
-  "comfysmovements.configuration.jumpHangKeepDistance.tooltip": "Mientras flota, el aire frena un poco: un salto corriendo llega igual de lejos que en vanilla (los huecos de parkour no cambian)"
+  "comfysmovements.configuration.jumpHangKeepDistance.tooltip": "Mientras flota, el aire frena un poco: un salto corriendo llega igual de lejos que en vanilla (los huecos de parkour no cambian)",
+  "comfysmovements.configuration.flightMoves": "Movimientos al volar en creativo (correr rápido, dash y esquivar)",
+  "comfysmovements.configuration.flightMoves.tooltip": "Volando en creativo: correr rápido (suelta y vuelve a mantener la tecla de correr), dash, esquivar, correr hacia arriba o hacia abajo y subir recto al mirar arriba. Los élitros no cambian",
+  "comfysmovements.configuration.flightFastMultiplier": "Velocidad al correr rápido volando",
+  "comfysmovements.configuration.flightFastMultiplier.tooltip": "Correr rápido volando en creativo comparado con correr volando (1,6 = un 60 % más)",
+  "comfysmovements.configuration.flightDashSpeed": "Velocidad del dash volando",
+  "comfysmovements.configuration.flightDashSpeed.tooltip": "Velocidad del dash al volar en creativo, en bloques por tick (2,4 = unos 14 bloques)",
+  "comfysmovements.configuration.flightWind": "Viento en la pantalla al volar",
+  "comfysmovements.configuration.flightWind.tooltip": "Líneas de velocidad al volar en creativo: cuanto más rápido, más viento (0 = nada, 1 = todo)"
 }

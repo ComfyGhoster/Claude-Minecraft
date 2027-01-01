@@ -81,6 +81,10 @@ public final class ServerMoves {
         if ((move.isDash() || move.isDodge()) && (player.isPassenger() || player.isSleeping())) {
             return;
         }
+        // Los del vuelo, solo volando en creativo
+        if (move.isFlight() && (!player.getAbilities().flying || !Config.FLIGHT_MOVES.get())) {
+            return;
+        }
         if (move == Move.FAST_SPRINT_START || move == Move.FAST_SPRINT_END) {
             // Correr rápido: la velocidad la pone el cliente (él mueve al jugador). Aquí solo se avisa a los demás para que vean los
             // brazos de dibujo animado (el final se manda siempre, para que nadie se quede con ellos)
@@ -133,6 +137,11 @@ public final class ServerMoves {
             player.causeFoodExhaustion(0.2f);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
                     SoundSource.PLAYERS, 0.6f, 0.75f + player.getRandom().nextFloat() * 0.15f);
+            if (move == Move.FLY_DASH) {
+                // El impulso en el aire: una ráfaga grave que se oye desde lejos
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(),
+                        SoundSource.PLAYERS, 0.9f, 0.7f + player.getRandom().nextFloat() * 0.1f);
+            }
             if (ExtraExhaustion.isFastSprinting(player) && Config.FAST_SPRINT_DASH_MULTIPLIER.get() > 1.0) {
                 // Dash potenciado (corriendo rápido): el impulso extra lo pone su cliente; aquí, un golpe de aire más grave y fuerte y
                 // algo más de cansancio

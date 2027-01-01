@@ -696,7 +696,7 @@ public final class DashWindFx {
     }
 
     // Un cuadrado de cara a la cámara, girado "rotation" sobre sí mismo
-    private static void drawBillboard(VertexConsumer buffer, Matrix4f matrix, double x, double y, double z, Vector3f left, Vector3f up,
+    static void drawBillboard(VertexConsumer buffer, Matrix4f matrix, double x, double y, double z, Vector3f left, Vector3f up,
             double size, double rotation, float alpha) {
         double cos = Math.cos(rotation) * size;
         double sin = Math.sin(rotation) * size;
@@ -720,7 +720,7 @@ public final class DashWindFx {
         return (h & 0xFFFFFFL) / (double) 0x1000000;
     }
 
-    private static double easeOut(double p) {
+    static double easeOut(double p) {
         double q = 1.0 - p;
         return 1.0 - q * q * q;
     }
