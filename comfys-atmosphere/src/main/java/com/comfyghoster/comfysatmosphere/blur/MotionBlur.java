@@ -78,6 +78,7 @@ public final class MotionBlur {
                 lastSkip = "quieto";
                 return;
             }
+            subject(mc, current, camera);
             draw(mc.getMainRenderTarget(), reproject, scale);
             draws++;
             lastSkip = "no";
@@ -89,6 +90,26 @@ public final class MotionBlur {
             previousNanos = now;
             hasPrevious = on;
         }
+    }
+
+    // EL PERSONAJE, en tercera persona: va a la vez que la cámara, así que en la pantalla casi no se mueve. Sin esto se trataba como si fuera
+    // paisaje y, corriendo o volando, salía borroso. Se marca una esfera a su alrededor (en el suelo, solo por encima de los pies)
+    private static void subject(Minecraft mc, Matrix4f current, Vec3 camera) {
+        net.minecraft.client.player.LocalPlayer player = mc.player;
+        if (player == null || mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != player) {
+            shader.safeGetUniform("Subject").set(0.0f, 0.0f, 0.0f, 0.0f);
+            return;
+        }
+        Vec3 feet = player.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(false)).subtract(camera);
+        float radius = player.getBbHeight() * 0.5f + 0.75f;
+        Vec3 center = feet.add(0.0, player.getBbHeight() * 0.5, 0.0);
+        // (la profundidad de lo más lejano de la esfera: lo de detrás no debe mezclarse con el personaje)
+        Vector4f far = new Vector4f();
+        Vec3 back = center.add(center.normalize().scale(radius));
+        current.transform(far.set((float) back.x, (float) back.y, (float) back.z, 1.0f));
+        shader.safeGetUniform("Unproject").set(new Matrix4f(current).invert());
+        shader.safeGetUniform("Subject").set((float) center.x, (float) center.y, (float) center.z, radius);
+        shader.safeGetUniform("SubjectEdge").set(player.onGround() ? (float) feet.y : -10000.0f, far.w <= 0.0f ? 0.0f : far.z / far.w * 0.5f + 0.5f);
     }
 
     // Lo que más se mueve en la pantalla entre fotogramas (mirando las esquinas y el centro, a lo lejos)
