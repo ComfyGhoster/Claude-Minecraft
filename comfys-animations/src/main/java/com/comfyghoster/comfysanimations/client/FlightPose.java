@@ -21,10 +21,14 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 // EN EL AIRE (2026-12-25). Tres posturas en una capa, todas calculadas con fórmulas en cada fotograma (sin fotogramas clave):
-//  1) VOLAR COMO SUPERMAN (vuelo de creativo, avanzando): el cuerpo se tumba en la dirección del vuelo (más cuanto más rápido), con un
-//     puño estirado al frente (el de la mano principal) y el otro brazo pegado al costado; volando muy rápido (sprint) los dos al frente.
+//  1) VOLAR (vuelo de creativo, avanzando), tres posturas según la tecla de correr:
+//     - sin correr: el cuerpo a medio tumbar, los brazos sueltos hacia atrás algo abiertos y una rodilla recogida
+//     - corriendo, COMO SUPERMAN: el cuerpo se tumba en la dirección del vuelo, con un puño estirado al frente (el de la mano principal) y
+//       el otro brazo pegado al costado
+//     - corriendo rápido (Comfy's Movements), los dos puños al frente
 //     Las piernas juntas y estiradas hacia atrás, una rodilla algo doblada, ondulando como una capa al viento y vibrando un poco a toda
-//     velocidad. Al subir o bajar el cuerpo cabecea (va hacia donde vuela: subiendo en vertical queda de pie con el puño hacia arriba) y al
+//     velocidad. Subiendo en vertical, del todo de pie con el puño hacia arriba. BAJANDO, erguido con los brazos en alto, abiertos en V, y una
+//     rodilla recogida. Al subir o bajar el cuerpo cabecea (va hacia donde vuela: subiendo en vertical queda de pie con el puño hacia arriba) y al
 //     girar se ladea hacia el giro (alabeo). La cabeza mira al frente (deshace la inclinación con un cuaternión, como el nado de Movements)
 //  2) FLOTAR QUIETO (vuelo de creativo sin moverse, o yendo de lado o hacia atrás): levitar heroico. Erguido, las rodillas dobladas, una
 //     pierna más adelantada, los brazos sueltos algo separados y un balanceo suave arriba y abajo (la respiración va encima: Breathing).
@@ -41,6 +45,13 @@ public final class FlightPose {
     // Velocidades del vuelo de creativo (bloques por tick): normal ~0,55 y en sprint ~1,1
     private static final float FLY_SLOW = 0.12f;
     private static final float FLY_FAST = 1.0f;
+    // Por encima de estas velocidades ya va corriendo, o corriendo rápido, aunque no se sepa por la tecla (subiendo en vertical Minecraft no
+    // corre, y de los demás jugadores solo se ve cómo se mueven). Subiendo o bajando se mira solo la velocidad vertical
+    private static final float RUN_SPEED = 0.8f;
+    private static final float FAST_RUN_SPEED = 1.45f;
+    private static final float FAST_RISE_SPEED = 0.95f;
+    // Con un impulso (el dash de Movements), el cuerpo se pone enseguida hacia donde va
+    private static final float BURST_SPEED = 1.6f;
     // Caída: ticks seguidos bajando a más de 0,45 bloques/tick antes de abrir los brazos (unos 4 o 5 bloques de caída)
     private static final int FALL_TICKS = 12;
     private static final float FALL_SPEED = 0.45f;
@@ -76,14 +87,16 @@ public final class FlightPose {
     }
 
     // Para Comfy's First Person (por reflexión; nombre y forma estables): {cuánto vuela como Superman (0 a 1), lo rápido que va (0 a 1),
-    // cuánto lleva los dos puños delante (0 a 1), 1 si el puño estirado es el derecho, cuánto flota quieto (0 a 1)}. null si no hay nada
+    // cuánto lleva los dos puños delante (0 a 1), 1 si el puño estirado es el derecho, cuánto flota quieto (0 a 1),
+    // cuánto va corriendo (0 a 1: lo primero cuenta también sin correr), cuánto baja con los brazos en alto (0 a 1)}. null si no hay nada
     public static float[] firstPerson(AbstractClientPlayer player, float delta) {
         Flight f = of(player);
         if (f == null || !f.isActive()) {
             return null;
         }
         f.compute(delta);
-        return new float[] { f.w * f.sup, f.fast, f.both, f.leadRight ? 1.0f : 0.0f, f.w * f.flyW * (1.0f - f.sup) };
+        return new float[] { f.w * f.sup, f.fast, f.both, f.leadRight ? 1.0f : 0.0f, f.w * f.flyW * (1.0f - f.sup), f.runW,
+                f.w * f.downW };
     }
 
     // ¿Se ve ahora alguna de las posturas en el aire? (para otras capas que quieran apartarse)
@@ -108,6 +121,11 @@ public final class FlightPose {
         private float speedO;
         private float twoArms;
         private float twoArmsO;
+        // Corriendo (0 = la postura sin correr, 1 = la de Superman), bajando con los brazos en alto y subiendo en vertical
+        private float run;
+        private float runO;
+        private float down;
+        private float downO;
         // El cuerpo (radianes): cabeceo hacia delante (negativo = de cabeza), alabeo, y el rumbo respecto a la mirada (al volar en diagonal
         // el cuerpo va hacia donde vuela, no hacia donde mira)
         private float pitch;
@@ -137,6 +155,8 @@ public final class FlightPose {
         private float sup;
         private float fast;
         private float both;
+        private float runW;
+        private float downW;
         private float time;
         // El giro final del cuerpo (en el orden de Player Animator) y su versión en el espacio del modelo, para la cabeza
         private Vec3f bodyRot = Vec3f.ZERO;
@@ -155,6 +175,8 @@ public final class FlightPose {
             supermanO = superman;
             speedO = speed;
             twoArmsO = twoArms;
+            runO = run;
+            downO = down;
             pitchO = pitch;
             bankO = bank;
             headingO = heading;
@@ -195,7 +217,15 @@ public final class FlightPose {
             float supTarget = flying ? smooth((advance - 0.04f) / FLY_SLOW) : 0.0f;
             superman = approach(superman, supTarget, supTarget > superman ? 0.12f : 0.09f);
             speed = approach(speed, smooth((total - 0.3f) / (FLY_FAST - 0.3f)), 0.1f);
-            twoArms = approach(twoArms, flying && speed > 0.55f ? 1.0f : 0.0f, 0.08f);
+            // Cuánto sube en vertical (sin apenas avanzar)
+            float rise = flying ? smooth((vUp - 0.12f) / 0.2f) * (1.0f - smooth((horizontal - 0.12f) / 0.3f)) : 0.0f;
+            boolean sprinting = flying && (player.isSprinting() || total > RUN_SPEED);
+            // (con un impulso fuerte, enseguida)
+            boolean burst = flying && dx * dx + dy * dy + dz * dz > BURST_SPEED * BURST_SPEED;
+            run = approach(run, sprinting || burst ? 1.0f : rise, burst ? 0.4f : 0.14f);
+            boolean fastRun = flying && (MovementsBridge.fastSprint(player) || total > FAST_RUN_SPEED || rise > 0.5f && vUp > FAST_RISE_SPEED);
+            twoArms = approach(twoArms, fastRun ? 1.0f : 0.0f, 0.14f);
+            down = approach(down, flying ? smooth((-vUp - 0.1f - horizontal * 0.25f) / 0.15f) : 0.0f, 0.15f);
             // El rumbo del cuerpo: si vuela en diagonal hacia delante, el cuerpo apunta adonde va; si no, adonde mira
             float headingTarget = aligned > 0.0f && horizontal > 0.05f ? Mth.clamp(rel, -50.0f, 50.0f) * Mth.DEG_TO_RAD * aligned : 0.0f;
             heading += (headingTarget - heading) * 0.2f;
@@ -205,8 +235,12 @@ public final class FlightPose {
             climb = Mth.clamp(climb, -35.0f, 85.0f);
             // (despacio no se tumba del todo; y la opción flightLean)
             float lean = Mth.lerp(smooth(total / 0.45f), 0.55f, 1.0f) * Config.FLIGHT_LEAN.get().floatValue();
+            // (sin correr, a medio tumbar; subiendo en vertical, recto: antes quedaba echado hacia delante y parecía subir en diagonal)
+            lean *= Mth.lerp(run, 0.55f, 1.0f) * (1.0f - rise)
+                    // (quieto, derecho: si no, al echar a subir o a bajar arrancaba tumbado y tardaba un segundo en enderezarse)
+                    * smooth((horizontal * aligned - 0.02f) / 0.12f);
             float pitchTarget = -(90.0f - climb) * 0.94f * lean * Mth.DEG_TO_RAD;
-            pitch += (pitchTarget - pitch) * 0.14f;
+            pitch += (pitchTarget - pitch) * (burst ? 0.4f : 0.14f);
             // El alabeo al girar: cuánto gira el cuerpo por tick (grados) → se ladea hacia el giro
             float yawNow = player.yBodyRot;
             float turn = Float.isNaN(lastYaw) ? 0.0f : Mth.wrapDegrees(yawNow - lastYaw);
@@ -230,8 +264,8 @@ public final class FlightPose {
             fall = approach(fall, fallOn ? 1.0f : 0.0f, fallOn ? 0.08f : 0.25f);
 
             if (!FMLEnvironment.production && player == Minecraft.getInstance().player) {
-                devState = String.format(java.util.Locale.ROOT, "vuelo=%.2f superman=%.2f vel=%.2f dos=%.2f cabeceo=%.0f alabeo=%.0f rumbo=%.0f deriva=%.2f/%.2f caida=%.2f v=(%.2f,%.2f,%.2f)",
-                        fly, superman, speed, twoArms, Math.toDegrees(pitch), Math.toDegrees(bank), Math.toDegrees(heading), driftPitch, driftRoll,
+                devState = String.format(java.util.Locale.ROOT, "vuelo=%.2f superman=%.2f vel=%.2f corre=%.2f dos=%.2f baja=%.2f cabeceo=%.0f alabeo=%.0f rumbo=%.0f deriva=%.2f/%.2f caida=%.2f v=(%.2f,%.2f,%.2f)",
+                        fly, superman, speed, run, twoArms, down, Math.toDegrees(pitch), Math.toDegrees(bank), Math.toDegrees(heading), driftPitch, driftRoll,
                         fall, vForward, vRight, vUp);
             }
         }
@@ -268,6 +302,8 @@ public final class FlightPose {
             sup = smooth(Mth.lerp(delta, supermanO, superman)) * flyW;
             fast = Mth.lerp(delta, speedO, speed);
             both = smooth(Mth.lerp(delta, twoArmsO, twoArms));
+            runW = smooth(Mth.lerp(delta, runO, run));
+            downW = smooth(Mth.lerp(delta, downO, down)) * flyW;
             time = age + delta;
             if (w <= 0.0f) {
                 return;
@@ -275,7 +311,7 @@ public final class FlightPose {
             // El giro del cuerpo: primero el cabeceo (tumbarse), luego el alabeo alrededor del eje largo, luego el rumbo. Player Animator
             // gira el cuerpo con Z, Y, X (rotationZYX) en el espacio de la entidad: se compone con cuaterniones y se vuelve a pasar a esos
             // tres ángulos (si no, con el cuerpo tumbado, el alabeo y el rumbo saldrían cruzados)
-            float p = Mth.lerp(delta, pitchO, pitch) * sup;
+            float p = Mth.lerp(delta, pitchO, pitch) * sup * (1.0f - 0.8f * downW);
             float b = Mth.lerp(delta, bankO, bank) * sup;
             float hd = Mth.lerp(delta, headingO, heading) * sup;
             float dp = Mth.lerp(delta, driftPitchO, driftPitch) * flyW;
@@ -392,9 +428,16 @@ public final class FlightPose {
             float fP = -0.45f + 0.18f * flap;
             float fR = (1.45f + 0.15f * flap) * side;
             float fB = 0.55f - 0.15f * flap;
-            float pitch = mix3(hP, sP, fP);
-            float roll = mix3(hR, sR, fR);
-            float b = mix3(hB, sB, fB);
+            // SIN CORRER: los dos hacia atrás y algo abiertos, los codos un poco doblados, meciéndose con el aire
+            float drag = Mth.sin(time * 0.22f + phase);
+            sP = Mth.lerp(runW, (lead ? 0.5f : 0.66f) + 0.05f * drag, sP);
+            sR = Mth.lerp(runW, (0.42f + 0.03f * drag) * side, sR);
+            sB = Mth.lerp(runW, 0.5f + 0.06f * drag, sB);
+            // BAJAR: en alto, abiertos en V, los codos algo doblados, temblando con el aire que sube
+            float gust = Mth.sin(time * 0.9f + phase) * 0.05f;
+            float pitch = Mth.lerp(downW, mix3(hP, sP, fP), (lead ? -2.85f : -2.6f) + gust);
+            float roll = Mth.lerp(downW, mix3(hR, sR, fR), -0.5f * side);
+            float b = Mth.lerp(downW, mix3(hB, sB, fB), 0.1f + gust);
             return bend ? new float[] { 0.0f, b * ARM_BEND_SIGN, 0.0f } : new float[] { pitch, 0.0f, roll };
         }
 
@@ -420,9 +463,12 @@ public final class FlightPose {
             float fP = -0.25f + 0.35f * pedal;
             float fR = 0.08f * side;
             float fB = 0.7f + 0.4f * Mth.cos(time * 0.42f + phase);
-            float pitch = mix3(hP, sP, fP);
+            // SIN CORRER: una estirada y la otra con la rodilla recogida. BAJAR: una rodilla arriba y la otra pierna casi recta
+            sP = Mth.lerp(runW, (lead ? 0.14f : -0.28f) + wave, sP);
+            sB = Mth.lerp(runW, (lead ? 0.3f : 1.1f) + wave * 0.6f, sB);
+            float pitch = Mth.lerp(downW, mix3(hP, sP, fP), (lead ? -0.55f : 0.06f) + wave * 0.5f);
             float roll = mix3(hR, sR, fR);
-            float b = mix3(hB, sB, fB);
+            float b = Mth.lerp(downW, mix3(hB, sB, fB), lead ? 1.1f : 0.28f);
             return bend ? new float[] { 0.0f, b, 0.0f } : new float[] { pitch, 0.0f, roll };
         }
 
