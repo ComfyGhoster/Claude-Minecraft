@@ -53,6 +53,9 @@ public final class CinematicLight {
     private static float lastRays;
     private static boolean lastBloom;
 
+    // (el color de la neblina lejana, se rellena en cada fotograma)
+    private static final float[] HAZE = new float[3];
+
     private CinematicLight() {
     }
 
@@ -206,7 +209,8 @@ public final class CinematicLight {
         ColorStyle.extra(mc.getTimer().getGameTimeDeltaPartialTick(false), extra);
         composite.safeGetUniform("Extra").set(extra[0], extra[1], extra[2], extra[3]);
         float hazeFar = Math.max(48.0f, mc.options.getEffectiveRenderDistance() * 16.0f * 0.85f);
-        composite.safeGetUniform("Haze").set(ColorStyle.HAZE_R, ColorStyle.HAZE_G, ColorStyle.HAZE_B, hazeFar);
+        ColorStyle.haze(HAZE);
+        composite.safeGetUniform("Haze").set(HAZE[0], HAZE[1], HAZE[2], hazeFar);
         com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(composite, projection);
         Post.draw(composite, result);
         Post.copyToMain(result, main);

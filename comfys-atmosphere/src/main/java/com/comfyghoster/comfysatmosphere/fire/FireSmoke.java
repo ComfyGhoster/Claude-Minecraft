@@ -42,9 +42,7 @@ public final class FireSmoke {
     private static final double RADIUS = 48.0;
     private static final RandomSource RANDOM = RandomSource.create();
     private static final List<Puff> PUFFS = new ArrayList<>();
-    private static double windAngle = RANDOM.nextDouble() * Math.PI * 2;
-    private static float windX;
-    private static float windZ;
+    private static final Vector3f AIR = new Vector3f();
     private static DynamicTexture texture;
 
     private static final class Puff {
@@ -88,10 +86,6 @@ public final class FireSmoke {
         if (mc.isPaused()) {
             return;
         }
-        windAngle += (RANDOM.nextDouble() - 0.5) * 0.03;
-        double strength = 0.01 + 0.03 * level.getRainLevel(1.0f);
-        windX = (float) (Math.cos(windAngle) * strength);
-        windZ = (float) (Math.sin(windAngle) * strength);
         float daylight = level.getSkyDarken(1.0f);
         // Mover las que hay (y quitar las que ya se han deshecho)
         PUFFS.removeIf(p -> {
@@ -103,8 +97,10 @@ public final class FireSmoke {
             }
             // Sube cada vez más despacio y el viento la empuja cada vez más
             p.vy *= 0.985;
-            p.vx += (windX - p.vx) * 0.025;
-            p.vz += (windZ - p.vz) * 0.025;
+            // (el mismo que mece las plantas, de bloques por segundo a bloques por tick)
+            com.comfyghoster.comfysatmosphere.wind.WindField.at(p.x, p.y, p.z, AIR);
+            p.vx += (AIR.x * 0.05 * 0.6 - p.vx) * 0.025;
+            p.vz += (AIR.z * 0.05 * 0.6 - p.vz) * 0.025;
             p.x += p.vx;
             p.y += p.vy;
             p.z += p.vz;

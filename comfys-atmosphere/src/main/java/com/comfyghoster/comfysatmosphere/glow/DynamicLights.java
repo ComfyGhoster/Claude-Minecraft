@@ -176,7 +176,7 @@ public final class DynamicLights {
             dz0 = N;
         }
         // El parpadeo de las llamas (todas a la vez: suave, nunca se apaga)
-        float t = (System.currentTimeMillis() % 100000L) / 1000.0f;
+        float t = (com.comfyghoster.comfysatmosphere.GameClock.millis() % 100000L) / 1000.0f;
         flicker = 0.955f + 0.025f * Mth.sin(t * 7.3f) + 0.02f * Mth.sin(t * 13.1f + 1.7f);
         lastNanos = System.nanoTime() - start;
     }

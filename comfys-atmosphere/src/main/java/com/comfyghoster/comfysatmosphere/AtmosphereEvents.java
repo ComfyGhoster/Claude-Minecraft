@@ -24,6 +24,7 @@ final class AtmosphereEvents {
     }
 
     static void init() {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, GameClock::onFrame);
         // Justo después de dibujar el cielo y antes del terreno: se pone al día el mapa de sombras (si hace falta)
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, event -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
@@ -115,6 +116,7 @@ final class AtmosphereEvents {
             BurnMarks.tick();
             FireSmoke.tick();
             // El viento: la máscara de plantas, los que las empujan, partículas y sonido
+            com.comfyghoster.comfysatmosphere.wind.WindField.tick();
             com.comfyghoster.comfysatmosphere.wind.WindShader.tick();
             com.comfyghoster.comfysatmosphere.wind.WindEffects.tick();
             com.comfyghoster.comfysatmosphere.wind.WindParticles.tick();

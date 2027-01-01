@@ -183,6 +183,16 @@ public final class AtmosphereFog {
                 event.setBlue(b + (0.9f * lum - b) * k);
             }
         }
+        SHOWN[0] = event.getRed();
+        SHOWN[1] = event.getGreen();
+        SHOWN[2] = event.getBlue();
+    }
+
+    private static final float[] SHOWN = new float[3];
+
+    // El color de la niebla de este fotograma, tal como se ve (con el bioma y el estilo)
+    public static float[] shownColor() {
+        return SHOWN;
     }
 
     // Dentro de una nube, la niebla toma el color de la nube iluminada

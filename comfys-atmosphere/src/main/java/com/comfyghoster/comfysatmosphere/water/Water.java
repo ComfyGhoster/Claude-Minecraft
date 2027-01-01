@@ -41,7 +41,6 @@ public final class Water {
     private static final int UNIT = 7;
     private static final ResourceLocation STILL = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
-    private static final long START = Util.getMillis();
     private static final Matrix4f INVERSE_PROJECTION = new Matrix4f();
     // De un punto respecto a la cámara a la pantalla (con el giro de la cámara): para buscar la orilla alrededor de cada punto del agua
     private static final Matrix4f VIEW_PROJECTION = new Matrix4f();
@@ -133,7 +132,7 @@ public final class Water {
 
     // Segundos (da la vuelta cada hora, para que no pierda precisión)
     public static float time() {
-        return (Util.getMillis() - START) % 3_600_000L / 1000.0f;
+        return com.comfyghoster.comfysatmosphere.GameClock.millis() % 3_600_000L / 1000.0f;
     }
 
     // Con el programa del terreno ya en uso (lo llama SodiumPatch para cada uno de sus shaders)

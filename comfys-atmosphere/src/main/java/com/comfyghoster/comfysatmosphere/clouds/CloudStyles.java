@@ -39,7 +39,6 @@ public final class CloudStyles {
     private static TextureTarget half;
     private static TextureTarget small;
     private static final Matrix4f INV_VIEW = new Matrix4f();
-    private static final long START = System.currentTimeMillis();
 
     private CloudStyles() {
     }
@@ -62,7 +61,7 @@ public final class CloudStyles {
         float[] fog = RenderSystem.getShaderFogColor();
         INV_VIEW.set(modelView).invert();
         float base = Config.CLOUD_HEIGHT.get();
-        float time = (System.currentTimeMillis() - START) % 3_600_000L / 1000.0f;
+        float time = com.comfyghoster.comfysatmosphere.GameClock.millis() % 3_600_000L / 1000.0f;
         GpuCost.begin(GpuCost.CLOUDS);
 
         if (style == CloudStyle.PIXEL_ART) {

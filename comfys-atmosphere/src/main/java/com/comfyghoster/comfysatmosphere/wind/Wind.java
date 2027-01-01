@@ -90,6 +90,9 @@ public final class Wind {
 
     // Hacia dónde sopla (ángulo en radianes en el plano x-z): gira muy despacio (minutos), con algún cambio más rápido
     static double angle(Level level, float partial) {
+        if (!Double.isNaN(forcedAngle)) {
+            return forcedAngle;
+        }
         double t = seconds(level, partial);
         int s = seed(level);
         return (s & 0xFFFF) * 0.0001 + noise(t / 900.0, s) * Math.PI * 3.0 + Math.sin(t / 2100.0) * 0.8;
@@ -143,6 +146,7 @@ public final class Wind {
     // Solo para las pruebas (DevTests): fuerza un evento y un remolino
     public static Event forced;
     public static Vec3 forcedWhirl;
+    public static double forcedAngle = Double.NaN;
 
     public static Event event(Level level) {
         if (forced != null) {

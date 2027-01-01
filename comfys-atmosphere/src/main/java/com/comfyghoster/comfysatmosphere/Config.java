@@ -666,6 +666,16 @@ public final class Config {
             .comment("Plants bend away when players, mobs or items pass through them, and spring back with a bounce (needs moving vegetation)")
             .define("plantInteraction", true);
 
+    // El viento que empuja cosas (wind/WindField)
+    public static final ModConfigSpec.BooleanValue WIND_PUSHES = BUILDER
+            .comment("The wind moves more than plants: hair, capes, cloaks, banners, smoke, ash and petals, and in a gale your character leans into it.",
+                    "No wind indoors, underground or behind a wall. It stops while the game is paused")
+            .define("windPushes", true);
+
+    public static final ModConfigSpec.DoubleValue WIND_PUSH_STRENGTH = BUILDER
+            .comment("How hard the wind pushes hair, cloth, smoke and the rest")
+            .defineInRange("windPushStrength", 1.0, 0.1, 2.0);
+
     public static final ModConfigSpec.BooleanValue WIND_EVENTS = BUILDER
             .comment("Wind events: gales, warm breezes and small whirlwinds, with flying leaves, petals and dust.",
                     "Independent from moving vegetation")

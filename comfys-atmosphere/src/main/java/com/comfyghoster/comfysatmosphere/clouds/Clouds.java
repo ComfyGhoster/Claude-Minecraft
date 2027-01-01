@@ -129,6 +129,7 @@ public final class Clouds {
     private static final Vector3f SHADE = new Vector3f();
     // La neblina del estilo visual (se rellena en cada fotograma)
     private static final float[] STYLE_EXTRA = new float[4];
+    private static final float[] HAZE = new float[3];
 
     private Clouds() {
     }
@@ -432,8 +433,8 @@ public final class Clouds {
         // La neblina del estilo visual para las nubes más allá de la distancia de dibujado (la mezcla final las toma por cielo)
         float[] extra = STYLE_EXTRA;
         com.comfyghoster.comfysatmosphere.post.ColorStyle.extra(partialTick, extra);
-        shader.safeGetUniform("StyleHaze").set(com.comfyghoster.comfysatmosphere.post.ColorStyle.HAZE_R,
-                com.comfyghoster.comfysatmosphere.post.ColorStyle.HAZE_G, com.comfyghoster.comfysatmosphere.post.ColorStyle.HAZE_B,
+        com.comfyghoster.comfysatmosphere.post.ColorStyle.haze(HAZE);
+        shader.safeGetUniform("StyleHaze").set(HAZE[0], HAZE[1], HAZE[2],
                 !com.comfyghoster.comfysatmosphere.IrisCompat.shaderPackInUse() ? extra[1] : 0.0f);
         shader.safeGetUniform("StyleFar").set(Minecraft.getInstance().gameRenderer.getDepthFar(), 0.0f, 0.0f, 0.0f);
         shader.apply();

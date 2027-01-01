@@ -31,6 +31,26 @@ public final class ColorStyle {
     public static final float HAZE_R = 0.42f;
     public static final float HAZE_G = 0.82f;
     public static final float HAZE_B = 0.86f;
+    // (solo pruebas: el turquesa fijo de antes, para comparar)
+    public static boolean fixedHazeForTests;
+
+    // EL COLOR DE LA NEBLINA LEJANA en este momento: el de la niebla que de verdad hay (la del bioma, ya con su toque turquesa), nunca más
+    // claro que ella. Antes era siempre el mismo turquesa: en la sabana, con la niebla verdosa, las nubes del horizonte salían de un
+    // turquesa chillón que no pegaba con nada. En una llanura la niebla ya es turquesa: allí se ve igual que siempre
+    public static void haze(float[] out) {
+        float[] fog = com.comfyghoster.comfysatmosphere.fog.AtmosphereFog.shownColor();
+        float lum = fog[0] * 0.2126f + fog[1] * 0.7152f + fog[2] * 0.0722f;
+        if (fixedHazeForTests || lum < 0.02f) {
+            out[0] = HAZE_R;
+            out[1] = HAZE_G;
+            out[2] = HAZE_B;
+            return;
+        }
+        float k = Math.min(HAZE_R * 0.2126f + HAZE_G * 0.7152f + HAZE_B * 0.0722f, lum * 1.05f) / lum;
+        for (int i = 0; i < 3; i++) {
+            out[i] = Math.min(1.0f, fog[i] * k);
+        }
+    }
 
     private static Recipe recipe(VisualStyle style) {
         return switch (style) {

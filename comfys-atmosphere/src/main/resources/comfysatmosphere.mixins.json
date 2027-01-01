@@ -19,6 +19,8 @@
     "ShadowPassArmorMixin",
     "ProgramMixin",
     "ShaderInstanceMixin",
+    "ParticleWindMixin",
+    "BannerWindMixin",
     "EntityRendererLightMixin",
     "LevelRendererLightMixin",
     "sodium.ShaderLoaderMixin",
