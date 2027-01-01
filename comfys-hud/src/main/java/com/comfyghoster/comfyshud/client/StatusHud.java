@@ -115,18 +115,23 @@ public final class StatusHud {
     public static boolean visible() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.gameMode != null && !mc.options.hideGui
-                && (HudLayout.editing() || mc.gameMode.canHurtPlayer() && !mc.getDebugOverlay().showDebugScreen());
+                && (HudLayout.editing() || !mc.player.isSpectator() && !mc.getDebugOverlay().showDebugScreen());
+    }
+
+    // En creativo no hay vida, hambre, frío ni calor que enseñar: solo el muñeco (con su rama, el maná y la montura)
+    private static boolean survival() {
+        return HudLayout.editing() || Minecraft.getInstance().gameMode.canHurtPlayer();
     }
 
     // ¿La vida, el hambre y la armadura son las nuestras? (si no, se ven las de Minecraft)
     static boolean healthShown() {
-        return Config.SHOW_HEALTH.get() && visible();
+        return Config.SHOW_HEALTH.get() && visible() && survival();
     }
 
     // La rama de la experiencia: con el muñeco (se apoya en ella) o con nuestra barra rápida. Sin ninguno de los dos, la experiencia vuelve
     // a su sitio de siempre, encima de la barra de Minecraft
     static boolean experienceShown() {
-        return visible() && (Config.SHOW_PAPER_DOLL.get() || Config.CUSTOM_HOTBAR.get());
+        return visible() && (Config.SHOW_PAPER_DOLL.get() || Config.CUSTOM_HOTBAR.get() && survival());
     }
 
     // Lo que sustituye este HUD: la barra de maná de Iron's Spells (si se pide), los corazones, la comida, la armadura y la experiencia
@@ -198,7 +203,7 @@ public final class StatusHud {
         RenderSystem.enableBlend();
 
         portrait(g, mc.font, player, partial, time);
-        if (!Config.SHOW_HEALTH.get()) {
+        if (!healthShown()) {
             return;
         }
 
@@ -279,7 +284,8 @@ public final class StatusHud {
         Optional<float[]> mana = Mana.read(player);
         net.minecraft.world.entity.LivingEntity mount = Config.MOUNT_HUD.get()
                 && player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive() ? living : null;
-        int bars = (HudClimate.present() ? 2 : 0) + (mana.isPresent() ? 1 : 0) + (mount != null ? 1 : 0);
+        boolean climate = HudClimate.present() && survival();
+        int bars = (climate ? 2 : 0) + (mana.isPresent() ? 1 : 0) + (mount != null ? 1 : 0);
         if (!doll && !experience && bars == 0) {
             return;
         }
@@ -299,7 +305,7 @@ public final class StatusHud {
         // muñeco o, sin él, en el centro de la rama
         int x = doll ? GROUP_W - BAR_W : (GROUP_W - BAR_W) / 2;
         int y = cut - XP_H / 2 - BAR_H - 1;
-        if (HudClimate.present()) {
+        if (climate) {
             bar(g, font, BAR_COLD, ICE, x, y, HudClimate.cold(), time, null, true);
             y -= BAR_STEP;
             bar(g, font, BAR_HEAT, FIRE, x, y, HudClimate.heat(), time, null, true);
