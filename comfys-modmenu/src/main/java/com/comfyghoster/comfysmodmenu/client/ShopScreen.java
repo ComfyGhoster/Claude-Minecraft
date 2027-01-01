@@ -954,7 +954,7 @@ public class ShopScreen extends Screen {
         int y = panelTop + 8;
         Installer.State state = Installer.state(e);
         clip(g, detailLeft, panelTop, detailRight, panelBottom);
-        Backdrop.draw(g, RemoteImages.get(e.project().iconUrl(), 96, true), detailLeft, panelTop, detailRight,
+        boolean backdrop = Backdrop.draw(g, RemoteImages.get(e.project().iconUrl(), 96, true), detailLeft, panelTop, detailRight,
                 panelTop + 79 + (state == Installer.State.NEXT_START ? 12 : 0), anim.getOrDefault("theme", 0.0f));
         drawIconOf(g, e, x0, y, 40);
         int tx = x0 + 48;
@@ -992,7 +992,9 @@ public class ShopScreen extends Screen {
                     false);
             y += 12;
         }
-        g.fill(detailLeft + 4, y, detailRight - 4, y + 1, T.separator());
+        if (!backdrop) {
+            g.fill(detailLeft + 4, y, detailRight - 4, y + 1, T.separator());
+        }
         g.disableScissor();
         detailTop = y + 3;
         detailBottom = panelBottom - 4;
@@ -1024,7 +1026,10 @@ public class ShopScreen extends Screen {
             drawPhoto(g, photos.get(i), 256, px, py, cellW, cellH, true);
         }
         y += (shown + 2) / 3 * (cellH + 6) + 2;
-        g.fill(x0, y, x1, y + 1, T.separator());
+        // (sin fotos, esta línea caería encima del difuminado)
+        if (!backdrop || shown > 0) {
+            g.fill(x0, y, x1, y + 1, T.separator());
+        }
         y += 7;
         // La descripción de su página
         int width = x1 - (detailLeft + 8) - 4;

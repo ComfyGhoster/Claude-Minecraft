@@ -62,11 +62,12 @@ final class Backdrop {
     }
 
     // Dibuja el fondo de una cabecera, de top a line, bajo un velo del color del panel (para que el texto se lea siempre). Por abajo rebasa
-    // la línea y se va deshaciendo sobre el panel. night = de 0 (modo claro) a 1 (modo noche)
-    static void draw(GuiGraphics g, RemoteImages.Image icon, int x0, int top, int x1, int line, float night) {
+    // la línea y se va deshaciendo sobre el panel. night = de 0 (modo claro) a 1 (modo noche).
+    // Devuelve si había icono que dibujar (si no, la cabecera queda lisa y lleva su línea)
+    static boolean draw(GuiGraphics g, RemoteImages.Image icon, int x0, int top, int x1, int line, float night) {
         RemoteImages.Image image = of(icon);
         if (image == null) {
-            return;
+            return false;
         }
         int w = x1 - x0;
         int y1 = line + FADE;
@@ -97,6 +98,7 @@ final class Backdrop {
             from = to;
         }
         g.disableScissor();
+        return true;
     }
 
     static void release() {

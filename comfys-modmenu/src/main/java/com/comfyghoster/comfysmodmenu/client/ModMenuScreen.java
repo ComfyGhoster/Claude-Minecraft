@@ -905,7 +905,7 @@ public class ModMenuScreen extends Screen {
         int x1 = detailRight - 8;
         clip(g, detailLeft, panelTop, detailRight, panelBottom);
         // Cabecera: icono grande, nombre, versión y autores, sobre su icono difuminado (como en la tienda)
-        Backdrop.draw(g, iconOf(e), detailLeft, panelTop, detailRight, y0 + 62, clamp01(themeT));
+        boolean backdrop = Backdrop.draw(g, iconOf(e), detailLeft, panelTop, detailRight, y0 + 62, clamp01(themeT));
         int soft = lerpColor(T.subtext(), T.text(), 0.4f);
         drawModIcon(g, e, x0, y0, 36);
         int tx = x0 + 44;
@@ -944,7 +944,9 @@ public class ModMenuScreen extends Screen {
         }
         int cTop = by + 23;
         int cBottom = panelBottom - 4;
-        g.fill(detailLeft + 4, cTop - 3, detailRight - 4, cTop - 2, T.separator());
+        if (!backdrop) {
+            g.fill(detailLeft + 4, cTop - 3, detailRight - 4, cTop - 2, T.separator());
+        }
         g.disableScissor();
         clip(g, detailLeft, cTop, detailRight, cBottom);
         int scroll = (int) Math.round(detailScroll);
