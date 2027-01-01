@@ -53,6 +53,6 @@ config="${mod_id}.compat.mixins.json"
 [[dependencies.${mod_id}]]
     modId="comfyscore"
     type="required"
-    versionRange="[1.0.2,)"
+    versionRange="[1.0.3,)"
     ordering="AFTER"
     side="CLIENT"
