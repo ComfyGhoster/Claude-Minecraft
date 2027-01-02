@@ -344,11 +344,16 @@ public final class ShoreWaves {
         // Los bloques de agua de la ola (escriben profundidad: no se ven unos a través de otros)
         boolean blocks = Config.SHORE_WAVE_BLOCKS.get() && raiseSwell(pt);
         if (blocks) {
+            boolean smooth = smoothStyle();
             RenderSystem.depthMask(true);
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShader(smooth ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
-            BufferBuilder water = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            drawSwell(water, bx, by, bz, day);
+            BufferBuilder water = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, smooth ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR);
+            if (smooth) {
+                drawSmoothSwell(water, bx, by, bz, day);
+            } else {
+                drawSwell(water, bx, by, bz, day);
+            }
             MeshData mesh = water.build();
             if (mesh != null) {
                 BufferUploader.drawWithShader(mesh);
@@ -401,6 +406,8 @@ public final class ShoreWaves {
             float z0 = cz * cell;
             float x = x0 + bx;
             float z = z0 + bz;
+            float xe = (cx + 1) * cell + bx;
+            float ze = (cz + 1) * cell + bz;
             float fade = Mth.clamp((range - (float) Math.sqrt(x * x + z * z)) / 3.0f, 0.0f, 1.0f);
             int col = map.column(x0 + cell * 0.5f, z0 + cell * 0.5f);
             if (fade <= 0.0f || col < 0) {
@@ -434,9 +441,9 @@ public final class ShoreWaves {
             float b = Mth.lerp(thick, 0.95f, 1.0f) * lit;
             float a = Mth.lerp(thick, 0.5f, 0.92f) * fade;
             buffer.addVertex(x, y, z).setColor(r, g, b, a);
-            buffer.addVertex(x, y, z + cell).setColor(r, g, b, a);
-            buffer.addVertex(x + cell, y, z + cell).setColor(r, g, b, a);
-            buffer.addVertex(x + cell, y, z).setColor(r, g, b, a);
+            buffer.addVertex(x, y, ze).setColor(r, g, b, a);
+            buffer.addVertex(xe, y, ze).setColor(r, g, b, a);
+            buffer.addVertex(xe, y, z).setColor(r, g, b, a);
             quads++;
         }
     }
@@ -463,8 +470,10 @@ public final class ShoreWaves {
         double now = Mth.lerp(pt, prevPhase, phase);
         float top = (1.25f + 0.9f * Math.max(0.0f, energy)) * Config.SHORE_WAVE_STRENGTH.get().floatValue();
         boolean any = false;
+        HAS_WAVE.clear();
         for (int k = 0; k < map.emitterCount; k++) {
             int c = map.emitters[k];
+            HAS_WAVE.set(c);
             float d = map.dist[c] - 0.5f;
             // (abundante lejos, nada en la orilla; y nace poco a poco mar adentro)
             float size = smooth(0.2f, 6.5f, d) * (1.0f - smooth(ShoreMap.OFFSHORE - 3.0f, ShoreMap.OFFSHORE - 0.5f, d));
@@ -508,6 +517,9 @@ public final class ShoreWaves {
             int cz = c / n;
             float x = cx + bx;
             float z = cz + bz;
+            // (el borde de este cuadro es justo el del siguiente: sumando 1 después, el último decimal no coincidía y quedaban rendijas)
+            float xe = (cx + 1) + bx;
+            float ze = (cz + 1) + bz;
             float fade = Mth.clamp((range - (float) Math.sqrt((x + 0.5f) * (x + 0.5f) + (z + 0.5f) * (z + 0.5f))) / 3.0f, 0.0f, 1.0f);
             if (fade <= 0.0f) {
                 continue;
@@ -523,15 +535,15 @@ public final class ShoreWaves {
             float base = map.waterY[c] + by;
             float y = base + h;
             buffer.addVertex(x, y, z).setUv(u0, v0).setColor(r, g, b, a);
-            buffer.addVertex(x, y, z + 1).setUv(u0, v0 + vSpan).setColor(r, g, b, a);
-            buffer.addVertex(x + 1, y, z + 1).setUv(u1, v0 + vSpan).setColor(r, g, b, a);
-            buffer.addVertex(x + 1, y, z).setUv(u1, v0).setColor(r, g, b, a);
+            buffer.addVertex(x, y, ze).setUv(u0, v0 + vSpan).setColor(r, g, b, a);
+            buffer.addVertex(xe, y, ze).setUv(u1, v0 + vSpan).setColor(r, g, b, a);
+            buffer.addVertex(xe, y, z).setUv(u1, v0).setColor(r, g, b, a);
             quads++;
             // Los lados que dan a una columna más baja
-            side(buffer, cx > 0 ? swell[c - 1] : h, h, x, z, x, z + 1, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
-            side(buffer, cx < n - 1 ? swell[c + 1] : h, h, x + 1, z + 1, x + 1, z, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
-            side(buffer, cz > 0 ? swell[c - n] : h, h, x + 1, z, x, z, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
-            side(buffer, cz < n - 1 ? swell[c + n] : h, h, x, z + 1, x + 1, z + 1, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
+            side(buffer, cx > 0 ? swell[c - 1] : h, h, x, z, x, ze, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
+            side(buffer, cx < n - 1 ? swell[c + 1] : h, h, xe, ze, xe, z, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
+            side(buffer, cz > 0 ? swell[c - n] : h, h, xe, z, x, z, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
+            side(buffer, cz < n - 1 ? swell[c + n] : h, h, x, ze, xe, ze, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
         }
     }
 
@@ -549,6 +561,83 @@ public final class ShoreWaves {
             buffer.addVertex(xb, base + high, zb).setUv(u1, vHigh).setColor(r, g, b, a);
             quads++;
         }
+    }
+
+    // ---- EL ESTILO REALISTA (waterStyle): la ola es UNA superficie lisa en vez de bloques (idea del usuario, 2027-01-02). En el estilo pixel, los bloques de siempre
+
+    private static boolean smoothStyle() {
+        return Config.WATER_STYLE.get() == Config.WaterStyle.REALISTIC;
+    }
+
+    // Las cuatro esquinas de una columna: cada esquina, la media de las cuatro columnas que la comparten.
+    private static final float[] CORNERS = new float[4];
+    // Las columnas de agua por las que pasan olas (las que se dibujan)
+    private static final java.util.BitSet HAS_WAVE = new java.util.BitSet();
+
+    private static float corner(int cx, int cz) {
+        int n = map.n;
+        float sum = 0.0f;
+        for (int j = -1; j <= 0; j++) {
+            for (int i = -1; i <= 0; i++) {
+                int x = cx + i;
+                int z = cz + j;
+                // (donde acaba la ola, a ras de agua: si no, quedaba un agujero hacia la columna de al lado, que no se dibuja)
+                if (x < 0 || z < 0 || x >= n || z >= n || !HAS_WAVE.get(z * n + x)) {
+                    return 0.0f;
+                }
+                sum += swell[z * n + x];
+            }
+        }
+        return sum / 4.0f;
+    }
+
+    private static float[] corners(int cx, int cz) {
+        CORNERS[0] = corner(cx, cz);
+        CORNERS[1] = corner(cx, cz + 1);
+        CORNERS[2] = corner(cx + 1, cz + 1);
+        CORNERS[3] = corner(cx + 1, cz);
+        return CORNERS;
+    }
+
+    private static void drawSmoothSwell(BufferBuilder buffer, float bx, float by, float bz, float day) {
+        int n = map.n;
+        float range = Config.SHORE_WAVES_DISTANCE.get();
+        for (int k = 0; k < map.emitterCount; k++) {
+            int c = map.emitters[k];
+            int cx = c % n;
+            int cz = c / n;
+            float[] h = corners(cx, cz);
+            if (h[0] + h[1] + h[2] + h[3] <= 0.02f) {
+                continue;
+            }
+            float x = cx + bx;
+            float z = cz + bz;
+            float fade = Mth.clamp((range - (float) Math.sqrt((x + 0.5f) * (x + 0.5f) + (z + 0.5f) * (z + 0.5f))) / 3.0f, 0.0f, 1.0f);
+            if (fade <= 0.0f) {
+                continue;
+            }
+            float lit = Math.max(0.12f, Math.max(map.light[c] * (0.22f + 0.78f * day), map.blockLight[c]));
+            float base = map.waterY[c] + by + 0.004f;
+            swellPoint(buffer, x, base, z, h[0], c, lit, fade);
+            swellPoint(buffer, x, base, (cz + 1) + bz, h[1], c, lit, fade);
+            swellPoint(buffer, (cx + 1) + bx, base, (cz + 1) + bz, h[2], c, lit, fade);
+            swellPoint(buffer, (cx + 1) + bx, base, z, h[3], c, lit, fade);
+            quads++;
+        }
+    }
+
+    private static void swellPoint(BufferBuilder buffer, float x, float base, float z, float h, int c, float lit, float fade) {
+        // (lo alto de la ola, más claro: le pasa la luz; y nace del agua poco a poco, sin borde)
+        float clear = (0.84f + 0.38f * Math.min(1.0f, h)) * lit;
+        int rgb = map.color[c];
+        buffer.addVertex(x, base + h, z).setColor(Math.min(1.0f, ((rgb >> 16 & 255) / 255.0f * 0.85f + 0.12f) * clear),
+                Math.min(1.0f, ((rgb >> 8 & 255) / 255.0f * 0.85f + 0.12f) * clear), Math.min(1.0f, ((rgb & 255) / 255.0f * 0.85f + 0.12f) * clear),
+                0.84f * fade * Math.min(1.0f, h / 0.35f));
+    }
+
+    // La altura en un punto de la columna (de 0 a 1 a cada lado), como la dibujan los dos triángulos del cuadrado (cortado de la esquina 0 a la 2)
+    private static float slope(float h0, float h1, float h2, float h3, float fx, float fz) {
+        return fz > fx ? h0 + (h1 - h0) * fz + (h2 - h1) * fx : h0 + (h3 - h0) * fx + (h2 - h3) * fz;
     }
 
     // La cresta de los bloques, con espuma: más cuanto más cerca de romper
@@ -573,6 +662,20 @@ public final class ShoreWaves {
             float white = (0.2f + 0.3f * (1.0f - smooth(1.0f, 7.0f, map.dist[c])) + 0.1f * Math.min(1.5f, h)) * amount;
             float lit = Math.max(0.12f, Math.max(map.light[c] * (0.22f + 0.78f * day), map.blockLight[c]));
             float y = map.waterY[c] + h + 0.006f + by;
+            // (en la ola lisa, la espuma va pegada a la cuesta)
+            boolean smooth = smoothStyle();
+            float h0 = 0.0f;
+            float h1 = 0.0f;
+            float h2 = 0.0f;
+            float h3 = 0.0f;
+            if (smooth) {
+                float[] at = corners(cx, cz);
+                h0 = at[0];
+                h1 = at[1];
+                h2 = at[2];
+                h3 = at[3];
+                y = map.waterY[c] + 0.012f + by;
+            }
             for (int i = 0; i < ShoreMap.WET * ShoreMap.WET; i++) {
                 int px = i % ShoreMap.WET;
                 int pz = i / ShoreMap.WET;
@@ -583,6 +686,16 @@ public final class ShoreWaves {
                 }
                 float x0 = x + px * cell;
                 float z0 = z + pz * cell;
+                if (smooth) {
+                    float fx = px * cell;
+                    float fz = pz * cell;
+                    buffer.addVertex(x0, y + slope(h0, h1, h2, h3, fx, fz), z0).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                    buffer.addVertex(x0, y + slope(h0, h1, h2, h3, fx, fz + cell), z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                    buffer.addVertex(x0 + cell, y + slope(h0, h1, h2, h3, fx + cell, fz + cell), z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                    buffer.addVertex(x0 + cell, y + slope(h0, h1, h2, h3, fx + cell, fz), z0).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                    quads++;
+                    continue;
+                }
                 buffer.addVertex(x0, y, z0).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
                 buffer.addVertex(x0, y, z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
                 buffer.addVertex(x0 + cell, y, z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);

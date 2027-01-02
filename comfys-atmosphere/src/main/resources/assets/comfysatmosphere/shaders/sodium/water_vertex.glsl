@@ -37,12 +37,15 @@ float ca_waterSwell(vec3 pos) {
     if (fy < 0.02 || fy > 0.98) {
         return 0.0;
     }
-    float s = ca_swellWave(world.xz, ca_Waves.zw);
+    // (las esquinas de los cuadros de agua caen siempre en la rejilla de los pixeles: se llevan a ella justo. Cada trozo de mundo suma su posicion por su lado y el
+    // ultimo decimal no salia igual: dos cuadros vecinos subian distinto y entre ellos quedaba una rendija)
+    vec2 at = floor(world.xz * 16.0 + 0.5) / 16.0;
+    float s = ca_swellWave(at, ca_Waves.zw);
     if (ca_WavesTurn.z > 0.0) {
-        s = mix(s, ca_swellWave(world.xz, ca_WavesTurn.xy), ca_WavesTurn.z);
+        s = mix(s, ca_swellWave(at, ca_WavesTurn.xy), ca_WavesTurn.z);
     }
     // (en rios y lagos, menos que en el mar)
-    float open = textureLod(ca_WaterMap, (pos.xz + ca_WaterMapAt.xy) * ca_WaterMapAt.z, 0.0).b;
+    float open = textureLod(ca_WaterMap, (at - ca_WaterCam.xz + ca_WaterMapAt.xy) * ca_WaterMapAt.z, 0.0).b;
     s *= smoothstep(0.3, 1.0, open);
     // (el agua que corre, la mitad)
     float lift = s * ca_WavesInfo.y * (1.0 - 0.5 * flow);

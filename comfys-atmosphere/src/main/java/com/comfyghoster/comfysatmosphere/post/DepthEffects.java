@@ -81,13 +81,16 @@ public final class DepthEffects {
         }
         Minecraft mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
+        // (bajo el agua, sin contar las burbujas ni las gotas: cada una ponía a su alrededor una sombra de rincón, y se veían recuadros negros)
+        int opaque = com.comfyghoster.comfysatmosphere.water.Water.underwater() ? com.comfyghoster.comfysatmosphere.post.OpaqueDepth.opaqueDepth() : 0;
+        int seen = opaque != 0 ? opaque : main.getDepthTextureId();
         GpuCost.begin(GpuCost.DEPTH);
         RenderSystem.disableBlend();
         float sunlight = sunInView(mc.level, view, partialTick, SUN);
         // 1) La parte cara, a media resolución
         aoHalf = Post.target(aoHalf, (main.width + 1) / 2, (main.height + 1) / 2, false);
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
-        RenderSystem.setShaderTexture(1, main.getDepthTextureId());
+        RenderSystem.setShaderTexture(1, seen);
         depthAo.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
         setProj(depthAo, projection);
         depthAo.safeGetUniform("Fx").set(ao, contact, bounce, com.comfyghoster.comfysatmosphere.Culling.on() ? 1.0f : 0.0f);
@@ -99,7 +102,7 @@ public final class DepthEffects {
         // 2) A resolución completa: se amplía lo de arriba, respetando los bordes
         result = Post.target(result, main.width, main.height, false);
         RenderSystem.setShaderTexture(0, main.getColorTextureId());
-        RenderSystem.setShaderTexture(1, main.getDepthTextureId());
+        RenderSystem.setShaderTexture(1, seen);
         RenderSystem.setShaderTexture(2, aoRead.getColorTextureId());
         depth.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
         setProj(depth, projection);

@@ -201,7 +201,7 @@ public final class WaterCurrent {
         if (entity.isPassenger() || entity.isSpectator() || !entity.isPushedByFluid()) {
             return;
         }
-        Vec3 wave = waveAt(entity);
+        Vec3 wave = entity instanceof net.minecraft.client.player.LocalPlayer ? felt.lengthSqr() > 0.0 ? felt : null : waveAt(entity);
         if (wave != null) {
             out.set((float) wave.x, 0.0f, (float) wave.z);
             return;
@@ -236,14 +236,35 @@ public final class WaterCurrent {
             return null;
         }
         int c = z * w.n() + x;
-        float h = w.height()[c];
-        if (h < 0.12f || entity.getY() > w.waterY()[c] + h || entity.getY() < w.waterY()[c] - 2.5) {
+        // La ola de alrededor, no la de este bloque: cada uno tiene su altura y su dirección, y al nadar deprisa el empujón cambiaba de golpe a cada bloque,
+        // como chocar con algo que no se ve
+        float h = 0.0f;
+        float nx = 0.0f;
+        float nz = 0.0f;
+        for (int j = -1; j <= 1; j++) {
+            for (int i = -1; i <= 1; i++) {
+                int at = Mth.clamp(z + j, 0, w.n() - 1) * w.n() + Mth.clamp(x + i, 0, w.n() - 1);
+                float here = w.height()[at];
+                h += here / 9.0f;
+                nx += w.nx()[at] * here;
+                nz += w.nz()[at] * here;
+            }
+        }
+        float length = Mth.sqrt(nx * nx + nz * nz);
+        if (h < LOWEST || length < 1.0e-4f || entity.getY() > w.waterY()[c] + Math.max(h, w.height()[c]) || entity.getY() < w.waterY()[c] - 2.5) {
             return null;
         }
-        // (una ola pequeña empuja menos)
-        double speed = ShoreWaves.speed(Math.max(0.0f, w.dist()[c] - 0.5f)) / 20.0 * Math.min(1.0, h / 0.8);
-        return new Vec3(w.nx()[c] * speed, 0.0, w.nz()[c] * speed);
+        // (una ola pequeña empuja menos, y las que apenas se ven, nada)
+        double t = Mth.clamp((h - LOWEST) / (HIGH - LOWEST), 0.0f, 1.0f);
+        double speed = ShoreWaves.speed(Math.max(0.0f, w.dist()[c] - 0.5f)) / 20.0 * t * t * (3.0 - 2.0 * t);
+        return new Vec3(nx / length * speed, 0.0, nz / length * speed);
     }
+
+    // Desde qué altura empuja una ola (bloques) y con cuál lo hace del todo
+    private static final float LOWEST = 0.3f;
+    private static final float HIGH = 0.95f;
+    // Lo que nota tu personaje de las olas, que llega y se va poco a poco (bloques por tick)
+    private static Vec3 felt = Vec3.ZERO;
 
     // ---- NADANDO ----
     // Quien nada manda sobre su nado: el agua solo le suma su propia velocidad. A favor va más deprisa, y en contra más despacio, pero siempre avanza. Nunca
@@ -308,6 +329,19 @@ public final class WaterCurrent {
     // ¿Le ha cogido una ola de choque? Lo lleva hacia la orilla a la velocidad de la ola y lo sube con ella
     private static boolean pushedByWave(Entity entity, @org.jetbrains.annotations.Nullable Vec3 stroke) {
         Vec3 wave = waveAt(entity);
+        if (entity instanceof net.minecraft.client.player.LocalPlayer) {
+            Vec3 target = wave == null ? Vec3.ZERO : wave;
+            felt = felt.add(target.subtract(felt).scale(0.14));
+            if (wave == null && felt.length() < 0.004) {
+                felt = Vec3.ZERO;
+            }
+            if (wave == null && felt.lengthSqr() > 0.0 && stroke != null) {
+                // (la ola ya ha pasado: lo que queda de ella se va apagando)
+                swimIn(entity, felt, stroke);
+                return true;
+            }
+            wave = wave == null ? null : felt;
+        }
         if (wave == null) {
             return false;
         }
@@ -320,7 +354,7 @@ public final class WaterCurrent {
         double top = w.waterY()[c] + w.height()[c];
         double strong = Math.min(1.0, w.height()[c] / 0.8);
         double speed = wave.length();
-        Vec3 to = new Vec3(w.nx()[c], 0.0, w.nz()[c]);
+        Vec3 to = speed < 1.0e-5 ? Vec3.ZERO : wave.scale(1.0 / speed);
         if (stroke != null) {
             swimIn(entity, wave, stroke);
             // (sube con la ola solo hasta donde hay agua de verdad)

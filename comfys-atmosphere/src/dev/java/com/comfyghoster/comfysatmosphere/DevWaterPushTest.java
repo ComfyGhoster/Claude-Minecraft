@@ -43,7 +43,7 @@ final class DevWaterPushTest {
                 p.getAbilities().flying = true;
                 p.onUpdateAbilities();
             });
-            travel(server, id, Biomes.DEEP_OCEAN, 6000L);
+            travel(server, id, new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 9 && new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() < 20 ? Biomes.BEACH : Biomes.DEEP_OCEAN, 6000L);
         }
         if (s < 90) {
             return;
@@ -55,6 +55,14 @@ final class DevWaterPushTest {
             spot = new Vec3(player.getX(), 62.0, player.getZ());
             Vec3 dir = Wind.direction(mc.level, 1.0f);
             flow = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+        }
+        if (new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 20) {
+            hurt(mc, server, id, s - 90);
+            return;
+        }
+        if (new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 9) {
+            longSwim(mc, server, id, s - 90);
+            return;
         }
         if (new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 2) {
             shoulder(mc, server, id, s - 90);
@@ -108,6 +116,228 @@ final class DevWaterPushTest {
             ComfysAtmosphere.LOGGER.info("[DevTests] arrastre {}: {} {}", name, act ? String.format(java.util.Locale.ROOT, "recorre %.2f y sube %.2f", player.position().subtract(from).horizontalDistance(), player.getY() - from.y) : "", state());
         }
     }
+
+    // (con «recibir-dano-bajo-el-agua») Golpes bajo el agua, desde los ojos y desde fuera: qué se dibuja
+    private static void hurt(Minecraft mc, MinecraftServer server, UUID id, int s) {
+        var player = mc.player;
+        // (con «solo-la-superficie-con-sol-bajo»: nada más que las vistas del agua, al atardecer)
+        boolean low = new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 30;
+        int view = s / 90 + (low ? 2 : 0);
+        int in = s % 90;
+        if (low && s == 0) {
+            onServer(server, id, p -> p.serverLevel().setDayTime(11300L));
+        }
+        if (view == 2 || view == 3) {
+            // La superficie, con los ojos a 1,6 y a 6 bloques: cortes entre cuadros de agua
+            if (in == 0) {
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                onServer(server, id, p -> {
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.setDeltaMovement(Vec3.ZERO);
+                    p.teleportTo(p.serverLevel(), spot.x, view == 2 ? 63.0 : 67.5, spot.z, flow, 0.0f);
+                });
+            }
+            player.setXRot(in < 40 ? 18.0f : in < 60 ? 38.0f : 65.0f);
+            if (in == 38 || in == 58 || in == 78) {
+                shot(mc, (low ? "bajo-" : "cuadros-") + view + "-" + in);
+            }
+            return;
+        }
+        if (view > 3) {
+            mc.stop();
+            return;
+        }
+        if (in == 0) {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(view == 0 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+            onServer(server, id, p -> {
+                p.getAbilities().flying = false;
+                p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                p.setHealth(20.0f);
+                p.teleportTo(p.serverLevel(), spot.x, spot.y - 6.0, spot.z, flow, 0.0f);
+            });
+        }
+        if (in == 30 || in == 55) {
+            onServer(server, id, p -> {
+                p.invulnerableTime = 0;
+                p.setAirSupply(in == 30 ? 40 : -19);
+                p.hurt(p.damageSources().drown(), 4.0f);
+            });
+        }
+        if (in == 28 || in == 33 || in == 36 || in == 41 || in == 48 || in == 60) {
+            shot(mc, "dano-" + view + "-" + in);
+        }
+    }
+
+    private static float[] before;
+    private static double speedBefore;
+    private static int waited;
+    private static int jolts;
+    private static float total;
+    private static float most;
+    private static float strongest;
+    private static final StringBuilder RECENT = new StringBuilder();
+
+    // (con «nadarlargo») Nadar rápido un buen rato a lo largo de la costa y mar adentro, apuntando cada sacudida de la cámara y cada frenazo, y qué los da
+    private static void longSwim(Minecraft mc, MinecraftServer server, UUID id, int real) {
+        var player = mc.player;
+        if (real == 0) {
+            Wind.forcedStrength = 0.6f;
+            Config.SHORE_WAVES.set(true);
+            Config.SHORE_WAVE_BLOCKS.set(true);
+            Config.SHORE_WAVE_PUSH.set(true);
+            Config.WATER_CURRENT.set(1.0);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class,
+                    e -> {
+                        angles = new float[] { e.getYaw(), e.getPitch(), e.getRoll() };
+                        // (grados por segundo de cabeceo y balanceo, de un fotograma al siguiente)
+                        long time = System.nanoTime();
+                        float seconds = (time - frameAt) / 1.0e9f;
+                        if (lastAngles != null && seconds > 0.004f && seconds < 0.1f) {
+                            float rate = (Math.abs(angles[1] - lastAngles[1]) + Math.abs(angles[2] - lastAngles[2])) / seconds;
+                            fastest = Math.max(fastest, rate);
+                            rates += rate;
+                            frames++;
+                        }
+                        lastAngles = angles;
+                        frameAt = time;
+                    });
+        }
+        int s = real - waited;
+        // (con «cerca-de-olas»: sin nadar, directo a mirar el agua junto a las olas)
+        boolean near = new java.io.File(mc.gameDirectory, "comfysatmosphere-arrastre.txt").length() > 11;
+        if (near && s >= 20) {
+            lookNear(mc, server, id, s - 20);
+            return;
+        }
+        if (s == 1) {
+            int[] shore = com.comfyghoster.comfysatmosphere.water.ShoreWaves.offshore(player.getX(), player.getZ());
+            if (shore == null && waited < 400) {
+                waited++;
+                return;
+            }
+            Vec3 in = shore == null ? new Vec3(1, 0, 0) : new Vec3(shore[2] / 100.0, 0.0, shore[3] / 100.0);
+            // (unos bloques mar adentro: «in» va hacia tierra)
+            spot = shore == null ? player.position() : new Vec3(shore[0] + 0.5 + in.x * 1.5, 61.9, shore[1] + 0.5 + in.z * 1.5);
+            ComfysAtmosphere.LOGGER.info("[DevTests] largo: orilla {} sitio {}", java.util.Arrays.toString(shore), spot);
+            // (a lo largo de la costa, un poco hacia fuera)
+            flow = (float) Math.toDegrees(Math.atan2(-(-in.z + in.x * (s % 2 == 0 ? 0.0 : 0.05)), in.x + in.z * 0.05));
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            onServer(server, id, p -> {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                p.teleportTo(p.serverLevel(), spot.x, 61.9, spot.z, flow, 5.0f);
+            });
+        }
+        if (s < 20) {
+            return;
+        }
+        keys(mc, "f");
+        mc.options.keySprint.setDown(s > 24);
+        // (en círculos de unos 10 bloques, entre las olas)
+        if (s < 480) {
+            flow += 4.0f;
+        }
+        player.setYRot(flow);
+        player.setXRot(5.0f);
+        double speed = new Vec3(player.getX() - player.xo, 0.0, player.getZ() - player.zo).length() * 20.0;
+        float[] now = angles;
+        if (before != null && now != null && s > 60) {
+            float turn = Math.abs(net.minecraft.util.Mth.wrapDegrees(now[0] - before[0] - 4.0f)) + Math.abs(now[1] - before[1]) + Math.abs(now[2] - before[2]);
+            org.joml.Vector3f push = new org.joml.Vector3f();
+            com.comfyghoster.comfysatmosphere.water.WaterCurrent.pushing(player, push);
+            String line = String.format(java.util.Locale.ROOT, "%d: vel %.1f (antes %.1f) giro %.1f roll %.1f empuje (%.2f %.2f) y %.2f vy %.2f nada %s agua %s choca %s suelo %s %s", s, speed, speedBefore, turn, now[2],
+                    push.x * 20.0f, push.z * 20.0f, player.getY(), player.getDeltaMovement().y, player.isSwimming(), player.isInWater(), player.horizontalCollision, player.onGround(), state().replaceAll(".*arrastrado", "arrastrado"));
+            hardest = Math.max(hardest, speedBefore - speed);
+            speeds += speed;
+            slowest = Math.min(slowest, speed);
+            total += turn;
+            most = Math.max(most, turn);
+            strongest = Math.max(strongest, push.length() * 20.0f);
+            if (speed < speedBefore - 0.5) {
+                jolts++;
+                if (jolts <= 70) {
+                    ComfysAtmosphere.LOGGER.info("[DevTests] largo {}", line);
+                }
+            }
+        }
+        before = now;
+        speedBefore = speed;
+        if (s == 480) {
+            // Las olas vistas desde arriba y desde cerca: una superficie, sin cortes entre cuadrados
+            keys(mc, "");
+            mc.options.keySprint.setDown(false);
+            onServer(server, id, p -> {
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.setDeltaMovement(Vec3.ZERO);
+                p.teleportTo(p.serverLevel(), spot.x, 65.5, spot.z, flow, 0.0f);
+            });
+        }
+        if (s > 480) {
+            keys(mc, "");
+            mc.options.keySprint.setDown(false);
+            player.setYRot(flow + (s - 480) / 30 * 90.0f);
+            player.setXRot(28.0f);
+            if (s % 30 == 28) {
+                shot(mc, "olas-cerca-" + (s - 480) / 30);
+            }
+            if (s < 600) {
+                return;
+            }
+        }
+        if (s == 200 || s == 300) {
+            shot(mc, "largo-" + s);
+        }
+        if (s > 480) {
+            ComfysAtmosphere.LOGGER.info("[DevTests] largo: {} sacudidas o frenazos en 420 ticks; giro medio {} y maximo {} grados por tick; empuje maximo {} bloques/s; camara {} grados/s de media, {} como mucho; velocidad media {}, minima {}, mayor frenazo en un tick {}", jolts, total / 420.0f, most, strongest, rates / Math.max(1, frames), fastest, speeds / 420.0, slowest, hardest);
+            mc.stop();
+        }
+    }
+
+    // El agua junto a las olas de choque: ocho direcciones, desde 1,7 y 4 bloques de alto, con dos ángulos
+    private static void lookNear(Minecraft mc, MinecraftServer server, UUID id, int s) {
+        int view = s / 24;
+        int in = s % 24;
+        if (view >= 16) {
+            mc.stop();
+            return;
+        }
+        if (s == 0) {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        if (in == 0) {
+            onServer(server, id, p -> {
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.setDeltaMovement(Vec3.ZERO);
+                p.teleportTo(p.serverLevel(), spot.x, 63.1, spot.z, flow, 0.0f);
+            });
+        }
+        // (las ocho primeras, con la marejada; las otras ocho, las mismas sin ella, para comparar las juntas)
+        if (in == 1) {
+            Config.WATER_SWELL.set(view < 8);
+        }
+        mc.player.setYRot(flow + view % 4 * 90.0f);
+        mc.player.setXRot(view / 4 % 2 == 0 ? 22.0f : 48.0f);
+        if (in == 21) {
+            shot(mc, "cerca-" + (view < 10 ? "0" : "") + view);
+        }
+    }
+
+    private static volatile float[] angles;
+    private static float[] lastAngles;
+    private static long frameAt;
+    private static float fastest;
+    private static float rates;
+    private static int frames;
+    private static double hardest;
+    private static double speeds;
+    private static double slowest = 99.0;
 
     // (con «hombro» en el archivo y Comfy's Camera en run/mods) S con la cámara al hombro: no se da la vuelta, sigue mirando al frente y va hacia atrás
     private static void shoulder(Minecraft mc, MinecraftServer server, UUID id, int s) {

@@ -68,12 +68,15 @@ void main() {
     // otras particulas cerca de la camara tambien son transparentes: con ellas salian cuadrados de niebla)
     float front = step(dFinal + 0.3 + dFinal * 0.02, dOpaque);
     float surface = front * step(CamPos.w - 1.5, dFinal * dir.y);
-    float dist = mix(dOpaque, dFinal, front);
+    // (las burbujas, las gotas y demas motas, casi como si no estuvieran: se dibujan sobre el agua iluminada de detras. Contando solo el agua que hay hasta
+    // ellas no les llegaba nada de su luz y se veian como cuadraditos negros)
+    float mote = front * (1.0 - surface);
+    float dist = mix(mix(dOpaque, dFinal, front), dOpaque, mote);
     float fog = 1.0 - exp(-(dist * dist) / (Fog.w * Fog.w));
     // A traves de la superficie: solo se ve el exterior mirando bastante hacia arriba; de lado, agua (reflexion total)
     float window = smoothstep(0.6, 0.85, dir.y);
     fog = max(fog, surface * (1.0 - window) * 0.92);
-    color = mix(color, Fog.rgb, clamp(fog, 0.0, 1.0));
+    color = mix(color, Fog.rgb, clamp(fog, 0.0, 1.0) * (1.0 - 0.45 * mote));
 
     float strength = Wave.w * Light.w;
     if (strength > 0.001) {

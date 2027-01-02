@@ -478,7 +478,9 @@ vec3 ca_calmTexture(vec3 color, float k) {
         vec2 at = (vec2(mod(float(i), 3.0), floor(float(i) / 3.0)) + 0.5) / 3.0;
         mean += textureLod(u_BlockTex, mix(ca_WaterStill.xy, ca_WaterStill.zw, at), 2.0).rgb;
     }
-    vec3 here = max(texture(u_BlockTex, v_TexCoord).rgb, vec3(0.02));
+    // (sin salirse de su dibujo: en el borde se colaba el de la textura de al lado)
+    vec2 inside = 0.5 / vec2(textureSize(u_BlockTex, 0));
+    vec3 here = max(texture(u_BlockTex, clamp(v_TexCoord, ca_WaterStill.xy + inside, ca_WaterStill.zw - inside)).rgb, vec3(0.02));
     return color * mix(vec3(1.0), clamp(mean / 9.0 / here, 0.4, 2.5), k);
 }
 
@@ -685,8 +687,11 @@ vec4 ca_water(vec4 color, vec4 lit) {
         normal = -normal;
     }
     vec2 uv = v_TexCoord;
-    bool still = uv.x >= ca_WaterStill.x && uv.x <= ca_WaterStill.z && uv.y >= ca_WaterStill.y && uv.y <= ca_WaterStill.w;
-    bool flow = uv.x >= ca_WaterFlow.x && uv.x <= ca_WaterFlow.z && uv.y >= ca_WaterFlow.y && uv.y <= ca_WaterFlow.w;
+    // (con un poco de margen: Sodium guarda estas coordenadas con 15 bits, y en el borde de cada cuadro de agua se pasaban por muy poco. Esos pixeles no contaban
+    // como agua, se quedaban sin olas ni espuma y se veia una linea de puntos entre cuadro y cuadro; mas cuantas mas texturas haya en el juego)
+    vec2 slack = vec2(1.5 / 32768.0);
+    bool still = all(greaterThanEqual(uv, ca_WaterStill.xy - slack)) && all(lessThanEqual(uv, ca_WaterStill.zw + slack));
+    bool flow = all(greaterThanEqual(uv, ca_WaterFlow.xy - slack)) && all(lessThanEqual(uv, ca_WaterFlow.zw + slack));
     if (still || flow) {
         if (ca_WaterCam.w < 0.5) {
             float flowing = 0.0;
