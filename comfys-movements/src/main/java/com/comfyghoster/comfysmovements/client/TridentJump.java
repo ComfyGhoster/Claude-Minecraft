@@ -200,6 +200,9 @@ public final class TridentJump {
         track(other.yaw, m, 0, 0, 2, 62, 4, 32, 6, -22, 10, -14, 17, 0);
         track(other.bend, 1, 0, 0, 2, -30, 4, -10, 10, -18, 17, 0);
         track(item.pitch, 1, 0, 0, 2, -58, 6, -52, 10, -44, 14, -20, 17, 0);
+        // (sin giros de la postura de debajo: solo estos)
+        track(item.yaw, 1, 0, 0, 17, 0);
+        track(item.roll, 1, 0, 0, 17, 0);
         // (la cabeza sigue al cuerpo: mira al suelo)
         track(a.head.pitch, 1, 0, 0, 3, 8, 10, 6, 17, 0);
         track(mainLeg.pitch, 1, 0, 0, 2, -24, 5, 14, 10, 10, 14, -30, 17, 0);
