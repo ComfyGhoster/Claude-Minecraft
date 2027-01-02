@@ -626,6 +626,8 @@
   "comfyscombat.configuration.maceTrail": "Mace: trail of light",
   "comfyscombat.configuration.maceTrail.tooltip": "A thrown mace leaves a trail of light while it flies, a faint path of glowing motes and, while it waits on the ground, a soft beacon of light, so you can find it (also at night). Other players' maces show it very faintly",
   "comfyscombat.configuration.maceTrailIntensity": "Mace: trail brightness",
+  "comfyscombat.configuration.tridentStuckSeconds": "Trident: seconds stuck",
+  "comfyscombat.configuration.tridentStuckSeconds.tooltip": "How long a thrown trident stays stuck in a ceiling or a wall before it works loose and falls (0 = it stays there). A thrown mace that hits it knocks it down right away",
   "comfyscombat.configuration.maceTrailIntensity.tooltip": "How bright the thrown mace's trail, beacon and motes are (0 = hidden)"
 
 }

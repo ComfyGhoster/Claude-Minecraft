@@ -623,9 +623,11 @@
   "comfyscombat.configuration.maceThrowDurability.tooltip": "Durabilidad que gasta cada lanzamiento (en supervivencia). Un mazo que se rompería no se lanza",
   "comfyscombat.configuration.macePublicPickupSeconds": "Mazo: espera antes de que otros lo cojan",
   "comfyscombat.configuration.macePublicPickupSeconds.tooltip": "Segundos que el mazo lanzado espera a su dueño antes de que cualquiera pueda recogerlo",
-  "comfyscombat.configuration.maceTrail": "Mazo: rastro de luz",
+  "comfyscombat.configuration.maceTrail": "Mazo y tridente: rastro de luz",
   "comfyscombat.configuration.maceTrail.tooltip": "El mazo lanzado deja una estela de luz al volar, un camino tenue de motas brillantes y, mientras espera en el suelo, una baliza de luz suave, para que lo encuentres (también de noche). Los mazos de otros jugadores se ven muy tenues",
-  "comfyscombat.configuration.maceTrailIntensity": "Mazo: brillo del rastro",
+  "comfyscombat.configuration.maceTrailIntensity": "Mazo y tridente: brillo del rastro",
+  "comfyscombat.configuration.tridentStuckSeconds": "Tridente: segundos clavado",
+  "comfyscombat.configuration.tridentStuckSeconds.tooltip": "Cuánto aguanta un tridente lanzado clavado en un techo o una pared antes de soltarse y caer (0 = se queda ahí). Un mazo lanzado que le dé lo tira enseguida",
   "comfyscombat.configuration.maceTrailIntensity.tooltip": "Lo que brillan la estela, la baliza y las motas del mazo lanzado (0 = ocultas)"
 
 }

@@ -11,6 +11,7 @@ import com.comfyghoster.comfyscombat.ComfysCombat;
 import com.comfyghoster.comfyscombat.Config;
 import com.comfyghoster.comfyscombat.Strike;
 import com.comfyghoster.comfyscombat.StrikeShape;
+import com.comfyghoster.comfyscore.api.client.WorldLight;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -911,7 +912,6 @@ public final class SwingTrails {
             }
         }
         if (SWINGS.isEmpty()) {
-            TrailLight.forgetOld(level);
             return;
         }
         PoseStack poseStack = event.getPoseStack() != null ? event.getPoseStack() : new PoseStack();
@@ -936,7 +936,7 @@ public final class SwingTrails {
                     buffer = buffers.getBuffer(FxRenderTypes.soft(texture));
                 }
                 float dim = firstPerson && s.owner == localId ? FIRST_PERSON_ALPHA : 1.0f;
-                FxRenderTypes.shade = TrailLight.of(level, owner);
+                FxRenderTypes.shade = light(level, owner);
                 Vec3 origin = owner.getPosition(partialTick);
                 poseStack.pushPose();
                 poseStack.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
@@ -968,7 +968,7 @@ public final class SwingTrails {
                 ringBuffer = buffers.getBuffer(FxRenderTypes.soft(RING));
             }
             float dim = firstPerson && s.owner == localId ? FIRST_PERSON_ALPHA : 1.0f;
-            FxRenderTypes.shade = TrailLight.of(level, owner);
+            FxRenderTypes.shade = light(level, owner);
             Vec3 origin = owner.getPosition(partialTick);
             poseStack.pushPose();
             poseStack.translate(origin.x - camera.x, origin.y - camera.y, origin.z - camera.z);
@@ -1269,9 +1269,14 @@ public final class SwingTrails {
         return t * t * (3.0 - 2.0 * t);
     }
 
+    // La luz que le da a las estelas de alguien (1 = sin contarla: ajuste)
+    private static float light(ClientLevel level, Entity owner) {
+        return Config.TRAIL_LIGHTING.get() ? WorldLight.of(level, owner) : 1.0f;
+    }
+
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         SWINGS.clear();
-        TrailLight.clear();
+        WorldLight.clear();
     }
 }

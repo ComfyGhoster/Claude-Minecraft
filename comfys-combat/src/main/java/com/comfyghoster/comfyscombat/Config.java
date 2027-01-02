@@ -1409,6 +1409,11 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .comment("Seconds a thrown mace on the ground waits for its owner before anyone can pick it up")
             .defineInRange("macePublicPickupSeconds", 300, 0, 86400));
 
+    public static final ServerValue<Integer> TRIDENT_STUCK_SECONDS = server(SERVER
+            .comment("Seconds a thrown trident stays stuck in a ceiling or a wall before it works loose and falls (0 = it stays there). A thrown mace "
+                    + "that hits it knocks it down right away")
+            .defineInRange("tridentStuckSeconds", 15, 0, 3600));
+
     static final ModConfigSpec SERVER_SPEC = SERVER.build();
 
     // Una opción del servidor. Igual que una de NeoForge, pero si todavía no hay ningún mundo cargado (en el menú principal no hay

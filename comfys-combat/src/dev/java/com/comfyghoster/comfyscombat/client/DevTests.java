@@ -71,6 +71,7 @@ public final class DevTests {
         DevAirHitTest.init();
         DevBallHitTest.init();
         DevTideTest.init();
+        DevTridentTest.init();
         DevStabTest.init();
         DevHungryZombieTest.init();
         // aviso (DevCueTest): el destello y el "clink" del parry perfecto, con un jugador que reacciona a ellos

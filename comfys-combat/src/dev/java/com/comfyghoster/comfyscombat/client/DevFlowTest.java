@@ -161,7 +161,7 @@ public final class DevFlowTest {
         }
         player.setYRot(0.0f);
         if (in == 30) {
-            log("luz " + names[place] + " = " + TrailLight.measure(mc.level, player));
+            log("luz " + names[place] + " = " + com.comfyghoster.comfyscore.api.client.WorldLight.at(mc.level, player.position().add(0.0, player.getBbHeight() * 0.7, 0.0)));
             FistAnimator.playStrike(player, Strike.TWO_HAND_SWEEP, 80, 1);
         }
         if (in == 35) {

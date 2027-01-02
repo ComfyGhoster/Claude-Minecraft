@@ -56,7 +56,7 @@ config="${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
     modId="comfyscore"
     type="required"
-    versionRange="[1.0.5,)"
+    versionRange="[1.0.6,)"
     ordering="AFTER"
     side="BOTH"
 

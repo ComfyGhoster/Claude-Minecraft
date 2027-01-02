@@ -32,7 +32,8 @@ public final class ModNetwork {
         // Versión "29": el TRIDENTE (golpes y combos con números nuevos, TidePayload)
         // Versión "30": la ola montada del tridente (SpinAction.TIDE_*, TidePayload.RIDE) y su ataque deslizándose
         // Versión "31": a quién apunta el golpe de otro jugador (FistAnimPayload.target)
-        PayloadRegistrar registrar = event.registrar("31");
+        // Versión "32": el tridente clavado que se suelta (TridentPayload)
+        PayloadRegistrar registrar = event.registrar("32");
         // El mazo: el azote al suelo y el remate bumerán (servidor -> quienes lo ven)
         registrar.playToClient(MaceFxPayload.TYPE, MaceFxPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onFx(payload)));
@@ -41,6 +42,9 @@ public final class ModNetwork {
         // La marea del tridente: cuánta lleva y las olas que suelta (servidor -> quienes lo ven)
         registrar.playToClient(TidePayload.TYPE, TidePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.TideFx.onPayload(payload)));
+        // El tridente clavado que empieza a soltarse o cae (servidor -> quienes lo ven)
+        registrar.playToClient(TridentPayload.TYPE, TridentPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onTrident(payload)));
         // Barrer la cámara de lado a lado (jugador -> servidor -> los que lo ven)
         registrar.playBidirectional(LookSweepPayload.TYPE, LookSweepPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

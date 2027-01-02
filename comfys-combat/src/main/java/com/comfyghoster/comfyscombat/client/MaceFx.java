@@ -17,8 +17,10 @@ import com.comfyghoster.comfyscombat.ComfysCombat;
 import com.comfyghoster.comfyscombat.Config;
 import com.comfyghoster.comfyscombat.MaceFxPayload;
 import com.comfyghoster.comfyscombat.MaceTossPayload;
+import com.comfyghoster.comfyscombat.StuckTrident;
 import com.comfyghoster.comfyscombat.Swords;
 import com.comfyghoster.comfyscombat.ThrownMace;
+import com.comfyghoster.comfyscombat.TridentPayload;
 import com.comfyghoster.comfyscore.api.client.GroundWave;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -30,14 +32,19 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -51,7 +58,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 // 1) El AZOTE AL SUELO: los bloques de alrededor saltan en una onda que se abre desde donde cae el mazo (copias dibujadas de los bloques que
 //    suben y vuelven a su sitio; los bloques de verdad no se mueven nunca), con un destello, la marca en el suelo y la pantalla temblando.
 // 2) El remate BUMERÁN: una copia del mazo vuela girando hasta el enemigo y vuelve a la mano (mientras, el de la mano no se dibuja).
-// 3) El RASTRO DE LUZ del mazo lanzado: una estela luminosa que sigue su vuelo y sus rebotes y se apaga en unos segundos, un camino tenue
+// 3) El RASTRO DE LUZ del mazo lanzado (y del tridente lanzado, en color mar): una estela luminosa que sigue su vuelo y sus rebotes y se apaga en unos segundos, un camino tenue
 //    de motas que dura más, y, cuando queda en el suelo, una baliza: una columna de luz suave que se ve de lejos (más tenue de cerca). El
 //    dueño lo ve bien (y con el contorno); los demás, muy tenue. Brilla de verdad de noche (luz que se suma, como los destellos de impacto).
 //    (Comfy's Atmosphere no tiene, de momento, un puente para que otros mods añadan luces dinámicas: por eso es luz dibujada y partículas)
@@ -67,6 +74,7 @@ public final class MaceFx {
     private static final double BEACON_HEIGHT = 14.0;
     private static final int[] GOLD = { 255, 205, 110 };
     private static final int[] PALE = { 210, 215, 255 };
+    private static final int[] SEA = { 95, 225, 215 };
     private static final int[] WHITE = { 255, 255, 255 };
 
     private record Toss(int playerId, int targetId, Vec3 aim, double start, int out, int back, ItemStack stack, Vec3[] hitAt,
@@ -76,12 +84,13 @@ public final class MaceFx {
     private static final class Trail {
         final ArrayDeque<double[]> points = new ArrayDeque<>();
         boolean own;
+        int[] color;
         long lastSeen;
     }
 
     private static final Map<Integer, Toss> TOSSES = new HashMap<>();
     private static final Map<Integer, Trail> TRAILS = new HashMap<>();
-    // x, y, z, tiempo, dueño (1) u otro (0)
+    // x, y, z, tiempo, de quién (0 = de otro, 1 = tu mazo, 2 = tu tridente)
     private static final List<double[]> MOTES = new ArrayList<>();
     private static long ticks;
 
@@ -91,6 +100,48 @@ public final class MaceFx {
     // Al arrancar el cliente: el mazo lanzado propio lleva contorno (se ve a través de las paredes)
     public static void init() {
         ThrownMace.clientGlow = MaceFx::isOwn;
+        StuckTrident.Glow.client = trident -> ((StuckTrident) trident).comfyscombat$isOf(Minecraft.getInstance().player);
+    }
+
+    // Un arma lanzada que se señala: si es tuya, si espera quieta, dónde va su luz y de dónde sale la baliza, y hacia dónde (arriba o abajo)
+    private record Thrown(boolean own, boolean resting, Vec3 center, Vec3 base, double up, double down, int[] color) {
+    }
+
+    // (null = no es un arma lanzada por un jugador)
+    private static Thrown thrown(ClientLevel level, Entity e, float partial) {
+        Vec3 at = e.getPosition(partial);
+        if (e instanceof ThrownMace mace) {
+            boolean own = isOwn(mace);
+            return new Thrown(own, mace.isResting(), at.add(0.0, 0.25, 0.0), at, BEACON_HEIGHT, 0.0, own ? GOLD : PALE);
+        }
+        if (!(e instanceof ThrownTrident trident)) {
+            return null;
+        }
+        boolean own = ((StuckTrident) trident).comfyscombat$isOf(Minecraft.getInstance().player);
+        // (los de los ahogados no)
+        if (!own && !(trident.getOwner() instanceof Player)) {
+            return null;
+        }
+        Vec3 tail = StuckTrident.tail(trident).add(at.subtract(trident.position()));
+        boolean resting = ((StuckTrident) trident).comfyscombat$stuck();
+        double up = BEACON_HEIGHT;
+        double down = 0.0;
+        // Clavado en un techo, la columna de luz baja hasta el suelo (hacia arriba quedaría dentro de la piedra); en una pared, sube y baja
+        if (resting && StuckTrident.hanging(trident)) {
+            Direction face = ((StuckTrident) trident).comfyscombat$face();
+            Vec3 end = tail.add(0.0, -40.0, 0.0);
+            HitResult ground = level.clip(new ClipContext(tail, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, trident));
+            down = Math.max(0.5, tail.y - ground.getLocation().y);
+            up = face == Direction.DOWN ? 0.0 : BEACON_HEIGHT;
+        }
+        return new Thrown(own, resting, at.lerp(tail, 0.5), tail, up, down, own ? SEA : PALE);
+    }
+
+    public static void onTrident(TridentPayload payload) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(payload.trident()) instanceof StuckTrident trident) {
+            trident.comfyscombat$onPayload(payload);
+        }
     }
 
     private static boolean isOwn(ThrownMace mace) {
@@ -227,21 +278,23 @@ public final class MaceFx {
         double intensity = Config.MACE_TRAIL_INTENSITY.get();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (Entity e : level.entitiesForRendering()) {
-            if (!(e instanceof ThrownMace mace) || !on) {
+            Thrown thrown = on ? thrown(level, e, 1.0f) : null;
+            if (thrown == null) {
                 continue;
             }
-            Trail trail = TRAILS.computeIfAbsent(mace.getId(), id -> new Trail());
+            Trail trail = TRAILS.computeIfAbsent(e.getId(), id -> new Trail());
             trail.lastSeen = ticks;
-            trail.own = isOwn(mace);
-            Vec3 c = mace.position().add(0.0, 0.25, 0.0);
-            if (!mace.isResting()) {
+            trail.own = thrown.own();
+            trail.color = thrown.color();
+            Vec3 c = thrown.center();
+            if (!thrown.resting()) {
                 double[] last = trail.points.peekLast();
                 if (last == null || c.distanceToSqr(last[0], last[1], last[2]) > 0.0025) {
                     trail.points.addLast(new double[] { c.x, c.y, c.z, now });
                 }
                 if (ticks % 2 == 0) {
                     MOTES.add(new double[] { c.x + (random.nextDouble() - 0.5) * 0.15, c.y - 0.1, c.z + (random.nextDouble() - 0.5) * 0.15, now,
-                            trail.own ? 1 : 0 });
+                            !trail.own ? 0 : e instanceof ThrownMace ? 1 : 2 });
                 }
             } else if (trail.own && random.nextDouble() < 0.25 * intensity) {
                 // (la baliza suelta chispas que suben despacio)
@@ -346,18 +399,19 @@ public final class MaceFx {
                             float alpha = (float) Math.pow(Math.max(0.0, 1.0 - age), 1.4) * passAlpha * intensity * own;
                             float width = (float) (0.08 + 0.16 * Math.max(0.0, 1.0 - age));
                             streak(lines, matrix, new Vec3(prev[0] - camera.x, prev[1] - camera.y, prev[2] - camera.z),
-                                    new Vec3(p[0] - camera.x, p[1] - camera.y, p[2] - camera.z), width, trail.own ? GOLD : PALE, alpha);
+                                    new Vec3(p[0] - camera.x, p[1] - camera.y, p[2] - camera.z), width, trail.color, alpha);
                         }
                         prev = p;
                     }
                 }
                 // La baliza sobre el mazo que espera en el suelo
                 for (Entity e : level.entitiesForRendering()) {
-                    if (!(e instanceof ThrownMace mace) || !mace.isResting()) {
+                    Thrown thrown = thrown(level, e, partial);
+                    if (thrown == null || !thrown.resting()) {
                         continue;
                     }
-                    boolean own = isOwn(mace);
-                    Vec3 base = mace.getPosition(partial).subtract(camera);
+                    boolean own = thrown.own();
+                    Vec3 base = thrown.base().subtract(camera);
                     double dist = base.length();
                     // (más tenue de cerca, para no deslumbrar)
                     float near = (float) Mth.clamp((dist - 2.5) / 10.0, 0.35, 1.0);
@@ -365,7 +419,7 @@ public final class MaceFx {
                     float alpha = passAlpha * intensity * near * pulse * (own ? 1.0f : 0.18f);
                     // (un núcleo y un halo ancho y suave alrededor; los dos se ensanchan con la distancia para que se vea de lejos)
                     float width = 0.22f + (float) Math.min(dist, 96.0) * 0.012f;
-                    beam(lines, matrix, base, BEACON_HEIGHT, width, own ? GOLD : PALE, alpha);
+                    beams(lines, matrix, base, thrown, 1.0, width, alpha);
                 }
             }
             // La racha del bumerán
@@ -388,21 +442,22 @@ public final class MaceFx {
             // El halo sobre el mazo que espera
             VertexConsumer flashes = buffers.getBuffer(glow ? FxRenderTypes.glow(FLASH) : FxRenderTypes.soft(FLASH));
             for (Entity e : level.entitiesForRendering()) {
-                if (!(e instanceof ThrownMace mace)) {
+                Thrown thrown = thrown(level, e, partial);
+                if (thrown == null) {
                     continue;
                 }
-                boolean own = isOwn(mace);
-                Vec3 c = mace.getPosition(partial).add(0.0, 0.25, 0.0).subtract(camera);
+                boolean own = thrown.own();
+                Vec3 c = thrown.center().subtract(camera);
                 float pulse = 0.8f + 0.2f * Mth.sin((float) now * 0.15f);
-                billboard(flashes, matrix, c, left, up, mace.isResting() ? 1.1f * pulse : 0.7f, own ? GOLD : PALE,
+                billboard(flashes, matrix, c, left, up, thrown.resting() ? 1.1f * pulse : 0.7f, thrown.color(),
                         passAlpha * intensity * (own ? 0.8f : 0.15f));
                 // (y el halo de la baliza: la columna ancha y suave, con la textura del destello, que de lejos es lo que más se ve)
-                if (mace.isResting()) {
-                    Vec3 base = mace.getPosition(partial).subtract(camera);
+                if (thrown.resting()) {
+                    Vec3 base = thrown.base().subtract(camera);
                     double dist = base.length();
                     float near = (float) Mth.clamp((dist - 2.5) / 10.0, 0.3, 1.0);
                     float width = (0.22f + (float) Math.min(dist, 96.0) * 0.012f) * 3.2f;
-                    beam(flashes, matrix, base, BEACON_HEIGHT * 0.85, width, own ? GOLD : PALE,
+                    beams(flashes, matrix, base, thrown, 0.85, width,
                             passAlpha * intensity * near * pulse * (own ? 0.75f : 0.12f));
                 }
             }
@@ -414,7 +469,7 @@ public final class MaceFx {
                 float twinkle = 0.7f + 0.3f * Mth.sin((float) (now * 0.2 + m[0] * 7.0 + m[2] * 5.0));
                 float alpha = (float) Math.pow(Math.max(0.0, 1.0 - age), 1.2) * passAlpha * intensity * twinkle * (m[4] > 0 ? 0.7f : 0.12f);
                 billboard(sparks, matrix, new Vec3(m[0] - camera.x, m[1] - camera.y, m[2] - camera.z), left, up, 0.11f,
-                        m[4] > 0 ? GOLD : PALE, alpha);
+                        m[4] > 1 ? SEA : m[4] > 0 ? GOLD : PALE, alpha);
             }
             buffers.endBatch(glow ? FxRenderTypes.glow(SPARK) : FxRenderTypes.soft(SPARK));
         }
@@ -433,6 +488,16 @@ public final class MaceFx {
         FxRenderTypes.vertex(buffer, matrix, from.x + side.x, from.y + side.y, from.z + side.z, 0.0f, 1.0f, color, alpha);
         FxRenderTypes.vertex(buffer, matrix, to.x + side.x, to.y + side.y, to.z + side.z, 1.0f, 1.0f, color, alpha);
         FxRenderTypes.vertex(buffer, matrix, to.x - side.x, to.y - side.y, to.z - side.z, 1.0f, 0.0f, color, alpha);
+    }
+
+    private static void beams(VertexConsumer buffer, Matrix4f matrix, Vec3 base, Thrown thrown, double tall, float width, float alpha) {
+        if (thrown.up() > 0.0) {
+            beam(buffer, matrix, base, thrown.up() * tall, width, thrown.color(), alpha);
+        }
+        if (thrown.down() > 0.0) {
+            // (el doble de largo de lo que hay hasta el suelo: así llega a él todavía encendida)
+            beam(buffer, matrix, base, -Math.max(thrown.down() * 2.0, 4.0), width, thrown.color(), alpha);
+        }
     }
 
     // La columna de luz: vertical, girada hacia la cámara, brillante abajo y apagándose hacia arriba

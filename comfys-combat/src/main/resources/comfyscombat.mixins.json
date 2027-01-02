@@ -7,14 +7,17 @@
     "PlayerPoseMixin",
     "HorseBowSteerMixin",
     "MeleeAttackGoalMixin",
-    "MeleeAttackMixin"
+    "MeleeAttackMixin",
+    "EntityTypeMixin",
+    "ThrownTridentMixin"
   ],
   "client": [
     "AbstractZombieModelMixin",
     "ItemInHandLayerMixin",
     "LivingEntityRendererMixin",
     "MinecraftMixin",
-    "MultiPlayerGameModeAccessor"
+    "MultiPlayerGameModeAccessor",
+    "ThrownTridentRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

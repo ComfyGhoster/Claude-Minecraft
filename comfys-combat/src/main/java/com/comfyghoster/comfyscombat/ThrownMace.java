@@ -180,6 +180,10 @@ public class ThrownMace extends Projectile {
                 v = getDeltaMovement();
             }
         }
+        // Un tridente colgado de un techo o una pared: lo tira (y el mazo pierde algo de fuerza)
+        if (!isResting() && StuckTrident.knock(level, getBoundingBox().getCenter(), getBoundingBox().getCenter().add(v), v)) {
+            v = v.scale(0.6);
+        }
         // Cae y se mueve chocando con los bloques; en cada eje en el que choca, rebota (perdiendo velocidad, y algo de azar)
         v = v.add(0.0, -GRAVITY, 0.0);
         Vec3 before = position();

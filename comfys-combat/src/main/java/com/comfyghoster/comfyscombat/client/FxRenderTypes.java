@@ -78,7 +78,7 @@ final class FxRenderTypes {
                         .createCompositeState(false));
     }
 
-    // La luz que le da a lo que se dibuja ahora (1 = entera). La ponen las estelas de los golpes (TrailLight) y la devuelven a 1 al acabar
+    // La luz que le da a lo que se dibuja ahora (1 = entera). La ponen las estelas de los golpes (SwingTrails) y la devuelven a 1 al acabar
     static float shade = 1.0f;
 
     // Un vértice: posición, coordenadas de la textura (u, v) y color con opacidad (0 a 255)
