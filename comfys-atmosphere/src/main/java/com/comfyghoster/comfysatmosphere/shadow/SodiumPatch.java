@@ -52,7 +52,7 @@ public final class SodiumPatch {
             // (Shine, Firelight, Colored Light, Chunks Fade In) buscan líneas concretas de este mismo código para meter lo suyo, y así
             // las siguen encontrando
             if (VERTEX.equals(name.getPath())) {
-                String out = insertBefore(source, "void main()", snippet("terrain_vertex_out") + snippet("wind_vertex") + snippet("water_vertex"));
+                String out = insertBefore(source, "void main()", snippet("terrain_vertex_out") + snippet("wind_vertex") + snippet("water_swell") + snippet("water_vertex"));
                 out = insertBeforeLast(out, "}", snippet("terrain_vertex_main"));
                 // El viento: la posición se desplaza justo antes de proyectarla (si no se encuentra la línea, sin viento: lo demás sigue)
                 if (out != null) {
@@ -81,7 +81,7 @@ public final class SodiumPatch {
                     fragmentPatched = false;
                     return null;
                 }
-                String out = insertBefore(source, "void main()", snippet("shadow_common") + snippet("terrain_fragment") + snippet("water"));
+                String out = insertBefore(source, "void main()", snippet("shadow_common") + snippet("terrain_fragment") + snippet("water_swell") + snippet("water"));
                 // La luz con las sombras y, después, el agua (la espuma y las cáusticas usan esa misma luz)
                 out = replace(out, "color *= v_Color;", "vec4 ca_lit = ca_light(v_Color);\n    color *= ca_lit;\n    color = ca_water(color, ca_lit);");
                 fragmentPatched = out != null;
@@ -122,7 +122,8 @@ public final class SodiumPatch {
     }
 
     static String snippet(String name) throws IOException {
-        ResourceLocation location = ComfysAtmosphere.id("shaders/sodium/" + name + ".glsl");
+        // (el oleaje lo comparten estos shaders y swell_sides: está con los "include")
+        ResourceLocation location = ComfysAtmosphere.id((name.equals("water_swell") ? "shaders/include/" : "shaders/sodium/") + name + ".glsl");
         Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
         if (resource.isEmpty()) {
             throw new IOException("missing " + location);

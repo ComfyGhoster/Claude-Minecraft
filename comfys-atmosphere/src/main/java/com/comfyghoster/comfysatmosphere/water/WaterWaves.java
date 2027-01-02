@@ -12,7 +12,9 @@ import com.comfyghoster.comfysatmosphere.GlHelp;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 //    río, lago, pantano) y hacia dónde va la corriente de los ríos. La lee el shader (water.glsl)
 public final class WaterWaves {
     private static final int UNIT = 12;
+    private static final int TINT_UNIT = 14;
     private static final int SIZE = 64;
     private static final int PAD = WaterCurrent.PAD;
     private static final int SECTORS = 16;
@@ -41,11 +44,15 @@ public final class WaterWaves {
     private static double turned;
 
     private static int texture;
+    // El color del agua de cada bioma, para las caras de los bloques de ola (SwellSides)
+    private static int tint;
     private static ByteBuffer pixels;
     private static ClientLevel builtFor;
     private static int originX;
     private static int originZ;
     private static long builtAt;
+    // El sitio que hay para el oleaje en cada cuadro de 4 bloques (Swell)
+    private static float[] room;
 
     private WaterWaves() {
     }
@@ -99,12 +106,15 @@ public final class WaterWaves {
         GL20.glUniform4f(GlHelp.location(program, "ca_WavesRun"), (float) run, (float) driftX, (float) driftZ, 0.0f);
         ensureMap(mc.level, camera);
         GlHelp.bind2D(UNIT, texture);
-        GL20.glUniform4f(GlHelp.location(program, "ca_WaterMapAt"), (float) (camera.x - originX), (float) (camera.z - originZ), 1.0f / (SIZE * 4.0f), 0.0f);
+        GlHelp.bind2D(TINT_UNIT, tint);
+        Swell.upload(program, mc, wind, a, b, from == to ? 0.0 : turned, originX, originZ, SIZE, room, camera);
     }
 
     // (el sampler, siempre en su unidad aunque no haya olas: ver ShadowUniforms)
     static void sampler(int program) {
         GL20.glUniform1i(GlHelp.location(program, "ca_WaterMap"), UNIT);
+        GL20.glUniform1i(GlHelp.location(program, "ca_ShoreMap"), ShoreWaves.HEIGHTS_UNIT);
+        GL20.glUniform1i(GlHelp.location(program, "ca_SwellTint"), TINT_UNIT);
     }
 
     // ---- El mapa del agua ----
@@ -138,6 +148,9 @@ public final class WaterWaves {
             pixels = MemoryUtil.memAlloc(SIZE * SIZE * 4);
         }
         pixels.clear();
+        float[] depth = depths(level, x, z);
+        float[] free = new float[SIZE * SIZE];
+        ByteBuffer colors = MemoryUtil.memAlloc(SIZE * SIZE * 4);
         for (int j = PAD; j < SIZE + PAD; j++) {
             for (int i = PAD; i < SIZE + PAD; i++) {
                 // La corriente que de verdad lleva a las cosas (WaterCurrent): la del río, o en el mar la que levanta el viento
@@ -146,15 +159,36 @@ public final class WaterWaves {
                 double cx = Mth.clamp(flow[0] + WaterCurrent.windX() * sea, -1.0, 1.0);
                 double cz = Mth.clamp(flow[1] + WaterCurrent.windZ() * sea, -1.0, 1.0);
                 float air = flow[2];
-                pixels.put(unit(cx * 0.5 + 0.5)).put(unit(cz * 0.5 + 0.5)).put(unit(air)).put((byte) -1);
+                pixels.put(unit(cx * 0.5 + 0.5)).put(unit(cz * 0.5 + 0.5)).put(unit(air));
+                // El menos hondo de los nueve cuadros de alrededor: las olas se apagan antes de llegar a la orilla
+                float least = 1.0f;
+                for (int k = 0; k < 9; k++) {
+                    least = Math.min(least, depth[(j - PAD + k / 3) * (SIZE + 2) + i - PAD + k % 3]);
+                }
+                // (en ríos y lagos, menos que en el mar)
+                float wide1 = Mth.clamp((air - 0.3f) / 0.7f, 0.0f, 1.0f);
+                float here = least * wide1 * wide1 * (3.0f - 2.0f * wide1);
+                free[(j - PAD) * SIZE + i - PAD] = here;
+                pixels.put(unit(here));
+                int rgb = level.getNoiseBiome((x >> 2) + i - PAD, qy, (z >> 2) + j - PAD).value().getWaterColor();
+                colors.put((byte) (rgb >> 16)).put((byte) (rgb >> 8)).put((byte) rgb).put((byte) -1);
             }
         }
         pixels.flip();
+        room = free;
+        colors.flip();
         boolean first = texture == 0;
         if (first) {
             texture = GL11.glGenTextures();
+            tint = GL11.glGenTextures();
         }
-        GlHelp.with2D(UNIT, texture, () -> {
+        fill(UNIT, texture, pixels, first);
+        fill(TINT_UNIT, tint, colors, first);
+        MemoryUtil.memFree(colors);
+    }
+
+    private static void fill(int unit, int texture, ByteBuffer pixels, boolean first) {
+        GlHelp.with2D(unit, texture, () -> {
             GlHelp.cleanUpload(() -> GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, SIZE, SIZE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels));
             if (first) {
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
@@ -163,6 +197,26 @@ public final class WaterWaves {
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
             }
         });
+    }
+
+    // Lo hondo que es el mar en cada cuadro de 4 bloques (con uno de margen): 0 = tierra o casi, 1 = ocho bloques o más
+    private static final int[] PROBES = { 1, 3, 5, 8 };
+    private static final float[] ROOM = { 0.0f, 0.12f, 0.4f, 0.7f, 1.0f };
+
+    private static float[] depths(ClientLevel level, int x, int z) {
+        int wide = SIZE + 2;
+        float[] out = new float[wide * wide];
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int j = 0; j < wide; j++) {
+            for (int i = 0; i < wide; i++) {
+                int deep = 0;
+                while (deep < PROBES.length && level.getFluidState(pos.set(x + (i - 1) * 4 + 2, level.getSeaLevel() - PROBES[deep], z + (j - 1) * 4 + 2)).is(FluidTags.WATER)) {
+                    deep++;
+                }
+                out[j * wide + i] = ROOM[deep];
+            }
+        }
+        return out;
     }
 
     private static byte unit(double v) {

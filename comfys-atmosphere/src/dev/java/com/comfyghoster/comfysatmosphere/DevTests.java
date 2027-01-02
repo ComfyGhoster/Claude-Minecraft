@@ -84,6 +84,7 @@ public final class DevTests {
     }
 
     private static final java.util.List<Test> TESTS = java.util.List.of(
+            new Test("oleaje", 180000, DevSwellTest::run),
             // el color de las nubes del horizonte con el estilo turquesa (foto del usuario, 2027-01-01)
             // el recorte de lo que no se ve (2027-01-01)
             new Test("arrastre", 160000, DevWaterPushTest::run),

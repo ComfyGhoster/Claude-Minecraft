@@ -157,7 +157,7 @@ public final class WaterCurrent {
         float[] c = cell(level, Mth.floor(x) >> 2, Mth.floor(z) >> 2);
         double sea = dragged(c[2]);
         double wind = SEA * sea + LAKE * (1.0 - sea) * (c[2] > 0.4f ? 1.0 : 0.3);
-        return new Vec3(c[0] * RIVER + windX * wind, 0.0, c[1] * RIVER + windZ * wind).scale(Config.WATER_CURRENT.get());
+        return new Vec3(c[0] * RIVER + windX * wind, 0.0, c[1] * RIVER + windZ * wind).add(Swell.drift(level, x, z)).scale(Config.WATER_CURRENT.get());
     }
 
     // ---- Lo que mueve ----
@@ -291,8 +291,9 @@ public final class WaterCurrent {
         }
         double facing = water.dot(stroke) / speed;
         if (facing < 0.0) {
-            // (de través, entera; de frente, hasta AGAINST)
-            water = water.scale(Math.min(speed, Mth.lerp(-facing, Math.max(speed, AGAINST), AGAINST)) / speed);
+            // (de través, entera; de frente, hasta AGAINST, y con oleaje algo más)
+            double most = AGAINST + 0.02 * Swell.roughness();
+            water = water.scale(Math.min(speed, Mth.lerp(-facing, Math.max(speed, most), most)) / speed);
         }
         push(entity, water.scale(entity.isSprinting() ? 0.1 : 0.2));
     }

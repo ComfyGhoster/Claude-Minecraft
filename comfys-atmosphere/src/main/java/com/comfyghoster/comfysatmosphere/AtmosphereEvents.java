@@ -40,6 +40,10 @@ final class AtmosphereEvents {
                 // Ya están todos los bloques (y aún no las entidades ni el agua): encima, las marcas de quemado y las brasas
                 BurnMarks.render(event.getModelViewMatrix(), event.getCamera());
                 Culling.askSky();
+            } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+                // Los lados de los bloques de agua del oleaje (estilo pixel)
+                com.comfyghoster.comfysatmosphere.water.SwellSides.render(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera(), event.getFrustum(),
+                        event.getPartialTick().getGameTimeDeltaPartialTick(false));
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
                 // Las olas que suben a la orilla (encima de la arena, antes que el humo y las estelas)
                 com.comfyghoster.comfysatmosphere.water.ShoreWaves.render(event.getModelViewMatrix(), event.getCamera(),

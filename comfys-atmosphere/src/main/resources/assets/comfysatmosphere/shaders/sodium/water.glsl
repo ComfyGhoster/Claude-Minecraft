@@ -11,8 +11,6 @@ uniform vec4 ca_WaterCam;          // xyz: la camara en el mundo (x y z dan la v
 uniform vec4 ca_Waves;             // x: fuerza de las olas (0 = apagadas), y: viento (0 a 1.5), zw: hacia donde sopla (x, z)
 uniform vec4 ca_WavesTurn;         // xy: el rumbo al que estan cambiando las olas, z: cuanto han cambiado ya (0 a 1)
 uniform vec4 ca_WavesRun;          // x: lo que han avanzado las olas (se suma segun el viento), yz: lo que ha avanzado el aire
-uniform sampler2D ca_WaterMap;     // rg: la corriente de los rios (0.5 = quieta), b: cuanto le llega el viento (mar 1, rio, lago, pantano)
-uniform vec4 ca_WaterMapAt;        // xy: la camara respecto a la esquina del mapa (bloques), z: 1 / lo que mide
 uniform vec4 ca_WavesInfo;         // x: lluvia aqui (0 a 1), y: altura de la marejada, z: 1 = hay profundidad copiada, w: tiempo (s)
 uniform sampler2D ca_SceneColor;   // el color de lo que hay detras del agua (copiado a la vez que la profundidad): para los reflejos
 uniform vec4 ca_Refl;              // x: fuerza de los reflejos (0 = apagados), y: cuantos pasos da el rayo
@@ -484,6 +482,37 @@ vec3 ca_calmTexture(vec3 color, float k) {
     return color * mix(vec3(1.0), clamp(mean / 9.0 / here, 0.4, 2.5), k);
 }
 
+// EL VOLUMEN DEL OLEAJE: la cara de la ola que mira al sol, mas clara, y la otra, mas oscura; lo alto de la cresta deja pasar la luz (verde azulado), y con
+// temporal rompe en espuma. En estilo realista, por pixeles; en pixel, por bloques: cada uno, de un solo tono, mas claro cuanto mas alto
+vec4 ca_swellLight(vec4 color, vec3 world, float light) {
+    vec2 px = world.xz;
+    vec2 rel = ca_RelPos.xz;
+    bool blocks = ca_ShoreAt.w > 0.5;
+    px = (floor(world.xz * 16.0) + 0.5) / 16.0;
+    if (blocks) {
+        rel += floor(world.xz) + 0.5 - world.xz;
+    } else {
+        rel += px - world.xz;
+    }
+    vec3 s = ca_swell(rel + ca_SwellInfo.zw, rel, ca_Waves.zw, ca_WavesTurn.xyz);
+    vec3 L = normalize(ca_LightDir);
+    vec3 n = normalize(vec3(-s.y, 1.0, -s.z));
+    float shade = clamp((dot(n, L) - L.y) * 1.5 + s.x * 0.18, -0.38, 0.42);
+    if (blocks) {
+        shade = clamp(s.x * 0.4, -0.3, 0.42);
+    }
+    shade = floor(shade * 16.0 + 0.5) / 16.0;
+    float high = floor(smoothstep(0.2, 1.0, s.x) * 5.0 + 0.5) / 5.0;
+    color.rgb *= 1.0 + shade;
+    color.rgb = mix(color.rgb, vec3(0.22, 0.62, 0.68) * light, high * 0.3);
+    // La espuma: en lo alto, a manchas
+    float speck = ca_noise(px * 1.3) * 0.6 + ca_noise(px * 4.0 + 9.0) * 0.4;
+    float white = step(1.02 - 0.42 * smoothstep(0.35, 1.1, s.x), speck);
+    color.rgb = mix(color.rgb, vec3(0.92, 0.97, 1.0) * light, white * 0.85);
+    color.a = mix(color.a, 0.95, white * 0.85);
+    return color;
+}
+
 // La superficie del agua vista desde fuera
 vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
     float dist = length(ca_RelPos);
@@ -530,6 +559,9 @@ vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
             color = ca_wavesPixel(color, dir, dist, world, light, calm, flowing);
         } else {
             color = ca_waves(color, dir, dist, world, light, calm, flowing);
+        }
+        if (flowing < 0.5 && (ca_SwellInfo.x > 0.0 || ca_ShoreAt.z > 1.5)) {
+            color = ca_swellLight(color, world, light);
         }
     }
     // Los reflejos (en la cara de arriba). Mirando hacia abajo casi no se refleja nada (se ve el fondo); a ras del agua, casi todo

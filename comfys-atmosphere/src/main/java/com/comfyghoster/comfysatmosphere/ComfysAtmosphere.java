@@ -71,6 +71,7 @@ public class ComfysAtmosphere {
         register(event, "post_exposure", DefaultVertexFormat.POSITION, shader -> CinematicLight.exposure = shader);
         register(event, "post_volumetric", DefaultVertexFormat.POSITION, shader -> com.comfyghoster.comfysatmosphere.shadow.VolumetricLight.shader = shader);
         // El de bajo el agua (la imagen ondula)
+        register(event, "swell_sides", DefaultVertexFormat.POSITION_TEX, shader -> com.comfyghoster.comfysatmosphere.water.SwellSides.shader = shader);
         register(event, "post_underwater", DefaultVertexFormat.POSITION, shader -> Underwater.shader = shader);
         // El de las nubes de vóxeles
         register(event, "clouds", DefaultVertexFormat.POSITION_COLOR_NORMAL, shader -> com.comfyghoster.comfysatmosphere.clouds.Clouds.shader = shader);

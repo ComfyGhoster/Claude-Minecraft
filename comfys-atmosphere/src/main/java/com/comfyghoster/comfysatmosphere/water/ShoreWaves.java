@@ -16,6 +16,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.client.Camera;
+import org.lwjgl.opengl.GL11;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
@@ -308,6 +310,7 @@ public final class ShoreWaves {
 
     public static void render(Matrix4f modelView, Camera camera, float partialTick) {
         quads = 0;
+        raised = false;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if ((P.count == 0 && map.wet.count == 0 && map.foam.count == 0 && map.emitterCount == 0) || level == null || !map.valid
@@ -343,17 +346,14 @@ public final class ShoreWaves {
         }
         // Los bloques de agua de la ola (escriben profundidad: no se ven unos a través de otros)
         boolean blocks = Config.SHORE_WAVE_BLOCKS.get() && raiseSwell(pt);
-        if (blocks) {
-            boolean smooth = smoothStyle();
+        if (blocks && smoothStyle()) {
+            raiseWater(bx, bz);
+        } else if (blocks) {
             RenderSystem.depthMask(true);
-            RenderSystem.setShader(smooth ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
-            BufferBuilder water = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, smooth ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR);
-            if (smooth) {
-                drawSmoothSwell(water, bx, by, bz, day);
-            } else {
-                drawSwell(water, bx, by, bz, day);
-            }
+            BufferBuilder water = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            drawSwell(water, bx, by, bz, day);
             MeshData mesh = water.build();
             if (mesh != null) {
                 BufferUploader.drawWithShader(mesh);
@@ -365,7 +365,8 @@ public final class ShoreWaves {
             RenderSystem.depthMask(false);
             BufferBuilder foam = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             drawFoam(foam, bx, by, bz, day, level.getGameTime() + pt);
-            if (blocks) {
+            // (en el estilo realista, la espuma de la cresta ya la pinta el agua: ca_swellLight)
+            if (blocks && !smoothStyle()) {
                 drawCaps(foam, bx, by, bz, day, level.getGameTime() + pt);
             }
             MeshData mesh = foam.build();
@@ -599,40 +600,59 @@ public final class ShoreWaves {
         return CORNERS;
     }
 
-    private static void drawSmoothSwell(BufferBuilder buffer, float bx, float by, float bz, float day) {
-        int n = map.n;
-        float range = Config.SHORE_WAVES_DISTANCE.get();
-        for (int k = 0; k < map.emitterCount; k++) {
-            int c = map.emitters[k];
-            int cx = c % n;
-            int cz = c / n;
-            float[] h = corners(cx, cz);
-            if (h[0] + h[1] + h[2] + h[3] <= 0.02f) {
-                continue;
-            }
-            float x = cx + bx;
-            float z = cz + bz;
-            float fade = Mth.clamp((range - (float) Math.sqrt((x + 0.5f) * (x + 0.5f) + (z + 0.5f) * (z + 0.5f))) / 3.0f, 0.0f, 1.0f);
-            if (fade <= 0.0f) {
-                continue;
-            }
-            float lit = Math.max(0.12f, Math.max(map.light[c] * (0.22f + 0.78f * day), map.blockLight[c]));
-            float base = map.waterY[c] + by + 0.004f;
-            swellPoint(buffer, x, base, z, h[0], c, lit, fade);
-            swellPoint(buffer, x, base, (cz + 1) + bz, h[1], c, lit, fade);
-            swellPoint(buffer, (cx + 1) + bx, base, (cz + 1) + bz, h[2], c, lit, fade);
-            swellPoint(buffer, (cx + 1) + bx, base, z, h[3], c, lit, fade);
-            quads++;
+    // Las olas de choque LEVANTAN el agua de verdad (water_swell.glsl lee este mapa): así tienen su mismo color, su luz y sus reflejos
+    static final int HEIGHTS_UNIT = 13;
+    private static int heights;
+    private static int heightsSize;
+    private static java.nio.FloatBuffer heightsData;
+    private static int heightsX;
+    private static int heightsZ;
+    private static boolean raised;
+
+    private static void raiseWater(float bx, float bz) {
+        int side = map.n + 1;
+        if (heightsSize != side) {
+            heightsSize = side;
+            heightsData = org.lwjgl.system.MemoryUtil.memRealloc(heightsData, side * side);
         }
+        float range = Config.SHORE_WAVES_DISTANCE.get();
+        heightsData.clear();
+        for (int cz = 0; cz < side; cz++) {
+            for (int cx = 0; cx < side; cx++) {
+                float h = corner(cx, cz);
+                float x = cx + bx;
+                float z = cz + bz;
+                heightsData.put(h <= 0.0f ? 0.0f : h * Mth.clamp((range - Mth.sqrt(x * x + z * z)) / 3.0f, 0.0f, 1.0f));
+            }
+        }
+        heightsData.flip();
+        boolean first = heights == 0;
+        if (first) {
+            heights = GL11.glGenTextures();
+        }
+        com.comfyghoster.comfysatmosphere.GlHelp.with2D(HEIGHTS_UNIT, heights, () -> {
+            com.comfyghoster.comfysatmosphere.GlHelp.cleanUpload(
+                    () -> GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30.GL_R32F, side, side, 0, GL11.GL_RED, GL11.GL_FLOAT, heightsData));
+            if (first) {
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
+            }
+        });
+        heightsX = map.ox;
+        heightsZ = map.oz;
+        raised = true;
     }
 
-    private static void swellPoint(BufferBuilder buffer, float x, float base, float z, float h, int c, float lit, float fade) {
-        // (lo alto de la ola, más claro: le pasa la luz; y nace del agua poco a poco, sin borde)
-        float clear = (0.84f + 0.38f * Math.min(1.0f, h)) * lit;
-        int rgb = map.color[c];
-        buffer.addVertex(x, base + h, z).setColor(Math.min(1.0f, ((rgb >> 16 & 255) / 255.0f * 0.85f + 0.12f) * clear),
-                Math.min(1.0f, ((rgb >> 8 & 255) / 255.0f * 0.85f + 0.12f) * clear), Math.min(1.0f, ((rgb & 255) / 255.0f * 0.85f + 0.12f) * clear),
-                0.84f * fade * Math.min(1.0f, h / 0.35f));
+    // Para el shader del agua: dónde está ese mapa (Swell lo manda con lo demás)
+    static void sendHeights(int program) {
+        int at = com.comfyghoster.comfysatmosphere.GlHelp.location(program, "ca_ShoreAt");
+        if (!raised || !smoothStyle()) {
+            org.lwjgl.opengl.GL20.glUniform4f(at, 0.0f, 0.0f, 0.0f, smoothStyle() ? 0.0f : 1.0f);
+            return;
+        }
+        com.comfyghoster.comfysatmosphere.GlHelp.bind2D(HEIGHTS_UNIT, heights);
+        Vec3 c = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        org.lwjgl.opengl.GL20.glUniform4f(at, (float) (c.x - heightsX), (float) (c.z - heightsZ), heightsSize, 0.0f);
     }
 
     // La altura en un punto de la columna (de 0 a 1 a cada lado), como la dibujan los dos triángulos del cuadrado (cortado de la esquina 0 a la 2)

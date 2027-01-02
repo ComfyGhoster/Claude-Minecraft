@@ -426,8 +426,12 @@ public final class Config {
             .defineInRange("surfaceWavesStrength", 1.0, 0.0, 1.5);
 
     public static final ModConfigSpec.BooleanValue WATER_SWELL = BUILDER
-            .comment("Swell: the water surface itself gently rises and falls (more with wind and storms)")
+            .comment("Swell: the sea rises and falls in real waves, almost flat in calm weather and high in storms")
             .define("waterSwell", true);
+
+    public static final ModConfigSpec.DoubleValue WATER_SWELL_HEIGHT = BUILDER
+            .comment("How high the sea waves rise (1 = more than a block in a thunderstorm). Swimmers, mobs, items and boats ride them")
+            .defineInRange("waterSwellHeight", 1.0, 0.0, 2.0);
 
     // Reflejos en el agua (water.glsl: ca_reflection), siguiendo el rayo reflejado por la pantalla
     public static final ModConfigSpec.BooleanValue WATER_REFLECTIONS = BUILDER

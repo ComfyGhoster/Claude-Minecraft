@@ -191,6 +191,9 @@ public final class Water {
         if (mc.level == null || IrisCompat.shaderPackInUse()) {
             GL20.glUniform4f(waves, 0.0f, 0.0f, 1.0f, 0.0f);
             GL20.glUniform4f(info, 0.0f, 0.0f, 0.0f, time());
+            GL20.glUniform4f(GlHelp.location(program, "ca_SwellInfo"), 0.0f, 0.0f, 0.0f, 0.0f);
+            GL20.glUniform4f(GlHelp.location(program, "ca_ShoreAt"), 0.0f, 0.0f, 0.0f, 0.0f);
+            Swell.off();
             return;
         }
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -199,8 +202,10 @@ public final class Water {
         float strength = !under && wavesOn() ? Config.SURFACE_WAVES_STRENGTH.get().floatValue() : 0.0f;
         // (lo que han avanzado, hacia dónde van y qué agua es cada una)
         WaterWaves.upload(program, mc, dir, wind, strength, mc.gameRenderer.getMainCamera().getPosition());
-        // El estilo del agua (1 = pixel: todo en la rejilla de 16 pixeles por bloque)
-        float pixel = Config.WATER_STYLE.get() == com.comfyghoster.comfysatmosphere.Config.WaterStyle.PIXEL ? 1.0f : 0.0f;
+        // Los dos estilos se PINTAN igual, en la rejilla de 16 píxeles por bloque: es como el usuario vio el agua lisa y la quiso para el Realista (2027-01-02).
+        // Lo que cambia es la forma: en Pixel, bloques (blocks); en Realista, una superficie lisa
+        float pixel = 1.0f;
+        float blocks = Swell.pixel() ? 1.0f : 0.0f;
         // La marejada: con calma el agua está lisa; con tormenta sube hasta ~9 centésimos de bloque (el agua quieta llega a 0,89 del bloque: así
         // nunca sobresale por encima de la orilla)
         float rough = Mth.clamp((wind - 0.25f) / 1.0f, 0.0f, 1.0f);
@@ -230,7 +235,7 @@ public final class Water {
         TextureAtlasSprite still = mc.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(STILL);
         float atlasW = still.contents().width() / Math.max(still.getU1() - still.getU0(), 1.0e-6f);
         float atlasH = still.contents().height() / Math.max(still.getV1() - still.getV0(), 1.0e-6f);
-        GL20.glUniform4f(GlHelp.location(program, "ca_WavesAtlas"), 1.0f / atlasW, 1.0f / atlasH, pixel, 0.0f);
+        GL20.glUniform4f(GlHelp.location(program, "ca_WavesAtlas"), 1.0f / atlasW, 1.0f / atlasH, blocks, 0.0f);
     }
 
     // ¿Llueve donde está la cámara? (en el desierto o en la nieve no salen anillos de lluvia). Una vez por fotograma
