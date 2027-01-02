@@ -133,7 +133,7 @@ public final class ServerGuard {
             noteBlocked(player);
             if (parry == ParryLevel.PERFECT) {
                 // El mismo efecto de congelado del esquive perfecto de Movements (zona lenta), sin mover al jugador
-                MovementsServerCompat.perfectBlock(player);
+                MovementsServerCompat.perfectBlock(player, !chipped(player));
             }
             Parry.parry(player, source, chest, parry);
             // Su sonido y sus efectos: el perfecto, rayos de luz, chispas doradas, aro y onda de polvo; el bueno, plateados y más
@@ -205,25 +205,38 @@ public final class ServerGuard {
         }
     }
 
-    // La guardia o el parry paran el golpe. Con los PUÑOS contra un filo, pasa un poco del daño (share): las manos se cortan
-    private static void stop(LivingIncomingDamageEvent event, ServerPlayer player, double share) {
-        if (share > 0.0 && Fists.kindOf(player.getMainHandItem()) == Strike.Kind.FIST && cuts(event.getSource())) {
+    // La guardia o el parry paran el golpe. Con los PUÑOS contra un filo, pasa un poco del daño (share): las manos se cortan. Igual para el jugador que
+    // para quien se cubra a mano limpia (los zombis duelistas: duel.Duel)
+    private static void stop(LivingIncomingDamageEvent event, LivingEntity defender, double share) {
+        boolean fists = defender instanceof ServerPlayer ? Fists.kindOf(defender.getMainHandItem()) == Strike.Kind.FIST
+                : Weapons.of(defender.getMainHandItem()) == null;
+        if (share > 0.0 && fists && cuts(event.getSource()) && defender.level() instanceof ServerLevel level) {
             event.setAmount(event.getAmount() * (float) share);
-            FightState.of(player).chippedAt = player.server.getTickCount();
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new BlockedPayload(player.getId()));
+            CHIPPED.put(defender, level.getServer().getTickCount());
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(defender, new BlockedPayload(defender.getId()));
         } else {
             event.setCanceled(true);
         }
     }
 
+    public static void stopMob(LivingIncomingDamageEvent event, LivingEntity defender, boolean parried) {
+        stop(event, defender, (parried ? Config.FIST_PARRY_BLADE_DAMAGE : Config.FIST_GUARD_BLADE_DAMAGE).get());
+    }
+
+    // Quién paró con los puños un filo, y en qué tick
+    private static final java.util.Map<LivingEntity, Integer> CHIPPED = new java.util.WeakHashMap<>();
+
+    // ¿El golpe de ESTE tick lo ha parado con los puños? (le ha hecho algo de daño, pero no es un golpe que entra: ni lo lanza ni lo derriba)
+    static boolean chipped(LivingEntity defender) {
+        Integer at = CHIPPED.get(defender);
+        return at != null && defender.level() instanceof ServerLevel level && at == level.getServer().getTickCount();
+    }
+
     // Ese poco de daño no es un golpe que entra: sin el empujón de Minecraft (el retroceso de parar lo pone swordParry)
     @SubscribeEvent
     static void onKnockBack(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent event) {
-        if (!pushing && event.getEntity() instanceof ServerPlayer player) {
-            Integer chipped = FightState.of(player).chippedAt;
-            if (chipped != null && chipped == player.server.getTickCount()) {
-                event.setCanceled(true);
-            }
+        if (!pushing && chipped(event.getEntity())) {
+            event.setCanceled(true);
         }
     }
 

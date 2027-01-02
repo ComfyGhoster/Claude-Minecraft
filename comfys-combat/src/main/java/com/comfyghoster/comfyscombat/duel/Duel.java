@@ -239,7 +239,8 @@ public final class Duel {
         }
         // En guardia: la parada perfecta repele al atacante; si no, bloquea y gasta equilibrio
         if (st.mode == GUARD && facing(zombie, attacker)) {
-            event.setCanceled(true);
+            // (a mano limpia contra un filo, le entra un poco del daño, igual que al jugador)
+            com.comfyghoster.comfyscombat.ServerGuard.stopMob(event, zombie, now - st.guardStart <= 6);
             // A veces el golpe contra la guardia se convierte en un choque (las dos guardias se rompen y se separan)
             if (attacker instanceof ServerPlayer clashing && hasSword(zombie) && hasSword(clashing) && now - st.guardStart > 6
                     && zombie.getRandom().nextDouble() < Config.GUARD_CLASH_CHANCE.get()) {
@@ -311,6 +312,15 @@ public final class Duel {
 
     static boolean playerInTangle(LivingEntity entity) {
         return entity instanceof ServerPlayer player && TANGLES.containsKey(player);
+    }
+
+    // Pruebas (DevMountTest): un zombi cubriéndose desde hace "age" ticks
+    public static void devGuard(Zombie zombie, int age) {
+        State st = state(zombie);
+        st.mode = GUARD;
+        st.iframesUntil = 0;
+        st.poise = 100.0f;
+        st.guardStart = now(zombie) - age;
     }
 
     // ---- Utilidades

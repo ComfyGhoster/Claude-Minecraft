@@ -129,6 +129,22 @@ public final class DevMountTest {
                 husk.discard();
                 jumps = 0;
             });
+            // 7) un zombi cubierto a puño: con espada le entra un poco (25 % cubierto, 10 % con parada perfecta); a puñetazos, nada; y con espada él, nada
+            case 60, 66, 72, 78 -> server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(player.getUUID());
+                net.minecraft.world.entity.monster.Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                z.setNoAi(true);
+                z.moveTo(p.getX(), p.getY(), p.getZ() + 1.5, 180.0f, 0.0f);
+                z.setYHeadRot(180.0f);
+                z.setItemInHand(InteractionHand.MAIN_HAND, t == 78 ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY);
+                p.serverLevel().addFreshEntity(z);
+                p.setItemInHand(InteractionHand.MAIN_HAND, t == 72 ? ItemStack.EMPTY : new ItemStack(Items.IRON_SWORD));
+                com.comfyghoster.comfyscombat.duel.Duel.devGuard(z, t == 66 ? 2 : 20);
+                z.hurt(p.damageSources().playerAttack(p), 10.0f);
+                log("7 {}: le entran {} de 10", t == 60 ? "a puño, cubierto, contra espada" : t == 66 ? "a puño, parada perfecta, contra espada" : t == 72 ? "a puño contra puño"
+                        : "con espada contra espada", String.format("%.2f", 20.0f - z.getHealth()));
+                z.discard();
+            });
             case 95 -> {
                 log("2a con el arreglo de Voice, saltos fantasma en 45 ticks: {} (esperado 0)", jumps);
                 jumps = 0;

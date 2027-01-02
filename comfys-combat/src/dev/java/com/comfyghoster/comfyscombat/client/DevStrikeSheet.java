@@ -143,7 +143,8 @@ public final class DevStrikeSheet {
         }
         if (t == 10) {
             mc.options.setCameraType(firstPerson ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
-            mc.options.hideGui = true;
+            // (en primera persona, con la interfaz escondida no se dibujan las manos)
+            mc.options.hideGui = !firstPerson;
         }
         // De perfil (algo girado hacia la cámara): el cuerpo mira 70° a un lado de donde mira la cámara
         var player = mc.player;

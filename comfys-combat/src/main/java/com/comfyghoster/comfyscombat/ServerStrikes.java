@@ -369,7 +369,8 @@ final class ServerStrikes {
         } finally {
             IN_HIT = false;
         }
-        if (!hurt) {
+        // (parado con los puños, aunque le entre un poco: como un golpe bloqueado)
+        if (!hurt || ServerGuard.chipped(target)) {
             return false;
         }
         // Nadando, tras un dash: el golpe engancha al enemigo (no se empuja ni reacciona mientras lo aguantas)
