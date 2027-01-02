@@ -66,8 +66,50 @@ final class DevAtlasTest {
         }
     }
 
+    // Con run/atlas-leer.txt: la tecla M con espada y escudo, desde los ojos y por delante (fp-leer-<vista>-<tick>.png); en la tercera vuelta, un clic mientras lo saca
+    private static void readTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
+        int view = t / 80;
+        int in = t % 80;
+        if (view > 2) {
+            mc.stop();
+            return;
+        }
+        if (in == 0) {
+            mc.options.setCameraType(view == 1 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
+            p.setXRot(view == 1 ? 5.0f : 20.0f);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                sp.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.SHIELD));
+                // (el libro, guardado en la mochila)
+                sp.getInventory().setItem(20, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+            });
+        } else if (in == 16) {
+            net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_M, 0));
+        } else if (in == 22 && view == 2) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre(0, 1, 0));
+        } else if (in == 48 && mc.screen != null) {
+            mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+        }
+        if (in >= 14 && in <= 74) {
+            var sp = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+            ComfysFirstPerson.LOGGER.info("[DevAtlasTest] {} {}: se ve {} + {}, inventario {}, servidor {} + {}, pantalla {}", view, in, p.getMainHandItem(), p.getOffhandItem(),
+                    p.getInventory().getSelected(), sp.getMainHandItem(), sp.getOffhandItem(), mc.screen == null ? "no" : mc.screen.getClass().getSimpleName());
+        }
+        if (view < 2 && in >= 15 && in <= 75 && (in < 32 || in > 46) && in % 2 == 1) {
+            DevFirstPersonTest.shot(mc, "leer-" + (view == 0 ? "ojos-" : "frente-") + in);
+        }
+    }
+
     static void tick(Minecraft mc, int t) {
         mc.options.pauseOnLostFocus = false;
+        if (new File(mc.gameDirectory, "atlas-leer.txt").exists() && t >= 60) {
+            readTest(mc, mc.player, t - 60);
+            return;
+        }
         if (t >= 3 && mc.screen != null) {
             mc.setScreen(null);
         }
