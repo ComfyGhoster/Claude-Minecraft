@@ -205,7 +205,8 @@ public class RevisarAnimaciones {
         Class<?> type = Class.forName("com.comfyghoster.comfyscombat.Strike");
         for (Object strike : type.getEnumConstants()) {
             boolean ground = (boolean) call(Class.forName("com.comfyghoster.comfyscombat.client.GroundAnimations"), "handles", type, strike);
-            KeyframeAnimation a = ALL.get(ground ? "GroundAnimations.of[" + strike + ",false,true]" : "WeaponAnimations.of[" + strike + ",false]");
+            KeyframeAnimation a = ALL.containsKey("ShakeAnimations.of[" + strike + ",false]") && strike.toString().startsWith("SHAKE_")
+                    ? ALL.get("ShakeAnimations.of[" + strike + ",false]") : ALL.get(ground ? "GroundAnimations.of[" + strike + ",false,true]" : "WeaponAnimations.of[" + strike + ",false]");
             if (a == null) {
                 continue;
             }
