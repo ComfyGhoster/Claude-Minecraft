@@ -1206,6 +1206,10 @@ public final class FirstPersonLayer {
                     // El Atlas: las dos manos sujetan el libro abierto delante, por encima de todo lo anterior
                     if (bw > 0.0f) {
                         Vec3f hold = Poses.bookArm(right, type, look, FovLock.factor());
+                        if (!right && type == TransformType.POSITION) {
+                            // (recién sacado: la izquierda sube, agarra la tapa por su borde y la abre)
+                            hold = Poses.openBook(hold, AtlasBridge.opening(player, tickDelta), look);
+                        }
                         out = Poses.blend(out, type == TransformType.POSITION
                                 ? Poses.againstBob(Poses.towardEyes(hold, room), player, tickDelta, look) : hold, bw);
                     }

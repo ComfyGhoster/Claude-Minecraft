@@ -21,6 +21,34 @@ final class DevAtlasTest {
     private DevAtlasTest() {
     }
 
+    // Con run/atlas-abrir.txt además: sacarlo del bolsillo y abrirlo, en primera persona y por delante (fp-abrir-<vista>-<tick>.png)
+    private static void openTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
+        int view = t / 60;
+        int in = t % 60;
+        if (view > 1) {
+            mc.stop();
+            return;
+        }
+        if (in == 0) {
+            mc.options.setCameraType(view == 0 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+            p.setXRot(view == 0 ? 20.0f : 5.0f);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        } else if (in == 12) {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+        }
+        if (in >= 46) {
+            try {
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] {} {}: {}", view, in, Class.forName("com.comfyghoster.comfysatlas.client.BookLife")
+                        .getMethod("debug", net.minecraft.client.player.AbstractClientPlayer.class, boolean.class).invoke(null, p, false));
+            } catch (ReflectiveOperationException e) {
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] sin libro: {}", e.toString());
+            }
+        }
+        if (in >= 14 && in <= 44 && (in - 14) % 3 == 0 || in == 56) {
+            DevFirstPersonTest.shot(mc, "abrir-" + (view == 0 ? "ojos-" : "frente-") + in);
+        }
+    }
+
     static void tick(Minecraft mc, int t) {
         mc.options.pauseOnLostFocus = false;
         if (t >= 3 && mc.screen != null) {
@@ -36,6 +64,10 @@ final class DevAtlasTest {
             p.setXRot(10.0f);
         }
         if (t < 60) {
+            return;
+        }
+        if (new File(mc.gameDirectory, "atlas-abrir.txt").exists()) {
+            openTest(mc, p, t - 60);
             return;
         }
         File f = new File(mc.gameDirectory, "atlas-ajustes.txt");

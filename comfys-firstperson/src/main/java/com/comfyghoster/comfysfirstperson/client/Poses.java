@@ -1242,6 +1242,22 @@ final class Poses {
         }
     }
 
+    // La mano izquierda al abrir el libro. opening = { cuánto está abierto, cuánto ha llegado la mano a la tapa, ... } (BookHold de Comfy's Atlas), o null
+    static Vec3f openBook(Vec3f hold, float[] opening, float look) {
+        if (opening == null || opening[0] >= 1.0f && opening[1] >= 1.0f) {
+            return hold;
+        }
+        // (la tapa da media vuelta: su borde va de la derecha del todo a la izquierda, pasando por arriba)
+        float turn = Mth.clamp(opening[0], 0.0f, 1.0f) * Mth.PI;
+        float across = -(1.0f + Mth.cos(turn)) * 0.5f * BOOK_WIDE;
+        float up = Mth.sin(turn) * BOOK_WIDE * 0.5f;
+        float missing = 1.0f - opening[1];
+        return new Vec3f(hold.getX() + across + missing * 7.0f, hold.getY() - up * 0.55f * Mth.cos(look) + missing * 11.0f, hold.getZ() + up * 0.5f);
+    }
+
+    // Lo ancho que es el libro abierto (píxeles del modelo)
+    private static final float BOOK_WIDE = 13.5f;
+
     // (medidas sacadas de capturas; no son final para poder ajustarlas en vivo con la prueba DevAtlasTest)
     // El brazo casi recto al frente (algo hacia arriba), cuánto sube el libro al mirar abajo, un poco hacia dentro y el codo apenas doblado
     static float BOOK_PITCH = -1.62f;
