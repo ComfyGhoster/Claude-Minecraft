@@ -7,18 +7,18 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-// LA BOLA (saltar en pleno esquive): el esquive no se corta, se convierte en un salto hecho una bola que gira (BallAnimator). Conserva el impulso
-// del esquive y casi no lo pierde en el aire, se puede ir curvando con las teclas y, al caer, sale rodando un poco. No gasta el doble salto
+// LA BOLA (saltar en pleno esquive): el esquive no se corta, se convierte en un salto hecho una bola que gira (BallAnimator). Conserva parte del
+// impulso del esquive y lo va perdiendo en el aire, se puede ir curvando con las teclas y, al caer, sale rodando un poco. No gasta el doble salto
 final class DodgeBall {
     // Lo mínimo que lleva al empezar y lo que añade el salto (bloques por tick)
-    private static final double MIN_SPEED = 0.42;
-    private static final double BOOST = 1.1;
-    private static final double AIR_DECAY = 0.985;
+    private static final double MIN_SPEED = 0.3;
+    private static final double BOOST = 0.85;
+    private static final double AIR_DECAY = 0.97;
     // Grados por tick que se puede girar el rumbo con las teclas
     private static final double STEER = 4.0;
     // Al caer: los ticks que sigue rodando y lo que se frena en cada uno
-    private static final int ROLL_OUT_TICKS = 5;
-    private static final double ROLL_OUT_DECAY = 0.86;
+    private static final int ROLL_OUT_TICKS = 4;
+    private static final double ROLL_OUT_DECAY = 0.78;
     private static final int GRACE_TICKS = 3;
     private static final int MAX_TICKS = 80;
 

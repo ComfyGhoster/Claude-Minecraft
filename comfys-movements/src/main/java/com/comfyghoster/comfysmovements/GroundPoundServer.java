@@ -17,12 +17,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 
-// EL CULAZO en el servidor, que es quien decide el daño (la caída la mueve el cliente: client/GroundPound):
+// EL TRASERO AL SUELO en el servidor, que es quien decide el daño (la caída la mueve el cliente: client/GroundPound):
 // - al empezar se apunta a qué altura estaba; al llegar al suelo, cuanto más ha caído, más daño y más lejos salen los de alrededor
 // - golpea a monstruos y a jugadores a los que se pueda atacar; a un animal o un aldeano solo si le cae justo encima. Nunca a tus mascotas
 // - la caída propia duele menos: nada en caídas pequeñas y la mitad en las grandes, sin el aturdimiento de la caída fuerte
 final class GroundPoundServer {
-    // Un culazo sin terminar (cayó al agua, se agarró a algo...) se olvida a los 5 segundos
+    // Un trasero al suelo sin terminar (cayó al agua, se agarró a algo...) se olvida a los 5 segundos
     private static final int EXPIRE_TICKS = 100;
     // Justo debajo: el golpe entero. Más lejos pierde hasta la mitad
     private static final double DIRECT_HIT = 1.1;
@@ -53,7 +53,7 @@ final class GroundPoundServer {
         return pound == null || player.server.getTickCount() - pound.tick() > EXPIRE_TICKS ? null : pound;
     }
 
-    // Al tocar el suelo en pleno culazo: menos daño de caída. false = no estaba haciendo uno
+    // Al tocar el suelo en pleno trasero al suelo: menos daño de caída. false = no estaba haciendo uno
     static boolean softenFall(ServerPlayer player, LivingFallEvent event) {
         if (current(player) == null) {
             return false;

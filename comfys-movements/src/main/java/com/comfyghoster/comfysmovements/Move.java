@@ -154,7 +154,7 @@ public enum Move {
     // TROPEZAR corriendo con hambre (client/HungrySprint): cae de bruces y se levanta
     TRIP(false, false),
 
-    // EL CULAZO (agacharse en el aire, client/GroundPound): voltereta en el sitio y caída recta, sentado, hasta el suelo
+    // EL TRASERO AL SUELO (agacharse en el aire, client/GroundPound): voltereta en el sitio y caída recta, sentado, hasta el suelo
     GROUND_POUND(false, true),
     // ...y el golpe contra el suelo: se queda sentado un instante y se levanta
     GROUND_POUND_LAND(false, false),

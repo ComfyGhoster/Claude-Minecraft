@@ -68,6 +68,8 @@ public final class MoveAnimator {
     public static final int DOOR_IMPACT_FREEZE_TICKS = 2;
 
     // Movimiento que está animando cada jugador ahora mismo
+    // Desde qué altura empezó cada uno el trasero al suelo
+    private static final Map<AbstractClientPlayer, Double> POUND_FROM = PlayerMaps.create();
     private static final Map<AbstractClientPlayer, Active> ACTIVE = PlayerMaps.create();
     // La velocidad de la animación de cada jugador (0 = congelada)
     private static final Map<AbstractClientPlayer, SpeedModifier> SPEEDS = PlayerMaps.create();
@@ -135,8 +137,11 @@ public final class MoveAnimator {
             FlyMoveLayer.play(player, move);
             return;
         }
+        if (move == Move.GROUND_POUND) {
+            POUND_FROM.put(player, player.getY());
+        }
         if (move.isDash() || move == Move.GROUND_POUND || move == Move.DODGE_BALL) {
-            // El viento del dash (y el del culazo y la bola): ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
+            // El viento del dash (y el del trasero al suelo y la bola): ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
             DashWindFx.start(player, move);
         }
         if (move == Move.DOUBLE_JUMP || move == Move.WALL_BACKFLIP) {
@@ -147,6 +152,13 @@ public final class MoveAnimator {
             WindFx.doorBash(player);
         } else if (move == Move.GROUND_POUND_LAND) {
             WindFx.groundPound(player);
+            Double from = POUND_FROM.remove(player);
+            if (com.comfyghoster.comfysmovements.Config.GROUND_POUND_BLOCKS.get()) {
+                // Los bloques saltan en una onda, como con el mazo: cuanto más ha caído, más altos y más lejos
+                double power = Mth.clamp(((from == null ? player.getY() : from) - player.getY()) / 10.0, 0.0, 1.0);
+                com.comfyghoster.comfyscore.api.client.GroundWave.add((net.minecraft.client.multiplayer.ClientLevel) player.level(), player.position(),
+                        3.0 + 2.5 * power, 0.9, 0.4 + 0.45 * power);
+            }
         }
         ModifierLayer<IAnimation> layer = layerOf(player);
         if (move == Move.DODGE_BALL) {
@@ -368,7 +380,7 @@ public final class MoveAnimator {
         return layer != null && layer.isActive() || BallAnimator.isRolling(player) || FlyMoveLayer.isAnimating(player);
     }
 
-    // ¿Está en un dash, un esquive, la bola o el culazo? Mientras, lo que lleve en las manos (el arco tensado de Comfy's Animations) deja ver
+    // ¿Está en un dash, un esquive, la bola o el trasero al suelo? Mientras, lo que lleve en las manos (el arco tensado de Comfy's Animations) deja ver
     // ese movimiento. Los que duran hasta caer, solo al principio: luego, en pleno vuelo, se puede volver a apuntar
     static boolean isDashing(AbstractClientPlayer player) {
         Active active = ACTIVE.get(player);

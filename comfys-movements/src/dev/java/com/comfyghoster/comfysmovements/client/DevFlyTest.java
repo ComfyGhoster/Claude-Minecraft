@@ -50,6 +50,7 @@ public final class DevFlyTest {
             new Case("sube", "_", 0, SIDE, 44), new Case("sube-rapido", "_R", 0, SIDE, 50),
             new Case("sube-mirando", "w_", -75, SIDE, 44), new Case("sube-diagonal", "w_", 0, SIDE, 44),
             new Case("baja", "v", 0, DIAGONAL, 44), new Case("baja-lado", "v", 0, SIDE, 44),
+            new Case("mira-abajo", "w", 45, SIDE, 44), new Case("picado", "wr", 85, SIDE, 30, 44), new Case("mira-arriba", "wr", -45, SIDE, 44), new Case("mira-cielo", "w", -88, SIDE, 44),
             new Case("dash", "wq", 0, new Vec3(6.5, 1.5, -3.0), 33, 36, 39, 43, 48), new Case("dash-arriba", "_q", 0, new Vec3(7.5, 0.5, 2.0), 35, 39),
             new Case("esquiva-izq", "ae", 0, new Vec3(0.5, 0.8, 4.2), 33, 35, 38), new Case("esquiva-atras", "e", 0, SIDE, 33, 35, 38),
             new Case("esquiva-delante", "We", 0, SIDE, 33, 35, 37, 40),

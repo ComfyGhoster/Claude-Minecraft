@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 // VOLANDO EN CREATIVO (abilities.flying; no los élitros), con las mismas teclas que en el suelo:
 //  - CORRER y CORRER RÁPIDO (FastSprint): adelante, lo de Minecraft más el multiplicador flightFastMultiplier; y también al subir o bajar
 //    en vertical, donde Minecraft no corre
+//  - HACIA DONDE SE MIRA (flightFollowsLook): avanzando, el vuelo sube o baja con la mirada, hasta en picado. Saltar y agacharse siguen subiendo y
+//    bajando en vertical y mandan sobre la mirada
 //  - SUBIR RECTO: mirando muy arriba, adelante + saltar sube en vertical en vez de en diagonal
 //  - DASH (Q): un impulso largo hacia donde se mira (también arriba y abajo) o hacia las teclas pulsadas
 //  - ESQUIVAR (E): quieto, se aparta con el cuerpo; desplazándose, un tonel sin perder la velocidad que lleva
@@ -43,6 +45,11 @@ public final class FlyMoves {
     private static boolean pushIsDash;
     private static long dashedAt = Long.MIN_VALUE / 2;
     private static boolean rollRight;
+    // Volando hacia donde se mira: la mirada casi horizontal no cuenta (para poder volar recto), y la velocidad vertical que lleva (bloques por tick)
+    private static final float LOOK_LEVEL_DEGREES = 6.0f;
+    // Lo que tarda en coger y perder velocidad: lo mismo que en horizontal (Minecraft la deja en 0,91 cada tick)
+    private static final double AIR_KEEP = 0.91;
+    private static double climb;
 
     private FlyMoves() {
     }
@@ -56,6 +63,7 @@ public final class FlyMoves {
         rising = false;
         armed = false;
         pushDirection = null;
+        climb = 0.0;
     }
 
     // Cuándo fue el último dash volando (para el golpe de campo de visión de MoveCamera)
@@ -77,7 +85,40 @@ public final class FlyMoves {
             double keep = 1.0 - 0.35 * straight;
             player.setDeltaMovement(motion.x * keep, motion.y, motion.z * keep);
         }
+        followLook(player);
         updatePush(player);
+    }
+
+    // La inclinación con la que vuela hacia donde mira (grados, hacia abajo positivos). 0 = en horizontal: sin avanzar, subiendo o bajando con las
+    // teclas, o con la cámara desde arriba de Comfy's Camera (ahí la mirada apunta siempre al suelo)
+    private static float lookSlope(LocalPlayer player) {
+        if (!Config.FLIGHT_FOLLOWS_LOOK.get() || player.input.forwardImpulse <= 0.0f || vertical(player) != 0 || CameraBridge.fromAbove()) {
+            return 0.0f;
+        }
+        float pitch = player.getXRot();
+        float over = Math.max(0.0f, Math.abs(pitch) - LOOK_LEVEL_DEGREES);
+        return Math.signum(pitch) * over * 90.0f / (90.0f - LOOK_LEVEL_DEGREES);
+    }
+
+    // La parte vertical del vuelo hacia donde se mira (la horizontal la reduce speedFactor: la velocidad total es la misma en cualquier dirección)
+    private static void followLook(LocalPlayer player) {
+        if (vertical(player) != 0 || pushDirection != null) {
+            climb = 0.0;
+            return;
+        }
+        float slope = lookSlope(player);
+        double push = 0.0;
+        if (slope != 0.0f) {
+            double fast = FastSprint.isFast(player) ? Config.FLIGHT_FAST_MULTIPLIER.get() : 1.0;
+            push = -Math.sin(Math.toRadians(slope)) * player.input.forwardImpulse * 0.98 * player.getAbilities().getFlyingSpeed() * (player.isSprinting() ? 2.0 : 1.0) * fast;
+        }
+        climb = climb * AIR_KEEP + push;
+        if (Math.abs(climb) > 0.003) {
+            Vec3 motion = player.getDeltaMovement();
+            player.setDeltaMovement(motion.x, climb, motion.z);
+        } else {
+            climb = 0.0;
+        }
     }
 
     private static int vertical(LocalPlayer player) {
@@ -117,7 +158,7 @@ public final class FlyMoves {
             return 1.0f;
         }
         float fast = FastSprint.isFast(player) ? Config.FLIGHT_FAST_MULTIPLIER.get().floatValue() : 1.0f;
-        return fast * (1.0f - straightUp(player));
+        return fast * (1.0f - straightUp(player)) * Mth.cos(lookSlope(player) * Mth.DEG_TO_RAD);
     }
 
     // ---- DASH Y ESQUIVE. Devuelven true si está volando: entonces el dash o el esquive de siempre no hacen nada

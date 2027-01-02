@@ -98,7 +98,7 @@ public class Config {
 
     public static final ModConfigSpec.DoubleValue DODGE_BALL_LIFT = COMMON_BUILDER
             .comment("Upward push of the ball jump (a normal jump is 0.42)")
-            .defineInRange("dodgeBallLift", 0.42, 0.1, 1.5);
+            .defineInRange("dodgeBallHeight", 0.34, 0.1, 1.5);
 
     public static final ModConfigSpec.BooleanValue GROUND_POUND = COMMON_BUILDER
             .comment("Press crouch in the air to stop, flip and drop straight down on your backside. It hurts and throws back the monsters around")
@@ -352,6 +352,10 @@ public class Config {
                     "when looking up. Elytra are not affected")
             .define("flightMoves", true);
 
+    public static final ModConfigSpec.BooleanValue FLIGHT_FOLLOWS_LOOK = COMMON_BUILDER
+            .comment("Flying forward in creative goes where you look: look down to fly down, look up to fly up (off: always level, like Minecraft)")
+            .define("flightFollowsLook", true);
+
     public static final ModConfigSpec.DoubleValue FLIGHT_FAST_MULTIPLIER = COMMON_BUILDER
             .comment("Fast sprint while flying in creative, compared to sprinting in flight (1.6 = 60 % faster)")
             .defineInRange("flightFastMultiplier", 1.6, 1.0, 4.0);
@@ -485,6 +489,10 @@ public class Config {
     public static final ModConfigSpec.DoubleValue DOOR_BASH_CAMERA_SHAKE = CLIENT_BUILDER
             .comment("How much the camera shakes when you bash a door open, in first and third person (1 = normal, 0 = off)")
             .defineInRange("doorBashCameraShake", 1.0, 0.0, 2.0);
+
+    public static final ModConfigSpec.BooleanValue GROUND_POUND_BLOCKS = CLIENT_BUILDER
+            .comment("When a ground pound hits the floor, the blocks around jump up in a wave (only a drawing: no real block moves)")
+            .define("groundPoundBlocks", true);
 
     public static final ModConfigSpec.DoubleValue GROUND_POUND_CAMERA_SHAKE = CLIENT_BUILDER
             .comment("How much the camera shakes when a ground pound hits the floor (1 = normal, 0 = off)")

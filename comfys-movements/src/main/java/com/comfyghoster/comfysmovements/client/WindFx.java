@@ -141,7 +141,7 @@ public final class WindFx {
         IMPACTS.add(new Impact(player.getId(), pos, forward, mc.level.getGameTime(), RANDOM.nextDouble() * Math.PI * 2.0));
     }
 
-    // EL CULAZO contra el suelo: dos ondas grandes que se abren a ras de suelo y rachas que salen en todas direcciones
+    // EL TRASERO AL SUELO contra el suelo: dos ondas grandes que se abren a ras de suelo y rachas que salen en todas direcciones
     public static void groundPound(AbstractClientPlayer player) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {

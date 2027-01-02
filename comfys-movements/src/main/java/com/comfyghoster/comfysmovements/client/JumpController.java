@@ -90,7 +90,7 @@ final class JumpController {
         boolean onGround = player.onGround();
         boolean inWater = player.isInWater();
         if (GroundPound.isActive()) {
-            // (el culazo tiene su propia caída y su propio aterrizaje)
+            // (el trasero al suelo tiene su propia caída y su propio aterrizaje)
             reset();
             wasOnGround = onGround;
             wasInWater = inWater;

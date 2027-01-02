@@ -344,7 +344,7 @@ final class DashDodgeAnimations {
         });
     }
 
-    // EL CULAZO: una voltereta hacia delante hecho una bola, en el sitio, que se abre en la pose de caer sentado (el trasero abajo, las piernas
+    // EL TRASERO AL SUELO: una voltereta hacia delante hecho una bola, en el sitio, que se abre en la pose de caer sentado (el trasero abajo, las piernas
     // al frente y arriba, los brazos en alto); y el golpe: sentado en el suelo, rebota un poco y se levanta
     private static void groundPound() {
         int spin = GroundPound.SPIN_TICKS;

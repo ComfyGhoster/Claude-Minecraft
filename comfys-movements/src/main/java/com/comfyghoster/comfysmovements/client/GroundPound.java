@@ -9,7 +9,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-// EL CULAZO (agacharse en el aire), como en Mario 64: se para en seco, da una voltereta hecho una bola y cae recto, sentado, hasta el suelo.
+// EL TRASERO AL SUELO (agacharse en el aire), como en Mario 64: se para en seco, da una voltereta hecho una bola y cae recto, sentado, hasta el suelo.
 // El daño, el empujón y que la caída duela menos los pone el servidor (GroundPoundServer); la onda, WindFx; la sacudida, MoveCamera.
 // Para que no salga sin querer hay que PULSAR agacharse ya en el aire (mantenerlo desde el suelo no cuenta), con al menos
 // groundPoundMinHeight bloques debajo, sin estar usando nada ni en pleno golpe de Comfy's Combat (el mazo en picado manda)

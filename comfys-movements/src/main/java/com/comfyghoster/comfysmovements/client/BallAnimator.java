@@ -25,8 +25,8 @@ public final class BallAnimator implements IAnimation {
     private static final int LAYER_PRIORITY = 905;
     private static final float TURN = Mth.TWO_PI;
     // Radianes por tick: parado y lo que se suma por cada bloque por tick
-    private static final float SPIN = 0.7f;
-    private static final float SPIN_BY_SPEED = 0.9f;
+    private static final float SPIN = 0.62f;
+    private static final float SPIN_BY_SPEED = 0.7f;
     private static final float MAX_SPIN = 1.5f;
     // Hecho una bola el centro queda más alto que de pie: en el suelo se baja esto (bloques)
     private static final float GROUND_DROP = 0.3f;
@@ -83,6 +83,17 @@ public final class BallAnimator implements IAnimation {
         ball.endTicks = 0;
     }
 
+    // Un golpe la corta: acaba la vuelta en un suspiro y deja ver el golpe
+    static void cut(AbstractClientPlayer player) {
+        if (MoveAnimator.current(player) == Move.DODGE_BALL) {
+            MoveAnimator.stop(player);
+        }
+        BallAnimator ball = of(player);
+        if (ball != null && ball.rolling && ball.endTicks == 0) {
+            ball.finish(true);
+        }
+    }
+
     static boolean isRolling(AbstractClientPlayer player) {
         BallAnimator ball = of(player);
         return ball != null && ball.isActive();
@@ -118,6 +129,11 @@ public final class BallAnimator implements IAnimation {
             // (sigue hecho una bola hasta la mitad: abrirse de lado en el suelo lo metería dentro)
             curl = endCurl * (1.0f - Mth.clamp((p - 0.35f) / 0.65f, 0.0f, 1.0f));
             tight *= 0.7f;
+            return;
+        }
+        // (los demás jugadores: si se les ve dar un golpe, es que la han cortado)
+        if (CombatLayers.striking(player)) {
+            cut(player);
             return;
         }
         Move move = MoveAnimator.current(player);

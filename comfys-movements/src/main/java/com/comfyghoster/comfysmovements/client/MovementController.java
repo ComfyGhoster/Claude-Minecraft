@@ -143,13 +143,13 @@ public final class MovementController {
         // así que nada de lo de arriba ni de abajo se mezcla con esto)
         SwimController.tick(mc, player, ticks, jumpUsed);
 
-        // (agacharse también suelta de la pared: esa pulsación no es un culazo)
+        // (agacharse también suelta de la pared: esa pulsación no es un trasero al suelo)
         boolean onWall = MovementsClientApi.isOnWall();
         ClimbController.tick(mc, player, ticks);
         WallSlideController.tick(mc, player);
         WallRunController.tick(mc, player, ticks);
 
-        // El deslizamiento, al pulsar la tecla de agacharse mientras corre; en el aire, el culazo
+        // El deslizamiento, al pulsar la tecla de agacharse mientras corre; en el aire, el trasero al suelo
         boolean slideDown = isDown(SLIDE_KEY, mc.options.keyShift);
         if (slideDown && !wasSlideDown && mc.screen == null) {
             SlideMove.trySlide(player, wasSprinting);
@@ -206,9 +206,9 @@ public final class MovementController {
         return isFree(player) && !GroundPound.isActive();
     }
 
-    // Lo mismo, sin contar el culazo (él también tiene que saber si algo lo interrumpe)
+    // Lo mismo, sin contar el trasero al suelo (él también tiene que saber si algo lo interrumpe)
     static boolean isFree(LocalPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.isFallFlying()
+        return ticks > heldUntil && player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.isFallFlying()
                 && !player.isPassenger() && !player.isInWater() && !player.isInLava() && !player.onClimbable()
                 && !player.isSleeping() && !player.isSwimming() && !PlayerStates.isCrawling(player) && !isStunned() && !isBounceFlipping()
                 // Gateando por cualquier otro motivo (en un hueco bajo, o derribado con Comfy's Combat): tampoco
@@ -331,6 +331,30 @@ public final class MovementController {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             SlideMove.end(player);
+        }
+    }
+
+    private static long heldUntil = Long.MIN_VALUE / 2;
+
+    // Comfy's Combat, cada tick de un duelo (por reflexión: NO renombrar): nada de esquivar, dash ni ningún otro movimiento; lo que estuviera a medias
+    // se corta
+    public static void holdForDuel() {
+        heldUntil = ticks + 2;
+        while (DASH_KEY.consumeClick() || DODGE_KEY.consumeClick()) {
+            // (las pulsaciones se tiran: que no salte un esquive al acabar)
+        }
+        DodgeMove.cancel();
+        DodgeBall.cancel();
+        DashMove.cancelHandspring();
+        DashMove.cancelDive();
+    }
+
+    // Combat corta la bola para golpear (la velocidad que llevaba se conserva)
+    public static void endBallForAttack() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            DodgeBall.cancel();
+            BallAnimator.cut(player);
         }
     }
 
