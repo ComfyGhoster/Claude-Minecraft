@@ -57,6 +57,7 @@ public final class BookModel {
     public static void render(PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation pageTexture, float arrowAngle, float age,
             @Nullable AbstractClientPlayer holder, boolean hands) {
         build();
+        GEMS.clear();
         boolean live = pageTexture == HandMap.TEXTURE && Config.MAP_IN_HAND.get();
         float open = BookHold.open(age);
         pose.pushPose();
@@ -110,6 +111,7 @@ public final class BookModel {
             pose.popPose();
         }
         BookLife.render(leftHalf, rightHalf, base, buffers, light, holder, hands);
+        glow(buffers);
         pose.popPose();
     }
 
@@ -145,8 +147,75 @@ public final class BookModel {
         float p = 0.0115f;
         int[] r = AtlasArt.SKIN_CLASP;
         clasp.extrude(skin, r, -r[2] * p / 2, -r[3] * p / 2, p, p, -0.03f, 0.035f);
-        clasp.box(-0.032f, 0.035f, -0.032f, 0.032f, 0.055f, 0.032f, AtlasArt.SKIN_EMERALD, 3, 4, 1);
-        clasp.box(-0.018f, 0.055f, -0.018f, 0.018f, 0.068f, 0.018f, AtlasArt.SKIN_EMERALD, 4, 5, 2);
+        // El engaste: un anillo de latón en relieve (un píxel de la propia pieza)
+        float[] brass = { r[0] + r[2] / 2.0f + 0.5f, r[1] + 1.5f };
+        gem = new BookMesh();
+        ring(clasp, 0.062f, 0.03f, 0.058f, 0.052f, k -> brass, k -> 0.78f + 0.22f * light(k));
+        ring(clasp, 0.058f, 0.052f, 0.047f, 0.055f, k -> brass, k -> 1.0f);
+        // LA ESMERALDA, tallada: de ocho lados, sale recta del engaste, se inclina en facetas (cada una con su tono, según le da la luz) y acaba en una mesa plana
+        ring(gem, 0.048f, 0.05f, 0.05f, 0.072f, k -> tone(light(k) > 0.45f ? 2 : 0), k -> 0.9f);
+        ring(gem, 0.05f, 0.072f, 0.04f, 0.098f, k -> tone(light(k) > 0.8f ? 5 : light(k) > 0.4f ? 3 : 1), k -> 1.0f);
+        ring(gem, 0.04f, 0.098f, 0.025f, 0.112f, k -> tone(k % 2 == 0 ? 4 : 3), k -> 1.0f);
+        ring(gem, 0.025f, 0.112f, 0.0f, 0.113f, k -> tone(k == 5 || k == 6 ? 5 : 4), k -> 1.0f);
+    }
+
+    private static final int SIDES = 8;
+    private static BookMesh gem;
+    // Dónde están las dos esmeraldas del lomo en este dibujo (para su resplandor, que va al final)
+    private static final List<Matrix4f> GEMS = new ArrayList<>();
+
+    private static float[] tone(int tone) {
+        return new float[] { AtlasArt.SKIN_EMERALD[0] + tone + 0.5f, AtlasArt.SKIN_EMERALD[1] + 0.5f };
+    }
+
+    // Lo que le da la luz a la faceta k (viene de arriba a la izquierda): 0 a 1
+    private static float light(int k) {
+        float a = (k + 0.5f) / SIDES * Mth.TWO_PI;
+        return 0.5f + 0.5f * (-Mth.cos(a) * 0.6f - Mth.sin(a) * 0.8f);
+    }
+
+    // Un cinturón de facetas entre dos octógonos: de radio r0 a la altura y0, a r1 en y1
+    private static void ring(BookMesh mesh, float r0, float y0, float r1, float y1, java.util.function.IntFunction<float[]> pixel, java.util.function.IntFunction<Float> shade) {
+        for (int k = 0; k < SIDES; k++) {
+            float a = k / (float) SIDES * Mth.TWO_PI + Mth.PI / SIDES;
+            float b = (k + 1) / (float) SIDES * Mth.TWO_PI + Mth.PI / SIDES;
+            float mid = (a + b) / 2;
+            float[] uv = pixel.apply(k);
+            float rise = r0 - r1;
+            mesh.quad(BookMesh.at(r0 * Mth.cos(b), y0, r0 * Mth.sin(b), uv[0], uv[1]), BookMesh.at(r0 * Mth.cos(a), y0, r0 * Mth.sin(a), uv[0], uv[1]),
+                    BookMesh.at(r1 * Mth.cos(a), y1, r1 * Mth.sin(a), uv[0], uv[1]), BookMesh.at(r1 * Mth.cos(b), y1, r1 * Mth.sin(b), uv[0], uv[1]),
+                    Mth.cos(mid) * (y1 - y0), rise, Mth.sin(mid) * (y1 - y0), shade.apply(k));
+        }
+    }
+
+    // EL RESPLANDOR: un halo verde, suave, que respira despacio (una vuelta cada 5 segundos)
+    private static float breath() {
+        return 0.5f + 0.5f * Mth.sin((net.minecraft.Util.getMillis() % 5000L) / 5000.0f * Mth.TWO_PI);
+    }
+
+    private static void glow(MultiBufferSource buffers) {
+        if (GEMS.isEmpty()) {
+            return;
+        }
+        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        int center = (int) (46 + 30 * breath());
+        for (Matrix4f m : GEMS) {
+            halo(vc, m, 0.118f, 0.075f, center);
+            halo(vc, m, 0.07f, 0.17f, center / 2);
+        }
+        GEMS.clear();
+    }
+
+    private static void halo(VertexConsumer vc, Matrix4f m, float y, float radius, int alpha) {
+        for (int k = 0; k < 16; k += 2) {
+            float a = k / 16.0f * Mth.TWO_PI;
+            float b = (k + 1) / 16.0f * Mth.TWO_PI;
+            float c = (k + 2) / 16.0f * Mth.TWO_PI;
+            vc.addVertex(m, 0, y, 0).setColor(90, 255, 150, alpha);
+            vc.addVertex(m, radius * Mth.cos(c), y, radius * Mth.sin(c)).setColor(40, 220, 110, 0);
+            vc.addVertex(m, radius * Mth.cos(b), y, radius * Mth.sin(b)).setColor(40, 220, 110, 0);
+            vc.addVertex(m, radius * Mth.cos(a), y, radius * Mth.sin(a)).setColor(40, 220, 110, 0);
+        }
     }
 
     private static BookMesh half(AtlasArt.Canvas skin, int side) {
@@ -394,6 +463,11 @@ public final class BookModel {
             float wide = Mth.lerp(open, 0.5f, 1.0f);
             pose.scale(wide, 1, end < 0 ? 0.75f : 1.0f);
             clasp.draw(pose.last(), vc, light);
+            // (la piedra tiene luz propia, poca: a oscuras se sigue viendo)
+            int own = (int) (7 + 3 * breath());
+            gem.draw(pose.last(), vc, net.minecraft.client.renderer.LightTexture.pack(Math.max(own, net.minecraft.client.renderer.LightTexture.block(light)),
+                    net.minecraft.client.renderer.LightTexture.sky(light)));
+            GEMS.add(new Matrix4f(pose.last().pose()));
             pose.popPose();
         }
     }

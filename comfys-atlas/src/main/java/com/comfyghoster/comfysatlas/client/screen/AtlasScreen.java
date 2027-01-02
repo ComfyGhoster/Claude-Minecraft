@@ -260,14 +260,19 @@ public class AtlasScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Sin desenfoque (es caro en gráficas integradas): una penumbra cálida que se oscurece hacia los bordes
+        // El mundo de detrás, desenfocado como en los menús de Minecraft (con la fuerza de su opción «Desenfoque del fondo del menú»), y una penumbra cálida que
+        // se oscurece hacia los bordes. Crece al abrirse y se va al cerrarse
         float p = openProgress(partialTick);
-        if (fromHands && p > 0.0f && p < 1.0f) {
-            // (lo de detrás, las manos y el libro, se desenfoca y se vuelve a enfocar mientras uno se convierte en el otro)
+        if (p > 0.0f) {
             var blur = ((com.comfyghoster.comfysatlas.mixin.BlurAccessor) minecraft.gameRenderer).comfysatlas$blur();
-            float radius = HANDS_BLUR * Mth.sin(p * Mth.PI);
+            float radius = p * minecraft.options.getMenuBackgroundBlurriness();
+            if (fromHands) {
+                // (las manos y el libro se desenfocan más mientras uno se convierte en el otro)
+                radius = Math.max(radius, HANDS_BLUR * Mth.sin(p * Mth.PI));
+            }
             if (blur != null && radius >= 1.0f) {
                 g.flush();
+                com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
                 blur.setUniform("Radius", radius);
                 blur.process(partialTick);
                 minecraft.getMainRenderTarget().bindWrite(false);
@@ -425,7 +430,22 @@ public class AtlasScreen extends Screen {
         if (super.mouseClicked(x, y, button)) {
             return true;
         }
-        return tabs.get(current).mouseClicked(x, y, button);
+        if (tabs.get(current).mouseClicked(x, y, button)) {
+            return true;
+        }
+        // Un clic fuera del libro (y de sus marcapáginas) lo cierra
+        if (button == 0 && !onBook(x, y)) {
+            onClose();
+            return true;
+        }
+        return false;
+    }
+
+    // (con un poco de margen: las hojas y las esquinas de metal sobresalen)
+    private boolean onBook(double x, double y) {
+        boolean book = x >= bx - 6 && x < bx + bw + 6 && y >= by - 6 && y < by + bh + 6;
+        boolean ribbons = x >= bx && x < ribbonX() + 76 && y >= ribbonY(0) - 4 && y < ribbonY(tabs.size() - 1) + 20;
+        return book || ribbons;
     }
 
     @Override

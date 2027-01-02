@@ -36,6 +36,23 @@ public final class HandBook {
         return stack.is(ComfysAtlas.ATLAS.get());
     }
 
+    // LA MIRA, escondida mientras se ve el libro abierto en las manos (se dibujaba encima del mapa). Con el libro contra el pecho, pegando con él o a un lado en una
+    // sola mano, se ve como siempre
+    public static void onGuiLayer(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+        if (!event.getName().getPath().equals("crosshair")) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || !mc.options.getCameraType().isFirstPerson() || !isAtlas(player.getMainHandItem()) || !player.getOffhandItem().isEmpty()) {
+            return;
+        }
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        if (BookHold.carried(BookHold.age(player, partial)) > 0.6f && BookHold.hugged(player, partial) < 0.35f && BookHold.shut(player, partial) < 0.5f) {
+            event.setCanceled(true);
+        }
+    }
+
     public static void onRenderHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -114,7 +131,9 @@ public final class HandBook {
         // El libro, respecto a los ojos
         PoseStack book = new PoseStack();
         // (agachado, baja hasta el pecho y se pega a él, con las páginas hacia dentro: la vista queda libre)
+        // (con Comfy's First Person baja el doble de deprisa: a mitad de camino lo cogen las manos del cuerpo)
         float hug = BookHold.hugged(player, mc.getTimer().getGameTimeDeltaPartialTick(false));
+        hug = FirstPersonCompat.hasBody() ? Math.min(1.0F, hug / FirstPersonCompat.ON_CHEST) : hug;
         // (al leerlo en grande se acerca a la cara, de frente, hasta medir lo que va a medir en la pantalla: FACE_*)
         float near = BookHold.near(player, mc.getTimer().getGameTimeDeltaPartialTick(false));
         book.translate(FACE_X * near, -below * (1.0F - near) - 0.86F * hug, Mth.lerp(near, -distance, -FACE_DISTANCE * Config.BOOK_SIZE.get().floatValue()) + 0.5F * hug);

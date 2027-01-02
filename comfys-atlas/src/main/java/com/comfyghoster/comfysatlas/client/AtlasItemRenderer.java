@@ -62,9 +62,12 @@ public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
         float side = left ? -1 : 1;
         boolean twoHands = !mine || (mc.player.getMainHandItem() == stack && mc.player.getOffhandItem().isEmpty());
         // (¿es tu libro dibujado desde tus ojos? Con Comfy's First Person tu cuerpo solo se dibuja en primera persona en esa pasada)
-        boolean fp = mine && twoHands && FirstPersonCompat.active() && mc.options.getCameraType().isFirstPerson();
-        // (agachado, contra el pecho: ver hug*)
-        float hug = twoHands && !fp ? BookHold.hugged(BookHold.holder(stack), mc.getTimer().getGameTimeDeltaPartialTick(false)) : 0.0f;
+        // (agachado, contra el pecho: ver hug*. También desde los ojos: ahí está en el cuerpo, como lo ven los demás)
+        float hug = twoHands ? BookHold.hugged(BookHold.holder(stack), mc.getTimer().getGameTimeDeltaPartialTick(false)) : 0.0f;
+        boolean fp = mine && twoHands && hug < FirstPersonCompat.ON_CHEST && FirstPersonCompat.active() && mc.options.getCameraType().isFirstPerson();
+        if (mine && !fp && hug > 0.0f && mc.options.getCameraType().isFirstPerson()) {
+            hug = 1.0f;
+        }
         float shut = twoHands ? BookHold.shut(BookHold.holder(stack), mc.getTimer().getGameTimeDeltaPartialTick(false)) : 0.0f;
         float keep = 1.0f - shut;
         pose.translate(side * shutOffX * shut, shutOffY * shut, shutOffZ * shut);

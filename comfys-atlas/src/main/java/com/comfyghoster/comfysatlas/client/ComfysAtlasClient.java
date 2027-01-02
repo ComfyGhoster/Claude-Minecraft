@@ -88,6 +88,7 @@ public class ComfysAtlasClient {
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, HandBook::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre.class, HandBook::onGuiLayer);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre.class, BookReading::onMouse);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, event -> BookHold.checkSwitch(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, BookLife::onFrame);
