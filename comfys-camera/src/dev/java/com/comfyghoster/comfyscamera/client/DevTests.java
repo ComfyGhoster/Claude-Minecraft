@@ -10,6 +10,8 @@ public final class DevTests {
     public static void init() {
         DevCameraTest.init();
         DevAimTest.init();
+        DevGrassTest.init();
+        DevSideFlightTest.init();
         DevViewTest.init();
         DevShootTest.init();
         DevFlightTest.init();

@@ -34,6 +34,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 // PRUEBA AUTOMÁTICA (solo en el Minecraft de pruebas, con el archivo run/comfyscamera-arco.txt): con el arco en la mano, tensa el arco dos
+// (con algo escrito en el archivo y Comfy's Combat puesto: con el MAZO alzado)
 // veces (una con "subir al apuntar" apagado y otra encendido), saca capturas y apunta en el registro lo alta que queda la cámara sobre los ojos
 public final class DevAimTest {
     private static final String WORLD = "comfyscamera-arco";
@@ -90,7 +91,7 @@ public final class DevAimTest {
                     level.setBlock(new BlockPos(0, -59, 10), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
                     level.setBlock(new BlockPos(0, -58, 10), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
                     p.teleportTo(level, 0.5, -60.0, 0.5, 0.0f, 0.0f);
-                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(new File(mc.gameDirectory, "comfyscamera-arco.txt").length() > 0 ? Items.MACE : Items.BOW));
                     p.getInventory().add(new ItemStack(Items.ARROW, 64));
                 });
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

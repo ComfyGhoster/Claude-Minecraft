@@ -80,6 +80,8 @@ public final class ShoulderCamera {
     private static float alpha = 1.0f;
     // Lo que hay en el centro de la pantalla (para que el personaje mire ahí al atacar o apuntar)
     private static Vec3 aimPoint;
+    // Cuánto vuela (0 a 1, suave)
+    private static float air;
     // Ticks que aún mira hacia la mira tras atacar o usar algo
     static int aimTicks;
 
@@ -303,7 +305,7 @@ public final class ShoulderCamera {
         input.leftImpulse = (float) (mx * Mth.cos(py) + mz * Mth.sin(py));
     }
 
-    // ¿Está apuntando con un arma de tiro? (tensando el arco o el tridente, o con la ballesta cargada en la mano)
+    // ¿Está apuntando con un arma de tiro? (tensando el arco o el tridente, con el mazo alzado para lanzarlo o con la ballesta cargada en la mano)
     private static boolean aiming(Entity entity) {
         if (!(entity instanceof LivingEntity living)) {
             return false;
@@ -316,6 +318,9 @@ public final class ShoulderCamera {
             // Tridente y lanzas de otros mods (las que se tensan como el tridente): su propio ajuste
             return Config.TRIDENT_CAMERA.get() && (item instanceof net.minecraft.world.item.TridentItem
                     || living.getUseItem().getUseAnimation() == net.minecraft.world.item.UseAnim.SPEAR);
+        }
+        if (Config.TRIDENT_CAMERA.get() && maceRaised()) {
+            return true;
         }
         for (net.minecraft.world.item.ItemStack stack : new net.minecraft.world.item.ItemStack[] { living.getMainHandItem(), living.getOffhandItem() }) {
             if (stack.getItem() instanceof net.minecraft.world.item.CrossbowItem && net.minecraft.world.item.CrossbowItem.isCharged(stack)) {
@@ -380,6 +385,11 @@ public final class ShoulderCamera {
         return place(eye, toward, topReach);
     }
 
+    // (pruebas) Lo que se queda atrás la cámara, sin corregir
+    static Vec3 devLag() {
+        return lag;
+    }
+
     // Frontal: delante de la cara (Camera.setup ya le ha dado la vuelta: "look" apunta hacia el personaje)
     private static Vec3 frontPosition(Camera camera, Entity entity, Vec3 eye, float dt) {
         follow(eye, dt);
@@ -404,11 +414,22 @@ public final class ShoulderCamera {
         down += (downTarget - down) * (1.0f - (float) Math.pow(0.002, dt));
         // Los encuadres según la situación (valla, escalera, élitros, bloque cerca, mapa), por debajo de apuntar y de mirar abajo
         Framing.update(entity, camera.getXRot(), dt, Math.max(aim, down));
-        float center = Math.max(Math.max(aim, down), Framing.center);
+        // VOLANDO (en creativo o con élitros), a cualquier velocidad, el personaje va justo debajo de la mira: centrado y sin quedarse la cámara
+        // atrás hacia los lados ni en vertical (volando de lado iba hasta 0,75 bloques por delante de la mira). Solo se nota la velocidad en lo que se
+        // aleja o se acerca
+        boolean flying = entity instanceof LivingEntity flyer && (flyer.isFallFlying()
+                || flyer instanceof net.minecraft.world.entity.player.Player pilot && pilot.getAbilities().flying);
+        air += ((flying ? 1.0f : 0.0f) - air) * (1.0f - (float) Math.pow(0.01, dt));
+        float center = Math.max(Math.max(Math.max(aim, down), Framing.center), air);
         follow(eye, dt);
         Vector3f look = camera.getLookVector();
         Vector3f up = camera.getUpVector();
         Vector3f leftV = camera.getLeftVector();
+        if (air > 0.001f) {
+            Vec3 behind = followEye.subtract(eye);
+            Vec3 ahead = new Vec3(look);
+            followEye = eye.add(behind.lerp(ahead.scale(behind.dot(ahead)), air));
+        }
         double dist = Config.DISTANCE.get() * scaleOf(entity) * (1.0 - 0.3 * aim) * Framing.distanceScale + Framing.extraDistance;
         double sideOffset = Config.SIDE.get() * side * (1.0 - center);
         // Apuntando, la cámara sube un poco para que la cabeza no tape la mira ("aim" ya va de 0 a 1 suavemente al tensar y al soltar);
@@ -503,6 +524,7 @@ public final class ShoulderCamera {
         followEye = null;
         lastEye = null;
         lag = Vec3.ZERO;
+        air = 0.0f;
         topReach = -1.0;
         Framing.reset();
         lastNanos = 0L;
@@ -586,6 +608,30 @@ public final class ShoulderCamera {
     }
 
     // ---- Comfy's Combat (por reflexión, sin depender de él): el enemigo fijado, para mirar hacia él en vez de hacia la mira
+
+    // El mazo alzado para lanzarlo (no cuenta como "usar un objeto": solo lo sabe Combat)
+    private static boolean lookedMace;
+    private static Method maceRaised;
+
+    private static boolean maceRaised() {
+        if (!lookedMace) {
+            lookedMace = true;
+            try {
+                maceRaised = Class.forName("com.comfyghoster.comfyscombat.client.MaceThrowClient").getMethod("isRaised");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                maceRaised = null;
+            }
+        }
+        if (maceRaised == null) {
+            return false;
+        }
+        try {
+            return Boolean.TRUE.equals(maceRaised.invoke(null));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            maceRaised = null;
+            return false;
+        }
+    }
 
     private static boolean lookedLock;
     private static Method lockTarget;

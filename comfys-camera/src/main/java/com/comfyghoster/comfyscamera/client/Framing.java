@@ -38,6 +38,18 @@ final class Framing {
     private static float fovBoost;
     private static float lastYaw = Float.NaN;
 
+    // Mirando de cerca un bloque, y cuánto hace (segundos) que ya no; lo que se aguanta antes de alejarse
+    private static boolean closing;
+    private static float farFor;
+    private static float CLOSE_HOLD = 0.5f;
+    // Pruebas (DevGrassTest): como antes del arreglo
+    private static boolean devPlants;
+
+    static void devOld(boolean old) {
+        devPlants = old;
+        CLOSE_HOLD = old ? 0.0f : 0.5f;
+    }
+
     // El resultado de este fotograma
     static float extraDistance;
     static float distanceScale = 1.0f;
@@ -67,7 +79,7 @@ final class Framing {
         float flying = Config.FLIGHT_CAMERA.get() && entity instanceof Player player && player.getAbilities().flying
                 ? Mth.clamp(((float) entity.getDeltaMovement().length() - 0.25f) / 0.35f, 0.0f, 1.0f) : 0.0f;
         flight = approach(flight, flying, k * 0.6f);
-        near = approach(near, Config.PROXIMITY_CAMERA.get() && closeBlock(entity) ? 1.0f : 0.0f, k);
+        near = approach(near, Config.PROXIMITY_CAMERA.get() && closeUp(entity, dt) ? 1.0f : 0.0f, k);
         cave = approach(cave, Config.ADAPTIVE_CAMERA.get() && AdaptiveCamera.inCave ? 1.0f : 0.0f, k * 0.25f);
         map = approach(map, Config.MAP_CAMERA.get() && mob != null && holdsMap(mob) && pitch > 25.0f ? 1.0f : 0.0f, k);
 
@@ -119,11 +131,26 @@ final class Framing {
         return Math.min(shape.bounds().getXsize(), shape.bounds().getZsize()) <= 0.55;
     }
 
-    // ¿Apunta a un bloque a menos de 2 bloques de los ojos?
-    private static boolean closeBlock(Entity entity) {
+    // ¿Mira de cerca un bloque? Al acercarse y centrarse, la cámara cambia lo que tiene en la mira: si con eso dejaba de apuntar al bloque, volvía
+    // atrás, lo apuntaba otra vez, se acercaba... y TEMBLABA sin parar (sobre todo con la hierba, que es fina y se cuela en la mira). Por eso:
+    // las plantas y demás bloques que se atraviesan no cuentan, y una vez cerca hace falta alejarse un poco más y que dure un momento
+    private static boolean closeUp(Entity entity, float dt) {
+        if (closeBlock(entity, closing ? 2.6 : 2.0)) {
+            closing = true;
+            farFor = 0.0f;
+        } else if (closing && (farFor += dt) > CLOSE_HOLD) {
+            closing = false;
+        }
+        return closing;
+    }
+
+    private static boolean closeBlock(Entity entity, double distance) {
         HitResult hit = Minecraft.getInstance().hitResult;
-        return hit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK
-                && block.getLocation().distanceToSqr(entity.getEyePosition()) < 4.0;
+        if (!(hit instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK
+                || block.getLocation().distanceToSqr(entity.getEyePosition()) >= distance * distance) {
+            return false;
+        }
+        return devPlants || !entity.level().getBlockState(block.getBlockPos()).getCollisionShape(entity.level(), block.getBlockPos()).isEmpty();
     }
 
     private static boolean holdsMap(LivingEntity mob) {
@@ -137,6 +164,7 @@ final class Framing {
 
     static void reset() {
         fence = ladder = elytra = flight = near = map = cave = roll = fovBoost = 0.0f;
+        closing = false;
         lastYaw = Float.NaN;
         extraDistance = extraHeight = center = 0.0f;
         distanceScale = 1.0f;

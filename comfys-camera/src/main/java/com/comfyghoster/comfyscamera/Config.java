@@ -122,7 +122,7 @@ public final class Config {
             .define("mapCamera", true);
 
     public static final ModConfigSpec.BooleanValue TRIDENT_CAMERA = BUILDER
-            .comment("Drawing a trident (or a spear from other mods) the camera centers like with a bow")
+            .comment("Drawing a trident (or a spear from other mods), or with the mace raised to throw it (Comfy's Combat), the camera centers like with a bow")
             .define("tridentCamera", true);
 
     public static final ModConfigSpec.DoubleValue DISTANCE = BUILDER
