@@ -198,8 +198,6 @@
   "menu.comfystales.video_more_sub": "Fullscreen resolution and other mods' video options",
   "menu.comfystales.controls_mouse": "Mouse",
   "menu.comfystales.controls_move": "Movement",
-  "menu.comfystales.controls_keys": "Keys",
-  "menu.comfystales.keys_sub": "Change the key of each action",
   "menu.comfystales.keys_reset_all": "Reset all keys...",
   "menu.comfystales.keys_reset": "Reset",
   "menu.comfystales.keys_reset_tip": "Back to the default key",

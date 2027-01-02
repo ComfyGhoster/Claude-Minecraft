@@ -275,9 +275,7 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
                 action("video_more", "video_more_sub", () -> mc.setScreen(new VideoSettingsScreen(this, mc, o)));
             }
             case CONTROLS -> {
-                // (las teclas, lo primero: es lo que más se busca aquí)
-                header("controls_keys");
-                action("opt_keys", "keys_sub", () -> switchTo(Category.KEYS));
+                // (las teclas tienen su propia sección: KEYS)
                 header("controls_mouse");
                 option(o.sensitivity());
                 option(o.invertYMouse());

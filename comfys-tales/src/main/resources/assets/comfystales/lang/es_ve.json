@@ -198,8 +198,6 @@
   "menu.comfystales.video_more_sub": "Resolución de pantalla completa y opciones de vídeo de otros mods",
   "menu.comfystales.controls_mouse": "Ratón",
   "menu.comfystales.controls_move": "Movimiento",
-  "menu.comfystales.controls_keys": "Teclas",
-  "menu.comfystales.keys_sub": "Cambia las teclas de cada acción",
   "menu.comfystales.keys_reset_all": "Restablecer todas las teclas...",
   "menu.comfystales.keys_reset": "Volver",
   "menu.comfystales.keys_reset_tip": "Vuelve a la tecla de siempre",
