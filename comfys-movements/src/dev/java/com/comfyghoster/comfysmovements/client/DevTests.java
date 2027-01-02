@@ -25,6 +25,8 @@ public final class DevTests {
         DevFlyTest.init();
         // Flotar en lo alto del salto: alturas, tiempos y distancias con y sin flotar (run/comfysmovements-flotar.txt)
         DevHangTest.init();
+        // Cuándo sale el salto de pared (run/comfysmovements-pared.txt)
+        DevWallJumpTest.init();
         // Caminar lento y levantarse al correr o saltar (run/comfysmovements-lento.txt)
         DevSlowWalkTest.init();
         // Correr tensando el arco (run/comfysmovements-tensar.txt)

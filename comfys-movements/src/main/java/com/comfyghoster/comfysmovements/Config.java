@@ -604,12 +604,12 @@ public class Config {
     // ladderBodyLock, stealthCrouch, eatAnimation y ladderAnimation, están ahora en Comfy's Animations: config/comfysanimations-client.toml.
     // Animations copia los valores que había aquí la primera vez que arranca)
 
-    // Salto de pared "suelto" (en el aire junto a una pared): solo con un giro brusco de cámara de al menos estos grados en el último
-    // instante (0 = sin exigirlo, como antes)
+    // Salto de pared "suelto" (en el aire junto a una pared): solo con un giro brusco de cámara de al menos estos grados, de la pared hacia fuera, en el
+    // último instante (0 = sin exigirlo). (Hasta el 2027-01-02 era "wallJumpFlickAngle", 35 grados en 0,4 s: salía con mover la cámara normal)
     public static final ModConfigSpec.DoubleValue WALL_JUMP_FLICK_ANGLE = CLIENT_BUILDER
             .comment("Free wall jump (in the air next to a wall, not wall-running or sliding): only after a sharp camera turn of at least",
-                    "these degrees in the last 0.4 s. Stops accidental wall jumps on hilly terrain. 0 = always allowed")
-            .defineInRange("wallJumpFlickAngle", 35.0, 0.0, 180.0);
+                    "these degrees in the last quarter of a second, from the wall towards where you want to go. 0 = always allowed")
+            .defineInRange("wallJumpFlick", 60.0, 0.0, 180.0);
 
     // ---- FLOTAR EN LO ALTO DEL SALTO (client/JumpHang, 2026-12-22): el salto no se siente tan rápido
     public static final ModConfigSpec.BooleanValue JUMP_HANG = CLIENT_BUILDER

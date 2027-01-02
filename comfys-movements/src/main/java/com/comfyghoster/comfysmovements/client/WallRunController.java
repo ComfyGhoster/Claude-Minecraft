@@ -111,7 +111,17 @@ public final class WallRunController {
     // GIRO BRUSCO DE CÁMARA: el salto de pared "suelto" (en el aire junto a una pared, sin correr ni deslizarse) solo vale si en el último
     // instante se movió la cámara de golpe (como al girarse para saltar a otro lado). Así, al andar por terreno con cuestas, saltar cerca
     // de un desnivel ya no hace el salto de pared sin querer. Historial de la orientación de la cámara de los últimos FLICK_WINDOW ticks
-    private static final int FLICK_WINDOW = 8;
+    // (un cuarto de segundo: más despacio es mover la cámara para mirar, no para saltar)
+    private static final int FLICK_WINDOW = 6;
+    // Para que sea intención de saltar a otro sitio: antes del giro miraba a la pared o a lo largo de ella, y ahora claramente hacia fuera (coseno
+    // entre la vista y la cara de la pared). Y separado del suelo: al menos estos bloques de aire bajo los pies
+    private static final double FLICK_FROM = 0.35;
+    private static final double FLICK_TO = 0.5;
+    private static final double FLICK_AIR = 0.6;
+    // Alturas (sobre los pies) a las que tiene que haber pared: un escalón o una cuesta no lo son
+    private static final double[] KICK_HEIGHTS = { LEDGE_PROBE_HEIGHT, 1.2 };
+    // Corriendo por la pared: recién empezado, Espacio es todavía el salto de antes, no un salto desde ella
+    private static final int SETTLED_RUN_TICKS = 4;
     private static final float[] YAW_HISTORY = new float[FLICK_WINDOW];
     private static int yawIndex;
     private static boolean yawFilled;
@@ -124,16 +134,21 @@ public final class WallRunController {
         }
     }
 
-    // ¿Giró la cámara de golpe hace poco? (diferencia entre la orientación de ahora y la más lejana de la ventana)
-    static boolean recentCameraFlick(LocalPlayer player) {
+    // ¿Acaba de girar la cámara de golpe, de esa pared hacia fuera?
+    private static boolean flickedAway(LocalPlayer player, Direction wall) {
         float threshold = Config.WALL_JUMP_FLICK_ANGLE.get().floatValue();
         if (threshold <= 0.0f) {
             return true;
         }
         int count = yawFilled ? FLICK_WINDOW : yawIndex;
         float now = player.getYRot();
+        Vec3 normal = Vec3.atLowerCornerOf(wall.getNormal());
+        if (Vec3.directionFromRotation(0.0f, now).dot(normal) < FLICK_TO) {
+            return false;
+        }
         for (int i = 0; i < count; i++) {
-            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(now - YAW_HISTORY[i])) >= threshold) {
+            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(now - YAW_HISTORY[i])) >= threshold
+                    && Vec3.directionFromRotation(0.0f, YAW_HISTORY[i]).dot(normal) <= FLICK_FROM) {
                 return true;
             }
         }
@@ -297,13 +312,13 @@ public final class WallRunController {
         return limit > 0 && wallJumpsUsed >= limit;
     }
 
-    // SALTO DE PARED SIN ESTAR CORRIENDO NI ENGANCHADO: en el aire, tocando (o casi) una pared, Espacio salta desde ella hacia donde mira.
-    // Ventana generosa: vale con la pared a menos de AIR_KICK_PROBE bloques del centro, a la altura del cuerpo o de los pies.
+    // SALTO DE PARED SIN ESTAR CORRIENDO NI ENGANCHADO: en el aire, tocando (o casi) una pared de verdad, girar la cámara de golpe hacia fuera y Espacio
+    // salta desde ella hacia donde mira. Sin ese gesto (flickedAway) no sale: es el doble salto de siempre. La pared, a menos de AIR_KICK_PROBE del centro.
     // True si saltó (así no cuenta como doble salto)
     static boolean tryAirWallJump(LocalPlayer player) {
         if (!Config.WALL_RUN.get() || player.onGround() || !MovementController.canMove(player) || ClimbController.isClimbing()
                 || jumpsExhausted() || MovementController.now() < reattachAt
-                || !recentCameraFlick(player)) {
+                || !player.level().noCollision(player, player.getBoundingBox().expandTowards(0.0, -FLICK_AIR, 0.0))) {
             return false;
         }
         Vec3 look = MovementController.forward(player);
@@ -311,16 +326,19 @@ public final class WallRunController {
         double bestAway = -2.0;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             Vec3 probe = Vec3.atLowerCornerOf(dir.getNormal());
-            for (double height : new double[] { WALL_PROBE_HEIGHT, LEDGE_PROBE_HEIGHT }) {
-                Direction wall = wallAtDistance(player.level(), player, probe, height, AIR_KICK_PROBE);
-                if (wall != null) {
-                    // La pared de la que más se aleja mirando hacia donde mira
-                    double away = look.dot(Vec3.atLowerCornerOf(wall.getNormal()));
-                    if (away > bestAway) {
-                        bestAway = away;
-                        best = wall;
-                    }
+            Direction wall = null;
+            for (double height : KICK_HEIGHTS) {
+                wall = wallAtDistance(player.level(), player, probe, height, AIR_KICK_PROBE);
+                if (wall == null) {
                     break;
+                }
+            }
+            if (wall != null && flickedAway(player, wall)) {
+                // La pared de la que más se aleja mirando hacia donde mira
+                double away = look.dot(Vec3.atLowerCornerOf(wall.getNormal()));
+                if (away > bestAway) {
+                    bestAway = away;
+                    best = wall;
                 }
             }
         }
@@ -334,6 +352,10 @@ public final class WallRunController {
     // Saltar mientras corre por la pared. Devuelve true si el salto era para esto (y así no cuenta como doble salto)
     static boolean onJumpPressed(LocalPlayer player) {
         if (mode == Mode.NONE) {
+            return false;
+        }
+        if (MovementController.now() - startedAt < SETTLED_RUN_TICKS) {
+            stop(player);
             return false;
         }
         // Mirando a otro lado (no a la pared): salto hacia fuera, hacia donde mira. Cuenta como salto de pared
