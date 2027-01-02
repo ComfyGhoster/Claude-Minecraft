@@ -29,6 +29,7 @@ public final class DevTests {
         DevWallJumpTest.init();
         // Flotar y sumergirse (run/comfysmovements-flotando.txt)
         DevFloatTest.init();
+        DevPressureTest.init();
         // Caminar lento y levantarse al correr o saltar (run/comfysmovements-lento.txt)
         DevSlowWalkTest.init();
         // Correr tensando el arco (run/comfysmovements-tensar.txt)

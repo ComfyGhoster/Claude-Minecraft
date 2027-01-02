@@ -207,6 +207,10 @@ public final class SwimAnimator {
             double dy = player.getY() - player.yo;
             double dz = player.getZ() - player.zo;
             double horizontal = Math.sqrt(dx * dx + dz * dz);
+            // (contra la corriente se sigue braceando igual, aunque se avance poco)
+            if (player instanceof net.minecraft.client.player.LocalPlayer me && inWater && (Math.abs(me.input.forwardImpulse) > 0.01f || Math.abs(me.input.leftImpulse) > 0.01f)) {
+                horizontal = Math.max(horizontal, 0.09);
+            }
             double speed = Math.sqrt(horizontal * horizontal + dy * dy);
             if (speed > 1.5) {
                 horizontal = 0.0;

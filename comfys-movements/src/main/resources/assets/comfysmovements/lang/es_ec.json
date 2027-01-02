@@ -202,6 +202,8 @@
   "comfysmovements.configuration.swimCooldownBar.tooltip": "Muestra la barrita del cooldown del dash al nadar, encima de la barra de aire",
   "comfysmovements.configuration.swimSurfaceFloat": "Flotar en la superficie (solo se sumerge nadando rápido mirando abajo)",
   "comfysmovements.configuration.swimSurfaceFloat.tooltip": "En la superficie flotas con la cabeza fuera (puedes respirar) y no te hundes. Solo te sumerges nadando rápido (tecla de correr) y mirando hacia abajo los grados de la opción «Grados que hay que mirar abajo para sumergirse»; si no, vas a ras del agua",
+  "comfysmovements.configuration.waterPressure": "Presión del agua",
+  "comfysmovements.configuration.waterPressure.tooltip": "Cuanto más abajo estés, más cuesta nadar hacia arriba. Es lo que se pierde de velocidad a 40 bloques de profundidad (0 = apagada). El Poder del conducto la quita",
   "comfysmovements.configuration.swimSinkSpeed": "Velocidad al sumergirse agachado",
   "comfysmovements.configuration.swimSinkSpeed.tooltip": "Mantén agacharse en el agua para bajar a pico, en bloques por tick (0 = apagado)",
   "comfysmovements.configuration.swimDiveLook": "Grados que hay que mirar abajo para sumergirse",

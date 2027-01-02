@@ -80,6 +80,8 @@ final class SwimController {
     private static boolean fastNotified;
     // Pidió nadar rápido y no ha parado
     private static boolean wantsFast;
+    private static int outOfWater;
+    private static final int OUT_MEMORY = 12;
     private static final int SPRINT_MEMORY = 15;
     private static long sprintAskedAt = Long.MIN_VALUE / 2;
     private static boolean dolphinFlight;
@@ -140,11 +142,11 @@ final class SwimController {
 
         // Nado rápido con una sola pulsación de correr, también en la superficie
         boolean sprintDown = mc.options.keySprint.isDown();
-        // (se recuerda un momento: si se pulsa justo al caer al agua o al incorporarse, también vale)
+        // (se recuerda un momento: si se pulsa justo al caer al agua o al incorporarse, también vale. Y manteniéndola, siempre: si algo lo corta un instante, sigue)
         if (sprintDown && !wasSprintDown) {
             sprintAskedAt = ticks;
         }
-        if (Config.SWIM_SPRINT_ONCE.get() && sprintDown && ticks - sprintAskedAt < SPRINT_MEMORY && !wantsFast && screenFree && !player.isSwimming() && canSwim(player)
+        if (Config.SWIM_SPRINT_ONCE.get() && (sprintDown || ticks - sprintAskedAt < SPRINT_MEMORY) && !wantsFast && screenFree && !player.isSwimming() && canSwim(player)
                 && !player.input.shiftKeyDown
                 && player.input.hasForwardImpulse() && (player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly)) {
             player.setSprinting(true);
@@ -155,10 +157,12 @@ final class SwimController {
         // En la superficie, el servidor puede contestar tarde que "no nada" (Minecraft solo lo cree con la cabeza dentro) y apagarlo: mientras siga avanzando
         // y nadie lo pare, se mantiene
         if (wantsFast) {
-            if (!player.input.hasForwardImpulse() || player.input.shiftKeyDown || !canSwim(player)
+            // (una ola puede sacarlo un instante del agua: se le da un momento para volver)
+            outOfWater = canSwim(player) ? 0 : outOfWater + 1;
+            if (!player.input.hasForwardImpulse() || player.input.shiftKeyDown || player.onGround() && !canSwim(player) || outOfWater > OUT_MEMORY
                     || player.getFoodData().getFoodLevel() <= 6 && !player.getAbilities().mayfly) {
                 wantsFast = false;
-            } else if (!player.isSwimming() && !player.isUsingItem()) {
+            } else if (!player.isSwimming() && !player.isUsingItem() && canSwim(player)) {
                 player.setSprinting(true);
                 player.setSwimming(true);
             }
@@ -172,6 +176,7 @@ final class SwimController {
         if (fastNow) {
             boostFastSwim(player);
         }
+        pressure(player, fastNow, ticks);
         holdSurface(player, ticks);
         // El servidor tiene que saber que nada rápido para que, en la superficie, también cuente como nadando (PlayerStates)
         if (fastNow != fastNotified) {
@@ -226,6 +231,51 @@ final class SwimController {
         double vertical = Mth.clamp((SWIM_EYE_OFFSET - gap) * 0.3, -0.12, fromSurface ? 0.22 : 0.12);
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, vertical, motion.z);
+    }
+
+    // LA PRESIÓN: cuanto más hondo, más cuesta subir. Es lo que pasa de verdad: el agua aprieta el aire de los pulmones y se flota menos. Bajar y nadar de
+    // lado no cambia. Nunca llega a impedir subir, y el Poder del conducto la quita
+    private static final double PRESSURE_FROM = 5.0;
+    private static final double PRESSURE_FULL = 40.0;
+    // La superficie que había encima la última vez que se vio (en una cueva con techo la presión es la misma)
+    private static double lastSurfaceY = Double.NaN;
+
+    // Lo que queda de la velocidad de subida a la profundidad a la que está: 1 = toda
+    static double riseLeft(LocalPlayer player) {
+        double strength = Config.WATER_PRESSURE.get();
+        if (!player.isInWater()) {
+            lastSurfaceY = Double.NaN;
+            return 1.0;
+        }
+        if (strength <= 0.0 || player.hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER)) {
+            return 1.0;
+        }
+        double surface = surfaceY(player.level(), player.getX(), player.getEyeY(), player.getZ(), PRESSURE_FULL + 8.0);
+        if (!Double.isNaN(surface)) {
+            lastSurfaceY = surface;
+        }
+        if (Double.isNaN(lastSurfaceY)) {
+            return 1.0;
+        }
+        double deep = Mth.clamp((lastSurfaceY - player.getEyeY() - PRESSURE_FROM) / (PRESSURE_FULL - PRESSURE_FROM), 0.0, 1.0);
+        return 1.0 - strength * deep;
+    }
+
+    // Se frena la subida para que la velocidad a la que se llega sea justo "riseLeft" veces la normal: en cada tick queda "keeps" de la velocidad, más el empuje
+    // de subir (con Espacio o mirando arriba). El impulso del dash ya sale más flojo (tryDash): mientras dura, no se frena otra vez
+    private static void pressure(LocalPlayer player, boolean fast, long ticks) {
+        double left = riseLeft(player);
+        Vec3 motion = player.getDeltaMovement();
+        if (left >= 1.0 || motion.y <= 0.0 || dolphinFlight || ticks - lastDashTick < SURFACE_DASH_GRACE_TICKS || !canSwim(player)
+                // (las columnas de burbujas empujan lo mismo a cualquier profundidad)
+                || player.level().getBlockState(player.blockPosition()).is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)) {
+            return;
+        }
+        double keeps = VERTICAL_DRAG;
+        if (fast) {
+            keeps = 1.0 - (1.0 - VERTICAL_DRAG * (1.0 - VERTICAL_FOLLOW)) / Math.max(1.0, Config.SWIM_FAST_MULTIPLIER.get());
+        }
+        player.setDeltaMovement(motion.x, motion.y * Mth.clamp((1.0 - (1.0 - keeps) / left) / keeps, 0.0, 1.0), motion.z);
     }
 
     // SUMERGIRSE A PICO: agachado en el agua, hacia el fondo deprisa, como al bajar volando en creativo (y con su misma postura). Acelera en medio segundo
@@ -330,6 +380,9 @@ final class SwimController {
                 double up = Math.max(look.y * speed, Config.SWIM_DOLPHIN_LAUNCH.get() + Math.max(0.0, surface - player.getY()) / WATER_DRAG_COMPENSATION);
                 velocity = new Vec3(look.x * speed * DOLPHIN_FORWARD, Math.min(up, DOLPHIN_MAX_UP), look.z * speed * DOLPHIN_FORWARD);
             }
+        }
+        if (velocity.y > 0.0 && !dolphin) {
+            velocity = velocity.multiply(1.0, riseLeft(player), 1.0);
         }
         player.setDeltaMovement(velocity);
         player.resetFallDistance();

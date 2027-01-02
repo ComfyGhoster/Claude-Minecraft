@@ -424,6 +424,11 @@ public class Config {
             .comment("Hold sneak in the water to dive straight down fast: speed in blocks per tick (0 = off)")
             .defineInRange("swimSinkSpeed", 0.42, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue WATER_PRESSURE = COMMON_BUILDER
+            .comment("Water pressure: how much slower you swim UP at 40 blocks deep or more (0.65 = 65% slower; it starts at 5 blocks; 0 = off).",
+                    "Conduit Power cancels it")
+            .defineInRange("waterPressure", 0.65, 0.0, 0.75);
+
     // (hasta el 2027-01-02 era "swimDiveAngle", 20 grados: se sumergía sin querer)
     public static final ModConfigSpec.DoubleValue SWIM_DIVE_LOOK = COMMON_BUILDER
             .comment("Degrees you must look down, while swimming fast at the surface, to dive")

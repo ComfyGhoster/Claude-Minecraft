@@ -202,6 +202,8 @@
   "comfysmovements.configuration.swimCooldownBar.tooltip": "Show the thin swim dash cooldown bar above the air bar while swimming",
   "comfysmovements.configuration.swimSurfaceFloat": "Float at the water surface (dive only by swimming fast looking down)",
   "comfysmovements.configuration.swimSurfaceFloat.tooltip": "At the water surface you float with your head out (you can breathe) and do not sink. You only dive by swimming fast (sprint key) while looking down at least swimDiveLook degrees; otherwise fast swimming skims along the surface",
+  "comfysmovements.configuration.waterPressure": "Water pressure",
+  "comfysmovements.configuration.waterPressure.tooltip": "The deeper you are, the harder it is to swim up. This is how much slower at 40 blocks deep (0 = off). Conduit Power cancels it",
   "comfysmovements.configuration.swimSinkSpeed": "Diving speed while sneaking",
   "comfysmovements.configuration.swimSinkSpeed.tooltip": "Hold sneak in the water to dive straight down fast, in blocks per tick (0 = off)",
   "comfysmovements.configuration.swimDiveLook": "Degrees to look down to dive",
