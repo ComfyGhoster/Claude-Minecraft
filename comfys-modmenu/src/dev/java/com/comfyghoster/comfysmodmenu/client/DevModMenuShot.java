@@ -46,6 +46,33 @@ public final class DevModMenuShot {
         }
         int t = ++ticks;
         String mode = testTarget(mc);
+        if (mode.startsWith("cafeboton")) {
+            // El botón del pie, en la lista de mods y en la tienda: baja hasta la sección y destella
+            ModMenuScreen list = mc.screen instanceof ModMenuScreen m ? m : null;
+            if (t == 20) {
+                list.devSelect("jade");
+            }
+            if (t == 60) {
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] boton en la lista: {}", list.devClick("coffee"));
+            }
+            if (t == 140) {
+                mc.setScreen(new ShopScreen(mc.screen));
+            }
+            ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+            if (t == 150) {
+                shop.devSearch("supplementaries");
+            } else if (t == 215) {
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] boton en la tienda: {}", shop.devClick("coffee"));
+            }
+            if (t == 58 || t >= 62 && t <= 102 && t % 4 == 2 || t >= 217 && t <= 257 && t % 4 == 1) {
+                shot(mc, "cafeboton-" + t);
+            }
+            if (t == 262) {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            return;
+        }
         if (mode.startsWith("cafe")) {
             coffeeTest(mc, t);
             return;

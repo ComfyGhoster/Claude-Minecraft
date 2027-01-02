@@ -180,6 +180,22 @@ final class CreatorLinks {
         return links;
     }
 
+    // De un mod instalado: los de su página de Modrinth, si está, o la web que dice el propio mod
+    static List<Link> of(ModEntry entry) {
+        Modrinth.Project project = Modrinth.get(entry).project();
+        List<Link> links = new ArrayList<>();
+        if (project != null) {
+            links.addAll(project.links());
+            if (links.stream().noneMatch(l -> l.network() == Network.MODRINTH)) {
+                links.add(new Link(Network.MODRINTH, project.pageUrl()));
+            }
+        } else if (entry.url != null && host(entry.url) != null) {
+            Network known = networkOf(entry.url);
+            links.add(new Link(known != null ? known : Network.WEBSITE, entry.url));
+        }
+        return links;
+    }
+
     private static void add(Map<Network, String> found, Network network, String url) {
         if (url != null && host(url) != null) {
             found.putIfAbsent(network, url);

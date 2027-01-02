@@ -94,6 +94,22 @@ public class ModMenuScreen extends Screen {
         INFO, PAGE, GALLERY, VERSIONS
     }
 
+    private final CreatorSection creator = new CreatorSection(new CreatorSection.Ui() {
+        @Override
+        public boolean over(String key, int x0, int y0, int x1, int y1, int mouseX, int mouseY) {
+            return ModMenuScreen.this.over(key, x0, y0, x1, y1, mouseX, mouseY);
+        }
+
+        @Override
+        public float hover(String key, boolean over) {
+            return ModMenuScreen.this.hover(key, over);
+        }
+
+        @Override
+        public float pressed(String key) {
+            return ModMenuScreen.this.pressed(key);
+        }
+    });
     private final Screen parent;
     private final List<ModEntry> loaded;
     private final List<ModEntry> disabled;
@@ -952,14 +968,23 @@ public class ModMenuScreen extends Screen {
         int startY = cTop + 2 - scroll;
         int end = switch (tab) {
             case INFO -> drawInfo(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
-            case PAGE -> drawPage(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
+            case PAGE -> {
+                int y = drawPage(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
+                // Al final, apoyar y seguir a su creador
+                List<CreatorLinks.Link> links = CreatorLinks.of(e);
+                if (links.isEmpty()) {
+                    creator.none();
+                    yield y;
+                }
+                yield creator.draw(g, font, links, e.authors.isEmpty() ? e.name : e.authors, x0, x1 - 4, y + 14, startY, cTop, cBottom, mouseX, mouseY, clamp01(themeT)) + 4;
+            }
             case GALLERY -> drawGallery(g, e, x0, startY, x1, cTop, cBottom, mouseX, mouseY);
             case VERSIONS -> drawVersions(g, e, update, update != null ? update.projectId() : page.project() == null ? null : page.project().id(), x0, startY, x1, cTop, cBottom, mouseX, mouseY);
         };
         g.disableScissor();
         detailContentH = end - startY;
         double max = Math.max(0, detailContentH - (cBottom - cTop) + 4);
-        detailScrollTarget = Mth.clamp(detailScrollTarget, 0, max);
+        detailScrollTarget = Mth.clamp(tab == Tab.PAGE ? creator.steer(detailScrollTarget, detailScroll, max) : detailScrollTarget, 0, max);
         scrollbar(g, detailRight - 6, cTop, cBottom, detailContentH + 4, detailScroll);
         this.detailTop = cTop;
         this.detailBottom = cBottom;
@@ -1448,6 +1473,10 @@ public class ModMenuScreen extends Screen {
         boolean showRestart = changes > 0;
         int rx = doneX - 6 - DONE_W;
         int textEnd = showRestart ? rx : doneX;
+        // (lleva a la sección de su creador, al final de su PÁGINA)
+        if (selected != null && !CreatorLinks.of(selected).isEmpty()) {
+            textEnd = creator.button(g, font, textEnd - 6, doneY, DONE_H, mouseX, mouseY);
+        }
         if (restartArmed && System.currentTimeMillis() - restartArmedAt > 4000) {
             restartArmed = false;
         }
@@ -1667,6 +1696,25 @@ public class ModMenuScreen extends Screen {
             return true;
         }
         press(key);
+        if (key.equals("coffee")) {
+            if (tab != Tab.PAGE) {
+                tab = Tab.PAGE;
+                detailScroll = 0;
+                detailScrollTarget = 0;
+                selectedAt = Util.getMillis();
+            }
+            creator.go();
+            click(1.2f);
+            return true;
+        }
+        if (key.startsWith("social:")) {
+            List<CreatorLinks.Link> links = selected == null ? List.of() : CreatorLinks.of(selected);
+            int i = Integer.parseInt(key.split(":")[1]);
+            if (i < links.size()) {
+                openLink(links.get(i).url());
+            }
+            return true;
+        }
         if (key.startsWith("filter:")) {
             filter = Filter.valueOf(key.substring(7));
             listScrollTarget = 0;
@@ -2004,6 +2052,18 @@ public class ModMenuScreen extends Screen {
     }
 
     // ---- Para las pruebas de desarrollo (DevModMenuShot)
+
+    // Un clic de verdad en el centro de ese botón (false = no está a la vista)
+    boolean devClick(String key) {
+        for (Hit hit : hits) {
+            if (hit.key().equals(key)) {
+                float cx = (left + right) / 2.0f;
+                float cy = (top + bottom) / 2.0f;
+                return mouseClicked(cx + ((hit.x0() + hit.x1()) / 2.0 - cx) * windowScale(), cy + ((hit.y0() + hit.y1()) / 2.0 - cy) * windowScale(), 0);
+            }
+        }
+        return false;
+    }
 
     void devSelect(String id) {
         for (ModEntry entry : loaded) {
