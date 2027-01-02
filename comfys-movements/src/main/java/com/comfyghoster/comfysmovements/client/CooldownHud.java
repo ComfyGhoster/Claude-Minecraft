@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 
 // Los círculos de cooldown, al estilo de la stamina de Paragliders, pegados a la mira:
-// - a la IZQUIERDA, el del dash (Q)
+// - a la IZQUIERDA, el del dash (Q), también el del agua
 // - a la DERECHA, el de esquivar (E) y la voltereta de aterrizaje
 // Cada uno es un arco gris que se rellena de abajo arriba mientras carga. Al quedar listo brilla un momento y desaparece.
 // Se dibujan PIXELADOS, como el resto de la interfaz de Minecraft: cada píxel del arco es un cuadradito de la cuadrícula de
@@ -33,7 +33,9 @@ public final class CooldownHud {
         long now = MovementController.now();
         // Lado izquierdo: el ángulo 180° es la izquierda; en pantalla la Y crece hacia abajo, así que el extremo de abajo
         // es 180 - 50 = 130° y el de arriba 230°
-        side(graphics, MovementController.dashCooldown(), now, partialTick, 180.0f + HALF_SPAN, 180.0f - HALF_SPAN);
+        // (en el agua el dash tiene su propia recarga, pero el indicador es el mismo)
+        Cooldown dash = mc.player.isInWater() && SwimController.localCanSwim() ? SwimController.cooldown() : MovementController.dashCooldown();
+        side(graphics, dash, now, partialTick, 180.0f + HALF_SPAN, 180.0f - HALF_SPAN);
         // Lado derecho: el ángulo 0° es la derecha; el extremo de abajo es 50° y el de arriba -50°
         side(graphics, MovementController.dodgeCooldown(), now, partialTick, -HALF_SPAN, HALF_SPAN);
     }

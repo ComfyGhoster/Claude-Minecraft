@@ -88,7 +88,8 @@ final class WaterPush {
         going += (pace - going) * 0.15f;
         float turn = Mth.clamp(Mth.wrapDegrees(player.getYRot() - player.yRotO), -12.0f, 12.0f) / 12.0f;
         bank += ((swims ? Mth.clamp(turn * 1.2f - player.input.leftImpulse * 0.7f, -1.0f, 1.0f) : 0.0f) - bank) * 0.12f;
-        rhythm += 0.075f + 0.2f * going;
+        // (despacio aunque se nade deprisa: a cada brazada se sentía como un temblor)
+        rhythm += 0.07f + 0.075f * going;
         float toSide = 0.0f;
         float toAhead = 0.0f;
         if (player.isInWater()) {
@@ -101,8 +102,8 @@ final class WaterPush {
                 toAhead = rough * (-water.x * Mth.sin(yaw) + water.z * Mth.cos(yaw)) / length;
             }
         }
-        side += (toSide - side) * 0.3f;
-        ahead += (toAhead - ahead) * 0.3f;
+        side += (toSide - side) * 0.12f;
+        ahead += (toAhead - ahead) * 0.12f;
     }
 
     static void camera(ViewportEvent.ComputeCameraAngles event, double time) {
@@ -118,13 +119,13 @@ final class WaterPush {
         float go = Mth.lerp(partial, goingO, going);
         float beat = Mth.lerp(partial, rhythmO, rhythm);
         float roll = (0.7f + 1.1f * go) * Mth.sin(beat) + 3.2f * Mth.lerp(partial, bankO, bank);
-        float pitch = (0.45f + 0.75f * go) * Mth.sin(beat * 2.0f + 0.8f);
+        float pitch = (0.45f + 0.45f * go) * Mth.sin(beat * 1.5f + 0.8f);
         float yaw = 0.5f * go * Mth.sin(beat + 1.2f);
-        // Y las olas y las corrientes fuertes, un bandazo hacia donde llevan, con sacudidas
+        // Y las olas y las corrientes fuertes, un bandazo largo hacia donde llevan, y se mece con ellas (sin sacudidas: eso se leía como un fallo)
         float power = Mth.sqrt(s * s + a * a);
-        roll += 9.0f * s + 3.2f * power * (float) Math.sin(time * 0.55);
-        pitch += 5.0f * a + 2.2f * power * (float) Math.sin(time * 0.42 + 1.0);
-        yaw += 1.6f * power * (float) Math.sin(time * 0.37 + 2.0);
+        roll += 9.0f * s + 3.0f * power * (float) Math.sin(time * 0.2);
+        pitch += 5.0f * a + 2.0f * power * (float) Math.sin(time * 0.16 + 1.0);
+        yaw += 1.4f * power * (float) Math.sin(time * 0.13 + 2.0);
         event.setRoll(event.getRoll() + roll * in * k);
         event.setPitch(event.getPitch() + pitch * in * k);
         event.setYaw(event.getYaw() + yaw * in * k);

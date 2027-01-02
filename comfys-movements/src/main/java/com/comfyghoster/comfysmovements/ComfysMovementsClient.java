@@ -9,7 +9,6 @@ import com.comfyghoster.comfysmovements.client.MoveAnimator;
 import com.comfyghoster.comfysmovements.client.MovementController;
 import com.comfyghoster.comfysmovements.client.SlideWindFx;
 import com.comfyghoster.comfysmovements.client.SwimAnimator;
-import com.comfyghoster.comfysmovements.client.SwimCooldownBar;
 import com.comfyghoster.comfysmovements.client.SlowMotionFx;
 
 import net.minecraft.resources.ResourceLocation;
@@ -111,8 +110,5 @@ public class ComfysMovementsClient {
         // Los círculos de cooldown, justo encima de la mira
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(ComfysMovements.MODID, "cooldowns"),
                 CooldownHud::render);
-        // La barra de cooldown del dash del agua, encima de la barra de aire (que dibuja Comfy's HUD, 7 píxeles más abajo)
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(ComfysMovements.MODID, "swim_cooldown"),
-                SwimCooldownBar::render);
     }
 }

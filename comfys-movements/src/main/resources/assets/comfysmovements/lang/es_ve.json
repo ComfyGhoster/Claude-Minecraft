@@ -198,8 +198,6 @@
   "comfysmovements.configuration.swimAnimations.tooltip": "Las nuevas animaciones de nado (brazadas, patadas, dash y salto de delfín) en todos los jugadores. Apagado = la postura de nadar de Minecraft",
   "comfysmovements.configuration.swimEffects": "Estelas y anillos de agua al nadar",
   "comfysmovements.configuration.swimEffects.tooltip": "Estelas de agua detrás de las manos y los pies al nadar rápido, anillos y rayas del dash al nadar, y algunas burbujas",
-  "comfysmovements.configuration.swimCooldownBar": "Mostrar la barra de cooldown del dash al nadar",
-  "comfysmovements.configuration.swimCooldownBar.tooltip": "Muestra la barrita del cooldown del dash al nadar, encima de la barra de aire",
   "comfysmovements.configuration.swimSurfaceFloat": "Flotar en la superficie (solo se sumerge nadando rápido mirando abajo)",
   "comfysmovements.configuration.swimSurfaceFloat.tooltip": "En la superficie flotas con la cabeza fuera (puedes respirar) y no te hundes. Solo te sumerges nadando rápido (tecla de correr) y mirando hacia abajo los grados de la opción «Grados que hay que mirar abajo para sumergirse»; si no, vas a ras del agua",
   "comfysmovements.configuration.swimDodge": "Esquivar en el agua",

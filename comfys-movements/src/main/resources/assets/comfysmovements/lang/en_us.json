@@ -198,8 +198,6 @@
   "comfysmovements.configuration.swimAnimations.tooltip": "Draw the new swimming animations (arm strokes, kicks, dash glide and dolphin jump) on all players. Off = Minecraft's normal swimming pose",
   "comfysmovements.configuration.swimEffects": "Swimming water trails and rings",
   "comfysmovements.configuration.swimEffects.tooltip": "Water trails behind the hands and feet while swimming fast, the rings and streaks of the swim dash and a few bubbles",
-  "comfysmovements.configuration.swimCooldownBar": "Show the swim dash cooldown bar",
-  "comfysmovements.configuration.swimCooldownBar.tooltip": "Show the thin swim dash cooldown bar above the air bar while swimming",
   "comfysmovements.configuration.swimSurfaceFloat": "Float at the water surface (dive only by swimming fast looking down)",
   "comfysmovements.configuration.swimSurfaceFloat.tooltip": "At the water surface you float with your head out (you can breathe) and do not sink. You only dive by swimming fast (sprint key) while looking down at least swimDiveLook degrees; otherwise fast swimming skims along the surface",
   "comfysmovements.configuration.swimDodge": "Dodge in the water",

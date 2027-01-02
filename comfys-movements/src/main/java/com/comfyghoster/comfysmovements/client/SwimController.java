@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // El nado, en tu ordenador (como MovementController con el resto de movimientos: aquí se mueve al jugador y se avisa al servidor):
 // - nado rápido con UNA pulsación de correr, también en la superficie (Minecraft solo deja empezar con la cabeza bajo el agua) y más
 //   rápido que el nado rápido normal (swimFastMultiplier)
-// - dash con Espacio hacia donde apunta la cámara (arriba y abajo también), con su propio cooldown y su barra (SwimCooldownBar)
+// - dash con Espacio hacia donde apunta la cámara (arriba y abajo también), con su propio cooldown (se ve junto a la mira: CooldownHud)
 // - salto de delfín: el dash apuntando hacia arriba cerca de la superficie te saca del agua disparado, y el cooldown vuelve a estar
 //   listo al salir para poder encadenar saltos
 // Las animaciones y las estelas están en SwimAnimator y SwimFx
@@ -91,7 +91,7 @@ final class SwimController {
     private SwimController() {
     }
 
-    // El cooldown del dash del agua (lo lee la barra de cooldown)
+    // El cooldown del dash del agua (lo lee CooldownHud)
     static Cooldown cooldown() {
         return DASH;
     }

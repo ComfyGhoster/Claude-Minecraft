@@ -573,10 +573,6 @@ public class Config {
             .comment("Water trails behind the hands and feet while swimming fast, the rings and streaks of the swim dash and a few bubbles")
             .define("swimEffects", true);
 
-    public static final ModConfigSpec.BooleanValue SWIM_COOLDOWN_BAR = CLIENT_BUILDER
-            .comment("Show the thin swim dash cooldown bar above the air bar while swimming")
-            .define("swimCooldownBar", true);
-
     public static final ModConfigSpec.BooleanValue DASH_ANIMATIONS = CLIENT_BUILDER
             .comment("Animations of the dash, long jump, air and cliff dives, double jump, backflips, back handspring, door bash and "
                     + "cannonball. Off = the moves still work, without their animation (so other mods can animate the player)")
