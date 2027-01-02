@@ -43,6 +43,8 @@ public class ComfysFirstPerson {
                 com.comfyghoster.comfysfirstperson.client.FovLock::onFov);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class,
                 e -> FirstPersonLayer.onLogout());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, FirstPersonLayer::onRenderStage);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, FirstPersonLayer::onFrame);
         modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(FirstPersonLayer::register));
         // Mientras nuestra primera persona está encendida, Player Animator aplica en esa pasada TODAS las capas activas (los puñetazos, el
         // dash... no la piden una a una). Lo hace el AnimationStackMixin de Comfy's Core (antes había una copia aquí)

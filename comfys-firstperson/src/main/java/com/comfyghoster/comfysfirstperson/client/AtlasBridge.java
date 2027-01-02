@@ -35,6 +35,15 @@ final class AtlasBridge {
         return ownHands;
     }
 
+    // ¿Lo tiene contra el pecho (agachado)? Entonces lo sujetan las manos del cuerpo, como en tercera persona: mirando abajo se ve ahí
+    static boolean onChest(AbstractClientPlayer player) {
+        float[] o = opening(player, 1.0f);
+        return o != null && o.length > 3 && o[3] >= ON_CHEST;
+    }
+
+    // (el mismo que en AtlasItemRenderer y HandBook)
+    private static final float ON_CHEST = 0.5f;
+
     // ¿Está pegando con el libro cerrado? Entonces los brazos son los del cuerpo, los del golpe
     static boolean striking(AbstractClientPlayer player) {
         float[] o = opening(player, 1.0f);

@@ -68,6 +68,7 @@ public final class FirstPersonLayer {
     private static final ResourceLocation PLACE_SWING = id("comfyscombat", "place_swing");
 
     private static final FirstPersonConfiguration SHOW_ARMS = new FirstPersonConfiguration(true, true, true, true);
+    private static final FirstPersonConfiguration NO_HANDS = new FirstPersonConfiguration(true, true, false, false);
 
     // (SOLO para las pruebas de desarrollo, por reflexión: los pesos de la capa en el último tick)
     public static volatile String devState = "";
@@ -82,6 +83,21 @@ public final class FirstPersonLayer {
 
     // ¿Está ahora nuestra primera persona? (lo mira el AnimationStackMixin de Comfy's Core, ver ComfysFirstPerson)
     public static volatile boolean active;
+    // PARA COMFY'S ATLAS (lo mira por su nombre: no cambiar): ¿dibuja el cuerpo también las manos y lo que llevan? Con el libro abierto, no: el cuerpo se ve, pero
+    // el libro y los brazos los pone el Atlas, fijos en la vista
+    public static volatile boolean bodyHands;
+    // (después de dibujar el mundo y hasta el fotograma siguiente: ahí Player Animator pregunta si quitar las manos de Minecraft)
+    private static boolean handStage;
+
+    public static void onRenderStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            handStage = true;
+        }
+    }
+
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        handStage = false;
+    }
     // (los textos de las pruebas solo se preparan al desarrollar)
     private static final boolean DEV = !net.neoforged.fml.loading.FMLEnvironment.production;
     private static Boolean punchy;
@@ -160,6 +176,7 @@ public final class FirstPersonLayer {
     // Al salir de un mundo: nada de lo anterior pasa al siguiente
     public static void onLogout() {
         active = false;
+        bodyHands = false;
         legsVisible = false;
         spinVisible = false;
         bodyVisible = false;
@@ -460,9 +477,12 @@ public final class FirstPersonLayer {
         @Override
         public boolean isActive() {
             // (con el Atlas a dos manos tampoco: lo dibuja él, clavado en la vista para poder leer el mapa)
-            boolean on = enabledFor(player) && !stepsAside(player) && (!holdsMap(player) || acting()) && !(holdsBook(player) && AtlasBridge.ownHands() && !AtlasBridge.striking(player));
+            // (pegando con él cerrado, o contra el pecho, sí lo llevan las manos del cuerpo)
+            boolean bookInView = holdsBook(player) && AtlasBridge.ownHands() && !AtlasBridge.striking(player) && !AtlasBridge.onChest(player);
+            boolean on = enabledFor(player) && !stepsAside(player) && (!holdsMap(player) || acting()) && (!bookInView || bodyVisible);
             if (player == Minecraft.getInstance().player) {
                 active = on;
+                bodyHands = on && !bookInView;
             }
             return on;
         }
@@ -931,12 +951,13 @@ public final class FirstPersonLayer {
 
         @Override
         public @NotNull FirstPersonMode getFirstPersonMode(float tickDelta) {
-            return FirstPersonMode.THIRD_PERSON_MODEL;
+            // (con el libro en la vista: el cuerpo, sí; y las manos de Minecraft también, que es donde dibuja el Atlas)
+            return handStage && !bodyHands ? FirstPersonMode.VANILLA : FirstPersonMode.THIRD_PERSON_MODEL;
         }
 
         @Override
         public @NotNull FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
-            return SHOW_ARMS;
+            return bodyHands ? SHOW_ARMS : NO_HANDS;
         }
 
         @Override
@@ -966,6 +987,11 @@ public final class FirstPersonLayer {
             float bookWeight = Mth.lerp(tickDelta, bookO, book) * (1.0f - c) * (1.0f - u) * (1.0f - Mth.lerp(tickDelta, mineO, mine))
                     * (1.0f - Mth.lerp(tickDelta, crawlO, crawl)) * (1.0f - Mth.lerp(tickDelta, swimO, swim))
                     * (1.0f - Mth.lerp(tickDelta, zoomO, zoom));
+            // Con el libro contra el pecho, las manos y el libro van como en tercera persona
+            boolean chest = bodyHands && holdsBook(player) && AtlasBridge.onChest(player) && !AtlasBridge.striking(player);
+            if (chest) {
+                bookWeight = 0.0f;
+            }
             switch (modelName) {
                 case "body", "torso" -> {
                     if (type == TransformType.ROTATION && "body".equals(modelName)) {
@@ -987,6 +1013,13 @@ public final class FirstPersonLayer {
                 }
                 case "rightArm", "leftArm" -> {
                     boolean right = "rightArm".equals(modelName);
+                    if (!bodyHands && type == TransformType.SCALE) {
+                        // (los brazos los dibuja el Atlas: estos, a nada, y con ellos las mangas y la ropa que los siguen)
+                        return new Vec3f(0.0f, 0.0f, 0.0f);
+                    }
+                    if (chest) {
+                        return type == TransformType.SCALE ? value0 : Poses.realArm(type, value0, new Vec3f(0.0f, 0.0f, 0.0f), look, 0.0f);
+                    }
                     // (el brazo de la mano principal: el derecho; el izquierdo para los zurdos)
                     boolean mainArm = Poses.mainArm(player, right);
                     float crawlFree = crawlFree(right, tickDelta);
@@ -1296,6 +1329,9 @@ public final class FirstPersonLayer {
                 }
                 case "rightItem", "leftItem" -> {
                     boolean right = "rightItem".equals(modelName);
+                    if (chest) {
+                        return value0;
+                    }
                     if (type == TransformType.SCALE) {
                         return itemScale(right, value0);
                     }

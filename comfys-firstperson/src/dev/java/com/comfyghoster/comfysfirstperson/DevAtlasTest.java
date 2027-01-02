@@ -69,7 +69,19 @@ final class DevAtlasTest {
     // Con run/atlas-agachado.txt: agacharse con el libro abierto en las manos, desde los ojos, de frente y de lado (fp-agachado-<vista>-<tick>.png)
     private static void crouchTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
         int view = t / 90, in = t % 90;
-        if (view > 3) {
+        if (view == 4) {
+            // EL CUERPO con el libro, desde los ojos: de pie mirando al frente y abajo; y agachado, igual (el libro, en el pecho)
+            if (in == 0) {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            mc.options.keyShift.setDown(in >= 45 && in < 80);
+            p.setXRot(in < 20 || in >= 50 && in < 60 ? 10.0f : in < 32 || in >= 60 && in < 70 ? 50.0f : 80.0f);
+            if (in == 18 || in == 30 || in == 42 || in == 47 || in == 49 || in == 58 || in == 68 || in == 78 || in == 83 || in == 88) {
+                DevFirstPersonTest.shot(mc, "cuerpo-" + in);
+            }
+            return;
+        }
+        if (view > 4) {
             mc.stop();
             return;
         }
@@ -80,8 +92,20 @@ final class DevAtlasTest {
                 p.setXRot(view == 2 ? 12.0f : 0.0f);
             } else if (in == 30) {
                 net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_M, 0));
+            } else if (in == 52 && mc.screen != null) {
+                // (dentro del libro no lo cierra)
+                mc.screen.mouseClicked(mc.screen.width / 2.0, mc.screen.height / 2.0, 0);
+                mc.screen.mouseReleased(mc.screen.width / 2.0, mc.screen.height / 2.0, 0);
             } else if (in == 58 && mc.screen != null) {
-                mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+                // (y fuera, sí: en la segunda vuelta, con Escape)
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] clic fuera con {}", mc.screen.getClass().getSimpleName());
+                if (view == 2) {
+                    mc.screen.mouseClicked(2.0, 2.0, 0);
+                } else {
+                    mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+                }
+            } else if (in == 80) {
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] después: pantalla {}", mc.screen);
             }
             if (in >= 30 && in <= 43 || in >= 58 && in <= 70) {
                 DevFirstPersonTest.shot(mc, "cara-" + (view == 2 ? "ojos-" : "fuera-") + in);
