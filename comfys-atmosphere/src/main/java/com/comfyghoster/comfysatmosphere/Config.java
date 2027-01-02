@@ -380,6 +380,14 @@ public final class Config {
             .comment("The coast waves come in as blocks of water, tall offshore and smaller until they vanish at the shore. Only visual: no water is placed")
             .define("shoreWaveBlocks", true);
 
+    public static final ModConfigSpec.BooleanValue SHORE_WAVE_PUSH = BUILDER
+            .comment("The water blocks of the coast waves push you, boats, items and animals the way they go, and lift them as they pass")
+            .define("shoreWavePush", true);
+
+    public static final ModConfigSpec.DoubleValue WATER_CURRENT = BUILDER
+            .comment("Real water current: rivers carry you along their course and the sea moves with the wind (0 = none). On servers it only moves you and your boat")
+            .defineInRange("waterCurrent", 1.0, 0.0, 2.0);
+
     public static final ModConfigSpec.DoubleValue SHORE_WAVE_FOAM = BUILDER
             .comment("Foam of the coast waves: the white blanket they leave on the water and the sand when they break (0 = none)")
             .defineInRange("shoreWaveFoam", 1.0, 0.0, 1.5);

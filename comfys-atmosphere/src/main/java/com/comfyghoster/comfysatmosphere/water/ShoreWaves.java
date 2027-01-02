@@ -64,6 +64,7 @@ public final class ShoreWaves {
     }
 
     public static void clear() {
+        WaterCurrent.waves = null;
         map.clear();
         next.clear();
         P.clear();
@@ -141,6 +142,13 @@ public final class ShoreWaves {
             float windPush = 0.4f + 2.6f * energy;
             P.tick(map, 2, 0.025f, (float) dir.x * windPush, (float) dir.z * windPush);
             map.dryTick();
+            // Para que empujen (WaterCurrent): la foto de las olas de este tick
+            if (Config.SHORE_WAVE_BLOCKS.get() && Config.SHORE_WAVE_PUSH.get() && raiseSwell(1.0f)) {
+                WaterCurrent.waves = new WaterCurrent.Waves(level.dimension(), map.ox, map.oz, map.n, swell.clone(), map.nx.clone(), map.nz.clone(), map.waterY.clone(),
+                        map.dist.clone());
+            } else {
+                WaterCurrent.waves = null;
+            }
         }
         long spent = System.nanoTime() - t0;
         physicsNanos += spent;
@@ -170,7 +178,7 @@ public final class ShoreWaves {
     }
 
     // La velocidad de la ola a esa distancia de la orilla (más lenta en lo poco profundo) y el tiempo que tarda en llegar a la orilla
-    private static float speed(float d) {
+    static float speed(float d) {
         return 0.9f + 0.25f * d;
     }
 
@@ -716,6 +724,23 @@ public final class ShoreWaves {
         physicsMax = 0;
         physicsTicks = 0;
         return s;
+    }
+
+    // El sitio de mar a unos 6 bloques de la costa más cercano a (x, z): { x, z, hacia la costa x100, z x100 }, o null
+    public static int[] offshore(double x, double z) {
+        int[] best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int k = 0; map.valid && k < map.emitterCount; k++) {
+            int c = map.emitters[k];
+            double wx = map.ox + c % map.n + 0.5;
+            double wz = map.oz + c / map.n + 0.5;
+            double d = (wx - x) * (wx - x) + (wz - z) * (wz - z);
+            if (map.dist[c] >= 5.5f && map.dist[c] <= 7.0f && d < bestD) {
+                bestD = d;
+                best = new int[] { map.ox + c % map.n, map.oz + c / map.n, Math.round(map.nx[c] * 100), Math.round(map.nz[c] * 100) };
+            }
+        }
+        return best;
     }
 
     // La orilla de arena más cercana a (x, z) con mar delante: {x, y del suelo, z, normal hacia el mar x100, z x100}, o null

@@ -13,10 +13,8 @@ import com.comfyghoster.comfysatmosphere.GlHelp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.Vec3;
 
 // LAS OLAS DE AGUA (las de toda la superficie; las de la costa son las "olas de choque", ver ShoreWaves): cómo avanzan y qué agua es cada una.
@@ -30,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 public final class WaterWaves {
     private static final int UNIT = 12;
     private static final int SIZE = 64;
-    private static final int PAD = 3;
+    private static final int PAD = WaterCurrent.PAD;
     private static final int SECTORS = 16;
     private static final double TURN_SECONDS = 6.0;
 
@@ -127,14 +125,13 @@ public final class WaterWaves {
         int wide = SIZE + PAD * 2;
         float[] open = new float[wide * wide];
         float[] river = new float[wide * wide];
+        float[] flow = new float[3];
         int qy = Mth.floor(level.getSeaLevel()) >> 2;
         for (int j = 0; j < wide; j++) {
             for (int i = 0; i < wide; i++) {
                 Holder<Biome> biome = level.getNoiseBiome((x >> 2) + i - PAD, qy, (z >> 2) + j - PAD);
-                boolean flows = biome.is(BiomeTags.IS_RIVER);
-                river[j * wide + i] = flows ? 1.0f : 0.0f;
-                open[j * wide + i] = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH) ? 1.0f : flows ? 0.62f
-                        : biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP) ? 0.35f : 0.5f;
+                river[j * wide + i] = WaterCurrent.river(biome);
+                open[j * wide + i] = WaterCurrent.open(biome);
             }
         }
         if (pixels == null) {
@@ -143,39 +140,12 @@ public final class WaterWaves {
         pixels.clear();
         for (int j = PAD; j < SIZE + PAD; j++) {
             for (int i = PAD; i < SIZE + PAD; i++) {
-                // Por dónde va el río: se mira hacia qué lado cambia "hay río / no hay río" alrededor (sus orillas) y la corriente va a lo largo de ellas
-                double xx = 0.0;
-                double xz = 0.0;
-                double zz = 0.0;
-                float air = 0.0f;
-                float wet = 0.0f;
-                for (int dj = -2; dj <= 2; dj++) {
-                    for (int di = -2; di <= 2; di++) {
-                        int k = (j + dj) * wide + i + di;
-                        double gx = river[k + 1] - river[k - 1];
-                        double gz = river[k + wide] - river[k - wide];
-                        xx += gx * gx;
-                        xz += gx * gz;
-                        zz += gz * gz;
-                        if (Math.abs(di) <= 1 && Math.abs(dj) <= 1) {
-                            air += open[k] / 9.0f;
-                            wet += river[k] / 9.0f;
-                        }
-                    }
-                }
-                double cx = 0.0;
-                double cz = 0.0;
-                double across = 0.5 * Math.atan2(2.0 * xz, xx - zz);
-                double sure = xx + zz < 1.0e-6 ? 0.0 : Math.sqrt((xx - zz) * (xx - zz) + 4.0 * xz * xz) / (xx + zz);
-                if (sure > 0.0) {
-                    double tx = -Math.sin(across);
-                    double tz = Math.cos(across);
-                    // (de los dos sentidos posibles, el que va hacia el sureste; donde el río va justo de través, el agua casi no corre: así nunca
-                    // chocan dos corrientes contrarias)
-                    double along = Mth.clamp((tx * 0.8 + tz * 0.6) * 2.5, -1.0, 1.0) * sure * wet;
-                    cx = tx * along;
-                    cz = tz * along;
-                }
+                // La corriente que de verdad lleva a las cosas (WaterCurrent): la del río, o en el mar la que levanta el viento
+                WaterCurrent.flow(river, open, j * wide + i, wide, flow);
+                double sea = 0.6 * WaterCurrent.dragged(flow[2]);
+                double cx = Mth.clamp(flow[0] + WaterCurrent.windX() * sea, -1.0, 1.0);
+                double cz = Mth.clamp(flow[1] + WaterCurrent.windZ() * sea, -1.0, 1.0);
+                float air = flow[2];
                 pixels.put(unit(cx * 0.5 + 0.5)).put(unit(cz * 0.5 + 0.5)).put(unit(air)).put((byte) -1);
             }
         }

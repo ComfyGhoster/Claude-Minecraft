@@ -88,6 +88,7 @@ public final class DevTests {
             // el recorte de lo que no se ve (2027-01-01)
             new Test("recorte", 132000, DevCullTest::run),
             // las olas de agua segun el viento y el tipo de agua (2027-01-01)
+            new Test("corriente", 130000, DevCurrentTest::run),
             new Test("aguas", 128000, DevWaterKindsTest::run),
             new Test("neblinanubes", 124000, DevCloudHazeTest::run),
             // la resolucion 3D (2026-12-30): escalas, con y sin interfaces, menus, cambio de ventana y FPS

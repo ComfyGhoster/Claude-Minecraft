@@ -128,6 +128,7 @@ float ca_wWind = 0.0;              // el viento que nota
 float ca_wAmp = 0.0;               // lo altas que son sus olas de viento (0 a 1)
 float ca_wFlow = 0.0;              // ... y las de la corriente
 vec2 ca_wCurrent = vec2(0.0);      // hacia donde va la corriente, en bloques por segundo
+float ca_wMeet = 0.0;              // el viento va a favor de la corriente (1) o en contra (-1)
 
 // Lo avanzado, en estilo pixel, a saltos de un pixel (1/16 de bloque). Asi la ola no "hierve": se queda quieta y de pronto avanza un pixel
 float ca_toPixel(float x) {
@@ -149,6 +150,10 @@ void ca_waterKind(vec2 world, float flowing, vec2 falling) {
     current *= step(0.04, length(current));
     ca_wCurrent = mix(current, falling * 1.7, flowing);
     ca_wFlow = mix(0.55 * smoothstep(0.05, 0.5, length(current)), 0.9, flowing);
+    // Viento contra corriente: olas mas altas, cortas y picadas. A favor: mas bajas y tendidas
+    float pace = length(ca_wCurrent);
+    ca_wMeet = dot(ca_wCurrent / max(pace, 0.001), ca_Waves.zw) * smoothstep(0.05, 0.6, pace);
+    ca_wAmp = clamp(ca_wAmp * (1.0 - 0.4 * ca_wMeet), 0.0, 1.0);
 }
 
 // Tres trenes de olas que avanzan hacia d1 (largas, medianas y cortas, cada una en una direccion un poco distinta): de 0 (valle) a ~0.9 (cresta).
@@ -190,6 +195,8 @@ float ca_waterHeight(vec2 p) {
     }
     if (ca_wFlow > 0.0) {
         h += (ca_currentWaves(p) - 0.5) * 1.3 * ca_wFlow;
+        // (picada, donde se encuentran de frente)
+        h += (ca_noise((p - ca_toPixel2(ca_wCurrent * ca_WavesInfo.w * 0.5)) * 3.1) - 0.5) * 0.5 * max(0.0, -ca_wMeet) * smoothstep(0.1, 0.6, ca_wWind);
     }
     return h;
 }
