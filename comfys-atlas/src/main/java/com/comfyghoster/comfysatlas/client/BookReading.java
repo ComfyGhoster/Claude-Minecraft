@@ -33,7 +33,7 @@ public final class BookReading {
     private static final Map<UUID, Reader> READERS = new HashMap<>();
     // Mi libro está saliendo: la pantalla se abre cuando la mano abre la tapa
     private static boolean opening;
-    // Ya lo tenía abierto en las manos: la pantalla no repite la apertura
+    // Ya lo tenía abierto en las manos: se lo acerca a la cara y la pantalla aparece encima con un fundido, sin repetir la apertura
     private static boolean fromHands;
 
     private BookReading() {
@@ -183,7 +183,7 @@ public final class BookReading {
             if (mc.screen != null) {
                 opening = false;
                 leave(player);
-            } else if (BookHold.age(player, 0.0f) >= BookHold.GRAB) {
+            } else if (fromHands ? BookHold.near(player, 0.0f) >= 0.85f : BookHold.age(player, 0.0f) >= BookHold.GRAB) {
                 opening = false;
                 mc.setScreen(fromHands ? new AtlasScreen().fromHands() : new AtlasScreen());
             }

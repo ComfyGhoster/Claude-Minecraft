@@ -134,7 +134,7 @@ public class MapTab implements AtlasScreen.Tab {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         // (un tono de tinta: el mapa se ve impreso, no pegado encima)
-        g.setColor(1.0f, 0.97f, 0.92f, 1.0f);
+        AtlasScreen.tint(g, 1.0f, 0.97f, 0.92f, 1.0f);
         boolean fromAfar = zoom < MapFar.ZOOM;
         for (int rz = rz0; rz <= rz1 && !fromAfar; rz++) {
             for (int rx = rx0; rx <= rx1; rx++) {
@@ -145,7 +145,7 @@ public class MapTab implements AtlasScreen.Tab {
                 }
             }
         }
-        g.setColor(1, 1, 1, 1);
+        AtlasScreen.tint(g, 1, 1, 1, 1);
         g.pose().popPose();
         // Nubes sobre lo que falta por explorar
         g.pose().pushPose();
@@ -159,7 +159,7 @@ public class MapTab implements AtlasScreen.Tab {
             g.pose().translate(cx(), cy(), 0);
             g.pose().scale(zoom, zoom, 1);
             g.pose().translate(-camX, -camZ, 0);
-            g.setColor(1.0f, 0.97f, 0.92f, 1.0f);
+            AtlasScreen.tint(g, 1.0f, 0.97f, 0.92f, 1.0f);
             for (int rz = rz0; rz <= rz1; rz++) {
                 for (int rx = rx0; rx <= rx1; rx++) {
                     MapFar.Piece far = MapFar.get(rx, rz);
@@ -169,13 +169,13 @@ public class MapTab implements AtlasScreen.Tab {
                     }
                 }
             }
-            g.setColor(1, 1, 1, 1);
+            AtlasScreen.tint(g, 1, 1, 1, 1);
             g.pose().popPose();
         }
         // El grano del papel por encima, muy suave
-        g.setColor(1, 1, 1, 0.12f);
+        AtlasScreen.tint(g, 1, 1, 1, 0.12f);
         BookArt.tile(g, BookArt.PAPER, x0, y0, x1 - x0, y1 - y0, 64);
-        g.setColor(1, 1, 1, 1);
+        AtlasScreen.tint(g, 1, 1, 1, 1);
         // --- Las criaturas cercanas (debajo de las marcas) ---
         MapEntities.Dot[] pointed = new MapEntities.Dot[1];
         g.drawManaged(() -> MapEntities.forEach(mc, partialTick, dot -> {
@@ -282,9 +282,9 @@ public class MapTab implements AtlasScreen.Tab {
         double hw = (x1() - x0()) / 2.0 - 10, hh = (y1() - y0()) / 2.0 - 10;
         double k = Math.min(hw / Math.max(1e-3, Math.abs(dx)), hh / Math.max(1e-3, Math.abs(dz)));
         int x = (int) (cx() + dx * k), y = (int) (cy() + dz * k);
-        g.setColor(1, 1, 1, 0.75f);
+        AtlasScreen.tint(g, 1, 1, 1, 0.75f);
         BookArt.icon(g, x - 4, y - 12, 16, 40, 16, 16);
-        g.setColor(1, 1, 1, 1);
+        AtlasScreen.tint(g, 1, 1, 1, 1);
     }
 
     @Nullable

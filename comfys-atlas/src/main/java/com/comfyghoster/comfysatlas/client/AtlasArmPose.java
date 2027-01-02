@@ -20,6 +20,11 @@ public final class AtlasArmPose {
                 }
                 // La cabeza manda un poco: si miras abajo, el libro baja contigo
                 float look = Mth.clamp(model.head.xRot, -0.6f, 0.9f) * 0.35f;
+                // (leyendo en grande, mira el libro)
+                float near = BookHold.near(entity, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                model.head.xRot = Mth.lerp(near, model.head.xRot, 0.45f);
+                model.head.yRot = Mth.lerp(near, model.head.yRot, 0.0f);
+                model.hat.copyFrom(model.head);
                 // Al sacarlo: la derecha va al bolsillo y sube con el libro cerrado; la izquierda cruza hasta la tapa y la abre
                 float age = BookHold.age(entity, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
                 float up = BookHold.carried(age);

@@ -69,11 +69,11 @@ public final class MapEntities {
             // (muy por encima o por debajo de ti: apagada)
             float light = dot.far() ? 0.55f : 1.0f;
             g.flush();
-            g.setColor(light, light, light, dot.far() ? 0.8f : 1.0f);
+            com.comfyghoster.comfysatlas.client.screen.AtlasScreen.tint(g, light, light, light, dot.far() ? 0.8f : 1.0f);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
             g.blit(MobIcons.TEXTURE, x - s / 2, y - s / 2, s, s, slot % row * MobIcons.CELL, slot / row * MobIcons.CELL, MobIcons.CELL, MobIcons.CELL,
                     MobIcons.SHEET, MobIcons.SHEET);
-            g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+            com.comfyghoster.comfysatlas.client.screen.AtlasScreen.tint(g, 1.0f, 1.0f, 1.0f, 1.0f);
             return;
         }
         int c = dot.color();

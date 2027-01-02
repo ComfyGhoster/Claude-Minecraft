@@ -81,6 +81,8 @@ public final class HandBook {
     // Dónde está el libro en la vista, en bloques desde los ojos: a qué distancia, cuánto por debajo de la mira, lo que mide cada página y lo inclinado que
     // está (grados). Públicos para poder ajustarlos en las pruebas
     public static float distance = 1.05f, below = 0.07f, pageSize = 0.58f, lean = 20.0f;
+    // Pegado a la cara: a qué distancia de los ojos, y lo que se va a la izquierda (en la pantalla, los marcapáginas ocupan la derecha)
+    public static float FACE_DISTANCE = 0.56f, FACE_X = -0.058f;
     // Los hombros (x a cada lado, y, z) y el sitio de la tapa que agarra cada mano, en unidades del libro
     // (los hombros, bajos y adelantados: así los brazos pasan por DEBAJO del libro y la tapa les tapa las manos, como al sostenerlo de verdad)
     private static final float SHOULDER_X = 0.45f, SHOULDER_Y = -1.05f, SHOULDER_Z = -0.86f;
@@ -104,15 +106,21 @@ public final class HandBook {
         pose.translate(0.0F, equip * settled * -1.2F + 0.1F * Mth.sin(swing * Mth.PI), -0.2F * Mth.sin(root * Mth.PI));
         // Del bolsillo (abajo a la derecha, de canto) hasta su sitio
         float away = 1.0F - BookHold.carried(age);
+        // (tras pegar con él, vuelve de donde lo dejó el golpe)
+        away = Math.max(away, 0.8F * BookHold.shut(player, mc.getTimer().getGameTimeDeltaPartialTick(false)));
         pose.translate(away * 0.75F, away * -1.3F, away * 0.25F);
         float open = BookHold.open(age);
         float size = pageSize * Config.BOOK_SIZE.get().floatValue();
         // El libro, respecto a los ojos
         PoseStack book = new PoseStack();
-        book.translate(0.0F, -below, -distance);
+        // (agachado, baja hasta el pecho y se pega a él, con las páginas hacia dentro: la vista queda libre)
+        float hug = BookHold.hugged(player, mc.getTimer().getGameTimeDeltaPartialTick(false));
+        // (al leerlo en grande se acerca a la cara, de frente, hasta medir lo que va a medir en la pantalla: FACE_*)
+        float near = BookHold.near(player, mc.getTimer().getGameTimeDeltaPartialTick(false));
+        book.translate(FACE_X * near, -below * (1.0F - near) - 0.86F * hug, Mth.lerp(near, -distance, -FACE_DISTANCE * Config.BOOK_SIZE.get().floatValue()) + 0.5F * hug);
         sway(mc, player, book);
         book.mulPose(Axis.ZP.rotationDegrees(away * -50.0F));
-        book.mulPose(Axis.XP.rotationDegrees(90.0F - lean + away * 30.0F + Mth.sin(root * Mth.PI) * 14.0F));
+        book.mulPose(Axis.XP.rotationDegrees(90.0F - lean * (1.0F - near) + away * 30.0F + hug * 24.0F + Mth.sin(root * Mth.PI) * 14.0F));
         book.scale(size, size, size);
         Matrix4f placed = book.last().pose();
         if (!player.isInvisible()) {

@@ -26,6 +26,12 @@ public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
     // dos manos, con las páginas hacia los ojos (el libro va de la mano derecha hacia el centro: con esos brazos, hacia -x)
     public static float fpRotX = 45f, fpRotY = 0f, fpRotZ = 0f, fpOffX = -0.385f, fpOffY = 0.0f, fpOffZ = 0.0f, fpScale = 0.42f;
 
+    // PEGANDO: cerrado y en una mano, el lomo en el puño y el canto hacia delante
+    public static float shutRotX = 0f, shutRotZ = 90f, shutOffX = 0.0f, shutOffY = -0.12f, shutOffZ = 0.0f;
+
+    // Agachado, lo que se gira y se corre de más para quedar plano contra el pecho
+    public static float hugRotX = 50f, hugY = 0f, hugZ = 0f;
+
     public AtlasItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
@@ -39,6 +45,16 @@ public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (mine && mc.player.getOffhandItem() == stack && HandBook.isAtlas(mc.player.getMainHandItem())) {
             return;
         }
+        if (context == ItemDisplayContext.NONE) {
+            // (volando o en el suelo, tras lanzarlo con Comfy's Combat: cerrado)
+            pose.pushPose();
+            pose.translate(0.5f, 0.5f, 0.5f);
+            pose.scale(scale, scale, scale);
+            pose.translate(-0.4f, 0.0f, 0.0f);
+            BookModel.render(pose, buffers, light, BookSkin.PAGES, Float.NaN, BookHold.GRAB, null, false);
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         // (ItemRenderer movió el origen a la esquina del cubo de 1x1x1: se devuelve al centro)
         pose.translate(0.5f, 0.5f, 0.5f);
@@ -47,14 +63,19 @@ public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
         boolean twoHands = !mine || (mc.player.getMainHandItem() == stack && mc.player.getOffhandItem().isEmpty());
         // (¿es tu libro dibujado desde tus ojos? Con Comfy's First Person tu cuerpo solo se dibuja en primera persona en esa pasada)
         boolean fp = mine && twoHands && FirstPersonCompat.active() && mc.options.getCameraType().isFirstPerson();
-        pose.mulPose(Axis.XP.rotationDegrees(fp ? fpRotX : rotX));
-        pose.mulPose(Axis.YP.rotationDegrees(side * (fp ? fpRotY : rotY)));
-        pose.mulPose(Axis.ZP.rotationDegrees(side * (fp ? fpRotZ : rotZ)));
+        // (agachado, contra el pecho: ver hug*)
+        float hug = twoHands && !fp ? BookHold.hugged(BookHold.holder(stack), mc.getTimer().getGameTimeDeltaPartialTick(false)) : 0.0f;
+        float shut = twoHands ? BookHold.shut(BookHold.holder(stack), mc.getTimer().getGameTimeDeltaPartialTick(false)) : 0.0f;
+        float keep = 1.0f - shut;
+        pose.translate(side * shutOffX * shut, shutOffY * shut, shutOffZ * shut);
+        pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(shut, (fp ? fpRotX : rotX) + hug * hugRotX, shutRotX)));
+        pose.mulPose(Axis.YP.rotationDegrees(side * (fp ? fpRotY : rotY) * keep));
+        pose.mulPose(Axis.ZP.rotationDegrees(side * Mth.lerp(shut, fp ? fpRotZ : rotZ, shutRotZ)));
         if (fp) {
-            pose.translate(side * fpOffX, fpOffY, fpOffZ);
+            pose.translate(side * fpOffX * keep, fpOffY * keep, fpOffZ * keep);
             pose.scale(fpScale, fpScale, fpScale);
         } else {
-            pose.translate(side * (twoHands ? offX : 0.0f), offY, offZ);
+            pose.translate(side * (twoHands ? offX : 0.0f) * keep, (offY + hug * hugY) * keep, (offZ + hug * hugZ) * keep);
             pose.scale(scale, scale, scale);
         }
         ResourceLocation pages = mine && Config.MAP_IN_HAND.get() ? HandMap.texture() : BookSkin.PAGES;

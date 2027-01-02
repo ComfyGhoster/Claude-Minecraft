@@ -42,6 +42,15 @@ public final class BookHold {
         boolean stowing;
         // ¿Lo llevaba en la mano principal, de verdad? (el hueco de la barra)
         boolean inHand;
+        // AGACHADO: el libro, contra el pecho (0 a 1)
+        float hug;
+        float hugO;
+        // ACERCÁRSELO A LA CARA para leer (0 a 1)
+        float near;
+        float nearO;
+        // CERRADO DE GOLPE para pegar con él (0 a 1): se cierra en un momento y, al acabar, se vuelve a abrir
+        float shut;
+        float shutO;
     }
 
     private static final Map<Player, State> STATES = new WeakHashMap<>();
@@ -65,6 +74,22 @@ public final class BookHold {
                 STATES.put(player, state);
             }
             float before = state.age;
+            // (mientras se lee en la pantalla grande no: ahí hace falta abierto)
+            boolean hugging = holding && state.shut <= 0.0f && player.isCrouching() && !BookReading.taking(player);
+            state.hugO = state.hug;
+            // (abierto del todo y leyendo: a la cara; al dejar de leer, vuelve)
+            boolean face = holding && state.age >= OPEN && BookReading.taking(player) && !BookReading.leaving(player);
+            boolean striking = holding && CombatBridge.striking(player);
+            state.shutO = state.shut;
+            state.shut = Mth.clamp(state.shut + (striking ? 0.5f : -0.14f), 0.0f, 1.0f);
+            if (holding && state.age >= OPEN && state.shutO <= 0.0f && state.shut > 0.0f) {
+                mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 0.9f, 0.8f, false);
+            } else if (holding && state.shutO > 0.5f && state.shut <= 0.5f) {
+                mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.0f, false);
+            }
+            state.nearO = state.near;
+            state.near = Mth.clamp(state.near + (face ? 0.2f : -0.17f), 0.0f, 1.0f);
+            state.hug = Mth.clamp(state.hug + (hugging ? 0.17f : -0.2f), 0.0f, 1.0f);
             state.stowing = holding && BookReading.leaving(player);
             if (state.stowing) {
                 if (state.age > OPEN) {
@@ -115,6 +140,8 @@ public final class BookHold {
             if (inHand) {
                 BookReading.holdAgain(player);
             } else if (state.inHand && state.age > POCKET && !HandBook.isAtlas(player.getOffhandItem()) && player.isAlive()
+                    // (si lo acaba de lanzar en un combo, tampoco)
+                    && state.shut <= 0.0f
                     // (si lo ha tirado o lo ha dejado en un cofre, no hay nada que guardar; de los demás no se sabe)
                     && (player != mc.player || player.getInventory().contains(stack -> HandBook.isAtlas(stack)))) {
                 BookReading.putAway(player);
@@ -137,7 +164,9 @@ public final class BookHold {
     // Cuántos ticks hace que lo empuñó (como mucho, DONE)
     public static float age(@Nullable Entity holder, float partialTick) {
         State state = holder instanceof Player player ? STATES.get(player) : null;
-        return state == null || state.age >= DONE ? DONE : Mth.clamp(state.age + partialTick * state.speed, 0.0f, DONE);
+        float age = state == null || state.age >= DONE ? DONE : Mth.clamp(state.age + partialTick * state.speed, 0.0f, DONE);
+        // (pegando: cerrado, como justo antes de abrirlo)
+        return age <= GRAB ? age : Mth.lerp(shut(holder, partialTick), Math.min(age, OPEN), GRAB) + (age > OPEN ? (age - OPEN) * (1.0f - shut(holder, partialTick)) : 0.0f);
     }
 
     // ¿De quién es este libro? (el dibujante de objetos no lo dice: se busca quién lleva justo ese)
@@ -174,14 +203,38 @@ public final class BookHold {
         return eased + settle;
     }
 
+    // Cuánto tiene el libro contra el pecho (agachado): aparta el mapa y deja ver al frente
+    public static float hugged(@Nullable Entity holder, float partialTick) {
+        State state = holder instanceof Player player ? STATES.get(player) : null;
+        float t = state == null ? 0.0f : Mth.lerp(partialTick, state.hugO, state.hug);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
+    // Cuánto está cerrado para pegar con él
+    public static float shut(@Nullable Entity holder, float partialTick) {
+        State state = holder instanceof Player player ? STATES.get(player) : null;
+        float t = state == null ? 0.0f : Mth.lerp(partialTick, state.shutO, state.shut);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
+    // Cuánto se ha acercado el libro a la cara para leerlo en grande
+    public static float near(@Nullable Entity holder, float partialTick) {
+        State state = holder instanceof Player player ? STATES.get(player) : null;
+        float t = state == null ? 0.0f : Mth.lerp(partialTick, state.nearO, state.near);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
     // PARA COMFY'S FIRST PERSON (lo mira por su nombre: no cambiar): con el Atlas a dos manos, el libro y los brazos los dibuja el Atlas (HandBook)
     public static boolean ownHands() {
         return true;
     }
 
-    // PARA COMFY'S FIRST PERSON (lo llama por su nombre: no cambiar). Cuánto está abierto el libro de ese jugador y lo que ha llegado la mano que lo abre
+    // PARA COMFY'S FIRST PERSON (lo llama por su nombre: no cambiar) y Comfy's Animations. { cuánto está abierto el libro de ese jugador, lo que ha
+    // llegado la mano que lo abre, lo que ha salido del bolsillo, cuánto lo tiene contra el pecho, cuánto se lo ha acercado a la cara y cuánto
+    // está cerrado para pegar (los brazos son entonces de los golpes) }
     public static float[] opening(AbstractClientPlayer player, float partialTick) {
         float age = age(player, partialTick);
-        return new float[] { open(age), reached(age), carried(age) };
+        return new float[] { open(age), reached(age), carried(age), hugged(player, partialTick), near(player, partialTick),
+                shut(player, partialTick) };
     }
 }

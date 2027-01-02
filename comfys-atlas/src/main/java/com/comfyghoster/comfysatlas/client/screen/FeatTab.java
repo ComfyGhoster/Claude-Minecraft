@@ -202,10 +202,10 @@ public class FeatTab implements AtlasScreen.Tab {
             int lift = on ? 2 : hover ? 1 : 0;
             BookArt.frame(g, x, y - lift);
             if (!on && !hover) {
-                g.setColor(0.82f, 0.78f, 0.72f, 1.0f);
+                AtlasScreen.tint(g, 0.82f, 0.78f, 0.72f, 1.0f);
             }
             g.renderItem(c.display().getIcon(), x + 3, y + 3 - lift);
-            g.setColor(1, 1, 1, 1);
+            AtlasScreen.tint(g, 1, 1, 1, 1);
             if (on) {
                 // (la elegida: subrayada a tinta roja)
                 ScrollBar.pill(g, x + 3, y + 22, x + 19, y + 25, BookArt.INK_RED);

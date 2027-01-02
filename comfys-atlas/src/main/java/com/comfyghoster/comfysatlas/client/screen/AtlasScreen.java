@@ -94,9 +94,11 @@ public class AtlasScreen extends Screen {
     private static final float CLOSE_SPEED = 1.5f;
     private static final float OPEN_SPEED = 1.5f;
     private static final float AWAY = 4.5f;
-    // El libro ya estaba abierto en las manos: sin tapa, se acerca desde ellas hasta llenar la pantalla, y al cerrar vuelve
+    // El libro ya estaba abierto en las manos: sin tapa. Las manos se lo acercan a la cara (HandBook) y este aparece encima con un fundido borroso; al cerrar,
+    // al revés
     private boolean fromHands;
-    private static final float HANDS_SIZE = 0.52f;
+    private static final float HANDS_SIZE = 1.04f;
+    private static final float HANDS_BLUR = 11.0f;
     // (lo que mide ahora mismo, para los recortes)
     private static float drawnScale = 1.0f;
     private int turnAge = TURN_TICKS;
@@ -120,6 +122,13 @@ public class AtlasScreen extends Screen {
         tabs.add(new FeatTab(this));
         tabs.add(new FutureTab(Component.translatable("comfysatlas.tab.journal"), 0x4F6FA8));
         current = Mth.clamp(startTab, 0, 2);
+    }
+
+    // Lo visible que es ahora el libro entero (apareciendo o yéndose), y el color de lo que se dibuja en él: siempre con tint, que lo tiene en cuenta
+    private static float drawnAlpha = 1.0f;
+
+    public static void tint(GuiGraphics g, float r, float green, float b, float a) {
+        g.setColor(r, green, b, a * drawnAlpha);
     }
 
     public AtlasScreen fromHands() {
@@ -253,6 +262,17 @@ public class AtlasScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // Sin desenfoque (es caro en gráficas integradas): una penumbra cálida que se oscurece hacia los bordes
         float p = openProgress(partialTick);
+        if (fromHands && p > 0.0f && p < 1.0f) {
+            // (lo de detrás, las manos y el libro, se desenfoca y se vuelve a enfocar mientras uno se convierte en el otro)
+            var blur = ((com.comfyghoster.comfysatlas.mixin.BlurAccessor) minecraft.gameRenderer).comfysatlas$blur();
+            float radius = HANDS_BLUR * Mth.sin(p * Mth.PI);
+            if (blur != null && radius >= 1.0f) {
+                g.flush();
+                blur.setUniform("Radius", radius);
+                blur.process(partialTick);
+                minecraft.getMainRenderTarget().bindWrite(false);
+            }
+        }
         int a = (int) (p * 150);
         g.fillGradient(0, 0, width, height, (a / 2) << 24 | 0x1A0F06, a << 24 | 0x0A0603);
     }
@@ -269,6 +289,10 @@ public class AtlasScreen extends Screen {
         // Aparece un poco más pequeño y crece
         float s = fromHands ? Mth.lerp(near, HANDS_SIZE, 1.0f) : 0.92f + 0.08f * p;
         drawnScale = s;
+        if (fromHands) {
+            drawnAlpha = near;
+            tint(g, 1.0f, 1.0f, 1.0f, 1.0f);
+        }
         g.pose().translate(width / 2f, height / 2f, 0);
         g.pose().scale(s, s, 1);
         g.pose().translate(-width / 2f, -height / 2f, 0);
@@ -311,6 +335,10 @@ public class AtlasScreen extends Screen {
             g.pose().popPose();
         }
         g.pose().popPose();
+        if (fromHands) {
+            drawnAlpha = 1.0f;
+            tint(g, 1.0f, 1.0f, 1.0f, 1.0f);
+        }
         drawnScale = 1.0f;
         // Los botones/campos de texto que la sección haya añadido
         if (isOpen()) {

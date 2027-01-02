@@ -27,7 +27,8 @@ public class AtlasItem extends Item {
         if (level.isClientSide) {
             ComfysAtlas.openAtlasHook.run();
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        // (sin el golpe de mano de siempre: lo que se mueve es el libro, hacia la cara)
+        return InteractionResultHolder.consume(stack);
     }
 
     @Override
