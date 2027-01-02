@@ -233,6 +233,19 @@ public class RevisarAnimaciones {
         return c == null ? r : new Vec3f(c.x, c.y, c.z);
     }
 
+    static Vec3f itemTurn(KeyframeAnimationPlayer p, String arm) {
+        String item = arm.replace("Arm", "Item");
+        Vec3f r = get(p, item, TransformType.ROTATION);
+        if (RAW) {
+            return r;
+        }
+        Vec3f b = get(p, arm, TransformType.BEND);
+        Vector3f c = com.comfyghoster.comfyscore.api.client.ArmClear.blade(vec(get(p, arm, TransformType.POSITION)), vec(armTurn(p, arm)), b.getX(), b.getY(),
+                arm.equals("leftArm") ? 1 : -1, vec(get(p, item, TransformType.POSITION)), vec(r), vec(get(p, "head", TransformType.POSITION)),
+                vec(get(p, "head", TransformType.ROTATION)), vec(get(p, "torso", TransformType.ROTATION)));
+        return c == null ? r : new Vec3f(c.x, c.y, c.z);
+    }
+
     static Vector3f vec(Vec3f v) {
         return new Vector3f(v.getX(), v.getY(), v.getZ());
     }
@@ -317,7 +330,7 @@ public class RevisarAnimaciones {
                     continue;
                 }
                 Quaternionf orient = new Quaternionf(q).mul(elbow).rotateX((float) (-Math.PI / 2)).rotateY((float) Math.PI)
-                        .mul(turn(get(p, item, TransformType.ROTATION)));
+                        .mul(turn(itemTurn(p, arm)));
                 Vector3f dir = orient.transform(new Vector3f(0, 1, 0));
                 Vector3f grip = q.transform(elbow.transform(new Vector3f(side, 6, -2)).add(0, 4, 0)).add(at.getX(), at.getY(), at.getZ());
                 for (double s = 3; s <= 15; s += 0.5) {
@@ -394,7 +407,7 @@ public class RevisarAnimaciones {
                 Quaternionf q = turn(armTurn(p, arm));
                 Quaternionf elbow = bend(get(p, arm, TransformType.BEND));
                 Vector3f dir = new Quaternionf(q).mul(elbow).rotateX((float) (-Math.PI / 2)).rotateY((float) Math.PI)
-                        .mul(turn(get(p, arm.replace("Arm", "Item"), TransformType.ROTATION))).transform(new Vector3f(0, 1, 0));
+                        .mul(turn(itemTurn(p, arm))).transform(new Vector3f(0, 1, 0));
                 Vector3f grip = q.transform(elbow.transform(new Vector3f(side, 6, -2)).add(0, 4, 0)).add(at.getX(), at.getY(), at.getZ());
                 for (double s = -3; s < 15; s += 0.5) {
                     Vector3f v = eye.transform(new Vector3f(dir).mul((float) s).add(grip));
