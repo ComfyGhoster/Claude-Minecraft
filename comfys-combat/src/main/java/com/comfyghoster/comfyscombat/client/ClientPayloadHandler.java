@@ -97,7 +97,7 @@ public final class ClientPayloadHandler {
             case STRIKE -> {
                 Strike strike = Strike.of(payload.combo(), payload.step());
                 if (strike != null) {
-                    FistAnimator.playStrike(player, strike, payload.combo(), payload.step());
+                    FistAnimator.playRemoteStrike(player, strike, payload.combo(), payload.step(), payload.target());
                 }
             }
             case GUARD_START -> FistAnimator.playGuard(player);

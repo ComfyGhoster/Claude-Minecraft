@@ -40,6 +40,11 @@ final class ImpactPredictor {
         int strength = com.comfyghoster.comfyscombat.HitStopTimes.strength(strike, index);
         double height = strike.power == Strike.Power.AIR_SMASH ? player.getBbHeight() * 0.3
                 : com.comfyghoster.comfyscombat.StrikeShape.impactHeight(player, strike, index, aim);
+        if (com.comfyghoster.comfyscombat.StabAim.directed(strike)) {
+            // (donde clava la punta)
+            LivingEntity stabbed = targets.get(0);
+            height = StabGuide.point(strike, stabbed, 1.0f).y - player.getY();
+        }
         PREDICTED.clear();
         java.util.List<Integer> ids = new java.util.ArrayList<>();
         for (LivingEntity target : targets) {

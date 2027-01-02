@@ -221,6 +221,13 @@ public final class ClashFx {
                 ScaryMonstersCompat.recoil(defender.getId(), attacker.getX(), attacker.getZ(), power);
             }
         }
+        // Parado con el TRIDENTE, también a quien ataca sin arma: el asta a dos manos (si la esgrima ya lo animó, no se repite)
+        if (defender instanceof net.minecraft.client.player.AbstractClientPlayer holder && com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(holder.getMainHandItem())
+                && !FistAnimator.isMidStrike(holder) && (payload.kind() == ClashFxPayload.BLOCK || payload.kind() == ClashFxPayload.PARRY
+                        || payload.kind() == ClashFxPayload.GOOD_PARRY)) {
+            boolean block = payload.kind() == ClashFxPayload.BLOCK;
+            FistAnimator.playClash(holder, block ? BladeAnimations.block() : BladeAnimations.deflect(), block ? 1 : 0, 0);
+        }
         // Parado con los puños: los antebrazos se cierran y aguantan el golpe (con espada, el gesto de la hoja lo manda la esgrima)
         if (payload.kind() == ClashFxPayload.BLOCK && !payload.sword()
                 && defender instanceof net.minecraft.client.player.AbstractClientPlayer boxer && !FistAnimator.isMidStrike(boxer)) {

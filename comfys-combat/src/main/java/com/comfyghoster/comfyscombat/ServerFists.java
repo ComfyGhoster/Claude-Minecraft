@@ -163,7 +163,7 @@ public final class ServerFists {
                         && player.distanceToSqr(victim) <= CUE_RANGE * CUE_RANGE) {
                     Parry.cue(player, victim, strike.impactTick(0));
                 }
-                broadcast(player, FistAction.STRIKE, combo, step);
+                broadcast(player, FistAction.STRIKE, combo, step, target);
             }
             case GUARD_START -> {
                 Integer lock = FightState.of(player).guardLockUntil;
@@ -566,6 +566,11 @@ public final class ServerFists {
     }
 
     static void broadcast(ServerPlayer player, FistAction action, int combo, int step) {
-        PacketDistributor.sendToPlayersTrackingEntity(player, new FistAnimPayload(player.getId(), action.ordinal(), combo, step));
+        broadcast(player, action, combo, step, -1);
+    }
+
+    // (target = a quién apunta el golpe: los demás ven el brazo y la estela ir hacia él)
+    static void broadcast(ServerPlayer player, FistAction action, int combo, int step, int target) {
+        PacketDistributor.sendToPlayersTrackingEntity(player, new FistAnimPayload(player.getId(), action.ordinal(), combo, step, target));
     }
 }

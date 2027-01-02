@@ -28,7 +28,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class DevTideTest {
     // (con nombres dentro del archivo, solo esas partes)
     private static String[] parts = {};
-    private static final String[] NAMES = { "combo", "giro", "guardia", "lanzar", "salto", "salto-escalon", "salto-primera", "salto-corriendo", "combo-primera", "salto-pilar", "salto-borde" };
+    private static final String[] NAMES = { "combo", "giro", "guardia", "lanzar", "salto", "salto-escalon", "salto-primera", "salto-corriendo", "combo-primera", "salto-pilar", "salto-borde", "reposo", "andar", "parry", "parry-primera", "deslizar", "ola", "ola-andando", "ola-primera", "guardia-primera", "parry-real" };
     private static final int EACH = 100;
     private static int ticks = -1;
     private static long lastStep;
@@ -83,14 +83,14 @@ public final class DevTideTest {
         int run = java.util.Arrays.asList(NAMES).indexOf(parts[s / EACH]);
         String name = NAMES[run];
         if (in == 0) {
-            mc.options.setCameraType(run == 6 || run == 8 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+            mc.options.setCameraType(run == 6 || run == 8 || name.endsWith("primera") ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
             seen = "";
             highest = 0;
             jumpAt = -1;
             sawWave = false;
             Tide.STATS[0] = Tide.STATS[1] = 0;
-            boolean enemies = run <= 2 || run == 8;
+            boolean enemies = run <= 2 || run == 8 || run >= 15;
             boolean step = run == 5;
             var server = mc.getSingleplayerServer();
             server.execute(() -> {
@@ -98,7 +98,8 @@ public final class DevTideTest {
                 var level = p.serverLevel();
                 level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> e != p).forEach(e -> e.discard());
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
-                p.setInvulnerable(true);
+                p.setInvulnerable(run != 20);
+                p.setHealth(20.0f);
                 boolean pillar = run == 9 || run == 10;
                 p.teleportTo(level, run == 10 ? 0.5 : run == 9 ? 0.5 : 0.5, pillar ? -56.0 : -60.0, run == 10 ? 1.2 : 0.5, 0.0f, pillar ? 25.0f : 8.0f);
                 BlockPos.betweenClosed(-2, -60, -2, 2, -60, 3).forEach(b -> level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState()));
@@ -109,10 +110,10 @@ public final class DevTideTest {
                 if (enemies) {
                     for (int i = 0; i < 3; i++) {
                         Zombie z = EntityType.ZOMBIE.create(level);
-                        z.moveTo(0.5 + (i - 1) * 1.1, -60.0, 2.7 + i % 2 * 0.4, 180.0f, 0.0f);
+                        z.moveTo(0.5 + (i - 1) * 1.1, -60.0, (run >= 15 && run <= 18 ? run == 15 ? 7.0 : 11.0 : run >= 19 ? 1.9 : 2.7) + i % 2 * 0.4, 180.0f, 0.0f);
                         z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
                         z.setHealth(400.0f);
-                        z.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(run == 0 ? 0.2 : 0.0);
+                        z.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(run == 0 || run == 20 ? 0.2 : 0.0);
                         level.addFreshEntity(z);
                     }
                 }
@@ -164,6 +165,87 @@ public final class DevTideTest {
                     shot(mc, name);
                 }
             }
+            case 11, 12 -> {
+                player.yBodyRot = player.yBodyRotO = player.yHeadRot = player.yHeadRotO = run == 11 ? 150.0f : player.yBodyRot;
+                mc.options.keyUp.setDown(run == 12 && in < 80);
+                if (in == 60 || in == 75) {
+                    shot(mc, name + "-" + in);
+                }
+            }
+            case 13, 14 -> {
+                if (run == 13) {
+                    player.yBodyRot = player.yBodyRotO = player.yHeadRot = player.yHeadRotO = 140.0f;
+                }
+                if (in == 30) {
+                    FistAnimator.playGuard(player);
+                }
+                if (in == 40) {
+                    FistAnimator.playClash(player, BladeAnimations.deflect(), 1, 12);
+                }
+                if (in == 70) {
+                    FistAnimator.playClash(player, BladeAnimations.block(), 1, 9);
+                }
+                for (int t : new int[] { 38, 42, 45, 48, 51, 54, 72, 74 }) {
+                    if (in == t) {
+                        shot(mc, name + "-" + t);
+                    }
+                }
+            }
+            case 15, 16, 17, 18 -> {
+                mc.options.keyUp.setDown(in >= 22 && in < (run == 15 ? 50 : 99));
+                mc.options.keySprint.setDown(run != 17 && in >= 22);
+                if (run == 15) {
+                    mc.options.keyShift.setDown(in >= 36 && in < 46);
+                    if (in == 41) {
+                        KeyMapping.click(mc.options.keyAttack.getKey());
+                    }
+                    for (int t : new int[] { 40, 43, 46, 49, 51, 53, 57 }) {
+                        if (in == t) {
+                            shot(mc, name + "-" + t);
+                        }
+                    }
+                } else {
+                    mc.options.keyAttack.setDown(in >= 24 && in < 66);
+                    if (in == 24) {
+                        player.teleportTo(0.5, -60.0, run == 17 ? 0.5 : -5.0);
+                        KeyMapping.click(mc.options.keyAttack.getKey());
+                    }
+                    for (int t : new int[] { 50, 60, 69, 72, 76, 80, 84, 88 }) {
+                        if (in == t) {
+                            shot(mc, name + "-" + t);
+                        }
+                    }
+                }
+                seen = "ola=" + com.comfyghoster.comfyscombat.TideRide.STATS[0] + " alcanzados=" + com.comfyghoster.comfyscombat.TideRide.STATS[1] + " z=" + String.format("%.1f", player.getZ());
+                if (FistController.state == FistController.State.STRIKING) {
+                    lastStep = FistController.combo;
+                }
+                seen += " combo=" + lastStep;
+            }
+            case 20 -> {
+                mc.options.keyUse.setDown(in % 14 < 9 && in < 95);
+                if (in % 14 == 0) {
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                long[] last = tideClash(player);
+                if (last != null && last[0] != lastStep) {
+                    lastStep = last[0];
+                    jumpAt = in;
+                    seen += in + (last[1] == 1 ? ":PARRY " : ":bloqueo ");
+                }
+                if (jumpAt > 0 && in == jumpAt + 3) {
+                    shot(mc, name + "-" + in);
+                }
+            }
+            case 19 -> {
+                mc.options.keyUse.setDown(in >= 30 && in < 80);
+                if (in == 30) {
+                    KeyMapping.click(mc.options.keyUse.getKey());
+                }
+                if (in == 45 || in == 75) {
+                    shot(mc, name + "-" + in);
+                }
+            }
             default -> {
                 boolean side = run == 4 || run == 5 || run >= 9;
                 if (in == 45) {
@@ -194,6 +276,17 @@ public final class DevTideTest {
         }
         if (in == EACH - 1) {
             ComfysCombat.LOGGER.info("[DevTideTest] {}: {} | marea mas alta {} | olas {} arrastrados {}", name, seen, highest, Tide.STATS[0], Tide.STATS[1]);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static long[] tideClash(net.minecraft.client.player.AbstractClientPlayer player) {
+        try {
+            var field = FistAnimator.class.getDeclaredField("TIDE_CLASH");
+            field.setAccessible(true);
+            return ((java.util.Map<Object, long[]>) field.get(null)).get(player);
+        } catch (ReflectiveOperationException e) {
+            return null;
         }
     }
 

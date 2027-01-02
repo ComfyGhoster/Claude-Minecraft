@@ -80,6 +80,7 @@ public final class SpinController {
         SpinAnimator.tick();
         tickFlurryJump(player);
         tickRunSlashPlant(player);
+        TideRideClient.tick(player);
         ChargeFx.tick(mc.level);
         // Al reaparecer el jugador es otro objeto: se empieza de cero
         if (player != lastPlayer) {
@@ -245,6 +246,14 @@ public final class SpinController {
             SpinAnimator.play(player, air);
             SpinTrail.start(player, air);
             send(air);
+            cooldownUntil = ticks + Config.toTicks(Config.SPIN_COOLDOWN_SECONDS.get());
+            finish(player);
+            return;
+        }
+        // Con el TRIDENTE y en movimiento: la OLA MONTADA (TideRide): una gran ola que lo lleva un trecho y derriba a quien pille
+        if (!kickMode && TideRideClient.wants(player, ticks - lastRunAt <= RUN_GRACE_TICKS)) {
+            SpinAnimator.play(player, TideRideClient.start(player, great));
+            send(great ? SpinAction.RUN_GREAT_SPIN : SpinAction.RUN_SPIN);
             cooldownUntil = ticks + Config.toTicks(Config.SPIN_COOLDOWN_SECONDS.get());
             finish(player);
             return;

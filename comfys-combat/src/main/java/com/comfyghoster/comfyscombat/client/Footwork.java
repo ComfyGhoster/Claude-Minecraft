@@ -120,6 +120,9 @@ final class Footwork {
             case TIDE_THRUST -> 0.9;
             case TIDE_RISE, TIDE_CRASH -> 0.45;
             case TIDE_AIR, TIDE_GROUND_STAB -> 0.0;
+            case TIDE_SLIDE -> 1.2;
+            case TIDE_STAB, TIDE_STAB_LOW, TIDE_STAB_HIGH -> 0.5;
+            case TIDE_STAB_DOUBLE -> 0.7;
             case MACE_OVERHEAD -> 0.9;
             case MACE_UPPER -> 0.35;
             case MACE_SLAM -> 0.8;

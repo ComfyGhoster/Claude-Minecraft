@@ -1289,15 +1289,25 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .comment("Hunger (exhaustion) each rush costs (sprinting costs 0.1 per block; 4 = one hunger point)")
             .defineInRange("rushExhaustion", 1.2, 0.0, 10.0));
 
+    // ---- ESTOCADAS DIRIGIDAS (2027-01-01)
+    public static final ServerValue<Boolean> DIRECTED_STABS = server(SERVER
+            .comment("Stabs (sword, trident, shovel...) go straight at an enemy in front: the hit, the arm, the weapon and the trail. Flurries share their",
+                    "stabs among the enemies in front, one each, taking turns. Off = they go straight ahead")
+            .define("directedStabs", true));
+
     // ---- TRIDENTE, el estilo Marea (2027-01-01)
     public static final ServerValue<Boolean> TRIDENT_COMBAT = server(SERVER
-            .comment("The trident fights with its own flowing style, TIDE: long sweeps, thrusts and spins. Every hit raises the tide (twice as fast when wet)",
+            .comment("The trident fights with its own flowing style, TIDE: single thrusts, finished with a sweep or a spin of the shaft. Every hit raises the tide (twice as fast when wet)",
                     "and the finisher releases it in a wave. Off = vanilla trident")
             .define("tridentCombat", true));
 
     public static final ServerValue<Double> TRIDENT_DAMAGE_MULTIPLIER = server(SERVER
             .comment("Damage of the trident combo hits, relative to its normal attack (the trident already hits harder than a sword)")
             .defineInRange("tridentDamageMultiplier", 0.8, 0.1, 5.0));
+
+    public static final ServerValue<Double> TRIDENT_SHAFT_DAMAGE = server(SERVER
+            .comment("The blades of the trident are at its tips: sweeps and spins hit with the shaft and deal this part of the damage (0.6 = 60 %)")
+            .defineInRange("tridentShaftDamage", 0.6, 0.1, 2.0));
 
     public static final ServerValue<Double> TIDE_DAMAGE_PER_LEVEL = server(SERVER
             .comment("Extra damage for each of the 5 levels of the tide (0.06 = 6 %)")

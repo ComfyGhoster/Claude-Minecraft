@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // LA MAREA: el estilo del TRIDENTE. Cada golpe que acierta sube la marea (hasta MAX); mojado (lluvia o agua), el doble. Con la marea alta los golpes
-// pegan algo más fuerte, y el remate (TIDE_CRASH) la suelta toda en una OLA que corre por el suelo, arrastra a los enemigos y los apaga si arden. El
+// pegan algo más fuerte, y el remate (un barrido o un remolino con el mango, o la rompiente) la suelta toda en una OLA que corre por el suelo, arrastra a los enemigos y los apaga si arden. El
 // giro cargado la suelta en círculo. Si se deja de acertar, baja sola.
 // Aquí está lo que manda (servidor); lo que se ve (las gotas, la ola y el medidor), en client.TideFx
 @EventBusSubscriber(modid = ComfysCombat.MODID)
@@ -85,13 +85,28 @@ public final class Tide {
 
     // Tras cada impacto de un golpe del tridente (ServerStrikes)
     static void afterStrike(ServerPlayer player, Strike strike, int index, int hits) {
-        if (strike == Strike.TIDE_CRASH) {
+        // Los remates sueltan la ola: la rompiente siempre; los del mango, con algo de marea y en su último impacto
+        if (strike == Strike.TIDE_CRASH || strike.isShaftHit() && index == strike.impactCount() - 1 && value(player) >= 2) {
             crash(player);
             return;
         }
         if (hits > 0) {
             set(player, value(player) + (player.isInWaterRainOrBubble() ? 2 : 1));
         }
+    }
+
+    // Se lleva toda la marea para otra cosa (la ola montada) y dice cuánta había
+    static int take(ServerPlayer player) {
+        int value = value(player);
+        set(player, 0);
+        return value;
+    }
+
+    // La ola que lleva encima al jugador: la ven todos los de alrededor
+    static void sendRide(ServerPlayer player, int ticks, double half, int power) {
+        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new TidePayload(TidePayload.RIDE, player.getId(), power, player.getX(), player.getY(), player.getZ(),
+                -Mth.sin(yaw), Mth.cos(yaw), ticks, (float) half));
     }
 
     // El remate: suelta la ola hacia delante. Sin marea, solo un chapoteo corto

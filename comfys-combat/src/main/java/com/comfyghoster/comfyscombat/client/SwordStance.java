@@ -119,10 +119,10 @@ public final class SwordStance {
     private static final KeyframeAnimation TOOL_RIGHT = createTwoHands(false, TOOL_HANDLE_UP, 1.0, "tool");
     private static final KeyframeAnimation TOOL_LEFT = createTwoHands(true, TOOL_HANDLE_UP, 1.0, "tool");
     // El HACHA quieto, a una mano. Estados 16 y 18
-    // El TRIDENTE quieto: a dos manos, con las puntas al frente y algo arriba. Estados 20 y 22
-    private static final double TRIDENT_UP = 24;
-    private static final KeyframeAnimation TRIDENT_RIGHT = createTwoHands(false, TRIDENT_UP, 1.0, "trident");
-    private static final KeyframeAnimation TRIDENT_LEFT = createTwoHands(true, TRIDENT_UP, 1.0, "trident");
+    // El TRIDENTE (TideAnimations). Estados: 20 tranquilo (de pie a su lado), 21 andando (a una mano), 24 en guardia (peleando); +2 si es zurdo
+    // Cuánto dura la guardia desde el último golpe (ticks)
+    private static final int TRIDENT_READY_TICKS = 100;
+    private static final Map<AbstractClientPlayer, Integer> TRIDENT_FOUGHT = ByIdentity.map();
     private static final KeyframeAnimation AXE_RIGHT = createAxeHand(false);
     private static final KeyframeAnimation AXE_LEFT = createAxeHand(true);
     // El MAZO: a dos manos, más pesado (el mazo más tumbado hacia delante, con la cabeza baja, el cuerpo más agachado y las rodillas más
@@ -186,8 +186,9 @@ public final class SwordStance {
                     case 14 -> MACE_LEFT;
                     case 16 -> AXE_RIGHT;
                     case 18 -> AXE_LEFT;
-                    case 20 -> TRIDENT_RIGHT;
-                    case 22 -> TRIDENT_LEFT;
+                    case 20, 22 -> TideAnimations.calm(state == 22);
+                    case 21, 23 -> TideAnimations.carry(state == 23);
+                    case 24, 26 -> TideAnimations.ready(state == 26);
                     case 3 -> ONE_LEFT;
                     default -> bow(state - 8);
                 };
@@ -221,7 +222,12 @@ public final class SwordStance {
             return twoHanded(player, now) ? 12 + (left ? 2 : 0) : null;
         }
         if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(main)) {
-            return twoHanded(player, now) ? 20 + (left ? 2 : 0) : null;
+            if (FistAnimator.strikeOf(player) != null || FistAnimator.isGuarding(player)) {
+                TRIDENT_FOUGHT.put(player, player.tickCount);
+            }
+            Integer fought = TRIDENT_FOUGHT.get(player);
+            boolean fighting = fought != null && player.tickCount - fought >= 0 && player.tickCount - fought < TRIDENT_READY_TICKS;
+            return (!twoHanded(player, now) ? 21 : fighting ? 24 : 20) + (left ? 2 : 0);
         }
         // El hacha, a una mano: quieto, su postura; andando (o con algo en la otra mano), como la espada
         if (Swords.isAxe(main)) {
@@ -276,6 +282,12 @@ public final class SwordStance {
         }
         return player.getOffhandItem().isEmpty() && !HungerHand.occupied(player) && !player.isSprinting() && player.onGround()
                 && Math.hypot(player.getX() - player.xo, player.getZ() - player.zo) <= WALK_STOP;
+    }
+
+    // ¿Está en guardia con el tridente, cogido con las dos manos?
+    static boolean tridentReady(AbstractClientPlayer player) {
+        Integer now = ACTIVE.get(player);
+        return now != null && (now == 24 || now == 26);
     }
 
     // ¿Lleva puesta la postura?

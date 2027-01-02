@@ -1,7 +1,6 @@
 package com.comfyghoster.comfyscombat.client;
 
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -48,17 +47,6 @@ public final class TwoHandGrip {
     private static final float BLEND_TICKS = 3.0f;
     // A cuántos píxeles de la mano principal, mango abajo, va la otra mano
     static final float GRIP_GAP = 4.0f;
-    // Hacia dónde apunta el codo del brazo que agarra: hacia abajo, algo hacia fuera y un poco atrás (espacio del modelo: y+ abajo, z+ atrás)
-    private static final float POLE_OUT = 0.5f;
-    private static final float POLE_DOWN = 1.0f;
-    private static final float POLE_BACK = 0.3f;
-    // Geometría del brazo (píxeles, en el sistema del brazo): el codo de bendy-lib y el punto donde Minecraft pone el objeto en la mano
-    private static final float ELBOW = 4.0f;
-    private static final float HAND_X = 1.0f;
-    private static final float HAND_Y = 10.0f;
-    private static final float HAND_Z = -2.0f;
-    // Cuánto puede doblarse el codo (radianes; negativo = hacia delante) y cuánto estirarse (un poco más allá de recto, lo de bendy-lib)
-    private static final float MAX_FOLD = (float) Math.toRadians(-150.0);
     // Hasta dónde puede bajar o subir la mano por el mango si a GRIP_GAP no llega, y cuánto puede adelantar el hombro (como al estirarse
     // de verdad: el hombro rota hacia delante) para el resto
     private static final float GRIP_GAP_MIN = 1.5f;
@@ -114,7 +102,15 @@ public final class TwoHandGrip {
         if (!canGrip(player)) {
             return 0.0f;
         }
+        // El tridente: en la guardia, el parry, los giros, la ola y la postura de pelea (TideAnimations ya pone las dos manos; aquí se ajustan al asta)
+        if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) && FistAnimator.strikeOf(player) == null) {
+            return !HungerHand.occupied(player) && (FistAnimator.isGuarding(player) || SpinAnimator.isAnimating(player) || SwordStance.tridentReady(player)) ? 1.0f : 0.0f;
+        }
         Strike strike = FistAnimator.strikeOf(player);
+        if (strike == Strike.TIDE_SLIDE) {
+            // (a media patada suelta una mano: la lleva su animación)
+            return 0.0f;
+        }
         if (strike != null) {
             // (con hambre, a una mano: la otra no suelta la tripa)
             return strike.twoHanded() && !HungerHand.occupied(player) ? 1.0f : 0.0f;
@@ -144,11 +140,16 @@ public final class TwoHandGrip {
         private float bend;
         private float lastError;
 
+        // El tridente visto desde los ojos (va por encima de todo lo demás)
+        private final TideFirstPerson tide;
+
         Layer(AbstractClientPlayer player) {
             this.player = player;
+            this.tide = new TideFirstPerson(player);
         }
 
         void update() {
+            tide.update();
             weightO = weight;
             float target = wanted(player);
             weight = target > weight ? Math.min(target, weight + 1.0f / BLEND_TICKS) : Math.max(target, weight - 1.0f / BLEND_TICKS);
@@ -158,7 +159,7 @@ public final class TwoHandGrip {
             weightFpO = weightFp;
             Strike strike = FistAnimator.strikeOf(player);
             String name = strike == null ? "" : strike.name();
-            boolean real = strike == null || name.startsWith("PICK_") || name.startsWith("SHOVEL_") || name.startsWith("HOE_");
+            boolean real = strike == null || name.startsWith("TIDE_") || name.startsWith("PICK_") || name.startsWith("SHOVEL_") || name.startsWith("HOE_");
             float fpTarget = real ? target : 0.0f;
             weightFp = fpTarget > weightFp ? Math.min(fpTarget, weightFp + 1.0f / BLEND_TICKS) : Math.max(fpTarget, weightFp - 1.0f / BLEND_TICKS);
         }
@@ -166,7 +167,7 @@ public final class TwoHandGrip {
         @Override
         public boolean isActive() {
             // (mientras se pregunta a las capas de debajo, como si no estuviera)
-            return !computing && (weight > 0.0f || weightO > 0.0f || weightFp > 0.0f || weightFpO > 0.0f);
+            return !computing && (tide.isActive() || weight > 0.0f || weightO > 0.0f || weightFp > 0.0f || weightFpO > 0.0f);
         }
 
         @Override
@@ -203,6 +204,14 @@ public final class TwoHandGrip {
             if (computing) {
                 return value0;
             }
+            if (FirstPersonMode.isFirstPersonPass() && tide.isActive()) {
+                return tide.transform(modelName, type, tickDelta, grip(modelName, type, tickDelta, value0));
+            }
+            return grip(modelName, type, tickDelta, value0);
+        }
+
+        // La otra mano, al mango
+        private Vec3f grip(String modelName, TransformType type, float tickDelta, Vec3f value0) {
             boolean left = player.getMainArm() == HumanoidArm.LEFT;
             String mainName = left ? "leftArm" : "rightArm";
             String otherName = left ? "rightArm" : "leftArm";
@@ -310,7 +319,7 @@ public final class TwoHandGrip {
             // Minecraft: giro X -90°, giro Y 180° y el punto de la mano; luego el desplazamiento y el giro del objeto de la animación
             Quaternionf fixed = new Quaternionf().rotationX((float) (-Math.PI / 2.0)).rotateY((float) Math.PI);
             Vector3f inHand = fixed.transform(new Vector3f(-handSide + itemPos.getX(), 2.0f + itemPos.getY(), -10.0f + itemPos.getZ()));
-            Vector3f handArm = elbowRot.transform(inHand.sub(0.0f, ELBOW, 0.0f)).add(0.0f, ELBOW, 0.0f);
+            Vector3f handArm = elbowRot.transform(inHand.sub(0.0f, ArmIk.ELBOW, 0.0f)).add(0.0f, ArmIk.ELBOW, 0.0f);
             Quaternionf itemOrient = new Quaternionf(elbowRot).mul(fixed)
                     .mul(new Quaternionf().rotationZYX(itemRot.getZ(), itemRot.getY(), itemRot.getX()));
             Vector3f handleArm = itemOrient.transform(new Vector3f(0.0f, 1.0f, 0.0f));
@@ -318,13 +327,7 @@ public final class TwoHandGrip {
             float armS = Math.max(0.05f, armScale == null ? 1.0f : armScale.getY());
             float itemS = Math.max(0.05f, itemScale == null ? 1.0f : itemScale.getY());
             float otherSide = -handSide;
-            // |mano(b)|² = 16 + (1 + 36 + 4) + 8·(6·cos b + 2·sin b): se despeja b (el codo hacia delante)
-            float forearmY = HAND_Y - ELBOW;
-            float amp = (float) Math.sqrt(forearmY * forearmY + HAND_Z * HAND_Z);
-            float phase = (float) Math.atan2(-HAND_Z, forearmY);
-            // (el brazo estirado del todo: lo más lejos que llega la mano)
-            float reach = new Quaternionf().rotationX(phase).transform(new Vector3f(otherSide * HAND_X, forearmY, HAND_Z)).add(0.0f, ELBOW, 0.0f).length()
-                    - 0.05f;
+            float reach = ArmIk.REACH;
             // El punto del mango: a GRIP_GAP por debajo de la mano principal si llega; si no, el punto alcanzable más cercano a ese (y si
             // ninguno llega, el más cercano al hombro)
             Vector3f target = null;
@@ -348,47 +351,26 @@ public final class TwoHandGrip {
             if (target == null) {
                 target = nearest;
             }
-            // ---- 2) IK del otro brazo: el doblez del codo para llegar, y el giro del brazo hacia el punto
-            Vector3f toTarget = new Vector3f(target).sub(shoulder0);
-            float distance = toTarget.length();
-            if (distance < 1.0E-3f) {
+            // (el asta del tridente es larga: las manos bien separadas, y nunca dentro del pecho)
+            if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem())) {
+                // (la mano de verdad: lo que el asta haya resbalado por ella no cuenta)
+                float slide = (float) Math.sqrt(itemPos.getX() * itemPos.getX() + itemPos.getY() * itemPos.getY() + itemPos.getZ() * itemPos.getZ());
+                Vector3f palm = elbowRot.transform(new Vector3f(handSide * ArmIk.HAND_X, ArmIk.HAND_Y - ArmIk.ELBOW, ArmIk.HAND_Z)).add(0.0f, ArmIk.ELBOW, 0.0f);
+                Vector3f grip = armRot.transform(palm.mul(armS)).add(pos.getX(), pos.getY(), pos.getZ());
+                target = TideRig.otherGrip(grip, armRot.transform(new Vector3f(handleArm)).normalize(), shoulder0, slide);
+            }
+            // ---- 2) IK del otro brazo: el doblez del codo para llegar, y el giro del brazo hacia el punto (si aun así no llega, el hombro se
+            // adelanta hacia el mango)
+            ArmIk.Solution arm = ArmIk.solve(shoulder0, target, otherSide, SHOULDER_REACH);
+            if (arm == null) {
                 return false;
             }
-            // (si aun así no llega, el hombro se adelanta hacia el mango)
-            float push = Mth.clamp(distance - reach, 0.0f, SHOULDER_REACH);
             // (el hombro se mueve en píxeles del modelo: escalado)
-            shoulderShift = new Vec3f(toTarget.x / distance * push * armS, toTarget.y / distance * push * armS, toTarget.z / distance * push * armS);
-            toTarget.sub(toTarget.x / distance * push, toTarget.y / distance * push, toTarget.z / distance * push);
-            distance -= push;
-            float k = (distance * distance - ELBOW * ELBOW - (HAND_X * HAND_X + forearmY * forearmY + HAND_Z * HAND_Z)) / (2.0f * ELBOW);
-            float c = Mth.clamp(k / amp, -1.0f, 1.0f);
-            float b = Mth.clamp(phase - (float) Math.acos(c), MAX_FOLD, phase);
-            Vector3f handOther = new Quaternionf().rotationX(b).transform(new Vector3f(otherSide * HAND_X, forearmY, HAND_Z)).add(0.0f, ELBOW, 0.0f);
-            Vector3f h = new Vector3f(handOther).normalize();
-            Vector3f elbowArm = new Vector3f(0.0f, ELBOW, 0.0f);
-            Vector3f e = new Vector3f(elbowArm).sub(new Vector3f(h).mul(elbowArm.dot(h)));
-            if (e.lengthSquared() < 1.0E-6f) {
-                e.set(0.0f, 0.0f, 1.0f);
-            }
-            e.normalize();
-            Vector3f d = new Vector3f(toTarget).normalize();
-            // (el lado de fuera del otro brazo: el izquierdo está en x+, el derecho en x-)
-            Vector3f pole = new Vector3f(-handSide * POLE_OUT, POLE_DOWN, POLE_BACK);
-            Vector3f p = new Vector3f(pole).sub(new Vector3f(d).mul(pole.dot(d)));
-            if (p.lengthSquared() < 1.0E-6f) {
-                p.set(pole.x, 0.0f, 0.0f);
-            }
-            p.normalize();
-            Matrix3f want = new Matrix3f(d, p, new Vector3f(d).cross(p));
-            Matrix3f model = new Matrix3f(h, e, new Vector3f(h).cross(e));
-            Matrix3f r = want.mul(model.transpose());
-            float y = (float) Math.asin(Mth.clamp(-r.m02, -1.0f, 1.0f));
-            float x = (float) Math.atan2(r.m12, r.m22);
-            float z = (float) Math.atan2(r.m01, r.m00);
-            rotation = new Vec3f(x, y, z);
-            bend = b;
+            shoulderShift = new Vec3f(arm.push().x * armS, arm.push().y * armS, arm.push().z * armS);
+            rotation = new Vec3f(arm.rotation().x, arm.rotation().y, arm.rotation().z);
+            bend = arm.bend();
             // (lo que le falta a la mano para llegar, si el mango queda fuera de su alcance)
-            lastError = Math.max(0.0f, distance - handOther.length());
+            lastError = arm.error();
             return true;
         }
 

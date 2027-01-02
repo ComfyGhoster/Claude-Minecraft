@@ -99,7 +99,7 @@ final class ServerStrikes {
         }
         // Tridente: su multiplicador y lo que sume la marea
         if (strike.isTide()) {
-            multiplier *= Config.TRIDENT_DAMAGE_MULTIPLIER.get() * Tide.power(player);
+            multiplier *= Config.TRIDENT_DAMAGE_MULTIPLIER.get() * Tide.power(player) * (strike.isShaftHit() ? Config.TRIDENT_SHAFT_DAMAGE.get() : 1.0);
         }
         // Contraataque a tiempo (tras bloquear): más daño
         boolean riposte = strike == Strike.RIPOSTE && ripostesInTime(player, strike);

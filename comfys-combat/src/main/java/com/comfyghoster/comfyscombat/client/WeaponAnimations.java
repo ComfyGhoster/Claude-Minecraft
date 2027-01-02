@@ -70,21 +70,36 @@ public final class WeaponAnimations {
         if (strike.kind != Strike.Kind.SWORD) {
             return null;
         }
-        long key = ((long) strike.ordinal() << 24) | ((long) (combo + 1) << 12) | ((long) step << 1) | (leftHanded ? 1L : 0L);
-        return CACHE.computeIfAbsent(key, k -> create(strike, leftHanded, combo, step));
+        return of(strike, leftHanded, combo, step, false);
     }
+
+    // straight = todos los pinchazos de la ráfaga al frente (con enemigos delante, a cada uno lo apunta StabGuide); si no, en abanico
+    static KeyframeAnimation of(Strike strike, boolean leftHanded, int combo, int step, boolean straight) {
+        if (strike.kind != Strike.Kind.SWORD) {
+            return null;
+        }
+        boolean plain = straight && strike == Strike.FLURRY;
+        long key = (plain ? 1L << 40 : 0L) | ((long) strike.ordinal() << 24) | ((long) (combo + 1) << 12) | ((long) step << 1) | (leftHanded ? 1L : 0L);
+        return CACHE.computeIfAbsent(key, k -> {
+            fan = plain ? 0.0 : 1.0;
+            return create(strike, leftHanded, combo, step);
+        });
+    }
+
+    // Cuánto se abre el abanico de la ráfaga que se está construyendo (0 = recta)
+    private static double fan = 1.0;
 
     // ¿Este golpe es de ESGRIMA? (espada sola: ni hacha ni escudo). Los de esgrima usan la guardia de esgrima (el brazo libre alzado
     // atrás, abierto como contrapeso) y movimientos de todo el cuerpo; el hacha y el escudo siguen con su guardia de siempre
     private static boolean fencing(Strike strike, int combo) {
-        return !strike.isAxe() && !strike.isShield() && !strike.isTool() && !strike.isShieldHand() && !strike.isTide() && !Strike.needsShield(combo);
+        return !strike.isAxe() && !strike.isShield() && !strike.isTool() && !strike.isShieldHand() && !Strike.needsShield(combo);
     }
 
     // ¿Este golpe lleva una VUELTA COMPLETA del cuerpo (360°)? El doble tajo en cruz (el segundo tajo arrastra al cuerpo a una vuelta
     // entera), el corte bajo (barrido girando agachado) y el tajo desde arriba cuando remata los combos largos de cuatro golpes (7 y 18),
     // que entra girando como un molinete. (Solo es animación: el daño, el alcance y los ticks de impacto no cambian)
     private static boolean spins(Strike strike, int combo) {
-        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || strike == Strike.TIDE_TWIRL || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
+        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
     }
 
     private static KeyframeAnimation create(Strike strike, boolean leftHanded, int combo, int step) {
@@ -93,6 +108,10 @@ public final class WeaponAnimations {
         // Los golpes de la espada según la postura (a dos manos quieto, a una mano andando) van aparte: empiezan y acaban en esa postura
         if (StanceStrikes.handles(strike)) {
             return build(name, strike.length, false, a -> StanceStrikes.animate(a, strike, leftHanded, combo, step));
+        }
+        // El TRIDENTE va entero aparte (TideAnimations): cada pose dice dónde está el asta y de ahí salen los brazos
+        if (strike.isTide()) {
+            return TideAnimations.strike(strike, leftHanded);
         }
         boolean fence = fencing(strike, combo);
         boolean spin = spins(strike, combo);
@@ -290,8 +309,8 @@ public final class WeaponAnimations {
                     key(main.scaleY, 0, 1.0, Ease.LINEAR);
                     for (int i = 0; i < strike.impactCount(); i++) {
                         int tick = strike.impactTick(i);
-                        double angle = strike.impactAngle(i);
-                        double[] aim = flurryAim(angle, StrikeShape.flurryOffset(i), m);
+                        double angle = strike.impactAngle(i) * fan;
+                        double[] aim = flurryAim(angle, StrikeShape.flurryOffset(i) * fan, m);
                         double bodyYaw = angle * FLURRY_BODY_FOLLOW;
                         double windYaw = angle * FLURRY_BODY_FOLLOW * 0.65;
                         // Recogido (con el cuerpo menos inclinado: ángulo visto = pieza - inclinación del cuerpo)
@@ -916,9 +935,6 @@ public final class WeaponAnimations {
                     } else if (MaceAnimations.handles(strike)) {
                         // ---- El MAZO (MaceAnimations)
                         MaceAnimations.animate(a, strike, main, other, mainLeg, otherLeg, m);
-                    } else if (strike.isTide()) {
-                        // ---- El TRIDENTE (TideAnimations)
-                        TideAnimations.animate(a, strike, main, other, mainLeg, otherLeg, m);
                     }
                 }
             }
@@ -1352,7 +1368,7 @@ public final class WeaponAnimations {
                 key(item.roll, 0, 0, Ease.LINEAR);
                 for (int i = 0; i < strike.impactCount(); i++) {
                     // (el filo se inclina hacia donde apunta cada estocada)
-                    key(item.roll, strike.impactTick(i), strike.impactAngle(i) * 0.25, Ease.OUTQUAD);
+                    key(item.roll, strike.impactTick(i), strike.impactAngle(i) * 0.25 * fan, Ease.OUTQUAD);
                 }
                 key(item.roll, end, 0, Ease.INOUTSINE);
             }
@@ -1360,8 +1376,6 @@ public final class WeaponAnimations {
             default -> {
                 if (MaceAnimations.handles(strike)) {
                     MaceAnimations.blade(strike, item, m);
-                } else if (strike.isTide()) {
-                    TideAnimations.shaft(strike, item, m);
                 } else {
                     ToolAnimations.blade(strike, item, m);
                 }

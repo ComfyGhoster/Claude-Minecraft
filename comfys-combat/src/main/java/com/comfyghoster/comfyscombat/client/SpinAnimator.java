@@ -88,6 +88,15 @@ public final class SpinAnimator {
         return (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID);
     }
 
+    // Con el tridente, sus brazos y su asta (y la ola montada, entera); con lo demás, la animación tal cual
+    private static KeyframeAnimation forWeapon(AbstractClientPlayer player, SpinAction action, boolean running, KeyframeAnimation animation) {
+        boolean left = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+        if (action.isTideRide()) {
+            return TideAnimations.ride(action.isGreat(), left);
+        }
+        return com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) ? TideAnimations.spin(action, animation, running, left) : animation;
+    }
+
     // Carga y giros. CHARGE_CANCEL quita la pose de carga
     public static void play(AbstractClientPlayer player, SpinAction action) {
         if (action == SpinAction.CHARGE_CANCEL) {
@@ -100,7 +109,7 @@ public final class SpinAnimator {
         // Los giros, más lentos con armas pesadas (el arma que lleva en la mano: la de los demás jugadores también se ve)
         double slowness = action.isSpin() ? SpinAnimations.slownessOf(player, action) : 1.0;
         boolean running = walking && player.isSprinting();
-        KeyframeAnimation animation = walking ? chargeMoveOf(action, running) : SpinAnimations.get(action, slowness);
+        KeyframeAnimation animation = forWeapon(player, action, running, walking ? chargeMoveOf(action, running) : SpinAnimations.get(action, slowness));
         if (layer == null || animation == null) {
             return;
         }
@@ -115,7 +124,7 @@ public final class SpinAnimator {
             // El giro empieza justo en la pose de carga: sin fundido (un fundido pasaría por ángulos intermedios del giro)
             layer.setAnimation(animationPlayer);
         }
-        Active active = new Active(action, ticks, walking, SpinAnimations.lengthTicks(action, slowness));
+        Active active = new Active(action, ticks, walking, action.isTideRide() ? animation.endTick : SpinAnimations.lengthTicks(action, slowness));
         active.running = running;
         active.spinTicks = action.isSpin() ? action.spinTicks(slowness) : 0;
         ACTIVE.put(player, active);
@@ -175,7 +184,7 @@ public final class SpinAnimator {
         active.walking = walking;
         active.running = running;
         active.switchTicks = 0;
-        KeyframeAnimation animation = walking ? chargeMoveOf(active.action, running) : SpinAnimations.get(active.action);
+        KeyframeAnimation animation = forWeapon(player, active.action, running, walking ? chargeMoveOf(active.action, running) : SpinAnimations.get(active.action));
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(SWITCH_FADE_TICKS, Ease.INOUTSINE),
                 new KeyframeAnimationPlayer(animation));
     }
@@ -220,7 +229,7 @@ public final class SpinAnimator {
         SpinAction action = active.action.isGreat() ? SpinAction.GREAT_SPIN : SpinAction.SPIN;
         double slowness = SpinAnimations.slownessOf(player, action);
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(LAND_FADE_TICKS, Ease.INOUTSINE),
-                new KeyframeAnimationPlayer(SpinAnimations.get(action, slowness), current.getCurrentTick()));
+                new KeyframeAnimationPlayer(forWeapon(player, action, false, SpinAnimations.get(action, slowness)), current.getCurrentTick()));
         Active landed = new Active(action, active.startTick, false, SpinAnimations.lengthTicks(action, slowness));
         landed.spinTicks = action.spinTicks(slowness);
         ACTIVE.put(player, landed);
@@ -255,6 +264,17 @@ public final class SpinAnimator {
     static int runSlashElapsed(AbstractClientPlayer player) {
         Active active = ACTIVE.get(player);
         return active != null && active.action.isRunSlash() && !HIDDEN.contains(player) ? (int) (ticks - active.startTick) : -1;
+    }
+
+    // La capa de la carga, los giros y la ola de este jugador
+    static IAnimation spinLayer(AbstractClientPlayer player) {
+        return layerOf(player);
+    }
+
+    // ¿Está montado en la ola del tridente?
+    static boolean isTideRiding(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active != null && active.action.isTideRide();
     }
 
     static boolean runSlashGreat(AbstractClientPlayer player) {

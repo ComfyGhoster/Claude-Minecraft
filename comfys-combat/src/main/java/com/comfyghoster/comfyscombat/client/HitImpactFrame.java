@@ -78,18 +78,10 @@ public final class HitImpactFrame {
                 g.fill(0, 0, w, h, (a << 24) | 0xFFFFFF);
             }
         }
-        // 3) Bordes que se oscurecen de golpe (marco del impacto)
+        // 3) Los bordes se oscurecen de golpe: una viñeta, difuminada hacia el centro
         float frame = (1.0f - t) * (1.0f - t) * Math.min(1.0f, power);
-        int fa = Math.round(255 * 0.55f * frame);
-        if (fa > 3) {
-            int bw = Math.round(w * 0.06f);
-            int bh = Math.round(h * 0.08f);
-            int c = (fa << 24) | 0x05050A;
-            g.fill(0, 0, w, bh, c);
-            g.fill(0, h - bh, w, h, c);
-            g.fill(0, bh, bw, h - bh, c);
-            g.fill(w - bw, bh, w, h - bh, c);
-        }
+        com.comfyghoster.comfyscore.api.client.ScreenVignette.draw(g, 0x05050A, 0.62f * frame, 0.48f);
+        RenderSystem.enableBlend();
         // 4) Líneas de impacto desde el centro hacia fuera
         PoseStack pose = g.pose();
         float cx = w / 2.0f;

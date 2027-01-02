@@ -43,7 +43,15 @@ public enum SpinAction {
     // El giro y el gran giro con ESPADA soltados EN EL AIRE: los mismos golpes con otra animación, ladeada (el cliente las envía y el servidor
     // avisa a los demás con las mismas)
     AIR_SPIN,
-    AIR_GREAT_SPIN;
+    AIR_GREAT_SPIN,
+    // Con el TRIDENTE, soltar la carga en movimiento: la OLA MONTADA (TideRide). El cliente envía RUN_SPIN / RUN_GREAT_SPIN y el servidor, viendo el
+    // tridente, avisa a los demás con estas
+    TIDE_RIDE,
+    TIDE_GREAT_RIDE;
+
+    public boolean isTideRide() {
+        return this == TIDE_RIDE || this == TIDE_GREAT_RIDE;
+    }
 
     public boolean isAirSpin() {
         return this == AIR_SPIN || this == AIR_GREAT_SPIN;
@@ -104,7 +112,7 @@ public enum SpinAction {
     public boolean isGreat() {
         return this == GREAT_SPIN || this == KICK_GREAT_SPIN || this == KICK_GREAT_SPIN_UP || this == UP_GREAT_SPIN
                 || this == AXE_GREAT_CLEAVE || this == UP_GREAT_FLURRY || this == RUN_GREAT_SPIN || this == RUN_GREAT_SLASH
-                || this == AIR_GREAT_SPIN;
+                || this == AIR_GREAT_SPIN || this == TIDE_GREAT_RIDE;
     }
 
     // Vueltas que da el giro (el gran giro, dos)

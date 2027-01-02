@@ -411,7 +411,8 @@ public final class FistController {
                 // (sin correr: si no, el clic sería la estocada de correr en vez del tajo)
                 player.setSprinting(false);
                 if (state == State.IDLE) {
-                    startStep(player, pickCombo(currentKind(player)), 0);
+                    // (con el tridente, su propio ataque: lo clava en el suelo y patea de frente)
+                    startStep(player, com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) ? Combo.TIDE_SLIDING.id : pickCombo(currentKind(player)), 0);
                 }
             } else {
                 startSpecial(player, Strike.SLIDE_KICK);

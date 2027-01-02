@@ -26,6 +26,8 @@ final class FightCleanup {
         MaceThrow.forget(player);
         MaceToss.forget(player);
         Tide.forget(player);
+        TideRide.forget(player);
+        StabAim.setSweeping(player, false);
         UpFlurry.forget(player);
         RunSlash.forget(player);
         AirRising.forget(player);

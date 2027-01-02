@@ -30,7 +30,9 @@ public final class ModNetwork {
         // Versión "27": el mazo amortigua la caída (FistAction.MACE_DIVE_TURN y MACE_DIVE_CUSHION, al final de la lista)
         // Versión "28": el "¡Bloqueado!" al parar un filo con los puños (BlockedPayload)
         // Versión "29": el TRIDENTE (golpes y combos con números nuevos, TidePayload)
-        PayloadRegistrar registrar = event.registrar("29");
+        // Versión "30": la ola montada del tridente (SpinAction.TIDE_*, TidePayload.RIDE) y su ataque deslizándose
+        // Versión "31": a quién apunta el golpe de otro jugador (FistAnimPayload.target)
+        PayloadRegistrar registrar = event.registrar("31");
         // El mazo: el azote al suelo y el remate bumerán (servidor -> quienes lo ven)
         registrar.playToClient(MaceFxPayload.TYPE, MaceFxPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onFx(payload)));
@@ -39,6 +41,16 @@ public final class ModNetwork {
         // La marea del tridente: cuánta lleva y las olas que suelta (servidor -> quienes lo ven)
         registrar.playToClient(TidePayload.TYPE, TidePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.TideFx.onPayload(payload)));
+        // Barrer la cámara de lado a lado (jugador -> servidor -> los que lo ven)
+        registrar.playBidirectional(LookSweepPayload.TYPE, LookSweepPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        StabAim.setSweeping(player, payload.on());
+                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(player, new LookSweepPayload(player.getId(), payload.on()));
+                    } else {
+                        com.comfyghoster.comfyscombat.client.LookSweep.onPayload(payload);
+                    }
+                }));
         // El lanzamiento libre del mazo: alzar / bajar / lanzar (en los dos sentidos)
         registrar.playBidirectional(MaceThrowPayload.TYPE, MaceThrowPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

@@ -56,24 +56,29 @@ public final class TideFx {
     // Lo que tarda en desinflarse al llegar al final (ticks)
     private static final double SINK_TICKS = 6.0;
 
-    private record Wave(boolean ring, Vec3 from, Vec3 dir, double length, double half, int power, double start, int color) {
+    private record Wave(boolean ring, Vec3 from, Vec3 dir, double length, double half, int power, double start, int color, int rider) {
         double runTicks() {
-            return (length - first()) / Tide.WAVE_SPEED;
+            return rider >= 0 ? length : (length - first()) / Tide.WAVE_SPEED;
         }
 
         double first() {
             return ring ? 0.8 : 1.0;
         }
 
+        // (la montada va con su jugador: "from" es donde está él ahora, y la cresta justo por delante)
+        Wave with(Vec3 rider) {
+            return new Wave(false, rider, dir, length, half, power, start, color, this.rider);
+        }
+
         double at(double age) {
-            return Math.min(length, first() + age * Tide.WAVE_SPEED);
+            return rider >= 0 ? 0.95 : Math.min(length, first() + age * Tide.WAVE_SPEED);
         }
 
         // Crece al salir, corre y al final se desinfla
         double height(double age) {
             double grow = Mth.clamp(age / 3.0, 0.0, 1.0);
             double sink = Mth.clamp((runTicks() + SINK_TICKS - age) / SINK_TICKS, 0.0, 1.0);
-            return (0.55 + 0.2 * power) * (ring ? 0.75 : 1.0) * grow * sink;
+            return rider >= 0 ? (1.25 + 0.11 * power) * grow * sink : (0.55 + 0.2 * power) * (ring ? 0.75 : 1.0) * grow * sink;
         }
 
         int segments() {
@@ -145,8 +150,9 @@ public final class TideFx {
         }
         Vec3 from = new Vec3(payload.x(), payload.y(), payload.z());
         int color = BiomeColors.getAverageWaterColor(level, BlockPos.containing(from));
+        boolean ride = payload.kind() == TidePayload.RIDE;
         Wave wave = new Wave(payload.kind() == TidePayload.RING, from, new Vec3(payload.dx(), 0.0, payload.dz()), payload.length(), payload.half(),
-                payload.power(), FxClock.now(), color);
+                payload.power(), FxClock.now(), color, ride ? payload.playerId() : -1);
         WAVES.add(wave);
         if (payload.power() >= 2 && mc.player != null && mc.player.position().distanceTo(from) < 6.0) {
             CameraShake.kick(payload.power() >= 4 ? 2 : 1);
@@ -173,7 +179,8 @@ public final class TideFx {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         // Las gotas que arranca la ola por la cresta
         double now = FxClock.now();
-        for (Wave wave : WAVES) {
+        for (Wave stored : WAVES) {
+            Wave wave = placed(level, stored, 1.0f);
             double age = now - wave.start();
             double at = wave.at(age);
             double height = wave.height(age);
@@ -251,10 +258,33 @@ public final class TideFx {
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f matrix = poseStack.last().pose();
         for (Wave wave : WAVES) {
-            drawWave(buffer, matrix, level, wave, now - wave.start(), sprite);
+            drawWave(buffer, matrix, level, placed(level, wave, event.getPartialTick().getGameTimeDeltaPartialTick(false)), now - wave.start(), sprite);
         }
         poseStack.popPose();
         buffers.endBatch(WATER_TYPE);
+    }
+
+    // La ola montada, donde está ahora su jugador; las demás, tal cual
+    private static Wave placed(ClientLevel level, Wave wave, float partialTick) {
+        var rider = wave.rider() >= 0 ? level.getEntity(wave.rider()) : null;
+        return rider == null ? wave : wave.with(rider.getPosition(partialTick));
+    }
+
+    // El parry con el asta: una corona de gotas y una onda de agua delante del mango
+    static void parry(AbstractClientPlayer player) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        double yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+        double x = player.getX() - Math.sin(yaw) * 0.7;
+        double z = player.getZ() + Math.cos(yaw) * 0.7;
+        for (int i = 0; i < 26; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double side = Math.cos(angle) * 0.18;
+            player.level().addParticle(ParticleTypes.SPLASH, x + Math.cos(yaw) * side * 3.0, player.getY() + 1.45 + Math.sin(angle) * 0.4, z + Math.sin(yaw) * side * 3.0,
+                    Math.cos(yaw) * side - Math.sin(yaw) * 0.08, 0.06 + Math.sin(angle) * 0.14, Math.sin(yaw) * side + Math.cos(yaw) * 0.08);
+        }
+        for (int i = 0; i < 3; i++) {
+            SwingTrails.chargeWisp(player, SwingTrails.WATER, 0.9f, 0.9 + 0.15 * i, 1.1 + 0.25 * i, true);
+        }
     }
 
     private static void drawWave(VertexConsumer buffer, Matrix4f matrix, ClientLevel level, Wave wave, double age, TextureAtlasSprite sprite) {
@@ -278,7 +308,7 @@ public final class TideFx {
             Vec3 f = wave.heading(u);
             // (la cresta ondula un poco a lo largo, para que no sea una tabla)
             double h = height * wave.taper(u) * (0.9 + 0.1 * Math.sin(u * (wave.ring() ? Math.PI * 12.0 : wave.half() * 4.0) + age * 0.7));
-            double deep = Math.max(0.35, h);
+            double deep = Math.max(0.35, h) * (wave.rider() >= 0 ? 1.15 : 1.0);
             for (int k = 0; k < rows; k++) {
                 grid[i][k] = new double[] { p.x + f.x * PROFILE[k][0] * deep, ground + 0.02 + PROFILE[k][1] * h, p.z + f.z * PROFILE[k][0] * deep };
             }

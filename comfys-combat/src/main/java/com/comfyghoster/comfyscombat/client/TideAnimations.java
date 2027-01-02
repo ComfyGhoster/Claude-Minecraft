@@ -1,172 +1,283 @@
 package com.comfyghoster.comfyscombat.client;
 
-import static com.comfyghoster.comfyscombat.client.SpinAnimations.key;
+import static com.comfyghoster.comfyscombat.client.TideRig.v;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import com.comfyghoster.comfyscombat.SpinAction;
 import com.comfyghoster.comfyscombat.Strike;
+import com.comfyghoster.comfyscombat.TideRide;
 
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation.AnimationBuilder;
-import dev.kosmx.playerAnim.core.data.KeyframeAnimation.StateCollection;
-import dev.kosmx.playerAnim.core.util.Ease;
 
-// Las animaciones del TRIDENTE, el estilo MAREA (las llama WeaponAnimations, como MaceAnimations; TwoHandGrip cierra la otra mano en el asta).
-// Se mueve como el agua: nada se para en seco. Cada golpe toma impulso retirándose (la resaca), rompe acelerando y se deja llevar hasta el otro lado,
-// que es donde empieza el siguiente. El cuerpo entero se mece: el peso pasa de una pierna a la otra y la cadera sube y baja como una ola.
-// Escrito para un diestro; "m" = -1 espeja para los zurdos
+// Todas las animaciones del TRIDENTE, el estilo MAREA: reposo, golpes, guardia, bloqueo, parry, carga, giros y la ola montada. Cada pose dice dónde va el
+// asta y TideRig coloca los brazos (ver ahí las medidas). Se mueve como el agua: cada golpe se retira (la resaca) y rompe. Los normales pinchan con las puntas; los remates barren o giran
+// con el mango. Todos salen de la misma GUARDIA y vuelven a ella: de perfil, el hombro del arma por delante y el asta cruzada a la cintura
 final class TideAnimations {
+    // La guardia: {giro, inclinación, ladeo, altura}, agarre, puntas y piernas
+    private static final double[] GUARD_BODY = v(56, -6, 0, -0.08);
+    private static final double[] GUARD_GRIP = v(4, -6.5, 8.6);
+    private static final double[] GUARD_TIPS = v(-0.05, 0.26, 0.96);
+    private static final double[] GUARD_LEGS = v(-20, 34, 18, 24);
+
+    private static final Map<String, KeyframeAnimation> CACHE = new HashMap<>();
+    static final int BLOCK_LENGTH = 10;
+    static final int PARRY_LENGTH = 17;
+
     private TideAnimations() {
     }
 
-    // Un eje entero: {tick, grados} de cada fotograma. Sale frenando hasta el impulso, acelera hasta el golpe y se va apagando
-    private static void flow(dev.kosmx.playerAnim.core.data.KeyframeAnimation.StateCollection.State axis, int hit, double m, double... frames) {
-        for (int i = 0; i < frames.length; i += 2) {
-            int tick = (int) frames[i];
-            // (el easing de un fotograma es el del tramo que SALE de él)
-            Ease ease = tick >= hit ? Ease.OUTQUAD : i + 2 < frames.length && frames[i + 2] >= hit ? Ease.INQUAD : Ease.INOUTSINE;
-            key(axis, tick, frames[i + 1] * m, ease);
-        }
+    private static TideRig rig(int end, boolean left) {
+        return new TideRig(end, left ? -1.0 : 1.0);
     }
 
-    // Lo mismo para lo que empieza y acaba en reposo (las piernas y la altura del cuerpo)
-    private static void sway(dev.kosmx.playerAnim.core.data.KeyframeAnimation.StateCollection.State axis, int end, double... frames) {
-        key(axis, 0, 0, Ease.INOUTSINE);
-        for (int i = 0; i < frames.length; i += 2) {
-            key(axis, (int) frames[i], frames[i + 1], Ease.INOUTSINE);
-        }
-        key(axis, end, 0, Ease.INOUTSINE);
+    private static TideRig fromGuard(int end, boolean left) {
+        return rig(end, left).at(0, GUARD_BODY, GUARD_GRIP, GUARD_TIPS, GUARD_LEGS);
     }
 
-    static void animate(AnimationBuilder a, Strike strike, StateCollection main, StateCollection other, StateCollection mainLeg,
-            StateCollection otherLeg, double m) {
+    private static TideRig toGuard(TideRig rig, int end) {
+        return rig.at(end, GUARD_BODY, GUARD_GRIP, GUARD_TIPS, GUARD_LEGS);
+    }
+
+    // ================================================================================================================ Los golpes
+    static KeyframeAnimation strike(Strike strike, boolean left) {
+        return CACHE.computeIfAbsent(strike.name() + left, k -> SpinAnimations.build("tide_" + k.toLowerCase(java.util.Locale.ROOT), strike.length, false,
+                a -> strikeRig(strike, left).bake(a)));
+    }
+
+    static TideRig strikeRig(Strike strike, boolean left) {
         int end = strike.length;
         int hit = strike.impact;
+        TideRig rig = fromGuard(end, left);
         switch (strike) {
-            // Barridos: el asta se retira a un lado a la altura del pecho y cruza entera por delante, con el cuerpo meciéndose detrás
-            case TIDE_SWEEP_R, TIDE_SWEEP_L -> {
-                double s = (strike == Strike.TIDE_SWEEP_R ? 1.0 : -1.0) * m;
-                flow(main.pitch, hit, 1, 3, -84, hit, -80, hit + 3, -70);
-                flow(main.yaw, hit, s, 3, 100, hit, 0, hit + 3, -88);
-                flow(other.pitch, hit, 1, 3, -80, hit, -78, hit + 3, -72);
-                flow(other.yaw, hit, s, 3, 80, hit, 15, hit + 3, -66);
-                flow(a.body.yaw, hit, s, 3, -48, hit, 6, hit + 3, 56);
-                flow(a.body.pitch, hit, 1, 3, 4, hit, -10, hit + 3, -7);
-                flow(a.body.roll, hit, s, 3, -5, hit, 0, hit + 3, 6);
-                sway(a.body.y, end, 3, -0.03, hit, -0.14, hit + 3, -0.08);
-                sway(mainLeg.pitch, end, 3, 14, hit + 2, -12);
-                sway(otherLeg.pitch, end, 3, -12, hit + 2, 16);
-                sway(mainLeg.bend, end, 3, 28, hit + 2, 14);
-                sway(otherLeg.bend, end, 3, 12, hit + 2, 30);
-            }
-            // Estocada larga: recoge el asta junto a la cadera, de lado, y la lanza recta con todo el cuerpo en una zancada larga
-            case TIDE_THRUST -> {
-                flow(main.pitch, hit, 1, 2, 24, 3, 28, hit, -84, hit + 2, -86);
-                flow(main.yaw, hit, m, 2, 22, hit, -24, hit + 2, -26);
-                flow(other.pitch, hit, 1, 2, -44, hit, -70, hit + 2, -70);
-                flow(other.yaw, hit, m, 2, 36, hit, 34, hit + 2, 34);
-                flow(a.body.yaw, hit, m, 2, -42, hit, 30, hit + 2, 32);
-                flow(a.body.pitch, hit, 1, 2, 4, hit, -20, hit + 2, -18);
-                sway(a.body.y, end, 2, -0.08, hit, -0.24, hit + 2, -0.22);
-                sway(mainLeg.pitch, end, 2, -8, hit, 38, hit + 2, 38);
-                sway(otherLeg.pitch, end, 2, 6, hit, -44, hit + 2, -42);
-                sway(mainLeg.bend, end, 2, 26, hit, 14, hit + 2, 14);
-                sway(otherLeg.bend, end, 2, 18, hit, 58, hit + 2, 54);
-            }
-            // Remolino: con el asta abierta a un lado, da una vuelta entera sobre la punta de los pies (WeaponAnimations cierra la vuelta)
+            // Barrido de fuera adentro: se abre hacia el lado del arma con el peso atrás y cruza todo el frente, arrastrando la cadera
+            case TIDE_SWEEP_R -> rig
+                    .at(3, v(-26, 2, -5, -0.05), v(6.5, -5, 7, 7), v(0.94, 0.16, -0.2), v(16, 34, -14, 20))
+                    .at(hit, v(22, -12, 0, -0.16), v(3.5, -5, 9.4, 11), v(0.1, -0.02, 1), v(-10, 30, 12, 34))
+                    .at(hit + 3, v(70, -8, 6, -0.1), v(1.5, -6, 9.6, 11), v(-0.95, 0.06, 0.25), v(-24, 42, 22, 20))
+                    .at(end - 1.5, v(66, -7, 2, -0.09), v(3, -6.4, 9.3, 8), v(-0.3, 0.22, 0.93), v(-21, 36, 19, 23));
+            // ...y de dentro afuera: la ola que vuelve
+            case TIDE_SWEEP_L -> rig
+                    .at(1.3, v(68, -5, 3, -0.07), v(3, -6, 9.3, 8), v(-0.42, 0.22, 0.88), v(-21, 37, 19, 24))
+                    .at(3, v(76, -4, 5, -0.06), v(1.5, -5, 9.6, 11), v(-0.95, 0.14, -0.05), v(-22, 40, 20, 24))
+                    .at(hit, v(26, -12, 0, -0.16), v(3.5, -5, 9.4, 11), v(-0.05, -0.02, 1), v(-12, 32, 14, 34))
+                    .at(hit + 3, v(-28, -6, -6, -0.08), v(6.5, -5.5, 7, 7), v(0.94, 0.08, 0.1), v(14, 24, -18, 36));
+            // Estocada: recoge el asta junto a la cadera y la lanza recta, con el brazo y la zancada enteros detrás
+            case TIDE_THRUST -> rig
+                    .at(2.5, v(66, 5, 0, -0.14), v(3, -8.5, 7), v(0, 0.06, 1), v(-8, 44, 12, 40))
+                    .at(hit, v(74, -15, 0, -0.24), v(12.5, -4, 6), v(0, -0.02, 1), v(-46, 50, 36, 10))
+                    .at(hit + 2, v(74, -15, 0, -0.24), v(12.5, -4.3, 6), v(0, -0.04, 1), v(-45, 50, 35, 12));
+            // Remolino: una vuelta entera con el asta abierta a la altura de la cintura, subiendo y bajando como el agua
             case TIDE_TWIRL -> {
-                flow(main.pitch, 15, 1, 3, -78, 8, -86, 15, -80);
-                flow(main.yaw, 15, m, 3, 70, 8, 58, 15, 40);
-                flow(other.pitch, 15, 1, 3, -70, 8, -76, 15, -70);
-                flow(other.yaw, 15, m, 3, 60, 8, 52, 15, 46);
-                key(a.body.yaw, 3, -38 * m, Ease.INOUTSINE);
-                // (dos fotogramas en el mismo tick: la vuelta entera y 0, que se ven igual, para no desgirar al acabar)
-                key(a.body.yaw, 15, 360 * m, Ease.LINEAR);
-                key(a.body.yaw, 15, 0, Ease.OUTQUAD);
-                flow(a.body.pitch, 15, 1, 3, -4, 8, -12, 15, -8);
-                sway(a.body.y, end, 3, -0.12, 8, 0.05, 14, -0.12);
-                sway(mainLeg.pitch, end, 3, 10, 8, 26, 14, 8);
-                sway(otherLeg.pitch, end, 3, -10, 8, -6, 14, -12);
-                sway(mainLeg.bend, end, 3, 24, 8, 62, 14, 22);
-                sway(otherLeg.bend, end, 3, 26, 8, 8, 14, 28);
+                rig.atBody(3, v(-8, -2, -4, -0.14), v(6, -6, 7.5), v(0.92, -0.14, 0.38), v(10, 34, -10, 34));
+                rig.atBody(hit - 5, v(140, -8, 3, 0.02), v(6, -4.5, 7.6), v(0.92, 0.12, 0.36), v(4, 20, -4, 62));
+                rig.atBody(hit, v(330, -12, -3, -0.1), v(6, -6, 7.6), v(0.92, -0.1, 0.38), v(-12, 30, 12, 40));
+                rig.atBody(hit + 3, v(408, -10, 2, -0.12), v(5, -6.5, 8.2), v(0.9, 0.1, 0.45), v(-18, 36, 16, 28));
+                return rig.at(end, v(360 + GUARD_BODY[0], GUARD_BODY[1], GUARD_BODY[2], GUARD_BODY[3]), GUARD_GRIP, GUARD_TIPS, GUARD_LEGS);
             }
-            // Marejada: se agacha con las puntas abajo y atrás y las sube de golpe hasta quedar estirado, de puntillas
-            case TIDE_RISE -> {
-                flow(main.pitch, hit, 1, 4, 34, hit, -100, hit + 3, -164);
-                flow(main.yaw, hit, m, 4, 20, hit, 0, hit + 3, -8);
-                flow(other.pitch, hit, 1, 4, 24, hit, -94, hit + 3, -152);
-                flow(other.yaw, hit, m, 4, 20, hit, 24, hit + 3, 20);
-                flow(a.body.yaw, hit, m, 4, 24, hit, 0, hit + 3, -16);
-                flow(a.body.pitch, hit, 1, 4, -28, hit, -4, hit + 3, 16);
-                sway(a.body.y, end, 4, -0.3, hit, -0.04, hit + 3, 0.1);
-                sway(mainLeg.pitch, end, 4, -42, hit + 3, 6);
-                sway(otherLeg.pitch, end, 4, -38, hit + 3, 10);
-                sway(mainLeg.bend, end, 4, 84, hit + 3, 4);
-                sway(otherLeg.bend, end, 4, 78, hit + 3, 6);
-            }
-            // ROMPIENTE: la ola crece (sube con el tridente en alto, un saltito, arqueado atrás), se queda un instante en la cresta y rompe: clava las
-            // puntas en el suelo delante, con una rodilla abajo
-            case TIDE_CRASH -> {
-                flow(main.pitch, hit, 1, 3, -60, 7, -184, 8, -188, hit, -34, hit + 5, -38);
-                flow(main.yaw, hit, m, 3, 20, 7, -6, hit, -12, hit + 5, -12);
-                flow(other.pitch, hit, 1, 3, -54, 7, -174, 8, -178, hit, -38, hit + 5, -42);
-                flow(other.yaw, hit, m, 3, 26, 7, 14, hit, 20, hit + 5, 20);
-                flow(a.body.yaw, hit, m, 3, -20, 7, 0, hit, 8, hit + 5, 6);
-                flow(a.body.pitch, hit, 1, 3, -8, 7, 20, 8, 22, hit, -44, hit + 5, -38);
-                sway(a.body.y, end, 3, -0.16, 7, 0.34, hit, -0.36, hit + 5, -0.32);
-                sway(mainLeg.pitch, end, 3, 8, 7, -20, hit, 30, hit + 5, 30);
-                sway(otherLeg.pitch, end, 3, -8, 7, -36, hit, -50, hit + 5, -50);
-                sway(mainLeg.bend, end, 3, 36, 7, 54, hit, 84, hit + 5, 80);
-                sway(otherLeg.bend, end, 3, 36, 7, 66, hit, 72, hit + 5, 68);
-            }
-            // Al derribado: sube el asta derecha con las dos manos y la clava a plomo entre los pies
-            case TIDE_GROUND_STAB -> {
-                flow(main.pitch, hit, 1, 4, -138, 5, -142, hit, -40, hit + 3, -42);
-                flow(main.yaw, hit, m, 4, -18, hit, -22, hit + 3, -22);
-                flow(other.pitch, hit, 1, 4, -128, 5, -132, hit, -36, hit + 3, -38);
-                flow(other.yaw, hit, m, 4, 26, hit, 28, hit + 3, 28);
-                flow(a.body.pitch, hit, 1, 4, 14, hit, -46, hit + 3, -42);
-                sway(a.body.y, end, 4, 0.06, hit, -0.36, hit + 3, -0.32);
-                sway(mainLeg.pitch, end, hit, 26, hit + 3, 26);
-                sway(otherLeg.pitch, end, hit, -46, hit + 3, -46);
-                sway(mainLeg.bend, end, hit, 70, hit + 3, 66);
-                sway(otherLeg.bend, end, hit, 66, hit + 3, 62);
-            }
-            // En el aire: cae en diagonal, de arriba al lado del arma hasta abajo al otro
-            case TIDE_AIR -> {
-                flow(main.pitch, hit, 1, 3, -168, hit, -62, hit + 3, -36);
-                flow(main.yaw, hit, m, 3, 54, hit, -14, hit + 3, -58);
-                flow(other.pitch, hit, 1, 3, -150, hit, -60, hit + 3, -42);
-                flow(other.yaw, hit, m, 3, 40, hit, 20, hit + 3, -30);
-                flow(a.body.yaw, hit, m, 3, -38, hit, 14, hit + 3, 42);
-                flow(a.body.pitch, hit, 1, 3, 12, hit, -22, hit + 3, -18);
-                sway(mainLeg.bend, end, 3, 62, hit + 3, 30);
-                sway(otherLeg.bend, end, 3, 48, hit + 3, 60);
-                sway(mainLeg.pitch, end, 3, 20, hit + 3, -14);
-                sway(otherLeg.pitch, end, 3, -18, hit + 3, 16);
-            }
+            // Marejada: agachado, las puntas casi en el suelo a un lado; sube por delante hasta quedar estirado de puntillas
+            case TIDE_RISE -> rig
+                    .at(4, v(36, -20, -4, -0.3), v(5.5, -7, 8, 10), v(0.45, -0.6, 0.66), v(-52, 92, -10, 74))
+                    .at(hit, v(16, -6, 0, -0.06), v(3.5, -3.5, 9.4, 11), v(0.1, 0.3, 0.95), v(-22, 34, 16, 20))
+                    .at(hit + 3, v(0, 12, 4, 0.1), v(3, 2.5, 8.6, 9), v(0.16, 0.93, 0.35), v(-4, 6, 12, 8));
+            // ROMPIENTE: se recoge, la ola crece (salta con el tridente en alto), y rompe clavando las puntas en el suelo delante, con una rodilla abajo
+            case TIDE_CRASH -> rig
+                    .at(3, v(40, -10, 0, -0.2), v(4, -7, 9, 6), v(0.1, 0.34, 0.94), v(-30, 62, 4, 54))
+                    .at(8, v(4, 16, 0, 0.34), v(2.5, 4.5, 8, 10), v(0.12, 0.94, -0.3), v(-18, 64, -34, 74))
+                    .at(hit, v(12, -38, 0, -0.38), v(2.5, -5, 9.6, 11), v(0.04, -0.62, 0.78), v(22, 84, -56, 78))
+                    .at(hit + 5, v(14, -34, 0, -0.35), v(2.5, -5.4, 9.6, 11), v(0.04, -0.64, 0.77), v(20, 80, -54, 74))
+                    .at(end - 2, v(50, -14, 0, -0.16), v(3.4, -6.2, 9.2, 8), v(-0.05, 0.02, 1), v(-8, 48, -2, 40));
+            // Al derribado: el asta derecha, con las puntas abajo, sube con las dos manos y baja a plomo
+            case TIDE_GROUND_STAB -> rig
+                    .at(4, v(18, 8, 0, 0.06), v(2, -1, 9, 2), v(0.36, -0.9, 0.24), v(-4, 12, 8, 14))
+                    .at(hit, v(14, -30, 0, -0.34), v(1.5, -7, 9.4, 4), v(0.3, -0.92, 0.26), v(24, 70, -48, 70))
+                    .at(hit + 3, v(14, -28, 0, -0.31), v(1.5, -6.7, 9.4, 4), v(0.3, -0.92, 0.26), v(22, 66, -46, 66));
+            // ---- LAS ESTOCADAS: recogen el asta junto a la cadera y la disparan, resbalando por la mano de atrás; cada una con su cuerpo
+            // Al pecho: seca y corta
+            case TIDE_STAB -> rig
+                    .at(1.7, v(62, 1, 0, -0.1), v(2.5, -7.4, 7.8), v(-0.02, 0.1, 1), v(-14, 40, 16, 32))
+                    .at(hit, v(68, -12, 0, -0.16), v(11.6, -4.4, 6.6, 2), v(0, 0, 1), v(-34, 42, 28, 12))
+                    .at(hit + 1.5, v(68, -12, 0, -0.16), v(11.4, -4.6, 6.6, 2), v(0, -0.01, 1), v(-33, 42, 27, 14));
+            // A las piernas: se hunde en la zancada y pincha hacia abajo
+            case TIDE_STAB_LOW -> rig
+                    .at(1.7, v(52, -6, -3, -0.2), v(3, -5.4, 8.6), v(0.02, -0.06, 1), v(-26, 58, 14, 50))
+                    .at(hit, v(64, -22, -4, -0.36), v(10.8, -7.2, 6.8, 3), v(0, -0.3, 0.95), v(-52, 84, 42, 30))
+                    .at(hit + 1.5, v(64, -21, -4, -0.35), v(10.6, -7.3, 6.8, 3), v(0, -0.32, 0.95), v(-51, 82, 41, 32));
+            // A la cabeza: se agacha un instante y sube con las piernas detrás del asta
+            case TIDE_STAB_HIGH -> rig
+                    .at(1.7, v(56, -8, 3, -0.2), v(3, -8.4, 8), v(0, 0.3, 0.95), v(-28, 62, 10, 50))
+                    .at(hit, v(64, 4, 5, 0.04), v(10.6, 0.4, 6.8, 3), v(0, 0.46, 0.89), v(-20, 14, 24, 6))
+                    .at(hit + 1.5, v(64, 4, 5, 0.03), v(10.4, 0.2, 6.8, 3), v(0, 0.47, 0.88), v(-20, 15, 23, 8));
+            // Doble: una a cada lado del cuello del enemigo; la segunda con el cuerpo entero
+            case TIDE_STAB_DOUBLE -> rig
+                    .at(1.7, v(62, 1, 0, -0.1), v(2.8, -7.2, 8.4, 2), v(-0.03, 0.1, 1), v(-14, 40, 16, 32))
+                    .at(strike.impactTick(0), v(66, -9, 3, -0.13), v(10.6, -4, 7, 2), v(-0.1, 0.04, 1), v(-28, 38, 22, 16))
+                    .at(strike.impactTick(0) + 2.6, v(58, 2, -2, -0.15), v(2.6, -7.6, 8.2), v(0.04, 0.08, 1), v(-16, 46, 18, 40))
+                    .at(strike.impactTick(1), v(76, -16, -2, -0.24), v(12.4, -4, 6.2, 3), v(0.07, -0.01, 1), v(-46, 52, 38, 10))
+                    .at(strike.impactTick(1) + 1.6, v(76, -15, -2, -0.23), v(12.2, -4.2, 6.2, 3), v(0.07, -0.03, 1), v(-45, 52, 37, 12));
+            // En el aire: lo alza sobre el hombro y lo clava hacia abajo y adelante
+            case TIDE_AIR -> rig
+                    .at(3, v(30, 14, -4, 0), v(4, 1.5, 8.4, 4), v(0.1, -0.25, 0.96), v(24, 70, -16, 46))
+                    .at(hit, v(54, -24, 0, 0), v(7, -6, 9, 8), v(0, -0.68, 0.73), v(-8, 40, 24, 62))
+                    .at(hit + 2.5, v(54, -24, 0, 0), v(7.4, -6.8, 8.6, 6), v(0, -0.7, 0.71), v(-10, 38, 24, 58));
+            // DESLIZÁNDOSE: aún tumbado atrás baja las puntas, las clava en el suelo delante (primer impacto), y el impulso lo levanta agarrado al asta:
+            // pasa las dos piernas juntas y patea DE FRENTE (segundo impacto)
+            case TIDE_SLIDE -> rig
+                    .at(2, v(46, 12, 0, -0.46), v(3.3, -3, 9.3, 9), v(0.05, 0.35, 0.93), v(-58, 52, -66, 40))
+                    .at(strike.impactTick(0), v(14, 12, 0, -0.5), v(3, -4, 9.5, 11), v(0.14, -0.6, 0.78), v(-46, 66, -50, 58))
+                    .at(strike.impactTick(1) - 2, v(4, 24, 0, -0.1), v(3, -2.5, 9.2, 9), v(0.36, -0.84, 0.4), v(-60, 100, -62, 100))
+                    .at(strike.impactTick(1), v(-8, 38, 0, 0.1), v(7, -1.5, 7.5, 4), v(0.42, -0.9, 0), v(-54, 2, -56, 4))
+                    .at(strike.impactTick(1) + 2, v(-8, 36, 0, 0.08), v(7, -1.5, 7.5, 4), v(0.42, -0.9, -0.02), v(-52, 6, -54, 8))
+                    .at(end - 4, v(24, -6, 0, -0.24), v(4, -6, 9.2, 8), v(0.15, -0.1, 0.97), v(-36, 64, 6, 52));
             default -> {
             }
         }
+        return toGuard(rig, end);
     }
 
-    // El asta en la mano: 0 = sale recta del puño, perpendicular al brazo; -90 = sigue la línea del brazo, con las puntas por delante (en positivo, las
-    // puntas irían hacia el hombro). Lo que suben las puntas sobre la horizontal = este giro menos el del brazo
-    static void shaft(Strike strike, StateCollection item, double m) {
-        int end = strike.length;
-        int hit = strike.impact;
-        switch (strike) {
-            case TIDE_SWEEP_R, TIDE_SWEEP_L -> {
-                double side = strike == Strike.TIDE_SWEEP_R ? 1.0 : -1.0;
-                sway(item.pitch, end, 3, -66, hit, -86, hit + 3, -84);
-                sway(item.roll, end, 3, -35 * side * m, hit, 0, hit + 3, 30 * side * m);
-            }
-            case TIDE_THRUST -> sway(item.pitch, end, 3, 28, hit, -80, hit + 2, -82);
-            case TIDE_TWIRL -> sway(item.pitch, end, 3, -80, 15, -84);
-            case TIDE_RISE -> sway(item.pitch, end, 4, -20, hit, -66, hit + 3, -64);
-            case TIDE_CRASH -> sway(item.pitch, end, 7, -72, hit, -58, hit + 5, -58);
-            case TIDE_AIR -> sway(item.pitch, end, 3, -58, hit, -68, hit + 3, -86);
-            // (a plomo: las puntas hacia el suelo)
-            case TIDE_GROUND_STAB -> sway(item.pitch, end, 4, -215, hit, -86, hit + 3, -86);
-            default -> {
-            }
+    // ================================================================================================================ La guardia y el parry
+    // Cubriéndose: el asta cruzada delante del pecho, agarrada con las dos manos bien separadas
+    private static final double[] COVER_BODY = v(-14, -6, 0, -0.12);
+    private static final double[] COVER_GRIP = v(5.6, -3.6, 9);
+    private static final double[] COVER_TIPS = v(0.9, 0.42, 0.1);
+    private static final double[] COVER_LEGS = v(24, 20, -34, 52);
+
+    static KeyframeAnimation cover(boolean left) {
+        return CACHE.computeIfAbsent("cover" + left, k -> SpinAnimations.build("tide_cover", 2, true,
+                a -> rig(2, left).at(0, COVER_BODY, COVER_GRIP, COVER_TIPS, COVER_LEGS).bake(a)));
+    }
+
+    // Un golpe para en el asta: la empuja a su encuentro, cede con el impacto y se rehace
+    static KeyframeAnimation block(boolean left) {
+        return CACHE.computeIfAbsent("block" + left, k -> SpinAnimations.build("tide_block", BLOCK_LENGTH, false, a -> blockRig(left).bake(a)));
+    }
+
+    static TideRig blockRig(boolean left) {
+        return rig(BLOCK_LENGTH, left).at(0, COVER_BODY, COVER_GRIP, COVER_TIPS, COVER_LEGS)
+                .at(2, v(-18, -12, 0, -0.14), v(5.6, -1.5, 9.3), v(0.95, 0.28, 0.1), v(26, 20, -40, 56))
+                .at(4, v(-8, 7, 0, -0.22), v(5.8, -3, 7.2), v(0.93, 0.34, -0.02), v(30, 40, -42, 76))
+                .at(BLOCK_LENGTH, COVER_BODY, COVER_GRIP, COVER_TIPS, COVER_LEGS);
+    }
+
+    // EL PARRY: alza el asta con las dos manos y el mango recibe el golpe de lleno; empuja hacia arriba, y con el rebote el asta gira delante de él como un
+    // remolino (las puntas bajan por su lado, pasan por delante y suben por el otro) hasta volver a la guardia
+    static KeyframeAnimation parry(boolean left) {
+        return CACHE.computeIfAbsent("parry" + left, k -> SpinAnimations.build("tide_parry", PARRY_LENGTH, false, a -> parryRig(left).bake(a)));
+    }
+
+    static TideRig parryRig(boolean left) {
+        return rig(PARRY_LENGTH, left).at(0, COVER_BODY, COVER_GRIP, COVER_TIPS, COVER_LEGS)
+                .at(2, v(-16, -10, 0, -0.16), v(5.8, 1.6, 8.8), v(0.99, 0.08, 0.06), v(28, 26, -44, 66))
+                .at(5, v(-18, -4, 0, -0.02), v(5.8, 3, 8.6), v(0.99, 0.1, 0.1), v(22, 12, -32, 36))
+                .at(8, v(-30, -4, -5, -0.08), v(5.5, -2, 8.8, 5), v(0.72, -0.5, 0.5), v(20, 24, -26, 40))
+                .at(11, v(8, -8, 0, -0.12), v(3.2, -4, 9.6, 11), v(0.15, -0.4, 0.9), v(22, 24, -32, 48))
+                .at(14, v(10, -7, 2, -0.12), v(3.6, -3.8, 9.6, 10), v(0.3, 0.55, 0.78), v(24, 20, -34, 52))
+                .at(PARRY_LENGTH, COVER_BODY, COVER_GRIP, COVER_TIPS, COVER_LEGS);
+    }
+
+    // ================================================================================================================ El reposo
+    // Tranquilo: el tridente de pie a su lado, con el extremo apoyado en el suelo, la otra mano en la cadera y el peso en una pierna. Respira, y el asta
+    // se mece apenas
+    static KeyframeAnimation calm(boolean left) {
+        return CACHE.computeIfAbsent("calm" + left, k -> SpinAnimations.buildLoop("tide_calm", 90, a -> calmRig(left).bake(a)));
+    }
+
+    static TideRig calmRig(boolean left) {
+        double[] legs = v(3, 3, -11, 20);
+        return rig(90, left).hands(TideRig.Hands.OTHER_ON_HIP)
+                .at(0, v(-6, 1, 2, -0.01), v(8.6, -5.8, 4.6), v(0.05, 1, 0.03), legs)
+                .at(22, v(-5, 2.5, 2.4, 0), v(8.7, -5.6, 4.7), v(0.07, 1, 0), legs)
+                .at(45, v(-7, 1, 1.6, -0.01), v(8.6, -5.8, 4.5), v(0.03, 1, 0.05), v(4, 4, -13, 23))
+                .at(68, v(-8, 2.5, 2, 0), v(8.5, -5.6, 4.6), v(0.04, 1, 0.08), v(4, 4, -13, 23))
+                .at(90, v(-6, 1, 2, -0.01), v(8.6, -5.8, 4.6), v(0.05, 1, 0.03), legs);
+    }
+
+    // En plena pelea: la guardia, respirando, con las puntas dibujando un óvalo pequeño
+    static KeyframeAnimation ready(boolean left) {
+        return CACHE.computeIfAbsent("ready" + left, k -> SpinAnimations.buildLoop("tide_ready", 48, a -> readyRig(left).bake(a)));
+    }
+
+    static TideRig readyRig(boolean left) {
+        return fromGuard(48, left)
+                .at(12, v(57, -7, 1, -0.1), v(4, -6.8, 8.6), v(0.02, 0.3, 0.95), v(-21, 37, 19, 27))
+                .at(24, v(55, -8, 0, -0.12), v(4, -7.1, 8.5), v(0.05, 0.22, 0.96), v(-22, 40, 19, 30))
+                .at(36, v(56, -7, -1, -0.1), v(4, -6.8, 8.6), v(-0.02, 0.18, 0.97), v(-21, 37, 19, 27))
+                .at(48, GUARD_BODY, GUARD_GRIP, GUARD_TIPS, GUARD_LEGS);
+    }
+
+    // Andando y corriendo: a una mano junto al costado, las puntas delante y arriba. Solo ese brazo: lo demás sigue con los pasos
+    static KeyframeAnimation carry(boolean left) {
+        return CACHE.computeIfAbsent("carry" + left, k -> SpinAnimations.buildLoop("tide_carry", 20, a -> carryRig(left).bake(a)));
+    }
+
+    static TideRig carryRig(boolean left) {
+        double[] none = v(0, 0, 0, 0);
+        return rig(20, left).hands(TideRig.Hands.MAIN_ONLY).armsOnly()
+                .at(0, none, v(8.4, -9.6, 2), v(0.08, 0.5, 0.86), none)
+                .at(10, none, v(8.4, -9.2, 2.6), v(0.08, 0.56, 0.82), none)
+                .at(20, none, v(8.4, -9.6, 2), v(0.08, 0.5, 0.86), none);
+    }
+
+    // ================================================================================================================ La carga, los giros y la ola
+    // En los giros el asta va quieta respecto al pecho, abierta al lado del arma (el cuerpo es el que da las vueltas)
+    private static final double[] SPIN_GRIP = v(6, -5.5, 7.6);
+    private static final double[] SPIN_TIPS = v(0.92, -0.06, 0.38);
+
+    // La animación de espada "base" con los brazos y el asta del tridente (null = esa acción no cambia)
+    static KeyframeAnimation spin(SpinAction action, KeyframeAnimation base, boolean running, boolean left) {
+        if (base == null || action.isKick() || action.isAxe() || action.isFlurry() || action.isRunSlash()) {
+            return base;
         }
+        return CACHE.computeIfAbsent("spin" + action + base.endTick + running + left + System.identityHashCode(base), k -> {
+            AnimationBuilder b = base.mutableCopy();
+            b.rightArm.setEnabled(false);
+            b.leftArm.setEnabled(false);
+            b.rightItem.setEnabled(false);
+            b.leftItem.setEnabled(false);
+            double[] none = v(0, 0, 0, 0);
+            TideRig rig = rig(base.endTick, left).armsOnly();
+            if (action.isChargeStart()) {
+                // Cargando: quieto, enroscado con el asta baja; corriendo, arrastrándola detrás como quien recoge el agua
+                if (running) {
+                    rig.atBody(0, none, v(8, -7.5, 3), v(0.66, -0.42, -0.62), none);
+                } else {
+                    rig.atBody(0, none, v(6.4, -7, 7), v(0.9, -0.24, 0.36), none);
+                }
+            } else {
+                rig.atBody(0, none, v(6.4, -7, 7), v(0.9, -0.24, 0.36), none).atBody(3, none, SPIN_GRIP, SPIN_TIPS, none)
+                        .atBody(Math.max(4, base.endTick - 4), none, SPIN_GRIP, SPIN_TIPS, none)
+                        .atBody(base.endTick, none, v(4.5, -6.5, 8.4), v(0.84, 0.26, 0.5), none);
+            }
+            rig.bake(b);
+            return b.build();
+        });
+    }
+
+    // LA OLA MONTADA (soltar la carga en movimiento): de un salto se sube a la cresta, de perfil y con las rodillas dobladas, las puntas señalando el camino;
+    // al romper la ola baja con ella y clava el paso
+    static KeyframeAnimation ride(boolean great, boolean left) {
+        int end = TideRide.ticks(great) + TideRide.LANDING_TICKS;
+        return CACHE.computeIfAbsent("ride" + great + left, k -> SpinAnimations.build("tide_ride", end, false, a -> rideRig(great, left).bake(a)));
+    }
+
+    static TideRig rideRig(boolean great, boolean left) {
+        int last = TideRide.ticks(great);
+        int end = last + TideRide.LANDING_TICKS;
+        double top = great ? 0.85 : 0.65;
+        TideRig rig = rig(end, left)
+                .at(0, v(-20, -14, 0, -0.06), v(8, -7.5, 4), v(0.75, -0.35, -0.5), v(10, 30, -20, 30))
+                .at(3, v(50, -4, -4, top * 0.9), v(4, -5, 8.8), v(0, 0.3, 0.95), v(-46, 84, -6, 76));
+        // (surfeando: se mece con la ola)
+        double sway = 1.0;
+        for (int t = 6; t < last - 1; t += 3) {
+            rig.at(t, v(66 + 4 * sway, -10 - 3 * sway, 6 * sway, top + 0.05 * sway), v(4.2, -5.5 + 0.5 * sway, 8.8, 3), v(-0.04, 0.02 + 0.08 * sway, 1),
+                    v(-50, 80 + 6 * sway, 10, 66 - 6 * sway));
+            sway = -sway;
+        }
+        rig.at(last, v(30, -30, 0, 0.1), v(3, -4.5, 9.5, 11), v(0.08, -0.45, 0.89), v(-34, 74, 20, 40))
+                .at(last + 3, v(48, -20, 0, -0.28), v(3.4, -6, 9.4, 8), v(0.05, -0.2, 0.98), v(-40, 84, 26, 40));
+        return toGuard(rig, end);
     }
 }

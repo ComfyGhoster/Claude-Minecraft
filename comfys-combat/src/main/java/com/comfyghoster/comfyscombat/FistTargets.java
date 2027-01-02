@@ -52,6 +52,11 @@ public final class FistTargets {
             LivingEntity target = findAir(player);
             return target == null ? List.of() : List.of(target);
         }
+        // Las estocadas van a un enemigo concreto; las de varios pinchazos, por turnos (StabAim)
+        if (StabAim.directed(strike)) {
+            LivingEntity target = StabAim.target(player, strike, index, hint);
+            return target == null ? List.of() : List.of(target);
+        }
         // Solo los que pasan por la altura del golpe (StrikeShape): del torso arriba, a las piernas, al punto apuntado...
         double[] band = StrikeShape.band(player, strike, index, hint);
         // (los dos en el aire, en un combo aéreo: la altura exacta del golpe no cuenta, van flotando)

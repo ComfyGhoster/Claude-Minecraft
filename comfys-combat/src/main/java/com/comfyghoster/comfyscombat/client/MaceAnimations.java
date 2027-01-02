@@ -329,7 +329,8 @@ final class MaceAnimations {
         }
     }
 
-    // El MAZO en la mano: la cabeza cae hacia delante en los golpes de arriba abajo, va de plano en los barridos y gira al lanzarlo
+    // El MAZO en la mano: -90 = la cabeza sigue la línea del brazo, por delante (en positivo iría hacia el hombro, con el mango por delante: así estuvo
+    // hasta el 2027-01-01). Se queda algo atrás al cargar y llega con el golpe; y gira al lanzarlo
     static void blade(Strike strike, StateCollection item, double m) {
         int end = strike.length;
         int hit = strike.impact;
@@ -337,9 +338,9 @@ final class MaceAnimations {
             case MACE_SWING_R, MACE_SWING_L -> {
                 double side = strike == Strike.MACE_SWING_R ? 1.0 : -1.0;
                 key(item.pitch, 0, 0, Ease.LINEAR);
-                key(item.pitch, 4, 30, Ease.OUTQUAD);
-                key(item.pitch, hit, 85, Ease.INQUAD);
-                key(item.pitch, hit + 3, 90, Ease.LINEAR);
+                key(item.pitch, 4, -58, Ease.OUTQUAD);
+                key(item.pitch, hit, -86, Ease.INQUAD);
+                key(item.pitch, hit + 3, -84, Ease.LINEAR);
                 key(item.pitch, end, 0, Ease.INOUTSINE);
                 key(item.roll, 0, 0, Ease.LINEAR);
                 key(item.roll, 4, -45 * side * m, Ease.OUTQUAD);
@@ -349,16 +350,16 @@ final class MaceAnimations {
             }
             case MACE_OVERHEAD, MACE_SLAM, MACE_AIR, MACE_GROUND_SMASH -> {
                 key(item.pitch, 0, 0, Ease.LINEAR);
-                key(item.pitch, Math.max(1, hit - 4), -45, Ease.OUTQUAD);
-                key(item.pitch, hit, 110, Ease.INCUBIC);
-                key(item.pitch, hit + 4, 108, Ease.LINEAR);
+                key(item.pitch, Math.max(1, hit - 4), -48, Ease.OUTQUAD);
+                key(item.pitch, hit, -72, Ease.INCUBIC);
+                key(item.pitch, hit + 4, -70, Ease.LINEAR);
                 key(item.pitch, end, 0, Ease.INOUTSINE);
             }
             case MACE_UPPER -> {
                 key(item.pitch, 0, 0, Ease.LINEAR);
-                key(item.pitch, 5, 100, Ease.OUTQUAD);
-                key(item.pitch, hit, 30, Ease.INQUAD);
-                key(item.pitch, hit + 3, -25, Ease.OUTCUBIC);
+                key(item.pitch, 5, -38, Ease.OUTQUAD);
+                key(item.pitch, hit, -72, Ease.INQUAD);
+                key(item.pitch, hit + 3, -66, Ease.OUTCUBIC);
                 key(item.pitch, end, 0, Ease.INOUTSINE);
             }
             case MACE_TOSS -> {

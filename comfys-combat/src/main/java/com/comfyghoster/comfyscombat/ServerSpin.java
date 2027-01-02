@@ -106,6 +106,13 @@ public final class ServerSpin {
                             (great ? SpinAction.UP_GREAT_FLURRY : SpinAction.UP_FLURRY).ordinal()));
                     return;
                 }
+                // Con el tridente y en movimiento: la OLA MONTADA (TideRide)
+                if ((action == SpinAction.RUN_SPIN || action == SpinAction.RUN_GREAT_SPIN) && TideRide.wants(player)) {
+                    TideRide.start(player, great);
+                    PacketDistributor.sendToPlayersTrackingEntity(player, new SpinAnimPayload(player.getId(),
+                            (great ? SpinAction.TIDE_GREAT_RIDE : SpinAction.TIDE_RIDE).ordinal()));
+                    return;
+                }
                 // Con espada y corriendo: el TAJAZO A LA CARRERA hacia delante (RunSlash)
                 if ((action == SpinAction.RUN_SPIN || action == SpinAction.RUN_GREAT_SPIN) && !isKick(player) && Config.RUN_SLASH.get()) {
                     RunSlash.start(player, great);
@@ -189,6 +196,10 @@ public final class ServerSpin {
             // A mano el daño base es el de un puñetazo (ATTACK_DAMAGE sin arma vale 1)
             // (el estilo ágil, que es el único que patea, tiene como mínimo legDamage: sus piernas son fuertes)
             baseDamage += (float) Math.max(Config.FIST_DAMAGE.get(), Config.LEG_DAMAGE.get()) - 1.0f;
+        }
+        // (el tridente gira pegando con el mango)
+        if (!kick && Weapons.isTridentWeapon(weapon)) {
+            multiplier *= Config.TRIDENT_SHAFT_DAMAGE.get().floatValue();
         }
         // Lo que tarda en dar las vueltas, igual que la animación (más con armas pesadas: Swords.spinSlowness)
         SpinAction action = great ? SpinAction.GREAT_SPIN : SpinAction.SPIN;

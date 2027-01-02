@@ -115,6 +115,9 @@ public final class SwingTrails {
         // Centro: altura sobre los pies, desplazamiento a la izquierda (+) y separación del plano (para el eco)
         double height;
         double side;
+        // Estocadas dirigidas: de qué golpe es (hasta que sale y apunta) y de qué pinchazo
+        Strike strike;
+        int stab;
         // (y del centro hacia delante, para los arcos plantados de cara: el tajazo a la carrera)
         double forward;
         double normalOffset;
@@ -154,6 +157,8 @@ public final class SwingTrails {
             s.radiusFactor = radiusFactor;
             s.height = height;
             s.side = side;
+            s.strike = strike;
+            s.stab = stab;
             s.forward = forward;
             s.normalOffset = normalOffset;
             s.duration = duration;
@@ -209,6 +214,7 @@ public final class SwingTrails {
         int hint = player == Minecraft.getInstance().player ? ImpactPredictor.currentAim() : -1;
         double aim = StrikeShape.aimHeight(player, strike, hint);
         double shoulder = StrikeShape.SHOULDER;
+        int already = SWINGS.size();
         blade = strike.isTide() ? WATER : SWORD;
         double shaft = sword + strike.reachBonus;
         switch (strike) {
@@ -384,7 +390,19 @@ public final class SwingTrails {
             case TIDE_TWIRL -> spin(player, sweepSide + 0.6, 1, 11, false, player.yBodyRot, false, 4.0);
             case TIDE_RISE -> vertical(player, 5, 3, -50, 120, 1.25, -0.15 * m, -10 * m, 0.6, shaft, Ease.OUT, WATER, 1.0f, 3.8);
             case TIDE_CRASH -> vertical(player, 9, 3, 125, -60, 1.6, -0.15 * m, 6 * m, 0.6, shaft, Ease.IN, WATER, 1.0f, 4.2);
-            case TIDE_AIR -> swordSweep(player, 3, 3, 75 * m, -75 * m, 45 * m, shaft, shaft);
+            case TIDE_AIR -> line(player, 3.5, 1.5, 0, 1.7, 0.35, -0.2 * m, 0.5, shaft - 0.5, 0.7, 2.0, WATER, 1.0f);
+            case TIDE_STAB -> line(player, 2.5, 1.5, 0, shoulder - 0.15, aim, -0.2 * m, 0.5, shaft, 0.55, 1.6, WATER, 1.0f);
+            case TIDE_STAB_LOW -> line(player, 2.5, 1.5, 0, 0.95, 0.4, -0.2 * m, 0.5, shaft, 0.55, 1.6, WATER, 1.0f);
+            case TIDE_STAB_HIGH -> line(player, 2.5, 1.5, 0, 1.2, 2.3, -0.2 * m, 0.5, shaft, 0.55, 1.6, WATER, 1.0f);
+            case TIDE_STAB_DOUBLE -> {
+                line(player, 2.5, 1.5, 7 * m, shoulder - 0.15, aim, -0.2 * m, 0.5, shaft, 0.5, 1.4, WATER, 0.95f);
+                line(player, 7.5, 1.5, -4 * m, shoulder - 0.15, aim, -0.2 * m, 0.5, shaft, 0.65, 2.0, WATER, 1.0f);
+            }
+            case TIDE_SLIDE -> {
+                vertical(player, 3, 2, 60, -35, 1.0, -0.1 * m, 0, 0.5, shaft, Ease.IN, WATER, 0.9f, 2.6);
+                line(player, 8.5, 1.5, 0, 0.9, 1.15, -0.14, 0.45, sword - 0.4, 0.75, 2.2, WATER, 1.0f);
+                line(player, 8.5, 1.5, 0, 0.9, 1.15, 0.14, 0.45, sword - 0.4, 0.6, 1.6, WATER, 0.9f);
+            }
             case TIDE_GROUND_STAB -> vertical(player, 5, 2, 95, -85, 1.5, -0.1 * m, 0, 0.5, sword, Ease.IN, WATER, 1.0f, 3.2);
             case MACE_AIR -> swordSweep(player, 3, 3, 62 * m, -62 * m, 45 * m, sword, sword);
             case MACE_GROUND_SMASH -> vertical(player, 6, 3, 122, -88, 1.6, -0.15 * m, 4 * m, 0.62, sword + 0.2, Ease.IN, SWORD, 1.0f, 3.9);
@@ -411,10 +429,48 @@ public final class SwingTrails {
                 }
             }
         }
+        if (com.comfyghoster.comfyscombat.StabAim.directed(strike)) {
+            assignStabs(strike, already, HitStop.localTime(player.getId(), FxClock.now()));
+        }
     }
 
     // El giro (de espada o la patada giratoria): una o dos vueltas enteras con el radio del ataque y, al acabar, hilos de aire
     // que se abren en el borde (enseñan hasta dónde llegó sin dibujar un círculo perfecto)
+    // Las rachas de una estocada dirigida: cada una es de un pinchazo (el que llega cuando ella acaba) y apunta a su enemigo al salir (aimAt)
+    private static void assignStabs(Strike strike, int from, double now) {
+        for (Swing s : SWINGS.subList(Math.min(from, SWINGS.size()), SWINGS.size())) {
+            if (s.shape != Shape.LINE) {
+                continue;
+            }
+            double at = s.start + s.duration - now;
+            s.stab = 0;
+            for (int i = 1; i < strike.impactCount(); i++) {
+                if (Math.abs(strike.impactTick(i) - at) < Math.abs(strike.impactTick(s.stab) - at)) {
+                    s.stab = i;
+                }
+            }
+            s.strike = strike;
+        }
+    }
+
+    // Al salir la racha: del hombro al punto del enemigo donde clava la punta
+    private static void aimAt(Swing s, Entity owner) {
+        Strike strike = s.strike;
+        s.strike = null;
+        if (!(owner instanceof net.minecraft.client.player.AbstractClientPlayer player)) {
+            return;
+        }
+        LivingEntity target = StabGuide.target(player, s.stab);
+        if (target == null) {
+            return;
+        }
+        net.minecraft.world.phys.Vec3 to = StabGuide.point(strike, target, 1.0f).subtract(player.position());
+        s.from = net.minecraft.util.Mth.wrapDegrees(s.yaw - Math.toDegrees(Math.atan2(-to.x, to.z)));
+        s.endHeight = to.y;
+        s.side *= 0.3;
+        s.outer = Math.min(s.outer, Math.max(1.2, to.horizontalDistance() + 0.2));
+    }
+
     public static void spin(Entity player, double radius, int turns, int spinTicks, boolean kick, float bodyYaw, boolean great) {
         spin(player, radius, turns, spinTicks, kick, bodyYaw, great, 0.0);
     }
@@ -872,6 +928,9 @@ public final class SwingTrails {
                 Entity owner = level.getEntity(s.owner);
                 if (age <= 0.0 || owner == null) {
                     continue;
+                }
+                if (s.strike != null) {
+                    aimAt(s, owner);
                 }
                 if (buffer == null) {
                     buffer = buffers.getBuffer(FxRenderTypes.soft(texture));

@@ -77,7 +77,7 @@ public final class FistAnimator {
                     GuardStride stride = new GuardStride(player, () -> GUARDING.contains(player) && !BOXING.contains(player));
                     BlendModifier blend = new BlendModifier(player, stride);
                     BLENDS.put(player, blend);
-                    return new ModifierLayer<>(null, blend, new MaceDive.FirstPersonDive(player), new HitStopModifier(player), new AdjustmentModifier(part -> adjust(player, part)),
+                    return new ModifierLayer<>(null, blend, new MaceDive.FirstPersonDive(player), new HitStopModifier(player), new StabGuide.Modifier(player), new AdjustmentModifier(part -> adjust(player, part)),
                             new FlyingBody(player, () -> usesLegs(player)), new FlowAnimations.Turn(player),
                             // (pegado a la animación: los pasos al moverse cubriéndose, ver GuardStride)
                             stride, new BoxerSteps(player, () -> BOXING.contains(player)));
@@ -101,7 +101,7 @@ public final class FistAnimator {
             return Optional.of(new AdjustmentModifier.PartModifier(new Vec3f(pitch, 0.0f, 0.0f), new Vec3f(0.0f, 0.0f, 0.0f)));
         }
         // Golpes rectos: el brazo que golpea (a mano, los dos) sube o baja hacia el punto apuntado
-        if (("rightArm".equals(part) || "leftArm".equals(part)) && StrikeShape.isAimed(current)) {
+        if (("rightArm".equals(part) || "leftArm".equals(part)) && StrikeShape.isAimed(current) && !StabGuide.isGuiding(player, current)) {
             Float aim = AIM_PITCH.get(player);
             boolean mainArm = "rightArm".equals(part) == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
             if (aim != null && aim != 0.0f && (current.kind == Strike.Kind.FIST || mainArm)) {
@@ -133,6 +133,15 @@ public final class FistAnimator {
     public static boolean playStrike(AbstractClientPlayer player, Strike strike) {
         return playStrike(player, strike, -1, 0);
     }
+
+    // El golpe de OTRO jugador, con el enemigo al que apunta
+    static void playRemoteStrike(AbstractClientPlayer player, Strike strike, int combo, int step, int target) {
+        remoteAim = target;
+        playStrike(player, strike, combo, step);
+        remoteAim = -1;
+    }
+
+    private static int remoteAim = -1;
 
     // Construye ya todas las animaciones de los combos (cada una con su movimiento de cuerpo). Si alguna falla, el error sale en el
     // registro al arrancar y no en mitad de una pelea
@@ -167,6 +176,8 @@ public final class FistAnimator {
     // Devuelve si el golpe SE VE (animación y estela puestas): si no, quien lo pide no debe atacar
     public static boolean playStrike(AbstractClientPlayer player, Strike strike, int combo, int step) {
         HitStop.release(player.getId());
+        // (las estocadas: a qué enemigo va cada pinchazo)
+        boolean straight = StabGuide.begin(player, strike, player == net.minecraft.client.Minecraft.getInstance().player ? ImpactPredictor.currentAim() : remoteAim);
         // Con hambre, el brazo izquierdo no suelta la tripa: los puñetazos de izquierda se dan en espejo, con la derecha (HungerHand)
         Strike swapped = HungerHand.swap(player, strike);
         // Con Punchy Moves (opción punchyAttacks): los puñetazos y tajos normales en el suelo los anima Punchy (se le avisa ahora, al
@@ -186,7 +197,7 @@ public final class FistAnimator {
                     ? GroundAnimations.of(strike, player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT,
                             !player.getMainHandItem().isEmpty())
                     : strike.kind == Strike.Kind.SWORD
-                    ? WeaponAnimations.of(strike, player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT, combo, step)
+                    ? WeaponAnimations.of(strike, player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT, combo, step, straight)
                     : FistAnimations.strike(strike, combo, step);
         } catch (RuntimeException e) {
             // (Ya salió en el registro al arrancar: sin animación no hay golpe)
@@ -380,11 +391,24 @@ public final class FistAnimator {
         playGuard(player, GUARD_FADE_TICKS);
     }
 
+    // La capa de los golpes, la guardia y los choques de este jugador (TideFirstPerson lee de ella dónde va el asta)
+    static IAnimation strikeLayer(AbstractClientPlayer player) {
+        return layerOf(player);
+    }
+
+    // El último bloqueo o parry con el tridente de cada jugador: {cuándo, 1 si fue parry}
+    private static final Map<AbstractClientPlayer, long[]> TIDE_CLASH = ByIdentity.map();
+
+    private static boolean isLeft(AbstractClientPlayer player) {
+        return player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+    }
+
     private static void playGuard(AbstractClientPlayer player, int fadeTicks) {
         // Con espada, el parry: la pose de la espada por delante (ver FistAnimations.swordGuard)
         boolean sword = com.comfyghoster.comfyscombat.Fists.kindOf(player.getMainHandItem()) == Strike.Kind.SWORD;
         LowStance.Mode low = LowStance.of(player);
         KeyframeAnimation guard = low != LowStance.Mode.NONE ? LowStance.guard(player, low)
+                : com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) ? TideAnimations.cover(isLeft(player))
                 : sword ? FistAnimations.swordGuard() : BoxingAnimations.guard();
         if (play(player, guard, fadeTicks, false)) {
             GUARDING.add(player);
@@ -412,6 +436,26 @@ public final class FistAnimator {
             } else if (animation == BladeAnimations.deflect()) {
                 animation = BoxingAnimations.parry();
                 length = BoxingAnimations.PARRY_LENGTH;
+            }
+        }
+        // Con el tridente: el golpe lo para el asta, cogida con las dos manos
+        if (low == LowStance.Mode.NONE && com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem())) {
+            // (un mismo golpe puede avisar dos veces, por la esgrima y por el choque: la segunda no la empieza de nuevo; un parry sí tapa un bloqueo)
+            boolean parry = animation == BladeAnimations.deflect();
+            if (parry || animation == BladeAnimations.block()) {
+                long[] last = TIDE_CLASH.get(player);
+                if (last != null && ticks - last[0] < 4 && (last[1] == 1 || !parry)) {
+                    return;
+                }
+                TIDE_CLASH.put(player, new long[] { ticks, parry ? 1 : 0 });
+            }
+            if (animation == BladeAnimations.block()) {
+                animation = TideAnimations.block(isLeft(player));
+                length = TideAnimations.BLOCK_LENGTH;
+            } else if (animation == BladeAnimations.deflect()) {
+                animation = TideAnimations.parry(isLeft(player));
+                length = TideAnimations.PARRY_LENGTH;
+                TideFx.parry(player);
             }
         }
         if (!play(player, low == LowStance.Mode.NONE ? animation : LowStance.clash(player, animation, low), fadeTicks)) {
@@ -535,6 +579,10 @@ public final class FistAnimator {
             return "RUN_SLASH";
         }
         Strike current = CURRENT.get(player);
+        // (cubierto con el tridente, o encima de la ola: en primera persona se ven las dos manos y el asta tal cual)
+        if (current == null && com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) && (isGuarding(player) || SpinAnimator.isTideRiding(player))) {
+            return isGuarding(player) ? "TIDE_GUARD" : "TIDE_RIDE";
+        }
         if (current != null) {
             return current.name();
         }

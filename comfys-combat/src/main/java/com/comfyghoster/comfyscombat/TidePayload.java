@@ -14,6 +14,8 @@ public record TidePayload(int kind, int playerId, int power, double x, double y,
     public static final int LEVEL = 0;
     public static final int WAVE = 1;
     public static final int RING = 2;
+    // (la que monta el jugador: va con él; "length" son los ticks que dura)
+    public static final int RIDE = 3;
     public static final Type<TidePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "tide"));
     public static final StreamCodec<ByteBuf, TidePayload> CODEC = StreamCodec.of((buf, p) -> {
         buf.writeByte(p.kind());

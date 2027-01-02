@@ -263,12 +263,12 @@ public enum Strike {
     // ---- TRIDENTE, el estilo MAREA (Combo.TIDE_*; client.TideAnimations): golpes largos que fluyen uno en otro como el agua, con las dos manos en el
     // asta. Cada acierto sube la marea y el remate la suelta en una ola (Tide). Llegan algo más lejos que la espada
     // Barridos: el asta cruza por delante de lado a lado, como una ola que va y que vuelve
-    TIDE_SWEEP_R(13, 6, Power.SLASH, 0.45f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
-    TIDE_SWEEP_L(13, 6, Power.SLASH, 0.45f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
+    TIDE_SWEEP_R(13, 6, Power.SLASH, 0.18f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
+    TIDE_SWEEP_L(13, 6, Power.SLASH, 0.18f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
     // Estocada larga: la punta sale recta, con todo el cuerpo detrás
-    TIDE_THRUST(11, 5, Power.STAB, 0.5f, 0.0f, false, new int[] { 5 }, new int[] { 0 }, 1.4),
+    TIDE_THRUST(11, 5, Power.STAB, 0.3f, 0.0f, false, new int[] { 5 }, new int[] { 0 }, 1.4),
     // Remolino: una vuelta entera con el tridente abierto; dos impactos
-    TIDE_TWIRL(19, 12, Power.SLASH, 0.5f, 0.0f, true, new int[] { 7, 12 }, new int[] { 0, 0 }, 0.6),
+    TIDE_TWIRL(19, 12, Power.SLASH, 0.22f, 0.0f, true, new int[] { 7, 12 }, new int[] { 0, 0 }, 0.6),
     // Marejada: de abajo arriba, lanza por los aires
     TIDE_RISE(14, 7, Power.HEAVY, 0.3f, 0.6f, true, new int[] { 7 }, new int[] { 0 }, 0.6),
     // ROMPIENTE, el remate: sube el tridente y lo estrella contra el suelo; de ahí sale la ola
@@ -276,7 +276,14 @@ public enum Strike {
     // Mirando abajo a un derribado: lo clava
     TIDE_GROUND_STAB(15, 7, Power.HEAVY, 0.2f, 0.0f, false),
     // En el aire: cae en diagonal
-    TIDE_AIR(12, 5, Power.SLASH, 0.5f, 0.0f, true, new int[] { 5 }, new int[] { 0 }, 0.5);
+    TIDE_AIR(12, 5, Power.SLASH, 0.5f, 0.0f, true, new int[] { 5 }, new int[] { 0 }, 0.5),
+    // Deslizándose: clava las puntas en el suelo delante y, agarrado al asta, patea de frente con las dos piernas. Los dos impactos, rectos al frente
+    TIDE_SLIDE(20, 5, Power.HEAVY, 0.9f, 0.15f, false, new int[] { 5, 10 }, new int[] { 0, 0 }, 0.5),
+    // LAS ESTOCADAS: el filo del tridente está en las puntas, así que los golpes normales pinchan, uno a uno. Al pecho, a las piernas, a la cabeza y doble
+    TIDE_STAB(9, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.2),
+    TIDE_STAB_LOW(10, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.2),
+    TIDE_STAB_HIGH(10, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.1),
+    TIDE_STAB_DOUBLE(14, 4, Power.STAB, 0.2f, 0.0f, false, new int[] { 4, 9 }, new int[] { 0, 0 }, 1.3);
 
     public enum Power { NORMAL, FINISHER, KICK, AIR_SMASH, DROPKICK, SLASH, HEAVY, STAB, FLURRY, LEAP }
 
@@ -320,9 +327,14 @@ public enum Strike {
         return ordinal() >= MACE_SWING_R.ordinal() && ordinal() <= MACE_TOSS.ordinal();
     }
 
-    // ¿Es un golpe del TRIDENTE? (todos seguidos, de TIDE_SWEEP_R a TIDE_AIR)
+    // ¿Es un golpe del TRIDENTE? (todos seguidos, de TIDE_SWEEP_R a TIDE_STAB_DOUBLE)
     public boolean isTide() {
-        return ordinal() >= TIDE_SWEEP_R.ordinal() && ordinal() <= TIDE_AIR.ordinal();
+        return ordinal() >= TIDE_SWEEP_R.ordinal() && ordinal() <= TIDE_STAB_DOUBLE.ordinal();
+    }
+
+    // ¿Pega con el MANGO del tridente y no con las puntas? (los barridos y el remolino, que son los remates): hace menos daño (tridentShaftDamage)
+    public boolean isShaftHit() {
+        return this == TIDE_SWEEP_R || this == TIDE_SWEEP_L || this == TIDE_TWIRL;
     }
 
     // ¿Es un golpe de mazo que DERRIBA? (el vertical, el golpe al suelo y el remate al suelo)
