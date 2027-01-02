@@ -885,14 +885,15 @@ public final class WeaponAnimations {
                     key(a.body.pitch, 6, -22, Ease.INQUAD);
                     key(a.body.pitch, 9, -20, Ease.LINEAR);
                 }
-                // Golpe de mango: el hacha cruzada delante y un empujón seco hacia delante con el palo
+                // Hachazo corto: el hacha sube al hombro y cae recta al frente, cortando, seco y rápido (antes era un empujón con el palo: el hacha iba
+                // atravesada y la estela recta, y no se entendía el golpe)
                 case HAFT_BASH -> {
-                    key(main.pitch, 2, -55, Ease.OUTQUAD);
-                    key(main.pitch, 4, -88, Ease.OUTCUBIC);
-                    key(main.pitch, 6, -85, Ease.LINEAR);
-                    key(main.yaw, 2, 30 * m, Ease.OUTQUAD);
-                    key(main.yaw, 4, 20 * m, Ease.OUTCUBIC);
-                    key(main.yaw, 6, 20 * m, Ease.LINEAR);
+                    key(main.pitch, 2, -142, Ease.INQUAD);
+                    key(main.pitch, 4, -80, Ease.OUTQUAD);
+                    key(main.pitch, 6, -62, Ease.LINEAR);
+                    key(main.yaw, 2, 6 * m, Ease.INQUAD);
+                    key(main.yaw, 4, -6 * m, Ease.OUTQUAD);
+                    key(main.yaw, 6, -8 * m, Ease.LINEAR);
                     // (a una mano: el otro brazo equilibra el golpe)
                     key(other.roll, 0, 0, Ease.LINEAR);
                     arm(other, 2, -52, 26 * m, 0, Ease.OUTCUBIC);

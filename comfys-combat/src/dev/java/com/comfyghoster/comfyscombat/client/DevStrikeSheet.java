@@ -181,6 +181,14 @@ public final class DevStrikeSheet {
                     });
                 }
             } else {
+                // (cada herramienta, con la suya en la mano)
+                String name = Strike.of(play[0], 0).name();
+                var tool = name.startsWith("AXE") || name.startsWith("HAFT") ? Items.IRON_AXE : name.startsWith("HOE") ? Items.IRON_HOE
+                        : name.startsWith("SHOVEL") ? Items.IRON_SHOVEL : name.startsWith("PICK") ? Items.IRON_PICKAXE : null;
+                if (tool != null && !player.getMainHandItem().is(tool) && server != null) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+                    server.execute(() -> server.getPlayerList().getPlayers().forEach(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool))));
+                }
                 FistAnimator.playStrike(player, Strike.of(play[0], play[1]), play[0], play[1]);
             }
         }

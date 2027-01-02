@@ -149,7 +149,7 @@ public enum Strike {
     AXE_SMASH(20, 10, Power.HEAVY, 0.9f, 0.32f, true),
     // Hachazo en el aire: en diagonal hacia abajo
     AXE_AIR(14, 6, Power.SLASH, 0.55f, 0.0f, true),
-    // Golpe de mango: rápido y corto, con el palo del hacha; empuja y rompe la guardia (abre al enemigo para el hachazo)
+    // Hachazo corto: rápido, recto al frente de arriba abajo (antes, un golpe con el mango: de ahí el nombre); empuja y rompe la guardia (abre al enemigo para el hachazo)
     HAFT_BASH(9, 4, Power.SLASH, 1.2f, 0.05f, false),
     // Hachazo con salto tras correr: salta hacia delante con el hacha en alto y cae partiendo lo que haya delante
     AXE_LEAP(20, 10, Power.HEAVY, 1.15f, 0.0f, true, new int[] { 10 }, new int[] { 0 }, 0.9),

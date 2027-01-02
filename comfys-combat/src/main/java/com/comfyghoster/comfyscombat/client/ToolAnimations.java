@@ -146,12 +146,13 @@ final class ToolAnimations {
             // Barrido bajo: se agacha mucho (rodilla de delante doblada, la de atrás casi en el suelo) y la pala barre a ras de suelo de
             // fuera a dentro
             case SHOVEL_SWEEP -> {
-                key(main.pitch, 3, -30, Ease.INQUAD);
-                key(main.pitch, 5, -42, Ease.OUTQUAD);
-                key(main.pitch, 8, -38, Ease.OUTBACK);
-                key(main.yaw, 3, 95 * m, Ease.INQUAD);
+                // (la pala, tendida hacia delante a ras de suelo, no clavada hacia abajo)
+                key(main.pitch, 3, -74, Ease.INQUAD);
+                key(main.pitch, 5, -78, Ease.OUTQUAD);
+                key(main.pitch, 8, -74, Ease.OUTBACK);
+                key(main.yaw, 3, 66 * m, Ease.INQUAD);
                 key(main.yaw, 5, 0, Ease.OUTQUAD);
-                key(main.yaw, 8, -85 * m, Ease.OUTBACK);
+                key(main.yaw, 8, -62 * m, Ease.OUTBACK);
                 key(other.pitch, 3, -26, Ease.INQUAD);
                 key(other.pitch, 5, -40, Ease.OUTQUAD);
                 key(other.pitch, 8, -36, Ease.OUTBACK);
@@ -230,12 +231,13 @@ final class ToolAnimations {
             // hasta el otro lado, bajando; la siega de vuelta, al revés
             case HOE_REAP, HOE_REAP_BACK -> {
                 double s = strike == Strike.HOE_REAP ? 1.0 : -1.0;
-                key(main.pitch, 3, -118, Ease.INQUAD);
-                key(main.pitch, 5, -88, Ease.OUTQUAD);
-                key(main.pitch, 8, -60, Ease.OUTBACK);
-                key(main.yaw, 3, 115 * s * m, Ease.INQUAD);
+                // (sin pasarse: el torso y Expressive lo agrandan, y con más giro la azada daba la vuelta por detrás y caía en vez de segar)
+                key(main.pitch, 3, -96, Ease.INQUAD);
+                key(main.pitch, 5, -90, Ease.OUTQUAD);
+                key(main.pitch, 8, -80, Ease.OUTBACK);
+                key(main.yaw, 3, 66 * s * m, Ease.INQUAD);
                 key(main.yaw, 5, 0, Ease.OUTQUAD);
-                key(main.yaw, 8, -105 * s * m, Ease.OUTBACK);
+                key(main.yaw, 8, -62 * s * m, Ease.OUTBACK);
                 key(main.roll, 0, 0, Ease.LINEAR);
                 key(main.roll, 3, 32 * s * m, Ease.INQUAD);
                 key(main.roll, 8, -12 * s * m, Ease.OUTBACK);
@@ -243,12 +245,12 @@ final class ToolAnimations {
                 key(other.pitch, 3, -104, Ease.INQUAD);
                 key(other.pitch, 5, -82, Ease.OUTQUAD);
                 key(other.pitch, 8, -58, Ease.OUTBACK);
-                key(other.yaw, 3, 82 * s * m, Ease.INQUAD);
+                key(other.yaw, 3, 54 * s * m, Ease.INQUAD);
                 key(other.yaw, 5, 12 * m, Ease.OUTQUAD);
-                key(other.yaw, 8, -72 * s * m, Ease.OUTBACK);
-                key(a.body.yaw, 3, -55 * s * m, Ease.INQUAD);
+                key(other.yaw, 8, -48 * s * m, Ease.OUTBACK);
+                key(a.body.yaw, 3, -40 * s * m, Ease.INQUAD);
                 key(a.body.yaw, 5, 6 * s * m, Ease.OUTQUAD);
-                key(a.body.yaw, 8, 58 * s * m, Ease.OUTBACK);
+                key(a.body.yaw, 8, 42 * s * m, Ease.OUTBACK);
                 key(a.body.pitch, 3, 6, Ease.INQUAD);
                 key(a.body.pitch, 6, -14, Ease.OUTQUAD);
             }

@@ -204,7 +204,8 @@ public class RevisarAnimaciones {
     static void blades() throws ReflectiveOperationException {
         Class<?> type = Class.forName("com.comfyghoster.comfyscombat.Strike");
         for (Object strike : type.getEnumConstants()) {
-            KeyframeAnimation a = ALL.get("WeaponAnimations.of[" + strike + ",false]");
+            boolean ground = (boolean) call(Class.forName("com.comfyghoster.comfyscombat.client.GroundAnimations"), "handles", type, strike);
+            KeyframeAnimation a = ALL.get(ground ? "GroundAnimations.of[" + strike + ",false,true]" : "WeaponAnimations.of[" + strike + ",false]");
             if (a == null) {
                 continue;
             }
@@ -214,12 +215,20 @@ public class RevisarAnimaciones {
                 int hit = (int) type.getMethod("impactTick", int.class).invoke(strike, i);
                 KeyframeAnimationPlayer p = new KeyframeAnimationPlayer(a);
                 Vector3f before = null;
+                Vector3f from = null;
                 for (int t = 0; t <= hit + 1; t++) {
                     Vector3f[] b = blade(p);
                     if (t >= hit - 1) {
                         double up = Math.toDegrees(Math.asin(-b[0].y));
                         double side = Math.toDegrees(Math.atan2(b[0].x, -b[0].z));
                         line.append(String.format(Locale.ROOT, "%s[%3.0f arriba %4.0f lado %3.0f brazo] ", t == hit ? "*" : " ", up, side, Math.toDegrees(b[0].angle(b[1]))));
+                    }
+                    // (hacia dónde va la punta al pasar por el impacto: izquierda, arriba, al frente)
+                    if (t == hit - 1) {
+                        from = b[2];
+                    } else if (t == hit + 1) {
+                        Vector3f v = new Vector3f(b[2]).sub(from).normalize();
+                        line.append(String.format(Locale.ROOT, "VA %.2f %.2f %.2f ", v.x, -v.y, -v.z));
                     }
                     before = b[2];
                     p.tick();
@@ -248,13 +257,20 @@ public class RevisarAnimaciones {
         });
     }
 
+    static Object call(Class<?> owner, String name, Class<?> type, Object arg) throws ReflectiveOperationException {
+        Method m = owner.getDeclaredMethod(name, type);
+        m.setAccessible(true);
+        return m.invoke(null, arg);
+    }
+
     // { hacia dónde apunta, hacia dónde va el antebrazo, dónde está la punta } en el mundo del modelo, con el cuerpo girado
     static Vector3f[] blade(KeyframeAnimationPlayer p) {
         Vec3f body = get(p, "body", TransformType.ROTATION);
         Quaternionf whole = new Quaternionf().rotationZYX(body.getZ(), -body.getY(), -body.getX());
         Quaternionf hand = turn(armTurn(p, "rightArm")).mul(bend(get(p, "rightArm", TransformType.BEND)));
         Vector3f dir = new Quaternionf(whole).mul(hand).rotateX((float) (-Math.PI / 2)).rotateY((float) Math.PI).mul(turn(itemTurn(p, "rightArm"))).transform(new Vector3f(0, 1, 0));
-        return new Vector3f[] { dir, new Quaternionf(whole).mul(hand).transform(new Vector3f(0, 1, 0)), new Vector3f(dir).mul(14) };
+        return new Vector3f[] { dir, new Quaternionf(whole).mul(hand).transform(new Vector3f(0, 1, 0)), new Vector3f(dir).mul(14).add(whole.transform(turn(armTurn(p, "rightArm")).transform(new Vector3f(0, 4, 0))))
+                .add(new Quaternionf(whole).mul(hand).transform(new Vector3f(0, 6, 0))) };
     }
 
     // ---- Comprobarlas

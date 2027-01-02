@@ -281,9 +281,10 @@ public final class SwingTrails {
             case AXE_CHOP -> vertical(player, 6, 3, 110, -35, 1.5, -0.2 * m, 10 * m, 0.55, sword, Ease.IN, SWORD, 1.0f, 3.4);
             case AXE_SMASH, AXE_LEAP -> vertical(player, strike.impact - 3, 3, 110, -55, 1.6, -0.2 * m, 8 * m, 0.55, sword + 0.3, Ease.IN, SWORD,
                     1.0f, 3.6);
-            case AXE_AIR -> swordSweep(player, 3, 3, 60 * m, -60 * m, 45 * m, sword, sword);
+            // (en el aire: de arriba al lado del arma hasta abajo al otro)
+            case AXE_AIR -> swordSweep(player, 3, 3, -60 * m, 60 * m, -58 * m, sword, sword);
             case AXE_RISING -> vertical(player, 5, 3, -40, 110, 1.3, -0.15 * m, -12 * m, 0.55, sword, Ease.OUT, SWORD, 1.0f, 3.2);
-            case HAFT_BASH -> line(player, 2, 1.5, 0, shoulder, aim, 0.0, 0.5, sword - 0.4, 0.6, 1.6, SWORD, 0.9f);
+            case HAFT_BASH -> vertical(player, 2, 2, 88, -14, 1.5, -0.2 * m, 0, 0.5, sword - 0.1, Ease.IN, SWORD, 0.95f, 2.8);
 
             // ---- Pico: los picotazos, arcos cortos de arriba abajo (cada uno algo girado hacia su lado); el de arriba abajo y el clavado,
             // como el hachazo vertical
@@ -293,13 +294,13 @@ public final class SwingTrails {
             case PICK_IMPALE -> vertical(player, 5, 3, 105, -35, 1.5, -0.2 * m, 4 * m, 0.55, sword, Ease.IN, SWORD, 1.0f, 3.2);
             // ---- Pala: el paletazo, un barrido de lado; el barrido bajo, a ras de suelo; el empujón, recto; la palada, de abajo arriba
             case SHOVEL_SLAP -> swordSweep(player, 3, 3, -95 * m, 85 * m, -5 * m + FlickAim.tilt(player), sweepForward, sweepSide);
-            case SHOVEL_SWEEP -> lowSweep(player, 3, 3, 95 * m, -95 * m, 0, sword + 0.1, sword + 0.1);
+            case SHOVEL_SWEEP -> lowSweep(player, 3, 3, -95 * m, 95 * m, 0, sword + 0.1, sword + 0.1);
             case SHOVEL_THRUST -> line(player, 2, 1.5, 0, shoulder - 0.1, aim, 0.0, 0.5, sword + strike.reachBonus, 0.6, 1.6, SWORD, 0.9f);
             case SHOVEL_SCOOP -> vertical(player, 7, 3, -45, 115, 1.2, -0.15 * m, -10 * m, 0.55, sword, Ease.OUT, SWORD, 1.0f, 3.2);
-            // ---- Azada: las siegas, barridos muy abiertos (de guadaña); el gancho barre de vuelta hacia el cuerpo; la vuelta entera
+            // ---- Azada: las siegas, barridos muy abiertos (de guadaña); el gancho cae delante y tira hacia el cuerpo; la vuelta entera
             case HOE_REAP -> swordSweep(player, 3, 3, -110 * m, 100 * m, -12 * m + FlickAim.tilt(player), sweepForward, sweepSide);
             case HOE_REAP_BACK -> swordSweep(player, 3, 3, 110 * m, -100 * m, 12 * m + FlickAim.tilt(player), sweepForward, sweepSide);
-            case HOE_HOOK -> swordSweep(player, 5, 3, 70 * m, -60 * m, 0, sweepForward, sweepSide);
+            case HOE_HOOK -> vertical(player, 5, 3, 35, -55, 1.4, -0.2 * m, 0, 0.5, sweepForward, Ease.IN, SWORD, 0.95f, 3.0);
             case HOE_SPIN -> spin(player, sweepSide, 1, 8, false, player.yBodyRot, false, 4.0);
             // ---- Escudo en la mano: la puerta cae desde encima de la cabeza
             case SHIELD_DOOR -> vertical(player, 10, 3, 120, -20, 1.6, -0.1 * m, 0, 0.6, 1.8, Ease.IN, SWORD, 0.9f, 3.0);
@@ -405,7 +406,7 @@ public final class SwingTrails {
                 line(player, 8.5, 1.5, 0, 0.9, 1.15, 0.14, 0.45, sword - 0.4, 0.6, 1.6, WATER, 0.9f);
             }
             case TIDE_GROUND_STAB -> vertical(player, 5, 2, 95, -85, 1.5, -0.1 * m, 0, 0.5, sword, Ease.IN, WATER, 1.0f, 3.2);
-            case MACE_AIR -> swordSweep(player, 3, 3, 62 * m, -62 * m, 45 * m, sword, sword);
+            case MACE_AIR -> swordSweep(player, 3, 3, -62 * m, 62 * m, -58 * m, sword, sword);
             case MACE_GROUND_SMASH -> vertical(player, 6, 3, 122, -88, 1.6, -0.15 * m, 4 * m, 0.62, sword + 0.2, Ease.IN, SWORD, 1.0f, 3.9);
             case SHIELD_UPPERCUT -> vertical(player, 3, 2, -40, 110, 1.15, 0.0, 0, 0.35, sword - 0.6, Ease.OUT, FIST, 0.95f, 2.6);
             default -> {
