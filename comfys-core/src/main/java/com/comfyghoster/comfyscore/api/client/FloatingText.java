@@ -4,8 +4,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.joml.Matrix4f;
+
 import com.comfyghoster.comfyscore.ComfysCore;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -13,7 +16,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -43,7 +48,11 @@ public final class FloatingText {
     private static final double OVER_HEAD = 0.5;
 
     // direction = solo para los tuyos en primera persona (null en el resto)
-    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction) {
+    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction, Icon icon) {
+    }
+
+    // Un dibujo delante del texto: su textura y el trozo (de 0 a 1), y lo que mide al lado de las letras (que miden 8)
+    public record Icon(ResourceLocation texture, float u0, float v0, float u1, float v1, float size) {
     }
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
@@ -53,6 +62,11 @@ public final class FloatingText {
 
     // color: RGB. Si esa entidad ya tenía ese mismo texto en el aire, empieza de nuevo (varios golpes seguidos no amontonan letras)
     public static void add(int entityId, Component text, int color) {
+        add(entityId, text, color, null);
+    }
+
+    // Lo mismo con un dibujo delante (icon = null: sin él)
+    public static void add(int entityId, Component text, int color, Icon icon) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
@@ -63,7 +77,7 @@ public final class FloatingText {
             direction = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
         }
         ENTRIES.removeIf(e -> e.entityId() == entityId && e.text().equals(text));
-        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction));
+        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction, icon));
     }
 
     // Al salir del mundo se olvidan (los números de entidad y la hora serán otros)
@@ -128,7 +142,21 @@ public final class FloatingText {
             // Siempre de cara a la cámara, como los nombres de los jugadores
             poseStack.mulPose(camera.rotation());
             poseStack.scale(SCALE, -SCALE, SCALE);
-            font.drawInBatch(entry.text(), -font.width(entry.text()) / 2.0f, 0.0f, (alphaByte << 24) | entry.color(), true, poseStack.last().pose(), buffers,
+            Icon icon = entry.icon();
+            float wide = font.width(entry.text()) + (icon == null ? 0.0f : icon.size() + 2.0f);
+            float x = -wide / 2.0f;
+            if (icon != null) {
+                float y = (8.0f - icon.size()) / 2.0f;
+                VertexConsumer quad = buffers.getBuffer(RenderType.text(icon.texture()));
+                Matrix4f matrix = poseStack.last().pose();
+                int white = alphaByte << 24 | 0xFFFFFF;
+                quad.addVertex(matrix, x, y, 0.0f).setColor(white).setUv(icon.u0(), icon.v0()).setLight(LightTexture.FULL_BRIGHT);
+                quad.addVertex(matrix, x, y + icon.size(), 0.0f).setColor(white).setUv(icon.u0(), icon.v1()).setLight(LightTexture.FULL_BRIGHT);
+                quad.addVertex(matrix, x + icon.size(), y + icon.size(), 0.0f).setColor(white).setUv(icon.u1(), icon.v1()).setLight(LightTexture.FULL_BRIGHT);
+                quad.addVertex(matrix, x + icon.size(), y, 0.0f).setColor(white).setUv(icon.u1(), icon.v0()).setLight(LightTexture.FULL_BRIGHT);
+                x += icon.size() + 2.0f;
+            }
+            font.drawInBatch(entry.text(), x, 0.0f, (alphaByte << 24) | entry.color(), true, poseStack.last().pose(), buffers,
                     Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }

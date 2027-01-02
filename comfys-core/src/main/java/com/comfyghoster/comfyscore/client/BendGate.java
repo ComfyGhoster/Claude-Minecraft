@@ -73,7 +73,7 @@ public final class BendGate {
     }
 
     // ¿Está Comfy's Atmosphere dibujando ahora las sombras de las entidades? (se pregunta por su nombre, sin depender de ese mod)
-    private static boolean atmosphereShadows() {
+    public static boolean atmosphereShadows() {
         if (!looked) {
             looked = true;
             try {
