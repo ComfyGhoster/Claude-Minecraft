@@ -306,6 +306,11 @@ public final class DynamicLights {
             if (!entities) {
                 continue;
             }
+            // Lo que piden otros mods (api.EntityLights)
+            float[] asked = com.comfyghoster.comfysatmosphere.api.EntityLights.of(e);
+            if (asked != null) {
+                all.add(source(id | 3, p.x + asked[4], p.y + asked[5], p.z + asked[6], asked, cam));
+            }
             // Mobs y cosas que brillan solas, y lo que arde
             float[] own = null;
             if (e instanceof Blaze) {

@@ -17,6 +17,10 @@ public final class GlHelp {
     // Dónde está cada uniform en los programas del terreno de Sodium (preguntárselo a la tarjeta en cada pasada la frena)
     private static final Int2ObjectOpenHashMap<Object2IntOpenHashMap<String>> LOCATIONS = new Int2ObjectOpenHashMap<>();
 
+    // Las unidades de textura que apunta la caché de Minecraft (de la 0 a la 11). Con una más alta, decírselo a la caché cierra el juego: esas van solo
+    // por OpenGL (que asegura 16)
+    private static final int CACHED_UNITS = 12;
+
     private GlHelp() {
     }
 
@@ -43,10 +47,22 @@ public final class GlHelp {
     // Enlaza una textura normal en su unidad y deja activa la que estaba. Se avisa a la caché de Minecraft Y a OpenGL: algunos mods
     // enlazan texturas sin pasar por la caché, y entonces ella sola se saltaría el cambio
     public static void bind2D(int unit, int texture) {
+        with2D(unit, texture, () -> {
+        });
+    }
+
+    // Lo mismo, y con esa unidad aún activa hace algo (subir la textura, sus ajustes...)
+    public static void with2D(int unit, int texture, Runnable action) {
         int active = select(unit);
-        GlStateManager._bindTexture(texture);
+        if (unit < CACHED_UNITS) {
+            GlStateManager._bindTexture(texture);
+        }
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
-        activate(active);
+        try {
+            action.run();
+        } finally {
+            activate(active);
+        }
     }
 
     // Lo mismo con una textura 3D (la caché de Minecraft no las conoce)
@@ -58,7 +74,11 @@ public final class GlHelp {
 
     private static int select(int unit) {
         int active = GlStateManager._getActiveTexture();
-        activate(GL13.GL_TEXTURE0 + unit);
+        if (unit < CACHED_UNITS) {
+            activate(GL13.GL_TEXTURE0 + unit);
+        } else {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
+        }
         return active;
     }
 
