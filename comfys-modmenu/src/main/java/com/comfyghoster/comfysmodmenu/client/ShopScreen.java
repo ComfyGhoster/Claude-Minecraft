@@ -79,6 +79,7 @@ public class ShopScreen extends Screen {
     private double exploreScrollTarget;
     // La fila de Explorar que enseña la lista; null = es una búsqueda
     private Component listTitle;
+    private ShopIcons listIcon = ShopIcons.STAR;
     private Shop.Entry selected;
     private long selectedAt;
     private EditBox search;
@@ -474,8 +475,10 @@ public class ShopScreen extends Screen {
         }
         if (listTitle != null) {
             // Una fila de Explorar: en vez del orden y los filtros, de dónde viene
+            Backdrop.fromTop(g, listIcon.image(), listLeft, panelTop, listRight, 40, T.panel(), 2, anim.getOrDefault("theme", 0.0f));
             button(g, "tab:explore", Component.translatable("comfysmodmenu.explore.back"), x, y, 16, false, true, mouseX, mouseY);
-            g.drawString(font, font.plainSubstrByWidth(listTitle.copy().withStyle(ChatFormatting.BOLD).getString(), listRight - x - 8), x + 1, y + 22,
+            listIcon.draw(g, x + 1, y + 20);
+            g.drawString(font, font.plainSubstrByWidth(listTitle.copy().withStyle(ChatFormatting.BOLD).getString(), listRight - x - 24), x + 17, y + 22,
                     T.text(), false);
             drawResults(g, view, y + 18, mouseX, mouseY);
             return;
@@ -642,16 +645,22 @@ public class ShopScreen extends Screen {
             }
             if (y < y1 && y + 26 + CARD_H > y0) {
                 Component name = rowTitle(row);
-                g.fill(x0, y, x0 + 3, y + 9, T.accent());
-                g.drawString(font, name.copy().withStyle(ChatFormatting.BOLD), x0 + 8, y + 1, T.text(), false);
+                // El encabezado: su icono y, detrás, ese mismo icono difuminado, que se deshace de arriba abajo antes de las tarjetas
+                ShopIcons icon = ShopIcons.of(row.id());
+                // (un recuadro con su contorno, como el del recomendado)
+                Round.fill(g, x0, y - 4, x1, y + 23, 4, T.outline());
+                Round.fill(g, x0 + 1, y - 3, x1 - 1, y + 22, 3, T.button());
+                Backdrop.fromTop(g, icon.image(), x0 + 1, y - 3, x1 - 1, 22, T.button(), 3, anim.getOrDefault("theme", 0.0f));
+                icon.draw(g, x0 + 6, y + 3);
+                g.drawString(font, name.copy().withStyle(ChatFormatting.BOLD), x0 + 23, y + 1, T.text(), false);
                 Component all = Component.translatable("comfysmodmenu.explore.all");
-                int ax = x1 - font.width(all);
+                int ax = x1 - 7 - font.width(all);
                 if (!row.loading() && y + 10 > y0) {
-                    boolean on = over("all:" + row.id(), ax - 4, Math.max(y0, y - 2), x1 + 2, Math.min(y1, y + 11), mouseX, mouseY);
+                    boolean on = over("all:" + row.id(), ax - 4, Math.max(y0, y - 2), x1 - 3, Math.min(y1, y + 11), mouseX, mouseY);
                     g.drawString(font, all.copy().withStyle(s -> s.withUnderlined(on)), ax, y + 1, T.accentText(), false);
                 }
                 g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT)
-                        + ".why").getString(), x1 - x0), x0 + 8, y + 12, T.subtext(), false);
+                        + ".why").getString(), x1 - x0 - 30), x0 + 23, y + 11, lerpColor(T.subtext(), T.text(), 0.4f), false);
                 for (int i = 0; i < 4; i++) {
                     int cx = x0 + i * (cardW + 6);
                     if (row.loading()) {
@@ -738,11 +747,15 @@ public class ShopScreen extends Screen {
         Round.fill(g, x0, y + 2, x1, y + HERO_H + 1, 4, T.buttonShadow());
         Round.fill(g, x0, y, x1, y + HERO_H, 4, T.outline());
         Round.fill(g, x0 + 1, y + 1, x1 - 1, y + HERO_H - 1, 3, T.button());
+        // (arriba, el icono del recomendado difuminado, como en la cabecera de un mod)
+        Backdrop.fromTop(g, RemoteImages.get(e.project().iconUrl(), 96, true), x0 + 1, y + 1, x1 - 1, HERO_H / 2, T.button(), 3,
+                anim.getOrDefault("theme", 0.0f));
         int photoW = 164;
         drawCover(g, e, x0 + 4, y + 4, photoW, HERO_H - 8, 512);
         int tx = x0 + photoW + 14;
         int room = x1 - tx - 8;
-        g.drawString(font, Component.translatable("comfysmodmenu.explore.today"), tx, y + 7, T.accentText(), false);
+        ShopIcons.STAR.draw(g, tx, y + 4);
+        g.drawString(font, Component.translatable("comfysmodmenu.explore.today"), tx + 16, y + 7, T.accentText(), false);
         heading(g, font.plainSubstrByWidth(e.title(), (int) (room / 1.25f * 0.8f)), tx, y + 19, 1.25f, T.text());
         g.drawString(font, cut(Component.translatable("comfysmodmenu.authors", e.author()).getString() + "  ·  "
                 + Component.translatable("comfysmodmenu.stats", compact(e.downloads()), compact(e.followers())).getString(), room), tx, y + 33, T.subtext(), false);
@@ -775,6 +788,7 @@ public class ShopScreen extends Screen {
         favorites = false;
         filtersOpen = false;
         listTitle = rowTitle(row);
+        listIcon = ShopIcons.of(row.id());
         int i = 0;
         while (projectId != null && i < entries.size() - 1 && !entries.get(i).id().equals(projectId)) {
             i++;

@@ -74,6 +74,10 @@ public final class DevModMenuShot {
             }
             return;
         }
+        if (mode.startsWith("secciones")) {
+            sectionsTest(mc, t);
+            return;
+        }
         if (mode.startsWith("explorar")) {
             exploreTest(mc, t);
             return;
@@ -356,6 +360,37 @@ public final class DevModMenuShot {
             }
             case 1210 -> {
                 shot(mc, "tienda-16-vuelta");
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    // Prueba de los encabezados de las secciones ("secciones"): todas, de día y de noche, y una abierta en la lista
+    private static void sectionsTest(Minecraft mc, int t) {
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        if (t > 21 && shop == null) {
+            return;
+        }
+        switch (t) {
+            case 20 -> mc.setScreen(new ShopScreen(null));
+            case 130 -> shot(mc, "secciones-1");
+            case 131, 211 -> shop.devScrollExplore(215);
+            case 150, 230 -> shot(mc, "secciones-" + (t == 150 ? "2" : "6-noche"));
+            case 151, 231 -> shop.devScrollExplore(250);
+            case 170, 250 -> shot(mc, "secciones-" + (t == 170 ? "3" : "7-noche"));
+            case 171, 251 -> shop.devScrollExplore(9999);
+            case 190, 270 -> shot(mc, "secciones-" + (t == 190 ? "4" : "8-noche"));
+            case 191 -> {
+                Config.DARK_MODE.set(true);
+                shop.devScrollExplore(-9999);
+            }
+            case 210 -> shot(mc, "secciones-5-noche");
+            case 271 -> shop.devPress("all:SHADER");
+            case 290 -> shot(mc, "secciones-9-lista-noche");
+            case 291 -> {
                 Config.DARK_MODE.set(wasDark);
                 mc.stop();
             }
