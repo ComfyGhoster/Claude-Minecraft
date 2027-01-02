@@ -31,17 +31,14 @@ final class MapMenu {
     void render(GuiGraphics g, int mouseX, int mouseY) {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x55000000);
-        BookArt.tile(g, BookArt.PAPER, x, y, w, h, 64);
-        g.renderOutline(x, y, w, h, 0xFF3B2A1A);
-        g.renderOutline(x + 1, y + 1, w - 2, h - 2, 0x50A07A45);
+        BookArt.note(g, x, y, w, h);
         int hover = indexAt(mouseX, mouseY);
         for (int i = 0; i < options.size(); i++) {
             Option option = options.get(i);
             int top = y + 3 + i * ROW;
             boolean over = i == hover && option.action() != null;
             if (over) {
-                g.fill(x + 3, top, x + w - 3, top + ROW, 0x408A5A20);
+                ScrollBar.pill(g, x + 3, top, x + w - 3, top + ROW, 0x408A5A20);
             }
             g.drawString(font, option.label(), x + 8, top + 3, option.action() == null ? BookArt.INK_FADED : over ? BookArt.INK_RED : BookArt.INK,
                     false);

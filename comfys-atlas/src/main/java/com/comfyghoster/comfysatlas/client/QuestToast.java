@@ -5,6 +5,7 @@ import java.util.WeakHashMap;
 
 import com.comfyghoster.comfysatlas.ComfysAtlas;
 import com.comfyghoster.comfysatlas.network.QuestNotifyPayload;
+import com.comfyghoster.comfysatlas.client.screen.BookArt;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.fml.ModList;
 
@@ -23,9 +23,6 @@ import net.neoforged.fml.ModList;
 // es un objetivo) y dos líneas a tinta. En "misión completada" se estampa un sello de lacre que cae con un pequeño rebote.
 // Si Comfy's HUD tiene ahí arriba la vida, el hambre y la armadura, sale justo DEBAJO, como el "Está sonando" de Comfy's Melodies
 public class QuestToast implements Toast {
-    private static final ResourceLocation BG = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/toast.png");
-    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/icons.png");
-    private static final ResourceLocation SEAL = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/deco_seal.png");
     public static final int INK = 0xFF3B2A1A;
     public static final int INK_RED = 0xFF8A2A22;
 
@@ -110,9 +107,9 @@ public class QuestToast implements Toast {
     private void draw(GuiGraphics g, long time) {
         Font font = Minecraft.getInstance().font;
         RenderSystem.enableBlend();
-        g.blit(BG, 0, 0, 0, 0, width(), height(), 160, 32);
+        BookArt.toast(g, width(), height());
         if (kind == QuestNotifyPayload.OBJECTIVE) {
-            g.blit(ICONS, 10, 11, 9, 0, 9, 9, 64, 64);
+            BookArt.icon(g, 10, 11, 9, 0, 9, 9);
         } else {
             g.renderItem(ComfysAtlas.ATLAS.get().getDefaultInstance(), 6, 8);
         }
@@ -126,7 +123,7 @@ public class QuestToast implements Toast {
             g.pose().translate(width() - 14, 16, 0);
             g.pose().scale(s * 0.75f, s * 0.75f, 1);
             g.setColor(1, 1, 1, Math.min(1, t * 2));
-            g.blit(SEAL, -12, -12, 0, 0, 24, 24, 24, 24);
+            BookArt.seal(g, -13, -13);
             g.setColor(1, 1, 1, 1);
             g.pose().popPose();
         }

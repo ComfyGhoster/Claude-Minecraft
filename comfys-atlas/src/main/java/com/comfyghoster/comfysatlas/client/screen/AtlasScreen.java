@@ -114,16 +114,16 @@ public class AtlasScreen extends Screen {
     @Override
     protected void init() {
         // El libro lo más grande posible dejando sitio a los marcapáginas a la derecha (y el mismo margen a la izquierda)
-        bw = Math.min(width - 72, 540) & ~1;
-        bh = Math.min(height - 20, Math.round(bw * 0.64f));
-        bw = Math.min(bw, Math.round(bh / 0.58f)) & ~1;
+        BookArt.Size size = size(width, height);
+        bw = size.width();
+        bh = size.height();
         // (un poco a la izquierda del centro: los marcapáginas sobresalen por la derecha)
-        bx = Math.max(6, (width - bw - 48) / 2);
+        bx = Math.max(10, (width - bw - 54) / 2);
         by = (height - bh) / 2;
-        pageY = by + 7;
-        pageH = bh - 15;
-        pageW = bw / 2 - 9;
-        leftX = bx + 9;
+        pageY = by + size.pageY();
+        pageH = size.pageH();
+        pageW = bw / 2 - size.pageX();
+        leftX = bx + size.pageX();
         rightX = bx + bw / 2;
         for (Tab tab : tabs) {
             tab.init(this);
@@ -132,6 +132,21 @@ public class AtlasScreen extends Screen {
             play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.1f, 0.6f);
             play(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
         }
+    }
+
+    // Lo que mide el libro en una ventana de ese tamaño
+    private static BookArt.Size size(int width, int height) {
+        int w = Math.min(width - 96, 540) & ~1;
+        int h = Math.min(height - 38, Math.round(w * 0.64f));
+        w = Math.min(w, Math.round(h / 0.58f)) & ~1;
+        BookArt.Size size = new BookArt.Size(w, h, 9, 7, h - 21);
+        BookArt.prepare(size);
+        return size;
+    }
+
+    // Ya en el mundo, el libro se va pintando en otro hilo: al abrirlo está listo
+    public static void prepare(net.minecraft.client.Minecraft mc) {
+        size(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     // Para que el editor de texto de las misiones funcione: los widgets se añaden desde la sección
@@ -216,13 +231,12 @@ public class AtlasScreen extends Screen {
         g.pose().translate(-width / 2f, -height / 2f, 0);
         renderRibbons(g, mouseX, mouseY, p);
         // Mitad derecha (tapa y página)
-        BookArt.cover(g, spine - 3, by, half + 3, bh);
-        BookArt.page(g, rightX, pageY, pageW, pageH, false);
+        BookArt.book(g, bx, by, false);
         if (p < 0.5f) {
             // La tapa delantera, girando: tapa la página derecha y se va estrechando hacia el lomo
             int w = Math.round(half * (1 - p * 2));
             if (w > 2) {
-                BookArt.cover(g, spine, by, w, bh);
+                BookArt.front(g, spine, by, w);
             }
         } else {
             // Se abre la mitad izquierda desde el lomo
@@ -232,15 +246,22 @@ public class AtlasScreen extends Screen {
             g.pose().translate(spine, 0, 0);
             g.pose().scale(w / (float) half, 1, 1);
             g.pose().translate(-spine, 0, 0);
-            BookArt.cover(g, bx, by, half + 3, bh);
-            BookArt.page(g, leftX, pageY, pageW, pageH, true);
+            BookArt.book(g, bx, by, true);
+            if (!isOpen()) {
+                BookArt.foliage(g, bx, by, true);
+            }
             g.pose().popPose();
-            // Pliegue central
-            g.fill(spine - 1, pageY - 1, spine + 1, pageY + pageH + 1, 0x70301A08);
+        }
+        if (!isOpen()) {
+            BookArt.foliage(g, bx, by, false);
         }
         if (isOpen()) {
             tabs.get(current).render(g, mouseX, mouseY, partialTick);
+            // (por delante de los objetos dibujados en la página)
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 250);
             renderTurn(g, partialTick);
+            g.pose().popPose();
         }
         g.pose().popPose();
         // Los botones/campos de texto que la sección haya añadido
@@ -255,6 +276,12 @@ public class AtlasScreen extends Screen {
                 g.renderTooltip(font, tip, mouseX, mouseY);
             }
         }
+    }
+
+    // La enredadera: cada sección la dibuja sobre lo suyo y debajo de sus textos y menús
+    void renderFoliage(GuiGraphics g) {
+        BookArt.foliage(g, bx, by, true);
+        BookArt.foliage(g, bx, by, false);
     }
 
     // La hoja que pasa al cambiar de sección (de derecha a izquierda si vas hacia delante)
@@ -281,15 +308,15 @@ public class AtlasScreen extends Screen {
     }
 
     private int ribbonY(int i) {
-        return by + 22 + i * 22;
+        return by + 42 + i * 22;
     }
 
     private void renderRibbons(GuiGraphics g, int mouseX, int mouseY, float p) {
         for (int i = 0; i < tabs.size(); i++) {
             Tab tab = tabs.get(i);
             boolean active = i == current;
-            boolean hover = tab.enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 66 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16;
-            int w = Math.round((active ? 66 : hover ? 62 : 58) * Math.min(1, p * 1.3f));
+            boolean hover = tab.enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 72 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16;
+            int w = Math.round((active ? 72 : hover ? 70 : 66) * Math.min(1, p * 1.3f));
             if (w > 12) {
                 BookArt.ribbon(g, font, ribbonX(), ribbonY(i), w, tab.color(), tab.name(), active, tab.enabled());
             }
@@ -299,7 +326,7 @@ public class AtlasScreen extends Screen {
     @Nullable
     private Component ribbonTooltip(int mouseX, int mouseY) {
         for (int i = 0; i < tabs.size(); i++) {
-            if (!tabs.get(i).enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 66 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16) {
+            if (!tabs.get(i).enabled() && mouseX >= ribbonX() && mouseX < ribbonX() + 72 && mouseY >= ribbonY(i) && mouseY < ribbonY(i) + 16) {
                 return Component.translatable("comfysatlas.tab.soon");
             }
         }
@@ -314,7 +341,7 @@ public class AtlasScreen extends Screen {
             return true;
         }
         for (int i = 0; i < tabs.size(); i++) {
-            if (x >= ribbonX() + 4 && x < ribbonX() + 66 && y >= ribbonY(i) && y < ribbonY(i) + 16) {
+            if (x >= ribbonX() + 10 && x < ribbonX() + 72 && y >= ribbonY(i) && y < ribbonY(i) + 16) {
                 switchTo(i);
                 return true;
             }

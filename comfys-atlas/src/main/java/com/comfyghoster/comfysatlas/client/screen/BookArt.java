@@ -1,34 +1,52 @@
 package com.comfyghoster.comfysatlas.client.screen;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
 import com.comfyghoster.comfysatlas.ComfysAtlas;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 
-// EL DIBUJO DEL LIBRO en pantalla: tapas de cuero cosidas con esquinas de latón, páginas de pergamino con el canto de las hojas, la sombra
-// del lomo y el viñeteado, los marcapáginas de tela y los adornos. Todo con las texturas de herramientas/GenerarTexturas.java (que se
-// repiten en mosaico) y rellenos con transparencia para los degradados
+// EL DIBUJO DEL LIBRO en pantalla: sube a la tarjeta gráfica lo que pinta AtlasArt (el libro entero, la enredadera, los marcapáginas, el sello...) y lo
+// coloca. El libro se pinta al tamaño de la ventana, una sola vez, y en otro hilo (prepare) para que abrirlo no dé un tirón
 public final class BookArt {
     public static final ResourceLocation PAPER = tex("paper");
-    public static final ResourceLocation LEATHER = tex("leather");
-    public static final ResourceLocation CORNERS = tex("corners");
-    public static final ResourceLocation RIBBON = tex("ribbon");
-    public static final ResourceLocation BRANCH = tex("deco_branch");
-    public static final ResourceLocation SEAL = tex("deco_seal");
-    public static final ResourceLocation QUILL = tex("deco_quill");
-    public static final ResourceLocation FLOURISH = tex("flourish");
     public static final ResourceLocation ICONS = tex("icons");
 
     // Colores de tinta
     public static final int INK = 0xFF3B2A1A;
     public static final int INK_SOFT = 0xFF6E5435;
-    public static final int INK_FADED = 0xFF9A8263;
+    public static final int INK_FADED = 0xFF8F7450;
     public static final int INK_RED = 0xFF8A2A22;
-    public static final int STITCH = 0xFFC9A76B;
+
+    private record Sprite(ResourceLocation texture, int w, int h) {
+    }
+
+    // Las medidas del libro abierto
+    public record Size(int width, int height, int pageX, int pageY, int pageH) {
+    }
+
+    private record Painted(AtlasArt.Canvas book, AtlasArt.Canvas foliage, AtlasArt.Canvas front) {
+    }
+
+    private static final Map<String, Sprite> SPRITES = new HashMap<>();
+    private static Size size;
+    private static CompletableFuture<Painted> painting;
+    private static Sprite book;
+    private static Sprite foliage;
+    private static Sprite front;
+    private static int counter;
 
     private BookArt() {
     }
@@ -37,99 +55,173 @@ public final class BookArt {
         return ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/" + name + ".png");
     }
 
-    // Una textura repetida en mosaico (u/v pueden pasar de su tamaño: se repite)
-    public static void tile(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, int texSize) {
-        if (w <= 0 || h <= 0) {
+    // ---------- el libro ----------
+
+    // Empieza a pintar el libro de ese tamaño, si no es el que ya hay
+    static void prepare(Size wanted) {
+        if (wanted.equals(size)) {
             return;
         }
-        g.blit(texture, x, y, x % texSize, y % texSize, w, h, texSize, texSize);
+        size = wanted;
+        painting = CompletableFuture.supplyAsync(() -> new Painted(
+                AtlasArt.book(wanted.width, wanted.height, wanted.pageX, wanted.pageY, wanted.pageH), AtlasArt.foliage(wanted.width, wanted.height),
+                AtlasArt.front(wanted.width / 2 + 4, wanted.height + 8)), Util.backgroundExecutor());
     }
 
-    // Las tapas: cuero, borde oscuro, costura y esquinas de latón
-    public static void cover(GuiGraphics g, int x, int y, int w, int h) {
-        // Sombra en la mesa
-        g.fill(x + 3, y + 5, x + w + 3, y + h + 5, 0x55000000);
-        g.fill(x + 1, y + 2, x + w + 1, y + h + 2, 0x44000000);
-        tile(g, LEATHER, x, y, w, h, 64);
-        g.renderOutline(x, y, w, h, 0xFF2A160A);
-        g.renderOutline(x + 1, y + 1, w - 2, h - 2, 0x40FFFFFF & 0x40C08050);
-        // Costura punteada
-        for (int i = x + 6; i < x + w - 6; i += 4) {
-            g.fill(i, y + 3, i + 2, y + 4, STITCH);
-            g.fill(i, y + h - 4, i + 2, y + h - 3, STITCH);
+    private static void ready() {
+        if (painting != null) {
+            Painted painted = painting.join();
+            painting = null;
+            for (Sprite old : new Sprite[] { book, foliage, front }) {
+                if (old != null) {
+                    Minecraft.getInstance().getTextureManager().release(old.texture);
+                }
+            }
+            book = upload(painted.book);
+            foliage = upload(painted.foliage);
+            front = upload(painted.front);
         }
-        for (int j = y + 6; j < y + h - 6; j += 4) {
-            g.fill(x + 3, j, x + 4, j + 2, STITCH);
-            g.fill(x + w - 4, j, x + w - 3, j + 2, STITCH);
+    }
+
+    private static Sprite upload(AtlasArt.Canvas canvas) {
+        NativeImage image = new NativeImage(canvas.w, canvas.h, false);
+        for (int y = 0; y < canvas.h; y++) {
+            for (int x = 0; x < canvas.w; x++) {
+                int c = canvas.px[y * canvas.w + x];
+                // (Minecraft guarda el color al revés: opacidad, azul, verde, rojo)
+                image.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255);
+            }
         }
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "art/" + counter++);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        return new Sprite(id, canvas.w, canvas.h);
+    }
+
+    // Media imagen del libro (o de su enredadera), la izquierda o la derecha del lomo. (x, y) = la esquina del libro
+    private static void half(GuiGraphics g, Sprite sprite, int x, int y, boolean left) {
+        int cut = AtlasArt.MARGIN + size.width / 2;
+        int from = left ? 0 : cut;
         RenderSystem.enableBlend();
-        g.blit(CORNERS, x - 2, y - 2, 0, 0, 16, 16, 32, 32);
-        g.blit(CORNERS, x + w - 14, y - 2, 16, 0, 16, 16, 32, 32);
-        g.blit(CORNERS, x - 2, y + h - 14, 0, 16, 16, 16, 32, 32);
-        g.blit(CORNERS, x + w - 14, y + h - 14, 16, 16, 16, 16, 32, 32);
+        g.blit(sprite.texture, x - AtlasArt.MARGIN + from, y - AtlasArt.MARGIN, from, 0, left ? cut : sprite.w - cut, sprite.h, sprite.w, sprite.h);
     }
 
-    // Una página. spineRight: el lomo está a su derecha (página izquierda)
-    public static void page(GuiGraphics g, int x, int y, int w, int h, boolean spineRight) {
-        // Canto de las hojas: unas líneas debajo y por el lado de fuera (el libro tiene grosor)
-        for (int k = 3; k >= 1; k--) {
-            int c = (k % 2 == 0) ? 0xFFD8C291 : 0xFFC2A974;
-            int ox = spineRight ? -k : k;
-            g.fill(x + ox, y + k, x + w + ox, y + h + k, c);
-        }
-        tile(g, PAPER, x, y, w, h, 64);
-        // Sombra del lomo (degradado de 14 px)
-        for (int i = 0; i < 14; i++) {
-            float t = 1 - i / 14f;
-            int a = (int) (t * t * 110);
-            int px = spineRight ? x + w - 1 - i : x + i;
-            g.fill(px, y, px + 1, y + h, a << 24 | 0x3A2410);
-        }
-        // Viñeteado suave por los otros bordes
-        for (int i = 0; i < 6; i++) {
-            int a = (int) ((1 - i / 6f) * (1 - i / 6f) * 55);
-            int c = a << 24 | 0x5A3E1E;
-            g.fill(x, y + i, x + w, y + i + 1, c);
-            g.fill(x, y + h - 1 - i, x + w, y + h - i, c);
-            int ex = spineRight ? x + i : x + w - 1 - i;
-            g.fill(ex, y, ex + 1, y + h, c);
-        }
+    public static void book(GuiGraphics g, int x, int y, boolean left) {
+        ready();
+        half(g, book, x, y, left);
     }
 
-    // Una hoja que pasa (durante el cambio de pestaña): un rectángulo de papel más oscuro según lo levantada que está
-    public static void turningSheet(GuiGraphics g, int x, int y, int w, int h, float lift, boolean spineRight) {
+    // La enredadera va encima de todo lo que haya en las páginas (también del mapa)
+    public static void foliage(GuiGraphics g, int x, int y, boolean left) {
+        ready();
+        half(g, foliage, x, y, left);
+    }
+
+    // La tapa de fuera, girando sobre el lomo: cada vez más estrecha
+    public static void front(GuiGraphics g, int spine, int y, int w) {
+        ready();
+        RenderSystem.enableBlend();
+        g.blit(front.texture, spine, y - 4, w, front.h, 0, 0, front.w, front.h, front.w, front.h);
+    }
+
+    // Una hoja que pasa (al cambiar de sección): la página encogida, más oscura cuanto más levantada, con su filo claro y su sombra
+    public static void turningSheet(GuiGraphics g, int x, int y, int w, int h, float lift, boolean left) {
         if (w <= 0) {
             return;
         }
-        tile(g, PAPER, x, y, w, h, 64);
-        int a = (int) (lift * 90);
-        g.fill(x, y, x + w, y + h, a << 24 | 0x4A3018);
-        // El borde que se levanta, más claro, y su sombra
-        int edge = spineRight ? x : x + w - 1;
+        ready();
+        int pageW = size.width / 2 - size.pageX;
+        int u = AtlasArt.MARGIN + (left ? size.pageX : size.width / 2);
+        g.blit(book.texture, x, y, w, h, u, AtlasArt.MARGIN + size.pageY, pageW, size.pageH, book.w, book.h);
+        g.fill(x, y, x + w, y + h, (int) (lift * 90) << 24 | 0x4A3018);
+        int edge = left ? x : x + w - 1;
         g.fill(edge, y, edge + 1, y + h, 0x90FFF6DC);
-        int sx = spineRight ? x - 4 : x + w;
+        int sx = left ? x - 4 : x + w;
         g.fill(sx, y + 2, sx + 4, y + h, (int) (lift * 70) << 24);
     }
 
-    // Marcapáginas de tela que sale por el borde derecho de la tapa, teñido de color, con su nombre
-    public static void ribbon(GuiGraphics g, Font font, int x, int y, int w, int color, Component label, boolean active, boolean enabled) {
-        float r = ((color >> 16) & 255) / 255f, gr = ((color >> 8) & 255) / 255f, b = (color & 255) / 255f;
-        float dim = enabled ? (active ? 1f : 0.78f) : 0.55f;
-        RenderSystem.enableBlend();
-        g.setColor(r * dim, gr * dim, b * dim, 1f);
-        // La textura mide 64x16: el cuerpo se estira y la punta en V se dibuja al final
-        int body = Math.max(0, w - 10);
-        g.blit(RIBBON, x, y, body, 16, 0, 0, 54, 16, 64, 16);
-        g.blit(RIBBON, x + body, y, 54, 0, 10, 16, 64, 16);
-        g.setColor(1, 1, 1, 1);
-        int textColor = enabled ? 0xFFFFF4E0 : 0xFFD8CCB8;
-        g.drawString(font, label, x + 8, y + 4, textColor, true);
+    // ---------- lo suelto: se pinta la primera vez que hace falta ----------
+
+    private static Sprite sprite(String key, java.util.function.Supplier<AtlasArt.Canvas> painter) {
+        return SPRITES.computeIfAbsent(key, k -> upload(painter.get()));
     }
 
-    // Línea de adorno centrada (96 px de la textura, escalada al ancho)
-    public static void flourish(GuiGraphics g, int cx, int y, int w) {
+    private static void draw(GuiGraphics g, Sprite sprite, int x, int y) {
         RenderSystem.enableBlend();
-        g.blit(FLOURISH, cx - w / 2, y, w, 7, 0, 0, 96, 7, 96, 7);
+        g.blit(sprite.texture, x, y, 0, 0, sprite.w, sprite.h, sprite.w, sprite.h);
+    }
+
+    // Marcapáginas de tela que sale por el borde derecho de la tapa, con su nombre
+    public static void ribbon(GuiGraphics g, Font font, int x, int y, int w, int color, Component label, boolean active, boolean enabled) {
+        float light = enabled ? (active ? 0.1f : -0.06f) : -0.22f;
+        // (siempre la misma tela: si se ve más corta, es que está más metida en el libro, que se dibuja encima)
+        int full = 72;
+        Sprite sprite = sprite("ribbon:" + color + ":" + light, () -> AtlasArt.ribbon(full, color, light));
+        draw(g, sprite, x + w - full, y - 2);
+        if (w < 54) {
+            return;
+        }
+        g.drawString(font, label, x + 14, y + 3, enabled ? 0xFFFFF4E0 : 0xFFD8CCB8, true);
+    }
+
+    // Línea de adorno a tinta, centrada
+    public static void flourish(GuiGraphics g, int cx, int y, int w) {
+        draw(g, sprite("flourish:" + w, () -> AtlasArt.flourish(w)), cx - w / 2, y - 2);
+    }
+
+    // El marco del mapa grande, que ocupa (x0, y0)-(x1, y1) sobre el libro de esquina (bx, by). Las puntas del mapa se tapan con el propio papel de debajo
+    public static void mapFrame(GuiGraphics g, int bx, int by, int x0, int y0, int x1, int y1) {
+        ready();
+        for (int i = 0; i < AtlasArt.MAP_RADIUS; i++) {
+            int w = AtlasArt.inset(i, AtlasArt.MAP_RADIUS);
+            if (w > 0) {
+                paper(g, bx, by, x0, y0 + i, w);
+                paper(g, bx, by, x1 - w, y0 + i, w);
+                paper(g, bx, by, x0, y1 - 1 - i, w);
+                paper(g, bx, by, x1 - w, y1 - 1 - i, w);
+            }
+        }
+        draw(g, sprite("map:" + (x1 - x0) + "x" + (y1 - y0), () -> AtlasArt.mapFrame(x1 - x0, y1 - y0)), x0 - 3, y0 - 3);
+    }
+
+    private static void paper(GuiGraphics g, int bx, int by, int x, int y, int w) {
+        g.blit(book.texture, x, y, x - bx + AtlasArt.MARGIN, y - by + AtlasArt.MARGIN, w, 1, book.w, book.h);
+    }
+
+    // Los dibujos a tinta del pie de las páginas (x, y = la esquina de la página)
+    public static void sketch(GuiGraphics g, int x, int y, int w, int h, boolean left) {
+        draw(g, sprite("sketch:" + w + "x" + h + left, () -> AtlasArt.sketch(w, h, left)), x, y);
+    }
+
+    public static void toast(GuiGraphics g, int w, int h) {
+        draw(g, sprite("toast:" + w + "x" + h, () -> AtlasArt.toast(w, h)), 0, 0);
+    }
+
+    public static void seal(GuiGraphics g, int x, int y) {
+        draw(g, sprite("seal", AtlasArt::seal), x, y);
+    }
+
+    public static void frame(GuiGraphics g, int x, int y) {
+        draw(g, sprite("frame", AtlasArt::frame), x, y);
+    }
+
+    public static void quill(GuiGraphics g, int x, int y) {
+        draw(g, sprite("quill", AtlasArt::quill), x, y);
+    }
+
+    // El marco del minimapa, encima de él (w x h = el minimapa con su borde de "inner" píxeles)
+    public static void hudFrame(GuiGraphics g, int w, int h, int inner) {
+        draw(g, sprite("hud:" + w + "x" + h, () -> AtlasArt.hudFrame(w, h, inner)), -AtlasArt.HUD_MARGIN, -AtlasArt.HUD_MARGIN);
+    }
+
+    public static void note(GuiGraphics g, int x, int y, int w, int h) {
+        draw(g, sprite("note:" + w + "x" + h, () -> AtlasArt.note(w, h)), x, y);
+    }
+
+    // Una textura repetida en mosaico (u/v pueden pasar de su tamaño: se repite)
+    public static void tile(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, int texSize) {
+        if (w > 0 && h > 0) {
+            g.blit(texture, x, y, Mth.positiveModulo(x, texSize), Mth.positiveModulo(y, texSize), w, h, texSize, texSize);
+        }
     }
 
     // Texto a tinta, cortado en líneas; devuelve la altura usada
@@ -140,19 +232,6 @@ public final class BookArt {
             yy += lineHeight;
         }
         return yy - y;
-    }
-
-    // Una textura de adorno, opcionalmente volteada (flipX)
-    public static void deco(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h, boolean flipX, float alpha) {
-        RenderSystem.enableBlend();
-        g.setColor(1, 1, 1, alpha);
-        if (flipX) {
-            // (volteada cambiando el orden de las coordenadas de textura: escalar por -1 haría que no se viera, por el "culling")
-            g.blit(texture, x, y, w, h, w, 0, -w, h, w, h);
-        } else {
-            g.blit(texture, x, y, 0, 0, w, h, w, h);
-        }
-        g.setColor(1, 1, 1, 1);
     }
 
     // Un icono de icons.png (64x64)

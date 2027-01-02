@@ -74,7 +74,7 @@ public class QuestTab implements AtlasScreen.Tab {
     public void init(AtlasScreen screen) {
         Font font = Minecraft.getInstance().font;
         String old = search != null ? search.getValue() : "";
-        search = new EditBox(font, screen.leftX + 26, screen.pageY + 31, screen.pageW - 40, 10, Component.translatable("comfysatlas.quests.search"));
+        search = new InkBox(font, screen.leftX + 26, screen.pageY + 31, screen.pageW - 40, 10, Component.translatable("comfysatlas.quests.search"));
         search.setBordered(false);
         search.setTextColor(BookArt.INK);
         search.setTextColorUneditable(BookArt.INK_SOFT);
@@ -166,9 +166,11 @@ public class QuestTab implements AtlasScreen.Tab {
 
     private void renderList(GuiGraphics g, Font font, int mouseX, int mouseY) {
         int x = screen.leftX, w = screen.pageW, top = screen.pageY;
-        // Adornos: una rama en la esquina de arriba a la izquierda y la pluma abajo a la derecha (debajo de la lista)
-        BookArt.deco(g, BookArt.BRANCH, x + 2, top + 2, 40, 40, false, 0.95f);
-        BookArt.deco(g, BookArt.QUILL, x + w - 30, top + screen.pageH - 54, 24, 48, false, 0.75f);
+        // Los dibujos a tinta, la enredadera y la pluma, debajo de lo escrito
+        BookArt.sketch(g, x, top, w, screen.pageH, true);
+        BookArt.sketch(g, screen.rightX, top, w, screen.pageH, false);
+        screen.renderFoliage(g);
+        BookArt.quill(g, x + w - 42, top + screen.pageH - 60);
         // Título y adorno
         Component title = Component.translatable("comfysatlas.quests.title");
         g.drawString(font, title, x + w / 2 - font.width(title) / 2, top + 9, BookArt.INK, false);
@@ -203,10 +205,10 @@ public class QuestTab implements AtlasScreen.Tab {
                     boolean isSelected = row.quest.def().id().equals(selected);
                     if (isSelected) {
                         // Un lavado de tinta suave y un marcapáginas rojo pequeño
-                        g.fill(x + 10, y, x + w - 10, y + ROW, 0x283B2A1A);
+                        ScrollBar.pill(g, x + 10, y, x + w - 10, y + ROW, 0x283B2A1A);
                         g.fill(x + 10, y, x + 12, y + ROW, 0xFF8A2A22);
                     } else if (hover) {
-                        g.fill(x + 10, y, x + w - 10, y + ROW, 0x143B2A1A);
+                        ScrollBar.pill(g, x + 10, y, x + w - 10, y + ROW, 0x143B2A1A);
                     }
                     ItemStack icon = iconOf(row.quest.def());
                     g.pose().pushPose();
@@ -230,10 +232,7 @@ public class QuestTab implements AtlasScreen.Tab {
         // Barra de desplazamiento fina, a lápiz
         int total = rows.size() * ROW, view = lb - lt;
         if (total > view) {
-            int barH = Math.max(12, view * view / total);
-            int barY = lt + (view - barH) * scroll / Math.max(1, total - view);
-            g.fill(x + w - 7, lt, x + w - 6, lb, 0x303B2A1A);
-            g.fill(x + w - 8, barY, x + w - 5, barY + barH, 0x903B2A1A);
+            ScrollBar.draw(g, x + w - 8, ScrollBar.WIDTH, lt, lb, view / (double) total, scroll / (double) Math.max(1, total - view), 0x303B2A1A, 0xC05B4028);
         }
     }
 
@@ -278,10 +277,14 @@ public class QuestTab implements AtlasScreen.Tab {
         int titleW = quest.state().completed ? w - 26 : w;
         y += BookArt.wrapped(g, font, def.title(), x, y, titleW, BookArt.INK, 10);
         if (quest.state().completed) {
-            BookArt.deco(g, BookArt.SEAL, x + w - 22, top - 4 - detailScroll, 24, 24, false, 1f);
+            BookArt.seal(g, x + w - 26, top - 3 - detailScroll);
         }
         Component category = def.category();
         g.drawString(font, category, x, y + 1, BookArt.INK_FADED, false);
+        if (quest.state().completed) {
+            Component stamp = Component.translatable("comfysatlas.quests.done_stamp");
+            g.drawString(font, stamp, x + w - 32 - font.width(stamp), y + 1, BookArt.INK_RED, false);
+        }
         y += 12;
         BookArt.flourish(g, x + w / 2, y, Math.min(96, w));
         y += 11;
@@ -336,7 +339,7 @@ public class QuestTab implements AtlasScreen.Tab {
             int fx = x;
             ItemStack hoverStack = null;
             for (ItemStack stack : def.rewardItems()) {
-                BookArt.icon(g, fx, y, 0, 16, 22, 22);
+                BookArt.frame(g, fx, y);
                 g.renderItem(stack, fx + 3, y + 3);
                 g.renderItemDecorations(font, stack, fx + 3, y + 3);
                 if (mouseX >= fx && mouseX < fx + 22 && mouseY >= y && mouseY < y + 22) {
@@ -345,7 +348,7 @@ public class QuestTab implements AtlasScreen.Tab {
                 fx += 25;
             }
             if (def.rewardXp() > 0) {
-                BookArt.icon(g, fx, y, 0, 16, 22, 22);
+                BookArt.frame(g, fx, y);
                 BookArt.icon(g, fx + 3, y + 3, 24, 16, 16, 16);
                 String xp = String.valueOf(def.rewardXp());
                 g.pose().pushPose();
@@ -367,11 +370,7 @@ public class QuestTab implements AtlasScreen.Tab {
         detailHeight = y + detailScroll - top + 4;
         // Si no cabe todo: una flechita de tinta abajo (se baja con la rueda)
         if (detailHeight > bottom - top && detailScroll < detailHeight - (bottom - top)) {
-            BookArt.icon(g, screen.rightX + screen.pageW - 14, bottom - 8, 34, 0, 7, 7);
-        }
-        if (quest.state().completed) {
-            Component stamp = Component.translatable("comfysatlas.quests.done_stamp");
-            g.drawString(font, stamp, x, bottom - 12, BookArt.INK_RED, false);
+            BookArt.icon(g, screen.rightX + screen.pageW / 2 - 3, bottom - 8, 34, 0, 7, 7);
         }
         if (hover != null) {
             g.renderTooltip(font, hover, mouseX, mouseY);

@@ -2,6 +2,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 
+// (El libro abierto, la enredadera, los marcapáginas, el sello, la pluma y los marcos no están aquí: los pinta AtlasArt dentro del juego)
 // GENERADOR DE TEXTURAS de Comfy's Atlas (pixel art hecho con código, sin copiar nada de otros mods).
 // Se ejecuta desde la carpeta comfys-atlas con:   java herramientas/GenerarTexturas.java
 // (Java 21 puede ejecutar un archivo .java suelto sin compilarlo antes). Escribe los PNG en src/main/resources/assets/comfysatlas/textures
@@ -21,15 +22,7 @@ public class GenerarTexturas {
         new File(OUT + "entity").mkdirs();
         item();
         paper();
-        leather();
-        corners();
-        ribbon();
-        branch();
-        seal();
-        quill();
-        flourish();
         icons();
-        toast();
         bookModel();
         System.out.println("Texturas escritas en " + new File(OUT).getAbsolutePath());
     }
@@ -194,6 +187,21 @@ public class GenerarTexturas {
         px(im, 12, 13, BRASS);
         px(im, 4, 2, BRASS);
         px(im, 4, 13, BRASS_D);
+        px(im, 11, 2, BRASS);
+        px(im, 12, 3, BRASS);
+        px(im, 11, 13, BRASS_D);
+        px(im, 12, 12, BRASS_D);
+        // Una esmeralda en el centro y una ramita que asoma por la esquina, como en el libro abierto
+        px(im, cx, cy, 0xFF2CB36A);
+        px(im, cx - 1, cy, 0xFF6BE39C);
+        px(im, cx, cy + 1, 0xFF16804A);
+        int[][] sprig = { { 2, 1, 1 }, { 3, 1, 0 }, { 4, 1, 2 }, { 2, 2, 2 }, { 3, 2, 1 }, { 4, 2, 0 }, { 5, 2, 1 }, { 2, 3, 0 }, { 3, 3, 1 }, { 4, 3, 2 }, { 3, 4, 2 } };
+        int[] greens = { GREEN_L, GREEN, GREEN_D };
+        for (int[] p : sprig) {
+            px(im, p[0], p[1], greens[p[2]]);
+        }
+        px(im, 3, 2, 0xFFF6D3DA);
+        px(im, 4, 2, 0xFFE0A6B8);
         outline(im, LEATHER_DD);
         save(im, "item/atlas.png");
     }
@@ -232,220 +240,6 @@ public class GenerarTexturas {
         float a = noise(gx % n, gy % n, s), b = noise((gx + 1) % n, gy % n, s);
         float c = noise(gx % n, (gy + 1) % n, s), d = noise((gx + 1) % n, (gy + 1) % n, s);
         return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
-    }
-
-    // ---------- cuero de la tapa (mosaico) ----------
-    static void leather() throws Exception {
-        BufferedImage im = img(64, 64);
-        for (int y = 0; y < 64; y++) {
-            for (int x = 0; x < 64; x++) {
-                float n = smooth(x, y, 16, 21) * 0.45f + smooth(x, y, 4, 22) * 0.35f + noise(x, y, 23) * 0.2f;
-                int c = mix(LEATHER_D, LEATHER_L, n);
-                // Poros del cuero
-                if (noise(x, y, 24) > 0.94f) {
-                    c = shade(c, 0.8f);
-                }
-                im.setRGB(x, y, c);
-            }
-        }
-        save(im, "gui/leather.png");
-    }
-
-    // ---------- esquinas de latón (4 cuartos de 16x16: arriba-izq, arriba-der, abajo-izq, abajo-der) ----------
-    static void corners() throws Exception {
-        BufferedImage base = img(16, 16);
-        // Una escuadra con una curva y un remache
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                boolean in = (x < 5 || y < 5) && x + y < 22 && x < 15 && y < 15;
-                if (x >= 5 && y >= 5) {
-                    float dx = x - 5, dy = y - 5;
-                    in = dx * dx + dy * dy < 9;
-                }
-                if (in) {
-                    float t = (x + y) / 30f;
-                    int c = mix(BRASS_L, BRASS_D, t);
-                    if (noise(x, y, 31) > 0.9f) {
-                        c = shade(c, 0.9f);
-                    }
-                    base.setRGB(x, y, c);
-                }
-            }
-        }
-        disc(base, 3.5f, 3.5f, 1.6f, BRASS_D);
-        px(base, 3, 3, BRASS_L);
-        outline(base, 0xFF4A3410);
-        BufferedImage im = img(32, 32);
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                int c = base.getRGB(x, y);
-                im.setRGB(x, y, c);
-                im.setRGB(31 - x, y, c);
-                im.setRGB(x, 31 - y, c);
-                im.setRGB(31 - x, 31 - y, c);
-            }
-        }
-        save(im, "gui/corners.png");
-    }
-
-    // ---------- marcapáginas de tela (gris, se tiñe al dibujarlo): 64x16 con la punta en V a la derecha ----------
-    static void ribbon() throws Exception {
-        BufferedImage im = img(64, 16);
-        for (int y = 1; y < 15; y++) {
-            for (int x = 0; x < 64; x++) {
-                int notch = Math.abs(y - 7) < 1 ? 7 : 7 - Math.abs(y - 7) / 1;
-                int end = 63 - Math.max(0, 6 - Math.abs(y - 7));
-                if (x > end) {
-                    continue;
-                }
-                float v = 0.82f + 0.18f * (float) Math.sin((y - 1) / 13.0 * Math.PI);
-                // Tejido: líneas finas
-                if ((x + y) % 3 == 0) {
-                    v *= 0.94f;
-                }
-                if (y == 2 || y == 13) {
-                    v *= 0.85f;
-                }
-                int g = clamp((int) (235 * v));
-                im.setRGB(x, y, 0xFF000000 | (g << 16) | (g << 8) | g);
-            }
-        }
-        // Costura clara a lo largo
-        for (int x = 1; x < 54; x += 3) {
-            px(im, x, 3, 0xFFFFFFFF);
-            px(im, x, 12, 0xFFFFFFFF);
-        }
-        outline(im, 0xFF505050);
-        save(im, "gui/ribbon.png");
-    }
-
-    // ---------- adornos de las esquinas de las páginas ----------
-    // Una rama con hojas que sale de la esquina (arriba-izquierda; se voltea al dibujarla)
-    static void branch() throws Exception {
-        BufferedImage im = img(48, 48);
-        // Rama curva
-        float px0 = 0, py0 = 2;
-        for (int i = 0; i <= 40; i++) {
-            float t = i / 40f;
-            float x = t * 42, y = 2 + t * t * 26 + (float) Math.sin(t * 3) * 3;
-            disc(im, x, y, Math.max(0.6f, 1.6f - t * 1.2f), mix(WOOD_D, WOOD, t));
-            // Hojas cada cierto tramo, alternando a un lado y a otro
-            if (i % 7 == 3) {
-                boolean up = (i / 7) % 2 == 0;
-                leaf(im, x, y, up ? -0.9f : 1.9f, 6 - t * 2);
-            }
-            px0 = x;
-            py0 = y;
-        }
-        leaf(im, px0, py0, 0.4f, 5);
-        // Bayas
-        disc(im, 18, 20, 1.6f, RED);
-        px(im, 17, 19, RED_L);
-        disc(im, 21, 22, 1.4f, RED_D);
-        outline(im, 0xFF2E2414);
-        save(im, "gui/deco_branch.png");
-    }
-
-    static void leaf(BufferedImage im, float x, float y, float ang, float len) {
-        float dx = (float) Math.cos(ang), dy = (float) Math.sin(ang);
-        for (float s = 0; s <= len; s += 0.5f) {
-            float w = (float) Math.sin(s / len * Math.PI) * len * 0.33f;
-            float cx = x + dx * s, cy = y + dy * s;
-            for (float k = -w; k <= w; k += 0.5f) {
-                int c = k < 0 ? GREEN_L : GREEN;
-                if (Math.abs(k) < 0.4f) {
-                    c = GREEN_D;
-                }
-                px(im, Math.round(cx - dy * k), Math.round(cy + dx * k), c);
-            }
-        }
-    }
-
-    // Un sello de lacre rojo con una estrella de cuatro puntas
-    static void seal() throws Exception {
-        BufferedImage im = img(24, 24);
-        for (int y = 0; y < 24; y++) {
-            for (int x = 0; x < 24; x++) {
-                float dx = x + 0.5f - 12, dy = y + 0.5f - 12;
-                float ang = (float) Math.atan2(dy, dx);
-                float r = 9.5f + (float) Math.sin(ang * 7) * 0.9f + noise(x, y, 41) * 0.6f;
-                float d = (float) Math.sqrt(dx * dx + dy * dy);
-                if (d < r) {
-                    float light = 1.1f - (dx + dy) / 30f;
-                    int c = shade(RED, light);
-                    if (d > r - 1.5f) {
-                        c = shade(RED_D, 1.05f);
-                    }
-                    if (d < 6.5f && d > 5.5f) {
-                        c = RED_D;
-                    }
-                    im.setRGB(x, y, c);
-                }
-            }
-        }
-        // Estrella (rosa de los vientos) en relieve
-        for (int i = -4; i <= 4; i++) {
-            int a = Math.abs(i);
-            px(im, 12 + i, 12, a < 4 ? RED_L : RED);
-            px(im, 12, 12 + i, a < 4 ? RED_L : RED);
-        }
-        px(im, 11, 11, RED_L);
-        px(im, 13, 13, RED_D);
-        px(im, 13, 11, RED_D);
-        px(im, 11, 13, RED_L);
-        outline(im, 0xFF3A0D0A);
-        save(im, "gui/deco_seal.png");
-    }
-
-    // Una pluma de escribir, inclinada
-    static void quill() throws Exception {
-        BufferedImage im = img(24, 48);
-        for (int i = 0; i < 44; i++) {
-            float t = i / 44f;
-            float x = 19 - t * 14, y = 2 + t * 42;
-            // Barbas de la pluma (más anchas en el centro)
-            float w = t < 0.75f ? (float) Math.sin(t / 0.75f * Math.PI) * 5.5f : 0;
-            for (float k = -w; k <= w * 0.7f; k += 0.5f) {
-                int c = k < 0 ? 0xFFF4F0E6 : 0xFFD9D3C4;
-                if (noise(i, Math.round(k * 2), 51) > 0.8f) {
-                    c = 0xFFBFB6A3;
-                }
-                px(im, Math.round(x + k * 0.85f), Math.round(y + k * 0.3f), c);
-            }
-            // Cañón
-            px(im, Math.round(x), Math.round(y), t < 0.9f ? 0xFFB8AE98 : INK);
-        }
-        outline(im, 0xFF4A4034);
-        save(im, "gui/deco_quill.png");
-    }
-
-    // Una línea de adorno (separador) dibujada a tinta: 96x7
-    static void flourish() throws Exception {
-        BufferedImage im = img(96, 7);
-        for (int x = 6; x < 90; x++) {
-            float d = Math.abs(x - 48) / 42f;
-            px(im, x, 3, alpha(INK, (int) (255 * (1 - d * 0.7f))));
-        }
-        // Rombo central y volutas
-        for (int i = -3; i <= 3; i++) {
-            int h = 3 - Math.abs(i);
-            for (int j = -h; j <= h; j++) {
-                px(im, 48 + i, 3 + j, Math.abs(j) == h ? INK : RED_D);
-            }
-        }
-        for (int s = -1; s <= 1; s += 2) {
-            int bx = 48 + s * 9;
-            px(im, bx, 2, INK);
-            px(im, bx + s, 1, INK);
-            px(im, bx + 2 * s, 1, INK);
-            px(im, bx + 3 * s, 2, INK);
-            px(im, bx, 4, INK);
-            px(im, bx + s, 5, INK);
-            px(im, bx + 2 * s, 5, INK);
-            px(im, bx + 3 * s, 4, INK);
-            disc(im, s < 0 ? 5 : 90, 3, 1.5f, INK);
-        }
-        save(im, "gui/flourish.png");
     }
 
     // ---------- iconos pequeños (64x64) ----------
@@ -562,38 +356,6 @@ public class GenerarTexturas {
                 im.setRGB(rx + x, ry + y, sub.getRGB(x, y));
             }
         }
-    }
-
-    // ---------- fondo del aviso (toast): una hoja de pergamino con borde de cuero, 160x32 ----------
-    static void toast() throws Exception {
-        BufferedImage im = img(160, 32);
-        for (int y = 0; y < 32; y++) {
-            for (int x = 0; x < 160; x++) {
-                boolean border = x < 3 || y < 3 || x > 156 || y > 28;
-                int c;
-                if (border) {
-                    c = mix(LEATHER_L, LEATHER_D, noise(x, y, 71) * 0.6f + (y > 16 ? 0.3f : 0));
-                } else {
-                    float n = smooth(x % 64, y, 8, 72) * 0.6f + noise(x, y, 73) * 0.4f;
-                    c = mix(PAPER_D, PAPER_L, n);
-                    // Viñeteado suave
-                    float ex = Math.min(x - 3, 156 - x) / 12f, ey = Math.min(y - 3, 28 - y) / 6f;
-                    float v = Math.min(1, Math.min(ex, ey));
-                    c = mix(PAPER_DD, c, 0.5f + v * 0.5f);
-                }
-                im.setRGB(x, y, c);
-            }
-        }
-        for (int x = 4; x < 156; x += 3) {
-            px(im, x, 1, STITCH);
-            px(im, x, 30, STITCH);
-        }
-        // Esquinas redondeadas
-        int[][] cut = { { 0, 0 }, { 159, 0 }, { 0, 31 }, { 159, 31 } };
-        for (int[] k : cut) {
-            px(im, k[0], k[1], 0);
-        }
-        save(im, "gui/toast.png");
     }
 
     // ---------- textura del libro 3D (en la mano): 64x32 ----------

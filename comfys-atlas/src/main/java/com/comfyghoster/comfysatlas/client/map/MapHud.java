@@ -71,17 +71,6 @@ public final class MapHud {
         float cx = WIDTH / 2.0f, cy = HEIGHT / 2.0f;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        // El marco: cuero con borde oscuro y costura
-        BookArt.tile(g, BookArt.LEATHER, 0, 0, WIDTH, HEIGHT, 64);
-        g.renderOutline(0, 0, WIDTH, HEIGHT, 0xFF2A160A);
-        for (int i = 4; i < WIDTH - 4; i += 4) {
-            g.fill(i, 2, i + 2, 3, BookArt.STITCH);
-            g.fill(i, HEIGHT - 3, i + 2, HEIGHT - 2, BookArt.STITCH);
-        }
-        for (int j = 4; j < HEIGHT - 4; j += 4) {
-            g.fill(2, j, 3, j + 2, BookArt.STITCH);
-            g.fill(WIDTH - 3, j, WIDTH - 2, j + 2, BookArt.STITCH);
-        }
         BookArt.tile(g, BookArt.PAPER, x0, y0, x1 - x0, y1 - y0, 64);
 
         // El mapa, centrado en el jugador; con "rotateMap", lo que miras queda arriba
@@ -142,15 +131,7 @@ public final class MapHud {
         g.pose().popPose();
         g.disableScissor();
 
-        // Sombra suave por dentro del marco: el papel queda hundido en el cuero
-        for (int i = 0; i < 4; i++) {
-            int c = (90 - i * 22) << 24 | 0x2A1A0A;
-            g.fill(x0, y0 + i, x1, y0 + i + 1, c);
-            g.fill(x0, y1 - 1 - i, x1, y1 - i, c);
-            g.fill(x0 + i, y0, x0 + i + 1, y1, c);
-            g.fill(x1 - 1 - i, y0, x1 - i, y1, c);
-        }
-        g.renderOutline(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 0xFF2A160A);
+        BookArt.hudFrame(g, WIDTH, HEIGHT, FRAME);
     }
 
     // Una distancia en bloques, en píxeles del mapa (girado "turn" grados)

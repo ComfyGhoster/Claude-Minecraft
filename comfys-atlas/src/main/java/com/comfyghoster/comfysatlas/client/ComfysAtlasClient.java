@@ -114,6 +114,9 @@ public class ComfysAtlasClient {
             return;
         }
         MapScanner.tick(mc);
+        if (mc.screen == null) {
+            AtlasScreen.prepare(mc);
+        }
         // La tecla M
         while (AtlasKeys.OPEN.consumeClick()) {
             if (mc.screen == null) {

@@ -77,6 +77,11 @@ public class MapTab implements AtlasScreen.Tab {
         return screen.pageY + screen.pageH - 16;
     }
 
+    // El botón de centrar, a la izquierda de la mata de la esquina
+    private int centerX() {
+        return x1() - 44;
+    }
+
     private double cx() {
         return (x0() + x1()) / 2.0;
     }
@@ -214,8 +219,8 @@ public class MapTab implements AtlasScreen.Tab {
             g.fill(spine - 1 - i, y0, spine - i, y1, a << 24 | 0x2A1A0A);
             g.fill(spine + i, y0, spine + i + 1, y1, a << 24 | 0x2A1A0A);
         }
-        // Marco fino a tinta alrededor del mapa
-        g.renderOutline(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 0x803B2A1A);
+        BookArt.mapFrame(g, screen.bx, screen.by, x0, y0, x1, y1);
+        screen.renderFoliage(g);
         // --- Pie de página: coordenadas, zoom y botón de centrar ---
         int fy = y1 + 4;
         String coords;
@@ -228,9 +233,9 @@ public class MapTab implements AtlasScreen.Tab {
         g.drawString(Minecraft.getInstance().font, coords, x0 + 2, fy, BookArt.INK_SOFT, false);
         Component hint = Component.translatable("comfysatlas.map.hint");
         int hw = Minecraft.getInstance().font.width(hint);
-        g.drawString(Minecraft.getInstance().font, hint, x1 - hw - 16, fy, BookArt.INK_FADED, false);
+        g.drawString(Minecraft.getInstance().font, hint, centerX() - hw - 9, fy, BookArt.INK_FADED, false);
         // Botón de centrar (una pequeña rosa de los vientos dibujada)
-        int bx = x1 - 10, by = fy + 3;
+        int bx = centerX(), by = fy + 3;
         boolean over = Math.abs(mouseX - bx) <= 6 && Math.abs(mouseY - by) <= 6;
         int c = over ? BookArt.INK_RED : (follow ? BookArt.INK_FADED : BookArt.INK);
         g.fill(bx - 5, by, bx + 6, by + 1, c);
@@ -290,7 +295,7 @@ public class MapTab implements AtlasScreen.Tab {
                 return true;
             }
         }
-        int bx = x1() - 10, by = y1() + 7;
+        int bx = centerX(), by = y1() + 7;
         if (Math.abs(x - bx) <= 6 && Math.abs(y - by) <= 6) {
             follow = true;
             screen.play(SoundEvents.UI_BUTTON_CLICK.value(), 1.3f, 0.4f);
