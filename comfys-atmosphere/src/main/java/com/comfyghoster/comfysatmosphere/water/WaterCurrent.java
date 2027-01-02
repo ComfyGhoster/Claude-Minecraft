@@ -144,7 +144,11 @@ public final class WaterCurrent {
         }
         float[] out = new float[3];
         flow(river, open, PAD * WIDE + PAD, WIDE, out);
-        cells.put(key, out);
+        // (solo se guarda si ya estaba cargado todo lo mirado: de un trozo de mundo sin cargar se lee otro bioma, y se quedaria sin corriente para siempre)
+        int reach = PAD * 4;
+        if (level.hasChunksAt((qx << 2) - reach, (qz << 2) - reach, (qx << 2) + reach + 3, (qz << 2) + reach + 3)) {
+            cells.put(key, out);
+        }
         return out;
     }
 
@@ -179,10 +183,47 @@ public final class WaterCurrent {
                 || !entity.isPushedByFluid() && !(entity instanceof net.minecraft.world.entity.vehicle.Boat) || entity.isSpectator()) {
             return;
         }
-        if (pushedByWave(entity) || !entity.isInWater() || Config.WATER_CURRENT.get() <= 0.0 || !openWater(entity)) {
+        Vec3 stroke = stroke(entity);
+        if (pushedByWave(entity, stroke) || !entity.isInWater() || Config.WATER_CURRENT.get() <= 0.0 || !openWater(entity)) {
             return;
         }
-        carry(entity, at(entity.level(), entity.getX(), entity.getZ()), entity.onGround() ? STANDING : 1.0);
+        Vec3 current = at(entity.level(), entity.getX(), entity.getZ());
+        if (stroke != null) {
+            swimIn(entity, current, stroke);
+        } else {
+            carry(entity, current, entity.onGround() ? STANDING : 1.0);
+        }
+    }
+
+    // ---- NADANDO ----
+    // Quien nada manda sobre su nado: el agua solo le suma su propia velocidad. A favor va más deprisa, y en contra más despacio, pero siempre avanza. Nunca
+    // lo saca del agua: Minecraft creería que ha salido y le cortaría el nado
+
+    // Lo más que le resta nadando en contra (bloques por tick; nadando normal se hacen 0,098)
+    private static final double AGAINST = 0.05;
+
+    // Hacia dónde nada (según sus teclas), o null si no nada
+    @org.jetbrains.annotations.Nullable
+    private static Vec3 stroke(Entity entity) {
+        if (!(entity instanceof net.minecraft.client.player.LocalPlayer player) || !player.isInWater() || player.onGround() && !player.isSwimming()) {
+            return null;
+        }
+        Vec3 keys = new Vec3(player.input.leftImpulse, 0.0, player.input.forwardImpulse);
+        return keys.lengthSqr() < 1.0e-3 ? null : keys.normalize().yRot(-player.getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    // El empuje justo para sumar la velocidad del agua: el agua frena cada tick una parte fija (más despacio, un 20 %; nadando rápido, un 10 %), y se repone
+    private static void swimIn(Entity entity, Vec3 water, Vec3 stroke) {
+        double speed = water.length();
+        if (speed < 1.0e-4) {
+            return;
+        }
+        double facing = water.dot(stroke) / speed;
+        if (facing < 0.0) {
+            // (de través, entera; de frente, hasta AGAINST)
+            water = water.scale(Math.min(speed, Mth.lerp(-facing, Math.max(speed, AGAINST), AGAINST)) / speed);
+        }
+        push(entity, water.scale(entity.isSprinting() ? 0.1 : 0.2));
     }
 
     // Agua quieta a cielo abierto y a la altura del mar o cerca (la que ya corre la mueve Minecraft; en una piscina o una cueva no hay corriente)
@@ -215,7 +256,7 @@ public final class WaterCurrent {
     }
 
     // ¿Le ha cogido una ola de choque? Lo lleva hacia la orilla a la velocidad de la ola y lo sube con ella
-    private static boolean pushedByWave(Entity entity) {
+    private static boolean pushedByWave(Entity entity, @org.jetbrains.annotations.Nullable Vec3 stroke) {
         Waves w = waves;
         if (w == null || !Config.SHORE_WAVE_PUSH.get() || w.dimension() != entity.level().dimension()) {
             return false;
@@ -235,8 +276,13 @@ public final class WaterCurrent {
         double strong = Math.min(1.0, h / 0.8);
         double speed = ShoreWaves.speed(Math.max(0.0f, w.dist()[c] - 0.5f)) / 20.0;
         Vec3 to = new Vec3(w.nx()[c], 0.0, w.nz()[c]);
+        if (stroke != null) {
+            swimIn(entity, to.scale(speed * strong), stroke);
+            // (sube con la ola solo hasta donde hay agua de verdad)
+            top = Math.min(top, w.waterY()[c] + 0.15);
+        }
         Vec3 v = entity.getDeltaMovement();
-        double missing = speed * strong - v.dot(to);
+        double missing = stroke != null ? 0.0 : speed * strong - v.dot(to);
         if (missing > 0.0) {
             push(entity, to.scale(Math.min(missing, 0.06 * strong)));
         }

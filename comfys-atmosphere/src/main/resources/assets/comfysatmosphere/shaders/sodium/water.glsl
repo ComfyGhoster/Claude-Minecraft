@@ -262,7 +262,6 @@ vec4 ca_waves(vec4 color, vec3 dir, float dist, vec3 world, float light, float c
 
     // 2) El reflejo del cielo en las caras de las olas que miran a lo lejos (mas cuanto mas rasante se mira)
     float fres = pow(1.0 - clamp(dot(n, -dir), 0.0, 1.0), 4.0);
-    fres = floor(fres * 4.0 + 0.5) / 4.0;
     c = mix(c, c * 1.35 + vec3(0.04, 0.07, 0.09) * light, fres * 0.55 * k);
     color.a = mix(color.a, min(color.a + 0.2, 1.0), fres * k);
 
@@ -331,10 +330,9 @@ vec4 ca_wavesPixel(vec4 color, vec3 dir, float dist, vec3 world, float light, fl
     float tone = step(0.5, s) - step(s, -0.45);
     c *= 1.0 + tone * 0.16 * k;
 
-    // 2) El brillo del cielo a lo lejos (mas cuanto mas rasante se mira), en 3 franjas: se mide con el agua plana, asi no sale un
-    //    tablero de pixeles sueltos
+    // 2) El brillo del cielo a lo lejos (mas cuanto mas rasante se mira): se mide con el agua plana, asi no sale un tablero de pixeles
+    //    sueltos. GRADUAL: depende del angulo desde los ojos, y en escalones cada franja dibujaba un aro alrededor de la camara
     float fres = pow(1.0 - clamp(-dir.y, 0.0, 1.0), 4.0);
-    fres = floor(fres * 3.0 + 0.5) / 3.0;
     c = mix(c, c * 1.35 + vec3(0.04, 0.07, 0.09) * light, fres * 0.55 * k);
     color.a = mix(color.a, min(color.a + 0.2, 1.0), fres * k);
 
@@ -551,10 +549,10 @@ vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
         // (estilo pixel: la fuerza del reflejo se mide con el agua plana: cambia por franjas, no pixel a pixel)
         grazing = mix(grazing, 1.0 - clamp(-rdir.y, 0.0, 1.0), ca_pixelStyle());
         float fres = 0.06 + 0.94 * pow(grazing, 4.0);
-        // SEGUIR EL RAYO ES LO MAS CARO DEL AGUA. Si el reflejo no va a llegar a notarse (mirando hacia abajo, su fuerza se redondea a cero en el
-        // estilo pixel), no se sigue: la imagen es la misma
+        // SEGUIR EL RAYO ES LO MAS CARO DEL AGUA. Si el reflejo no va a llegar a notarse (mirando hacia abajo, en el estilo pixel
+        // su fuerza empieza desde cero justo en "least": sin corte), no se sigue: la imagen es la misma
         float most = fres * ca_Refl.x;
-        float least = mix(0.01, 0.125, ca_pixelStyle());
+        float least = mix(0.01, 0.07, ca_pixelStyle());
         vec3 refl = vec3(0.0);
         if (most >= least || ca_Refl.w < 0.5) {
             refl = ca_reflection(start + vec3(0.0, 0.02, 0.0), r);
@@ -565,11 +563,12 @@ vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
         // agua con su luz (la de las antorchas). Antes reflejaba un cielo oscurecido y el agua de las cuevas salia casi negra
         float skyVis = smoothstep(0.3, 0.9, ca_LightUv.y);
         float amount = fres * ca_Refl.x * mix(ca_reflFound, 1.0, skyVis);
-        // Estilo pixel: el reflejo en pocos tonos (franjas de brillo, sin degradados) y su fuerza en 4 escalones
+        // Estilo pixel: lo que se refleja de la escena, en pocos tonos. El cielo no: su color depende del angulo y saldrian aros
         if (ca_pixelStyle() > 0.5) {
             float rl = max(dot(refl, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
-            refl *= (floor(rl * 6.0 + 0.5) / 6.0 + 0.04) / (rl + 0.04);
-            amount = floor(amount * 4.0 + 0.5) / 4.0;
+            refl *= mix(1.0, (floor(rl * 6.0 + 0.5) / 6.0 + 0.04) / (rl + 0.04), ca_reflFound);
+            amount = max(amount - 0.07, 0.0) / 0.93;
+            // (cuanto refleja, sin escalones: depende del angulo desde los ojos y salian aros alrededor de la camara)
         }
         color.rgb = mix(color.rgb, refl, amount);
         color.a = mix(color.a, 1.0, amount * 0.8);

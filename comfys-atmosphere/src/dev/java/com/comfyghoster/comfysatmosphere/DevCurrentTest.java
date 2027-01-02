@@ -132,8 +132,13 @@ final class DevCurrentTest {
                 ComfysAtmosphere.LOGGER.info("[DevTests] corriente {} en 5 s: jugador {}, objeto {}, barca {} bloques en su direccion (jugador: sube y baja {})", PLACES[i],
                         f(player.position().subtract(from).dot(toward)), f(item.position().subtract(itemFrom).dot(toward)),
                         f(boat.position().subtract(boatFrom).dot(toward)), f(highest - lowest));
-                item.discard();
-                boat.discard();
+                Entity stick = item;
+                Entity raft = boat;
+                // (en el hilo del servidor: desde este se le rompia la lista de entidades)
+                server.execute(() -> {
+                    stick.discard();
+                    raft.discard();
+                });
             }
         }
     }
