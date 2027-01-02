@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.comfyghoster.comfystales.ComfysTales;
+import com.comfyghoster.comfystales.client.ui.MenuIcon;
 import com.comfyghoster.comfystales.client.ui.ModLookup;
 import com.comfyghoster.comfystales.client.ui.TalesUi;
 import com.comfyghoster.comfystales.mixin.ButtonAccessor;
@@ -60,6 +61,7 @@ public final class TalesPause {
         ORDER.put("gui.stats", "pause_stats");
         ORDER.put("menu.shareToLan", "pause_lan");
         ORDER.put("menu.playerReporting", "pause_social");
+        ORDER.put("#gallery", "opt_gallery");
         ORDER.put("fml.menu.mods", "pause_mods");
         ORDER.put("menu.feedback", "pause_feedback");
         ORDER.put("menu.sendFeedback", "pause_feedback");
@@ -74,6 +76,8 @@ public final class TalesPause {
     private static final List<MenuButton> ours = new ArrayList<>();
     private static long openedAt;
     private static PauseScreen animated;
+    // Tu personaje a la derecha, con su botón "Personalizar"
+    private static PersonalizeButton personalize;
     // El "Está sonando" de Comfy's Melodies (arriba a la derecha), si está instalado
     private static NowPlayingButton nowPlaying;
 
@@ -152,8 +156,13 @@ public final class TalesPause {
         for (Map.Entry<String, String> entry : ORDER.entrySet()) {
             String key = entry.getKey();
             Component label = Component.translatable("menu.comfystales." + entry.getValue());
+            MenuIcon icon = MenuIcon.of(entry.getValue());
+            if (key.equals("#gallery")) {
+                ours.add(new MenuButton(label, icon, () -> Minecraft.getInstance().setScreen(new com.comfyghoster.comfystales.client.gallery.GalleryScreen(pause)), -1));
+                continue;
+            }
             if (key.equals("#more")) {
-                ours.add(new MenuButton(label, () -> Minecraft.getInstance().setScreen(
+                ours.add(new MenuButton(label, icon, () -> Minecraft.getInstance().setScreen(
                         new TalesOptionsScreen(pause, TalesOptionsScreen.Category.MORE, List.copyOf(modWidgets))), modWidgets.size()));
                 continue;
             }
@@ -165,19 +174,25 @@ public final class TalesPause {
             if (key.equals("menu.sendFeedback")) {
                 vanilla.remove("menu.reportBugs");
             }
-            MenuButton button = new MenuButton(label, original::onPress, -1);
+            MenuButton button = new MenuButton(label, icon, original::onPress, -1);
             button.active = original.active;
             ours.add(button);
         }
         // Cualquier botón de Minecraft que no estuviera en la lista, con su texto de siempre
         for (AbstractButton original : vanilla.values()) {
-            MenuButton button = new MenuButton(original.getMessage(), original::onPress, -1);
+            MenuButton button = new MenuButton(original.getMessage(), null, original::onPress, -1);
             button.active = original.active;
             ours.add(Math.max(0, ours.size() - 1), button);
         }
         layout(pause);
         for (MenuButton button : ours) {
             event.addListener(button);
+        }
+        personalize = null;
+        if (Minecraft.getInstance().player != null) {
+            personalize = new PersonalizeButton(pause);
+            personalize.place(pause);
+            event.addListener(personalize);
         }
         nowPlaying = null;
         if (MelodiesBridge.available()) {
@@ -242,6 +257,9 @@ public final class TalesPause {
         g.fillGradient(0, 0, screen.width, screen.height, TalesUi.argb(0.25f * a, 0x000000), TalesUi.argb(0.45f * a, 0x000000));
         TalesUi.sideShade(g, screen.width, screen.height, 0.55f, Math.round(0xC0 * a));
         g.fillGradient(0, Math.round(screen.height * 0.6f), screen.width, screen.height, 0x00000000, TalesUi.argb(0.3f * a, 0x000000));
+        Minecraft mc = Minecraft.getInstance();
+        double gui = mc.getWindow().getGuiScale();
+        drawDoll(g, screen, (int) (mc.mouseHandler.xpos() / gui), (int) (mc.mouseHandler.ypos() / gui), TalesUi.smooth((t - 0.25f) / 0.5f));
     }
 
     // El título y las barras de cine, por encima de todo
@@ -264,6 +282,106 @@ public final class TalesPause {
                 titleScale(h), TalesUi.smooth(t / 0.45f), rgb, Math.round(screen.width * 0.26f));
         TalesUi.bars(g, screen.width, h, t / 0.35f);
         g.pose().popPose();
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // TU PERSONAJE, a la derecha: entre "Está sonando" (arriba) y los consejos de Tips (abajo), sin tocar ninguno. Del torso para arriba, y el torso se
+    // difumina hacia abajo, donde va el botón "Personalizar"
+
+    // Lo que ocupan como mucho los consejos de Tips, desde la barra de abajo
+    private static final int TIP_ROOM = 58;
+    private static final int DOLL_GAP = 8;
+
+    // {centro en x, arriba, abajo}: el hueco libre
+    private static int[] dollRoom(Screen screen) {
+        int h = screen.height;
+        int margin = Math.max(22, Math.round(screen.width * 0.075f));
+        int left = Math.round(screen.width * 0.62f);
+        // (lo mismo que ocupa "Está sonando", con su pista de "Elegir canción", haya o no Melodies: que no salte de sitio)
+        int top = headerY(h) + 14 + Math.round(9 * textScale(h)) + 18 + DOLL_GAP;
+        int bottom = h - TalesUi.barHeight(h) - TIP_ROOM - DOLL_GAP;
+        return new int[] { (left + screen.width - margin) / 2, top, bottom };
+    }
+
+    private static void drawDoll(GuiGraphics g, Screen screen, int mouseX, int mouseY, float alpha) {
+        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+        int[] room = dollRoom(screen);
+        float tall = room[2] - room[1];
+        if (player == null || personalize == null || tall < 40) {
+            return;
+        }
+        // De la coronilla (con sitio para un sombrero: 2,05 bloques) a la cadera (0,72): eso llena el hueco
+        float scale = tall / 1.33f;
+        float feetY = room[1] + 2.05f * scale;
+        float lookX = Mth.clamp((mouseX - room[0]) / (screen.width * 0.5f), -1.0f, 1.0f);
+        float lookY = Mth.clamp((mouseY - (feetY - 1.6f * scale)) / (screen.height * 0.6f), -1.0f, 1.0f);
+        PaperDoll.drawFading(g, player, room[0], feetY, scale, -16.0f, -lookX, lookY, feetY - 1.12f * scale, feetY - 0.74f * scale, alpha);
+    }
+
+    // "Personalizar", sobre el final difuminado del torso
+    static final class PersonalizeButton extends AbstractButton {
+        private final PauseScreen pause;
+        private boolean wasHot;
+
+        PersonalizeButton(PauseScreen pause) {
+            super(0, 0, 100, 20, Component.translatable("menu.comfystales.personalize"));
+            this.pause = pause;
+        }
+
+        void place(Screen screen) {
+            int[] room = dollRoom(screen);
+            int w = Minecraft.getInstance().font.width(getMessage()) + 52;
+            setWidth(w);
+            setX(room[0] - w / 2);
+            setY(room[2] - 20);
+            visible = room[2] - room[1] >= 40;
+        }
+
+        @Override
+        public void onPress() {
+            Minecraft.getInstance().setScreen(new PersonalizeScreen(pause));
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            float appear = TalesUi.smooth(((Util.getMillis() - openedAt) / 1000.0f - 0.5f) / 0.4f);
+            if (appear <= 0.02f) {
+                return;
+            }
+            boolean hot = isHoveredOrFocused();
+            if (hot && !wasHot) {
+                TalesUi.hover();
+            }
+            wasHot = hot;
+            Font font = Minecraft.getInstance().font;
+            float icon = MenuIcon.size(16);
+            int textW = font.width(getMessage());
+            int cx = getX() + getWidth() / 2 + Math.round(icon / 2.0f) + 2;
+            int cy = getY() + getHeight() / 2;
+            g.pose().pushPose();
+            g.pose().translate(0.0f, 0.0f, 250.0f);
+            MenuIcon.PERSON.draw(g, cx - textW / 2.0f - icon - 5, cy, icon, hot, appear);
+            g.drawString(font, getMessage(), cx - textW / 2, cy - 4, TalesUi.argb(appear, hot ? 0xFFFFFF : TalesUi.TEXT), true);
+            TalesUi.centerLine(g, cx, cy + 7, textW / 2 + 6, appear * (hot ? 1.0f : 0.45f), hot ? TalesUi.accent() : 0xFFFFFF);
+            if (hot) {
+                int beat = Math.round((Mth.sin(TalesUi.seconds() * 5.0f) + 1.0f) * 1.2f);
+                TalesUi.arrow(g, cx + textW / 2 + 5 + beat, cy, true, TalesUi.argb(appear, TalesUi.accent()));
+            }
+            g.pose().popPose();
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    // (el lienzo del muñeco, al cerrar la pausa)
+    @SubscribeEvent
+    public static void onClosing(ScreenEvent.Closing event) {
+        if (event.getScreen() == current) {
+            PaperDoll.release();
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -484,14 +602,16 @@ public final class TalesPause {
     // Una opción del menú de pausa: texto grande, y al pasar el ratón la flechita y la línea del color de la raza. Las opciones
     // aparecen una detrás de otra al abrir el menú
     static final class MenuButton extends AbstractButton {
+        private final MenuIcon icon;
         private final Runnable action;
         private final int count;
         float scale = 1.0f;
         int index;
         private boolean wasHot;
 
-        MenuButton(Component label, Runnable action, int count) {
+        MenuButton(Component label, MenuIcon icon, Runnable action, int count) {
             super(0, 0, 100, 14, label);
+            this.icon = icon;
             this.action = action;
             this.count = count;
         }
@@ -522,7 +642,7 @@ public final class TalesPause {
                 label = label.copy().append(Component.literal("  " + count).withStyle(s -> s.withColor(TalesUi.accent())));
             }
             float alpha = active ? eased : eased * 0.45f;
-            TalesUi.menuItem(g, font, label, x, y, scale, hot, alpha, TalesUi.accent(), TalesUi.seconds());
+            TalesUi.menuItem(g, font, icon, label, x, y, scale, getHeight(), hot, hot, alpha, TalesUi.accent(), TalesUi.seconds());
         }
 
         @Override

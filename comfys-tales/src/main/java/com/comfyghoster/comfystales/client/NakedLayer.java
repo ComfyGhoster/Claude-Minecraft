@@ -48,7 +48,7 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     // Antes de dibujar a un jugador: fuera la segunda capa de su skin (chaqueta, mangas y perneras)
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-        if (!TalesClientConfig.underwearBody()) {
+        if (!(event.getEntity() instanceof AbstractClientPlayer shown) || !ClientLooks.naked(shown)) {
             return;
         }
         PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
@@ -62,7 +62,7 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
             float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!TalesClientConfig.underwearBody() || player.isInvisible()) {
+        if (!ClientLooks.naked(player) || player.isInvisible()) {
             return;
         }
         PlayerModel<AbstractClientPlayer> model = getParentModel();
@@ -82,7 +82,7 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
 
     // Primera persona de Comfy's First Person: solo las mangas y perneras de las piezas que se ven (brazos; piernas en las patadas)
     void renderLimbs(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player) {
-        if (!TalesClientConfig.underwearBody() || player.isInvisible()) {
+        if (!ClientLooks.naked(player) || player.isInvisible()) {
             return;
         }
         PlayerModel<AbstractClientPlayer> model = getParentModel();
@@ -108,7 +108,7 @@ public class NakedLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
     // brazo (camisa, armadura de cuero, guantes...), igual que se ve en tercera persona
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
-        if (!TalesClientConfig.underwearBody()) {
+        if (!ClientLooks.naked(event.getPlayer())) {
             return;
         }
         AbstractClientPlayer player = event.getPlayer();

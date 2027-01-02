@@ -22,6 +22,7 @@ public final class DevTests {
     public static void init() {
         DevPreview.init();
         DevMenuTest.init();
+        com.comfyghoster.comfystales.client.DevLookTest.init();
         DevArrowsTest.init();
         DevCreatorTest.init();
         DevEarsTest.init();

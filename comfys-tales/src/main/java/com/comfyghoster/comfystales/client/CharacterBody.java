@@ -76,6 +76,11 @@ public final class CharacterBody {
     // Brazos finos o normales según el personaje creado (null = los de su skin, como siempre)
     @Nullable
     public static PlayerSkin.Model armsOf(AbstractClientPlayer player) {
+        // (con la ropa de su skin a la vista, los de esa skin)
+        PlayerSkin.Model ofSkin = ClientLooks.model(player);
+        if (ofSkin != null) {
+            return ofSkin;
+        }
         Appearance look = ClientAppearance.of(player);
         if (look == null) {
             return null;

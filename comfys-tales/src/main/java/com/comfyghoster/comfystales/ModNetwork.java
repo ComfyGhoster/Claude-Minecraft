@@ -30,8 +30,8 @@ public final class ModNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         // "optional()": con Tales en tu ordenador puedes entrar a servidores que no lo tienen. Al revés no: el servidor manda objetos, bloques
-        // y efectos que un cliente sin Tales no conoce (ver requireTales). "6": la creación de personaje. "7": las caras (ojos, boca, expresiones). "9": las caras de Minecraft
-        PayloadRegistrar registrar = event.registrar("9").optional();
+        // y efectos que un cliente sin Tales no conoce (ver requireTales). "6": la creación de personaje. "7": las caras (ojos, boca, expresiones). "9": las caras de Minecraft. "10": el aspecto (Look)
+        PayloadRegistrar registrar = event.registrar("10").optional();
         // La creación de personaje: cómo es cada uno (a todos los que le ven) y el personaje creado (al servidor)
         registrar.playToClient(RacePayloads.AppearanceSync.TYPE, RacePayloads.AppearanceSync.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientAppearance.onSync(
@@ -42,6 +42,14 @@ public final class ModNetwork {
                         ServerRaces.create(player, payload.race(), payload.appearance());
                     }
                 }));
+        // El aspecto de "Personalizar" (skin y armadura a la vista): el tuyo al servidor, y él a los que te ven
+        registrar.playToServer(Look.Set.TYPE, Look.Set.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                ServerLooks.set(player, payload.look());
+            }
+        }));
+        registrar.playToClient(Look.Sync.TYPE, Look.Sync.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientLooks.onSync(payload.player(), payload.look())));
         // Las caras: cómo es la de cada uno, la tuya (al servidor) y quién habla (para mover su boca)
         registrar.playToClient(FacePayloads.Sync.TYPE, FacePayloads.Sync.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfystales.client.ClientFaces.onSync(payload.player(),

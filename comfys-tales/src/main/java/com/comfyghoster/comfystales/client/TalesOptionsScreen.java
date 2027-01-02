@@ -162,6 +162,10 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
             if (c == Category.COMFYS && !ModList.get().isLoaded("comfyshud")) {
                 continue;
             }
+            // (desde la pausa, la galería tiene ya su sitio en el primer menú)
+            if (c == Category.GALLERY && parent instanceof net.minecraft.client.gui.screens.PauseScreen) {
+                continue;
+            }
             menu.add(c);
         }
         layout();
@@ -691,8 +695,8 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
                 over = c;
             }
             boolean on = c == category || isOver;
-            TalesUi.menuItem(g, font, c.label(), x, y, textScale, on, eased * (c == category || isOver ? 1.0f : 0.85f),
-                    c == category ? rgb : 0xFFFFFF, time);
+            TalesUi.menuItem(g, font, com.comfyghoster.comfystales.client.ui.MenuIcon.of(c.key), c.label(), x, y, textScale, itemH, on, isOver,
+                    eased * (c == category || isOver ? 1.0f : 0.85f), c == category ? rgb : 0xFFFFFF, time);
         }
         if (over != null && over != hovered) {
             TalesUi.hover();

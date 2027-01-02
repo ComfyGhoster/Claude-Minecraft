@@ -112,10 +112,16 @@ public final class TalesUi {
     // la raza debajo
     public static void menuItem(GuiGraphics g, Font font, Component label, int x, int y, float scale, boolean selected, float alpha,
             int rgb, float time) {
+        menuItem(g, font, label, x, y, scale, selected, alpha, rgb, time, 0);
+    }
+
+    // arrowBack: cuánto más a la izquierda va la flechita (para dejar sitio al icono)
+    private static void menuItem(GuiGraphics g, Font font, Component label, int x, int y, float scale, boolean selected, float alpha,
+            int rgb, float time, int arrowBack) {
         int textW = Math.round(font.width(label) * scale);
         if (selected) {
             fadeLine(g, x, y + Math.round(8 * scale) + 3, textW + 6, alpha, rgb);
-            int ax = x - 11 + Math.round((Mth.sin(time * 5.0f) + 1.0f) * 1.2f);
+            int ax = x - arrowBack - 11 + Math.round((Mth.sin(time * 5.0f) + 1.0f) * 1.2f);
             int ay = y + Math.round(4 * scale);
             for (int c = 0; c < 4; c++) {
                 g.fill(ax + c, ay - 3 + c, ax + c + 1, ay + 4 - c, argb(alpha, rgb));
@@ -126,6 +132,21 @@ public final class TalesUi {
         g.pose().scale(scale, scale, 1.0f);
         g.drawString(font, label, 0, 0, argb(alpha, selected ? 0xFFFFFF : TEXT_DIM), true);
         g.pose().popPose();
+    }
+
+    // Lo mismo con su icono animado delante (icon = null: sin él). Devuelve cuánto se ha corrido el texto
+    public static int menuItem(GuiGraphics g, Font font, MenuIcon icon, Component label, int x, int y, float scale, float rowH, boolean selected, boolean over,
+            float alpha, int rgb, float time) {
+        int shift = iconShift(icon, rowH);
+        menuItem(g, font, label, x + shift, y, scale, selected, alpha, rgb, time, shift);
+        if (icon != null) {
+            icon.draw(g, x, y + 4 * scale, MenuIcon.size(rowH), over, alpha);
+        }
+        return shift;
+    }
+
+    public static int iconShift(MenuIcon icon, float rowH) {
+        return icon == null ? 0 : Math.round(MenuIcon.size(rowH)) + 6;
     }
 
     // El panel de la derecha de los ajustes: oscuro y translúcido, con borde fino y una línea del color de la raza arriba

@@ -21,7 +21,9 @@ public final class FirstPersonBody {
 
     // ¿Tapa Tales la skin con su cuerpo? (entonces las mangas y perneras de la skin no deben dibujarse)
     public static boolean hidesSkin() {
-        return TalesClientConfig.underwearBody();
+        // (con la ropa de su skin a la vista, no: PersonalizeScreen)
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player == null ? TalesClientConfig.underwearBody() : ClientLooks.naked(player);
     }
 
     // ¿Tapa el cuerpo de Tales también las piernas de la skin? (el elfo no: lleva patas de ciervo, que dibuja otra capa)

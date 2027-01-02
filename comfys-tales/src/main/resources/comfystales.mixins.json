@@ -6,6 +6,7 @@
   "client": [
     "PlayerModelMixin",
     "AbstractClientPlayerMixin",
+    "PlayerInfoMixin",
     "EntityRenderDispatcherMixin",
     "IntegratedServerMixin",
     "GameRendererMixin",

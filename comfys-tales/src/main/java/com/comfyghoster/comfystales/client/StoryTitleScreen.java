@@ -469,16 +469,21 @@ public class StoryTitleScreen extends Screen {
             }
             float eased = 1.0f - (1.0f - appear) * (1.0f - appear);
             int y = menuTop + i * itemH;
-            int x = menuX + Math.round((1.0f - eased) * -14.0f);
+            com.comfyghoster.comfystales.client.ui.MenuIcon icon = com.comfyghoster.comfystales.client.ui.MenuIcon.of(item.key());
+            int shift = com.comfyghoster.comfystales.client.ui.TalesUi.iconShift(icon, itemH * 0.95f);
+            int x = menuX + Math.round((1.0f - eased) * -14.0f) + shift;
             Component label = Component.translatable("menu.comfystales." + item.key());
             int textW = Math.round(font.width(label) * textScale);
-            boolean hovered = mouseX >= menuX - 8 && mouseX < menuX + Math.max(textW, Math.round(width * 0.22f)) + 8
+            boolean hovered = mouseX >= menuX - 8 && mouseX < menuX + Math.max(textW + shift, Math.round(width * 0.22f)) + 8
                     && mouseY >= y - 3 && mouseY < y + itemH - 3;
             boolean isSelected = i == selected;
             if (hovered && !isSelected) {
                 selected = i;
                 isSelected = true;
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.4f));
+            }
+            if (icon != null) {
+                icon.draw(g, x - shift, y + 4 * textScale, com.comfyghoster.comfystales.client.ui.MenuIcon.size(itemH * 0.95f), isSelected, eased);
             }
             int color = isSelected ? 0xFFFFFF : TEXT_DIM;
             if (isSelected) {
@@ -489,7 +494,7 @@ public class StoryTitleScreen extends Screen {
                     g.fill(x + k, y + Math.round(8 * textScale) + 3, x + k + 1, y + Math.round(8 * textScale) + 4,
                             (Math.max(4, Math.round(f * 0xC0 * eased)) << 24) | rgb);
                 }
-                int ax = x - 11 + Math.round((Mth.sin(t * 5.0f) + 1.0f) * 1.2f);
+                int ax = x - shift - 11 + Math.round((Mth.sin(t * 5.0f) + 1.0f) * 1.2f);
                 int ay = y + Math.round(4 * textScale);
                 for (int c = 0; c < 4; c++) {
                     g.fill(ax + c, ay - 3 + c, ax + c + 1, ay + 4 - c, argb(eased, rgb));
