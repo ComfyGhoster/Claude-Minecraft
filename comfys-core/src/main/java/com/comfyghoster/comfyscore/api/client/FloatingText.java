@@ -49,11 +49,14 @@ public final class FloatingText {
     private static final double OVER_HEAD = 0.5;
     // Los sueltos (pop): cuántos a la vez, y el número de entidad que llevan (ninguna)
     private static final int MAX_POPS = 40;
+    // Lo más oscuro que se ponen los que cuentan la luz
+    private static final float DARKEST = 0.34f;
     private static final int NOBODY = Integer.MIN_VALUE;
 
     // direction = solo para los tuyos en primera persona (null en el resto)
     // at = en un punto fijo del mundo en vez de sobre alguien (null en el resto); scale = tamaño, 1 = el normal
-    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction, Icon icon, Vec3 at, float scale) {
+    // light = la luz de ese punto (0 a 1); menos de 0 = la de quien lo lleva, que se va mirando (los que tienen dibujo); 1 = sin contarla (los avisos)
+    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction, Icon icon, Vec3 at, float scale, float light) {
     }
 
     // Un dibujo delante del texto: su textura y el trozo (de 0 a 1), y lo que mide al lado de las letras (que miden 8)
@@ -82,7 +85,7 @@ public final class FloatingText {
             direction = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
         }
         ENTRIES.removeIf(e -> e.entityId() == entityId && e.text().equals(text));
-        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction, icon, null, 1.0f));
+        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction, icon, null, 1.0f, icon == null ? 1.0f : -1.0f));
     }
 
     // Uno suelto en un punto del mundo (el daño de un golpe): no sigue a nadie, no espera turno con los demás y puede ser más grande. Entra con un
@@ -96,7 +99,11 @@ public final class FloatingText {
         while (ENTRIES.stream().filter(e -> e.at() != null).count() >= MAX_POPS) {
             ENTRIES.remove(ENTRIES.stream().filter(e -> e.at() != null).findFirst().orElseThrow());
         }
-        ENTRIES.add(new Entry(NOBODY, text, color, mc.level.getGameTime(), null, null, at, scale));
+        ENTRIES.add(new Entry(NOBODY, text, color, mc.level.getGameTime(), null, null, at, scale, WorldLight.at(mc.level, at)));
+    }
+
+    private static int shade(int rgb, float light) {
+        return (int) ((rgb >> 16 & 255) * light) << 16 | (int) ((rgb >> 8 & 255) * light) << 8 | (int) ((rgb & 255) * light);
     }
 
     // Al salir del mundo se olvidan (los números de entidad y la hora serán otros)
@@ -164,6 +171,9 @@ public final class FloatingText {
                 continue;
             }
 
+            // De noche, en una cueva o a la sombra se oscurece, como todo lo que hay alrededor; nunca tanto que no se lea
+            float light = Math.max(DARKEST, entry.light() < 0.0f ? WorldLight.of(level, entity) : entry.light());
+            int color = shade(entry.color(), light);
             poseStack.pushPose();
             poseStack.translate(position.x - cameraPos.x, position.y - cameraPos.y, position.z - cameraPos.z);
             // Siempre de cara a la cámara, como los nombres de los jugadores
@@ -180,14 +190,14 @@ public final class FloatingText {
                 float y = (8.0f - icon.size()) / 2.0f;
                 VertexConsumer quad = buffers.getBuffer(RenderType.text(icon.texture()));
                 Matrix4f matrix = poseStack.last().pose();
-                int white = alphaByte << 24 | 0xFFFFFF;
+                int white = alphaByte << 24 | shade(0xFFFFFF, light);
                 quad.addVertex(matrix, x, y, 0.0f).setColor(white).setUv(icon.u0(), icon.v0()).setLight(LightTexture.FULL_BRIGHT);
                 quad.addVertex(matrix, x, y + icon.size(), 0.0f).setColor(white).setUv(icon.u0(), icon.v1()).setLight(LightTexture.FULL_BRIGHT);
                 quad.addVertex(matrix, x + icon.size(), y + icon.size(), 0.0f).setColor(white).setUv(icon.u1(), icon.v1()).setLight(LightTexture.FULL_BRIGHT);
                 quad.addVertex(matrix, x + icon.size(), y, 0.0f).setColor(white).setUv(icon.u1(), icon.v0()).setLight(LightTexture.FULL_BRIGHT);
                 x += icon.size() + 2.0f;
             }
-            font.drawInBatch(entry.text(), x, 0.0f, (alphaByte << 24) | entry.color(), true, poseStack.last().pose(), buffers,
+            font.drawInBatch(entry.text(), x, 0.0f, (alphaByte << 24) | color, true, poseStack.last().pose(), buffers,
                     Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }
