@@ -78,6 +78,29 @@ public final class DevAtlasTest {
 
     // Con run/comfysatlas-logros.txt: la sección de logros con algunos conseguidos (comfysatlas-logros-*.png)
     private static void featTest(Minecraft mc, MinecraftServer server, UUID id, int t) {
+        if (new File(mc.gameDirectory, "comfysatlas-zoom.txt").exists()) {
+            // ¿Se recuerda el zoom de la rueda? Abre, gira la rueda 5 veces hacia fuera, cierra y vuelve a abrir
+            if (t == 20 || t == 52) {
+                mc.setScreen(new AtlasScreen(0));
+            } else if (t == 40) {
+                AtlasScreen s = (AtlasScreen) mc.screen;
+                float before = s.mapTab.zoom();
+                for (int i = 0; i < 5; i++) {
+                    s.mouseScrolled(s.width / 2.0, s.height / 2.0, 0.0, -1.0);
+                }
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] zoom al abrir {}, tras la rueda {}", before, s.mapTab.zoom());
+                mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+            } else if (t > 40 && t < 50) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] cerrando {}: {}", t - 40, mc.screen == null ? "cerrado" : ((AtlasScreen) mc.screen).openProgress(0.0f));
+                if (mc.screen != null) {
+                    shot(mc, "cerrar-" + (t - 40));
+                }
+            } else if (t == 65) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] zoom al volver a abrir {}", ((AtlasScreen) mc.screen).mapTab.zoom());
+                mc.stop();
+            }
+            return;
+        }
         switch (t) {
             case 0 -> onServer(server, id, p -> {
                 for (String grant : new String[] { "@s only minecraft:story/smelt_iron", "@s until minecraft:story/mine_diamond", "@s only minecraft:story/root", "@s only minecraft:story/mine_stone",
@@ -97,7 +120,17 @@ public final class DevAtlasTest {
             case 80 -> shot(mc, "logros-3");
             case 81 -> com.comfyghoster.comfysatlas.client.screen.FeatTab.devSelect("minecraft:nether/root", "minecraft:nether/all_effects");
             case 90 -> shot(mc, "logros-4");
-            case 95 -> mc.stop();
+            // El mismo libro con cada escala de interfaz (1 a 4)
+            case 91, 99, 107, 115 -> {
+                mc.options.guiScale().set((t - 91) / 8 + 1);
+                mc.resizeDisplay();
+            }
+            case 97, 105, 113, 121 -> {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] escala {}: interfaz {} x {}, libro {} x {}", mc.getWindow().getGuiScale(), mc.screen.width, mc.screen.height,
+                        ((AtlasScreen) mc.screen).bw, ((AtlasScreen) mc.screen).bh);
+                shot(mc, "escala-" + ((t - 97) / 8 + 1));
+            }
+            case 125 -> mc.stop();
             default -> {
             }
         }

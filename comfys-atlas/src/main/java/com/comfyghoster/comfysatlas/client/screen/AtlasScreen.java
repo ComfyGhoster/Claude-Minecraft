@@ -88,7 +88,11 @@ public class AtlasScreen extends Screen {
     public final QuestTab questTab;
     private int current;
     private int previous = -1;
-    private int openAge;
+    private float openAge;
+    // CERRÁNDOSE: lo mismo que al abrir, hacia atrás y algo más deprisa; ya cerrado, el libro baja y se guarda (openAge sigue bajando hasta -AWAY)
+    private boolean closing;
+    private static final float CLOSE_SPEED = 1.5f;
+    private static final float AWAY = 4.5f;
     private int turnAge = TURN_TICKS;
     private boolean turnForward = true;
     private int openTicks;
@@ -163,6 +167,13 @@ public class AtlasScreen extends Screen {
     @Override
     public void tick() {
         openTicks++;
+        if (closing) {
+            openAge -= CLOSE_SPEED;
+            if (openAge <= -AWAY) {
+                super.onClose();
+            }
+            return;
+        }
         if (openAge < OPEN_TICKS) {
             openAge++;
         }
@@ -173,12 +184,12 @@ public class AtlasScreen extends Screen {
     }
 
     public float openProgress(float partialTick) {
-        float t = Mth.clamp((openAge + partialTick) / OPEN_TICKS, 0, 1);
+        float t = Mth.clamp((openAge + partialTick * (closing ? -CLOSE_SPEED : 1.0f)) / OPEN_TICKS, 0, 1);
         return t * t * (3 - 2 * t);
     }
 
     public boolean isOpen() {
-        return openAge >= OPEN_TICKS;
+        return !closing && openAge >= OPEN_TICKS;
     }
 
     public int currentTab() {
@@ -230,6 +241,10 @@ public class AtlasScreen extends Screen {
         g.pose().translate(width / 2f, height / 2f, 0);
         g.pose().scale(s, s, 1);
         g.pose().translate(-width / 2f, -height / 2f, 0);
+        if (closing) {
+            float away = Mth.clamp((CLOSE_SPEED * partialTick - openAge) / AWAY, 0.0f, 1.0f);
+            g.pose().translate(0, away * away * height, 0);
+        }
         renderRibbons(g, mouseX, mouseY, p);
         // Mitad derecha (tapa y página)
         BookArt.book(g, bx, by, false);
@@ -369,7 +384,7 @@ public class AtlasScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (tabs.get(current).mouseScrolled(x, y, scrollY)) {
+        if (isOpen() && tabs.get(current).mouseScrolled(x, y, scrollY)) {
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -377,7 +392,7 @@ public class AtlasScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (tabs.get(current).keyPressed(key, scan, mods)) {
+        if (!closing && tabs.get(current).keyPressed(key, scan, mods)) {
             return true;
         }
         if (super.keyPressed(key, scan, mods)) {
@@ -401,8 +416,16 @@ public class AtlasScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (closing) {
+            // (con prisa: pulsar otra vez lo quita ya)
+            super.onClose();
+            return;
+        }
+        mapTab.closeMenu();
+        closing = true;
+        openAge = Math.min(openAge, OPEN_TICKS);
+        play(SoundEvents.BOOK_PAGE_TURN, 0.8f, 0.7f);
         play(SoundEvents.BOOK_PUT, 1.0f, 0.8f);
-        super.onClose();
     }
 
     @Override

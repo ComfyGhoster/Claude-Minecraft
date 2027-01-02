@@ -41,6 +41,7 @@ public class MapTab implements AtlasScreen.Tab {
     private double camX, camZ;
     // Lo más que se puede alejar: unos 13.000 bloques de lado a lado
     private static final float FARTHEST = 0.03f;
+    private boolean zoomed;
     private float zoom = com.comfyghoster.comfysatlas.Config.SCREEN_ZOOM.get().floatValue();
     private boolean follow = true;
     private boolean dragging;
@@ -486,6 +487,7 @@ public class MapTab implements AtlasScreen.Tab {
         double wx = camX + (x - cx()) / zoom, wz = camZ + (y - cy()) / zoom;
         float old = zoom;
         zoom = Mth.clamp(zoom * (amount > 0 ? 1.25f : 0.8f), FARTHEST, 8f);
+        zoomed = true;
         if (zoom != old && !follow) {
             camX = wx - (x - cx()) / zoom;
             camZ = wz - (y - cy()) / zoom;
@@ -506,8 +508,22 @@ public class MapTab implements AtlasScreen.Tab {
         return false;
     }
 
+    // Al cerrar el libro: el zoom elegido con la rueda se recuerda para la próxima vez (es el ajuste "Zoom del mapa grande")
+    @Override
+    public void removed() {
+        if (zoomed) {
+            zoomed = false;
+            com.comfyghoster.comfysatlas.Config.SCREEN_ZOOM.set((double) zoom);
+            com.comfyghoster.comfysatlas.Config.SCREEN_ZOOM.save();
+        }
+    }
+
     // (para las pruebas)
     public void setZoom(float zoom) {
         this.zoom = zoom;
+    }
+
+    public float zoom() {
+        return zoom;
     }
 }

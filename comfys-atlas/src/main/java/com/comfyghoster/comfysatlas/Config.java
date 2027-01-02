@@ -25,7 +25,7 @@ public final class Config {
             .defineInRange("bookSize", 1.0, 0.6, 1.5);
 
     public static final ModConfigSpec.DoubleValue SCREEN_ZOOM = BUILDER
-            .comment("Zoom the big map (M) opens with: pixels per block (the wheel changes it)")
+            .comment("Zoom the big map (M) opens with: pixels per block (the wheel changes it, and the book remembers it)")
             .defineInRange("screenZoom", 1.5, 0.03, 8.0);
 
     public static final ModConfigSpec.BooleanValue HEAD_ICONS = BUILDER

@@ -82,7 +82,7 @@
   "comfysatlas.configuration.bookSize": "Tamaño del libro (primera persona)",
   "comfysatlas.configuration.bookSize.tooltip": "Lo grande que se ve el Atlas al llevarlo con las dos manos",
   "comfysatlas.configuration.screenZoom": "Zoom del mapa grande (M)",
-  "comfysatlas.configuration.screenZoom.tooltip": "Con qué zoom se abre; luego se cambia con la rueda",
+  "comfysatlas.configuration.screenZoom.tooltip": "Con qué zoom se abre. Si lo cambias con la rueda, el libro lo recuerda",
   "comfysatlas.configuration.headIcons": "Caras de las criaturas",
   "comfysatlas.configuration.headIcons.tooltip": "Cada criatura del mapa se ve con su cara. Apagado: puntos de color",
   "comfysatlas.configuration.iconSize": "Tamaño de los iconos",
