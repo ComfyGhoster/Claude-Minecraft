@@ -968,6 +968,17 @@ final class Poses {
         }
     }
 
+    // El giro del MAZO en la mano, según el brazo encuadrado (arm): con el brazo arriba va echado hacia atrás; al bajar, la cabeza del mazo se adelanta
+    // hasta caer al frente; y a los lados se inclina hacia donde va el brazo. Así brazo y mazo hacen siempre el mismo golpe
+    static Vec3f maceItem(Vec3f arm, float look) {
+        float down = Mth.clamp((arm.getX() - look - TOOL_PITCH_HIGH) / (TOOL_PITCH_LOW - TOOL_PITCH_HIGH), -0.2f, 1.2f);
+        return new Vec3f(Mth.lerp(down, MACE_BACK, MACE_FRONT), arm.getY() * MACE_SIDE, 0.0f);
+    }
+
+    private static final float MACE_BACK = 0.15f;
+    private static final float MACE_FRONT = -1.15f;
+    private static final float MACE_SIDE = 1.2f;
+
     private static final float TOOL_PITCH_HIGH = -2.05f;
     private static final float TOOL_PITCH_LOW = -1.4f;
     private static final float TOOL_YAW = 0.5f;

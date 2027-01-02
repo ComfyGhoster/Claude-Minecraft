@@ -377,6 +377,7 @@ public final class FirstPersonLayer {
         private float toolStrikeO;
         // Los combos con pico, pala o azada: la animación de tercera persona tal cual (Poses.realArm)
         private float toolReal;
+        private boolean maceStrike;
         // Quitándose al zombi de encima (SHAKE_, de Combat) se dobla tanto hacia delante que los brazos caían por debajo de la vista: de esa
         // inclinación solo les llega una parte (los ojos también se inclinarían con el cuerpo)
         private static final float SHAKE_LEAN = 0.15f;
@@ -603,6 +604,7 @@ public final class FirstPersonLayer {
                     || strike.startsWith("SHAKE_"));
             if (strike != null) {
                 shaking = strike.startsWith("SHAKE_");
+                maceStrike = strike.startsWith("MACE_");
             }
             toolRealO = toolReal;
             toolReal = approach(toolReal, tool ? 1.0f : 0.0f, 0.5f);
@@ -1301,6 +1303,12 @@ public final class FirstPersonLayer {
                         return new Vec3f((float) Math.atan2(held.m12, held.m22), (float) Math.asin(Mth.clamp(-held.m02, -1.0f, 1.0f)), (float) Math.atan2(held.m01, held.m00));
                     }
                     Vec3f inAction = itemTurn(value0, right ? armTurnRight : armTurnLeft, right ? bendRight : bendLeft);
+                    float maceW = maceStrike && Poses.mainArm(player, right) ? Mth.lerp(tickDelta, toolStrikeO, toolStrike) : 0.0f;
+                    if (maceW > 0.0f) {
+                        // EL MAZO, FIRME EN LA MANO: su ángulo sale del brazo que se ve (Poses.maceItem). Con el de la animación de fuera, hecho para
+                        // un brazo que se mueve mucho más, giraba por su cuenta
+                        inAction = Poses.blend(inAction, Poses.maceItem(right ? drawnRight : drawnLeft, lookNow), maceW);
+                    }
                     float rest = (1.0f - Mth.clamp(strikeNow, 0.0f, 1.0f)) * (1.0f - Mth.clamp(useNow, 0.0f, 1.0f))
                             * (1.0f - (right ? realRight : realLeft));
                     net.minecraft.world.item.ItemStack blade = rest > 0.0f ? bladeIn(right) : net.minecraft.world.item.ItemStack.EMPTY;
