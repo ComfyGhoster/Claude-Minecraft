@@ -46,6 +46,28 @@ public final class DevModMenuShot {
         }
         int t = ++ticks;
         String mode = testTarget(mc);
+        if (mode.startsWith("aldeano")) {
+            // El tendero de la portada: sube, mira, y se tira al ir a ver una lista; y vuelve
+            if (t == 2) {
+                mc.setScreen(new ShopScreen(new TitleScreen()));
+            }
+            if (mc.screen instanceof ShopScreen shop) {
+                if (t == 100 || t == 170) {
+                    shop.devPress(t == 100 ? "tab:search" : "tab:explore");
+                }
+                if (t == 130) {
+                    Config.DARK_MODE.set(true);
+                }
+            }
+            if (t == 12 || t == 60 || t >= 101 && t <= 110 && t % 2 == 1 || t == 125 || t == 176 || t == 200) {
+                shot(mc, "aldeano-" + t);
+            }
+            if (t == 205) {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            return;
+        }
         if (mode.startsWith("explorar")) {
             exploreTest(mc, t);
             return;

@@ -95,6 +95,7 @@ public class ShopScreen extends Screen {
     private boolean closeArmed;
     private long closeArmedAt;
     private final InstallDialog dialog = new InstallDialog();
+    private final Shopkeeper shopkeeper = new Shopkeeper();
     // Cuándo se abrió el aviso de elegir mundo
     private long dialogAt;
 
@@ -306,6 +307,8 @@ public class ShopScreen extends Screen {
             drawList(g, view, mouseX, mouseY);
             drawDetail(g, mouseX, mouseY);
         }
+        // (el tendero, detrás del mostrador: solo en Explorar)
+        shopkeeper.draw(g, exploring, detailRight - Shopkeeper.WIDTH - 18, footerTop - 1, mouseX, mouseY, dt, now, night);
         drawFooter(g, mouseX, mouseY);
         if (!exploring) {
             drawFilters(g, view, mouseX, mouseY);
