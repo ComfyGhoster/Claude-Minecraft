@@ -376,6 +376,8 @@ public final class DevModMenuShot {
         }
         switch (t) {
             case 20 -> mc.setScreen(new ShopScreen(null));
+            case 110 -> shop.devHover("all:GEMS");
+            case 124 -> shot(mc, "secciones-0");
             case 130 -> shot(mc, "secciones-1");
             case 131, 211 -> shop.devScrollExplore(215);
             case 150, 230 -> shot(mc, "secciones-" + (t == 150 ? "2" : "6-noche"));
@@ -388,7 +390,7 @@ public final class DevModMenuShot {
                 shop.devScrollExplore(-9999);
             }
             case 210 -> shot(mc, "secciones-5-noche");
-            case 271 -> shop.devPress("all:SHADER");
+            case 271 -> say("clic en el encabezado de shaders", shop.devClick("all:SHADER"));
             case 290 -> shot(mc, "secciones-9-lista-noche");
             case 291 -> {
                 Config.DARK_MODE.set(wasDark);

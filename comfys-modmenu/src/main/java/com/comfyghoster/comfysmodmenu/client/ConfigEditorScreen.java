@@ -788,14 +788,7 @@ public class ConfigEditorScreen extends Screen {
             stopEditing(true);
         }
         // Barra de desplazamiento
-        int view = y1 - y0;
-        if (optContentH > view) {
-            int bx = optRight - 6;
-            g.fill(bx, y0, bx + 3, y1, T.separator());
-            int barH = Math.max(14, view * view / optContentH);
-            int by = y0 + (int) ((view - barH) * (optScroll / Math.max(1.0, optContentH - view + 4)));
-            g.fill(bx, by, bx + 3, by + barH, T.subtext());
-        }
+        ModMenuScreen.scrollbar(g, optRight - 7, y0, y1, optContentH + 4, optScroll);
         return tooltip;
     }
 

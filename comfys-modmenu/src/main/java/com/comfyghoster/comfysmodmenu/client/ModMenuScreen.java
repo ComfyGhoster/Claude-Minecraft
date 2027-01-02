@@ -742,7 +742,7 @@ public class ModMenuScreen extends Screen {
         clip(g, listPanelLeft, listTop, listPanelRight, listBottom);
         int scroll = (int) Math.round(listScroll);
         int rowLeft = listPanelLeft + 3;
-        int rowRight = listPanelRight - 6;
+        int rowRight = listPanelRight - 7;
         // El marcador del mod elegido (verde claro con borde verde), que se desliza
         int sel = shown.indexOf(selected);
         if (sel >= 0) {
@@ -819,17 +819,16 @@ public class ModMenuScreen extends Screen {
             }
         }
         g.disableScissor();
-        scrollbar(g, listPanelRight - 4, listTop, listBottom, listHeight(), listScroll);
+        scrollbar(g, listPanelRight - 6, listTop, listBottom, listHeight(), listScroll);
     }
 
-    private void scrollbar(GuiGraphics g, int x, int y0, int y1, int content, double scroll) {
+    // (también para la tienda y el editor de ajustes) content = lo alto que es todo lo que se desplaza. Si cabe entero, no hay barra
+    static void scrollbar(GuiGraphics g, int x, int y0, int y1, int content, double scroll) {
         int view = y1 - y0;
-        if (content <= view) {
-            return;
+        if (content > view) {
+            ScrollBar.draw(g, x, ScrollBar.WIDTH, y0, y1, view / (double) content, scroll / (content - view), T.separator(),
+                    lerpColor(T.buttonShadow(), T.subtext(), 0.55f));
         }
-        int knob = Math.max(14, view * view / content);
-        int ky = y0 + (int) ((view - knob) * (scroll / (content - view)));
-        g.fill(x, ky, x + 2, ky + knob, T.buttonShadow());
     }
 
     // El icono de un mod: su logo; si no tiene, el de Modrinth (si ya se sabe); si tampoco, su inicial sobre un color propio
@@ -961,7 +960,7 @@ public class ModMenuScreen extends Screen {
         detailContentH = end - startY;
         double max = Math.max(0, detailContentH - (cBottom - cTop) + 4);
         detailScrollTarget = Mth.clamp(detailScrollTarget, 0, max);
-        scrollbar(g, detailRight - 4, cTop, cBottom, detailContentH + 4, detailScroll);
+        scrollbar(g, detailRight - 6, cTop, cBottom, detailContentH + 4, detailScroll);
         this.detailTop = cTop;
         this.detailBottom = cBottom;
     }

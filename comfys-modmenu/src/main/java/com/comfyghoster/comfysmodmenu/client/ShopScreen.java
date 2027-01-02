@@ -38,6 +38,7 @@ import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.drawButton;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.drawIcon;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.easeOut;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.easeOutBack;
+import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.scrollbar;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.lerpColor;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.panel;
 import static com.comfyghoster.comfysmodmenu.client.ModMenuScreen.sound;
@@ -233,7 +234,7 @@ public class ShopScreen extends Screen {
 
     private boolean over(String key, int x0, int y0, int x1, int y1, int mouseX, int mouseY) {
         hits.add(new Hit(key, x0, y0, x1, y1));
-        return mouseX >= x0 && mouseX < x1 && mouseY >= y0 && mouseY < y1;
+        return mouseX >= x0 && mouseX < x1 && mouseY >= y0 && mouseY < y1 || key.equals(devHovered);
     }
 
     private static String dots() {
@@ -526,7 +527,7 @@ public class ShopScreen extends Screen {
         clip(g, listLeft, listTop, listRight, listBottom);
         int scroll = (int) Math.round(listScroll);
         int x0 = listLeft + 3;
-        int x1 = listRight - 6;
+        int x1 = listRight - 7;
         boolean inside = mouseY >= listTop && mouseY < listBottom;
         for (int i = Math.max(0, scroll / ROW_H); i < entries.size() && i * ROW_H - scroll < listBottom - listTop; i++) {
             Shop.Entry e = entries.get(i);
@@ -579,7 +580,7 @@ public class ShopScreen extends Screen {
             g.drawCenteredString(font, Component.translatable("comfysmodmenu.empty"), mid, ty + 20, T.subtext());
         }
         g.disableScissor();
-        scrollbar(g, listRight - 4, listTop, listBottom, content, listScroll);
+        scrollbar(g, listRight - 6, listTop, listBottom, content, listScroll);
     }
 
     // El corazón de un mod en la lista o en una tarjeta (13 x 13): lleno si está guardado; vacío, solo con el ratón encima del mod
@@ -644,23 +645,7 @@ public class ShopScreen extends Screen {
                 continue;
             }
             if (y < y1 && y + 26 + CARD_H > y0) {
-                Component name = rowTitle(row);
-                // El encabezado: su icono y, detrás, ese mismo icono difuminado, que se deshace de arriba abajo antes de las tarjetas
-                ShopIcons icon = ShopIcons.of(row.id());
-                // (un recuadro con su contorno, como el del recomendado)
-                Round.fill(g, x0, y - 4, x1, y + 23, 4, T.outline());
-                Round.fill(g, x0 + 1, y - 3, x1 - 1, y + 22, 3, T.button());
-                Backdrop.fromTop(g, icon.image(), x0 + 1, y - 3, x1 - 1, 22, T.button(), 3, anim.getOrDefault("theme", 0.0f));
-                icon.draw(g, x0 + 6, y + 3);
-                g.drawString(font, name.copy().withStyle(ChatFormatting.BOLD), x0 + 23, y + 1, T.text(), false);
-                Component all = Component.translatable("comfysmodmenu.explore.all");
-                int ax = x1 - 7 - font.width(all);
-                if (!row.loading() && y + 10 > y0) {
-                    boolean on = over("all:" + row.id(), ax - 4, Math.max(y0, y - 2), x1 - 3, Math.min(y1, y + 11), mouseX, mouseY);
-                    g.drawString(font, all.copy().withStyle(s -> s.withUnderlined(on)), ax, y + 1, T.accentText(), false);
-                }
-                g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT)
-                        + ".why").getString(), x1 - x0 - 30), x0 + 23, y + 11, lerpColor(T.subtext(), T.text(), 0.4f), false);
+                drawRowHeader(g, row, x0, x1, y, y0, y1, mouseX, mouseY);
                 for (int i = 0; i < 4; i++) {
                     int cx = x0 + i * (cardW + 6);
                     if (row.loading()) {
@@ -675,7 +660,35 @@ public class ShopScreen extends Screen {
         g.disableScissor();
         int content = y - start + 2;
         exploreScrollTarget = Mth.clamp(exploreScrollTarget, 0, Math.max(0, content - (y1 - y0)));
-        scrollbar(g, detailRight - 5, y0 + 2, y1 - 2, content, exploreScroll);
+        scrollbar(g, detailRight - 7, y0 + 2, y1 - 2, content, exploreScroll);
+    }
+
+    // El encabezado de una fila: un recuadro con su icono y, detrás, ese mismo icono difuminado. Todo él se pulsa para abrir su lista; al pasar el ratón se
+    // levanta, se ilumina, el icono da un saltito y la flecha se desliza
+    private void drawRowHeader(GuiGraphics g, Explore.Row row, int x0, int x1, int y, int clip0, int clip1, int mouseX, int mouseY) {
+        int hy0 = Math.max(y - 4, clip0);
+        int hy1 = Math.min(y + 23, clip1);
+        boolean on = !row.loading() && hy1 > hy0 && over("all:" + row.id(), x0, hy0, x1, hy1, mouseX, mouseY);
+        float h = hover("all:" + row.id(), on);
+        float sink = pressed("all:" + row.id());
+        int top = y - 4 - Math.round(2 * h * (1.0f - sink));
+        Round.fill(g, x0, y - 2, x1, y + 24, 4, T.buttonShadow());
+        Round.fill(g, x0, top, x1, top + 27, 4, h > 0.5f ? T.accent() : T.outline());
+        Round.fill(g, x0 + 1, top + 1, x1 - 1, top + 26, 3, T.button());
+        ShopIcons icon = ShopIcons.of(row.id());
+        Backdrop.fromTop(g, icon.image(), x0 + 1, top + 1, x1 - 1, 22, T.button(), 3, anim.getOrDefault("theme", 0.0f));
+        Round.fill(g, x0 + 1, top + 1, x1 - 1, top + 26, 3, withAlpha(0xFFFFFFFF, 0.16f * h));
+        // (el saltito: dos botes cada vez más pequeños mientras el ratón esté encima)
+        float beat = (Util.getMillis() % 900L) / 900.0f;
+        int hop = Math.round(h * 2.4f * Math.abs(Mth.sin(beat * Mth.TWO_PI)) * (1.0f - beat));
+        icon.draw(g, x0 + 6, top + 7 - hop);
+        g.drawString(font, rowTitle(row).copy().withStyle(ChatFormatting.BOLD), x0 + 23 + Math.round(2 * h), top + 5, T.text(), false);
+        g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT) + ".why")
+                .getString(), x1 - x0 - 48), x0 + 23 + Math.round(2 * h), top + 15, lerpColor(T.subtext(), T.text(), 0.4f), false);
+        if (!row.loading()) {
+            int slide = Math.round(h * (2.0f + 1.5f * Mth.sin(Util.getMillis() / 130.0f)));
+            drawIcon(g, ModMenuScreen.ARROW_RIGHT, x1 - 18 + slide, top + 10, lerpColor(T.subtext(), T.accentText(), h));
+        }
     }
 
     // El hueco de una tarjeta que aún no ha llegado: late despacio
@@ -844,7 +857,7 @@ public class ShopScreen extends Screen {
             int content = y - start + 6;
             int room = viewBottom - y0 - 2;
             filterScrollTarget = Mth.clamp(filterScrollTarget, 0, Math.max(0, content - room));
-            scrollbar(g, x1 - 4, y0 + 3, viewBottom, content, filterScroll);
+            scrollbar(g, x1 - 6, y0 + 3, viewBottom, content, filterScroll);
             g.fill(x0 + 3, viewBottom, x1 - 3, viewBottom + 1, T.separator());
             button(g, "filters-reset", Component.translatable("comfysmodmenu.filter.reset"), x0 + 4, y1 - 20, 16, false, true, mouseX, mouseY);
             Component show = view.loading() ? Component.literal(dots() + " ")
@@ -999,15 +1012,6 @@ public class ShopScreen extends Screen {
                 0xFFFFFFFF);
     }
 
-    private void scrollbar(GuiGraphics g, int x, int y0, int y1, int content, double scroll) {
-        int view = y1 - y0;
-        if (content > view) {
-            int knob = Math.max(14, view * view / content);
-            int ky = y0 + (int) ((view - knob) * (scroll / (content - view)));
-            g.fill(x, ky, x + 2, ky + knob, T.buttonShadow());
-        }
-    }
-
     // ---- Derecha: el mod elegido
 
     private void drawDetail(GuiGraphics g, int mouseX, int mouseY) {
@@ -1121,7 +1125,7 @@ public class ShopScreen extends Screen {
         g.disableScissor();
         int content = y - start + 8;
         detailScrollTarget = Mth.clamp(detailScrollTarget, 0, Math.max(0, content - (detailBottom - detailTop)));
-        scrollbar(g, detailRight - 4, detailTop, detailBottom, content, detailScroll);
+        scrollbar(g, detailRight - 6, detailTop, detailBottom, content, detailScroll);
     }
 
     // Sus fotos, sin las WEBP (Minecraft no sabe leerlas; se ven en su página de Modrinth)
@@ -1490,6 +1494,13 @@ public class ShopScreen extends Screen {
     }
 
     // ---- Para las pruebas de desarrollo
+
+    // (como si el ratón estuviera encima de ese botón)
+    private String devHovered;
+
+    void devHover(String key) {
+        devHovered = key;
+    }
 
     void devPress(String key) {
         press(key);
