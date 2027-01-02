@@ -28,7 +28,8 @@ final class InstallDialog {
     private long dialogAt;
 
     // blockRest = lo que hay detrás deja de poder pulsarse
-    void draw(GuiGraphics g, Font font, int left, int top, int right, int bottom, Runnable blockRest, IntConsumer dim, Buttons buttons) {
+    // (coffee = hay a quién apoyar: el mod que se ve tiene redes de su creador)
+    void draw(GuiGraphics g, Font font, boolean coffee, int left, int top, int right, int bottom, Runnable blockRest, IntConsumer dim, Buttons buttons) {
         Installer.Job job = Installer.job();
         Installer.Phase phase = job.phase();
         if (phase != lastPhase) {
@@ -128,7 +129,15 @@ final class InstallDialog {
                 buttons.add("dismiss", keep, bx, by, true, true);
                 if (job.kind() == Filters.Kind.MOD) {
                     Component close = Component.translatable("comfysmodmenu.restart_now");
-                    buttons.add("close-now", close, bx - 4 - font.width(close) - 14, by, false, true);
+                    bx -= 4 + font.width(close) + 14;
+                    buttons.add("close-now", close, bx, by, false, true);
+                    // Recién instalado, un buen momento para apoyar a quien lo hizo: cierra este aviso y baja hasta su sección
+                    if (coffee) {
+                        Component cup = Component.literal("     " + CreatorSection.TITLE);
+                        bx -= 4 + font.width(cup) + 14;
+                        buttons.add("coffee", cup, bx, by, false, true);
+                        ShopIcons.CUP.draw(g, bx + 5, by + 3);
+                    }
                 }
             }
             default -> {

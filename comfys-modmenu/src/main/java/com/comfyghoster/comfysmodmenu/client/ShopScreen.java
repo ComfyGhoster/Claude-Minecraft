@@ -1211,7 +1211,7 @@ public class ShopScreen extends Screen {
     // ---- El aviso de instalar: qué se va a descargar, cómo va, y el recordatorio de reiniciar
 
     private void drawDialog(GuiGraphics g, int mouseX, int mouseY) {
-        dialog.draw(g, font, left, top, right, bottom, () -> {
+        dialog.draw(g, font, !exploring && selected != null && !CreatorLinks.of(selected).isEmpty(), left, top, right, bottom, () -> {
             hits.clear();
             hits.add(new Hit("dialog-bg", left, top, right, bottom));
         }, color -> dim(g, color), (key, label, x, y, primary, enabled) -> button(g, key, label, x, y, 20, primary, enabled, mouseX, mouseY));
@@ -1296,6 +1296,9 @@ public class ShopScreen extends Screen {
             Shop.Entry entry = find(key.split(":")[1]);
             pitch = entry != null && Favorites.toggle(entry) ? 1.7f : 0.8f;
         } else if (key.equals("coffee")) {
+            if (Installer.job().phase() == Installer.Phase.DONE) {
+                Installer.dismiss();
+            }
             creator.go();
             pitch = 1.2f;
         } else if (key.startsWith("social:")) {

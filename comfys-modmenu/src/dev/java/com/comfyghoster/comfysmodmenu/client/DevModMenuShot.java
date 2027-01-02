@@ -333,12 +333,16 @@ public final class DevModMenuShot {
 
     // Prueba de la tienda ("tienda" en el archivo de la prueba): buscar, elegir, instalar un mod que necesita otro, deshacerlo y volver a ponerlo
     // "cafe": la sección del creador en varias fichas, abrir un enlace (sale el aviso de Minecraft) e instalar algo para oír al aldeano
-    private static final String[] COFFEE = { "create", "sodium", "farmers delight", "supplementaries", "waystones", "mouse tweaks" };
+    // (con «cafecorto», solo la última)
+    private static String[] COFFEE = { "create", "sodium", "farmers delight", "supplementaries", "waystones", "mouse tweaks" };
     private static boolean listening;
 
     private static void coffeeTest(Minecraft mc, int t) {
         if (!listening) {
             listening = true;
+            if (new java.io.File(mc.gameDirectory, "comfysmodmenu-prueba.txt").length() > 6) {
+                COFFEE = new String[] { "supplementaries" };
+            }
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.sound.PlaySoundEvent.class, e -> {
                 if (e.getName().startsWith("entity.villager")) {
                     ComfysModMenu.LOGGER.info("[DevModMenuShot] SUENA {} (instalacion: {})", e.getName(), Installer.job().phase());
@@ -375,11 +379,16 @@ public final class DevModMenuShot {
             case 16 -> shop.devPress("install");
             case 90 -> shop.devPress("confirm");
             case 200 -> ComfysModMenu.LOGGER.info("[DevModMenuShot] instalacion: {}", Installer.job().phase());
-            case 202 -> {
+            case 201 -> shot(mc, "cafe-instalado");
+            case 203 -> shop.devPress("coffee");
+            case 215 -> shot(mc, "cafe-llega-0");
+            case 235 -> {
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] tras el botón: {}", Installer.job().phase());
+                shot(mc, "cafe-llega-1");
                 Installer.dismiss();
                 shop.devPress("undo");
             }
-            case 210 -> {
+            case 245 -> {
                 Config.DARK_MODE.set(wasDark);
                 mc.stop();
             }

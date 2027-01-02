@@ -451,7 +451,7 @@ public class ModMenuScreen extends Screen {
             drawViewer(g, mouseX, mouseY);
         }
         // El aviso de actualizar (el mismo que el de la tienda)
-        dialog.draw(g, font, left, top, right, bottom, () -> {
+        dialog.draw(g, font, selected != null && !CreatorLinks.of(selected).isEmpty(), left, top, right, bottom, () -> {
             hits.clear();
             hits.add(new Hit("dialog-bg", left, top, right, bottom));
         }, color -> Round.fill(g, left, top, right, bottom, 4, color), (key, label, x, y, primary, enabled) -> {
@@ -1837,6 +1837,16 @@ public class ModMenuScreen extends Screen {
             case "confirm" -> Installer.confirm();
             case "dismiss" -> Installer.dismiss();
             case "close-now" -> ModToggle.closeGame();
+            case "coffee" -> {
+                Installer.dismiss();
+                if (tab != Tab.PAGE) {
+                    tab = Tab.PAGE;
+                    detailScroll = 0;
+                    detailScrollTarget = 0;
+                    selectedAt = Util.getMillis();
+                }
+                creator.go();
+            }
             default -> {
             }
         }
