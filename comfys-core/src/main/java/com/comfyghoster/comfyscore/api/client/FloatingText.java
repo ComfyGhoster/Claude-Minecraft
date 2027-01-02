@@ -47,9 +47,13 @@ public final class FloatingText {
     private static final double FIRST_PERSON_LIFT = 0.3;
     // Sobre la cabeza: cuánto por encima
     private static final double OVER_HEAD = 0.5;
+    // Los sueltos (pop): cuántos a la vez, y el número de entidad que llevan (ninguna)
+    private static final int MAX_POPS = 40;
+    private static final int NOBODY = Integer.MIN_VALUE;
 
     // direction = solo para los tuyos en primera persona (null en el resto)
-    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction, Icon icon) {
+    // at = en un punto fijo del mundo en vez de sobre alguien (null en el resto); scale = tamaño, 1 = el normal
+    private record Entry(int entityId, Component text, int color, long startTick, Vec3 direction, Icon icon, Vec3 at, float scale) {
     }
 
     // Un dibujo delante del texto: su textura y el trozo (de 0 a 1), y lo que mide al lado de las letras (que miden 8)
@@ -78,7 +82,21 @@ public final class FloatingText {
             direction = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
         }
         ENTRIES.removeIf(e -> e.entityId() == entityId && e.text().equals(text));
-        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction, icon));
+        ENTRIES.add(new Entry(entityId, text, color, mc.level.getGameTime(), direction, icon, null, 1.0f));
+    }
+
+    // Uno suelto en un punto del mundo (el daño de un golpe): no sigue a nadie, no espera turno con los demás y puede ser más grande. Entra con un
+    // pequeño salto de tamaño
+    public static void pop(Vec3 at, Component text, int color, float scale) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        // (con muchos golpes a la vez, los más viejos se van: que no llenen la pantalla)
+        while (ENTRIES.stream().filter(e -> e.at() != null).count() >= MAX_POPS) {
+            ENTRIES.remove(ENTRIES.stream().filter(e -> e.at() != null).findFirst().orElseThrow());
+        }
+        ENTRIES.add(new Entry(NOBODY, text, color, mc.level.getGameTime(), null, null, at, scale));
     }
 
     // Al salir del mundo se olvidan (los números de entidad y la hora serán otros)
@@ -114,11 +132,13 @@ public final class FloatingText {
                 continue;
             }
             Entity entity = level.getEntity(entry.entityId());
-            if (entity == null) {
+            if (entity == null && entry.at() == null) {
                 continue;
             }
             Vec3 position;
-            if (entry.direction() != null) {
+            if (entry.at() != null) {
+                position = entry.at();
+            } else if (entry.direction() != null) {
                 // Sigue al jugador (si va hacia delante no se lo come), pero no gira con la cámara
                 position = entity.getEyePosition(partialTick).add(entry.direction().scale(FIRST_PERSON_DISTANCE))
                         .add(0.0, FIRST_PERSON_LIFT, 0.0);
@@ -134,7 +154,7 @@ public final class FloatingText {
             position = position.add(0.0, RISE * age / LIFE_TICKS, 0.0);
             // Dos textos a la vez sobre el mismo (parar y esquivar casi juntos): cada uno en su renglón, el más nuevo abajo
             for (Entry newer : ENTRIES.subList(ENTRIES.indexOf(entry) + 1, ENTRIES.size())) {
-                position = newer.entityId() == entry.entityId() ? position.add(0.0, LINE, 0.0) : position;
+                position = entry.at() == null && newer.entityId() == entry.entityId() ? position.add(0.0, LINE, 0.0) : position;
             }
 
             float alpha = (float) Math.min(1.0, Math.min(age / FADE_IN_TICKS, (LIFE_TICKS - age) / FADE_OUT_TICKS));
@@ -148,7 +168,11 @@ public final class FloatingText {
             poseStack.translate(position.x - cameraPos.x, position.y - cameraPos.y, position.z - cameraPos.z);
             // Siempre de cara a la cámara, como los nombres de los jugadores
             poseStack.mulPose(camera.rotation());
-            poseStack.scale(SCALE, -SCALE, SCALE);
+            float scale = SCALE * entry.scale();
+            if (entry.at() != null) {
+                scale *= 1.0f + 0.45f * (float) Math.max(0.0, 1.0 - age / 4.0);
+            }
+            poseStack.scale(scale, -scale, scale);
             Icon icon = entry.icon();
             float wide = font.width(entry.text()) + (icon == null ? 0.0f : icon.size() + 2.0f);
             float x = -wide / 2.0f;
