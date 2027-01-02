@@ -39,6 +39,31 @@ public final class BookHold {
     private BookHold() {
     }
 
+    private static boolean looked;
+    private static java.lang.reflect.Method atlasOpening;
+
+    // Por dónde va la animación de sacar el libro, según el Atlas (por reflexión: no es obligatorio): { abierto, la otra mano en la tapa, fuera del bolsillo }
+    private static float[] opening(AbstractClientPlayer player, float tickDelta) {
+        if (!looked) {
+            looked = true;
+            if (net.neoforged.fml.ModList.get().isLoaded("comfysatlas")) {
+                try {
+                    atlasOpening = Class.forName("com.comfyghoster.comfysatlas.client.BookHold").getMethod("opening", AbstractClientPlayer.class, float.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    atlasOpening = null;
+                }
+            }
+        }
+        if (atlasOpening == null) {
+            return null;
+        }
+        try {
+            return (float[]) atlasOpening.invoke(null, player, tickDelta);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
     public static void registerLayer() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, Hold::new);
     }
@@ -71,6 +96,8 @@ public final class BookHold {
         private float wO;
         // (del fotograma)
         private float k;
+        // La izquierda va a su aire: llega después, a la tapa
+        private float kLeft;
         private float look;
 
         Hold(AbstractClientPlayer player) {
@@ -104,17 +131,22 @@ public final class BookHold {
             if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
                 k = 0.0f;
             }
+            // (al sacar y guardar el libro, cada mano va cuando le toca)
+            float[] opening = opening(player, tickDelta);
+            kLeft = k * (opening == null ? 1.0f : opening[1]);
+            k *= opening == null ? 1.0f : opening[2];
             float pitch = player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD;
             look = Mth.clamp(pitch, -0.6f, 0.9f) * LOOK_FOLLOW;
         }
 
         @Override
         public @NotNull Vec3f get3DTransform(@NotNull String modelName, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
-            if (k <= 0.0f) {
-                return value0;
-            }
             boolean right = "rightArm".equals(modelName);
             if (!right && !"leftArm".equals(modelName)) {
+                return value0;
+            }
+            float k = right ? this.k : kLeft;
+            if (k <= 0.0f) {
                 return value0;
             }
             if (type == TransformType.ROTATION) {
