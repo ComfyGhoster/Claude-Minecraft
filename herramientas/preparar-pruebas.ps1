@@ -1,10 +1,11 @@
 # Deja listos los juegos de prueba (carpeta run/) de todos los mods, como le gustan al usuario:
 #  1) Comfy's Melodies en run/mods, para que suene su musica. Son enlaces al mismo archivo: no ocupan mas disco
 #  2) NUNCA en pantalla completa exclusiva (F11), que interrumpe lo que se este haciendo: una ventana normal que llena la pantalla
+#  4) Sin la intro de Comfy's Tales: directas al menu, que es tiempo perdido en cada prueba (-ConIntro la deja, para probar la propia intro)
 #  3) Si el usuario esta jugando (una instancia de Modrinth App abierta), SIN VOLUMEN, para no molestarle; si no, con sonido
 # Pasarlo justo antes de abrir una prueba: -Mod comfys-camera prepara solo ese (o la ruta de su carpeta).
 # Volver a pasarlo entero despues de compilar Melodies (Gradle crea un archivo nuevo) o al crear un mod.
-param([string]$Mod)
+param([string]$Mod, [switch]$ConIntro)
 $raiz = Split-Path $PSScriptRoot -Parent
 $jar = Get-ChildItem "$raiz\comfys-melodies\build\libs\comfysmelodies-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $jar) { throw "Falta compilar Comfy's Melodies" }
@@ -40,6 +41,15 @@ foreach ($carpeta in $carpetas) {
     $fml = "$run\config\fml.toml"
     if (Test-Path $fml) {
         (Get-Content $fml) -replace '^earlyWindowControl\s*=\s*true', 'earlyWindowControl = false' | Set-Content $fml
+    }
+    $tales = "$run\config\comfystales-client.toml"
+    $intro = "intro = $(if ($ConIntro) { 'true' } else { 'false' })"
+    if (Test-Path $tales) {
+        (Get-Content $tales) -replace '^\s*intro\s*=.*', $intro | Set-Content $tales
+    } else {
+        # (lo demas lo rellena el juego al abrirse)
+        New-Item -ItemType Directory -Force "$run\config" | Out-Null
+        Set-Content $tales $intro
     }
     $puestos++
 }
