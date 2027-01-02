@@ -288,5 +288,7 @@
   "comfysmodmenu.explore.rising.why": "Creados en los últimos tres meses.",
   "comfysmodmenu.explore.theme": "Algo distinto: %s",
   "comfysmodmenu.explore.theme.why": "Una categoría elegida al azar.",
-  "comfysmodmenu.explore.other.why": "No todo son mods."
+  "comfysmodmenu.explore.resourcepack.why": "Cambian cómo se ve y suena todo, sin reiniciar.",
+  "comfysmodmenu.explore.shader.why": "Luces, sombras y agua. Necesitan un mod de shaders, como Iris.",
+  "comfysmodmenu.explore.datapack.why": "Reglas, logros y estructuras para un mundo."
 }

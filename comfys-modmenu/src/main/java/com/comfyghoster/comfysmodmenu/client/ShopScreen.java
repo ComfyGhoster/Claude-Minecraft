@@ -603,7 +603,7 @@ public class ShopScreen extends Screen {
         String key = "comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT);
         return switch (row.id()) {
             case STYLE, THEME -> Component.translatable(key, Component.translatable("comfysmodmenu.tag." + (row.tag().isEmpty() ? "adventure" : row.tag())));
-            case OTHER -> Component.translatable("comfysmodmenu.kind." + (row.tag().isEmpty() ? "resourcepack" : row.tag()));
+            case RESOURCEPACK, SHADER, DATAPACK -> Component.translatable("comfysmodmenu.kind." + row.id().name().toLowerCase(Locale.ROOT));
             default -> Component.translatable(key);
         };
     }

@@ -21,11 +21,11 @@ import com.google.gson.JsonObject;
 //  STYLE   de la categoría que más se repite entre los mods que ya tienes
 //  RISING  creados en los últimos tres meses y con más seguidores
 //  THEME   una categoría al azar (en las dos de categoría, sin los de más de un millón de descargas: esos ya los conoce todo el mundo)
-//  OTHER   paquetes de recursos, shaders o paquetes de datos
+//  RESOURCEPACK, SHADER, DATAPACK   paquetes de recursos, shaders y paquetes de datos: cada uno con su fila, siempre
 // Cambian cada vez que se abre el juego y con el botón de barajar. Los elegidos para STYLE se calculan aquí: a Modrinth no se le cuenta nada nuevo
 final class Explore {
     enum Id {
-        GEMS, STYLE, RISING, THEME, OTHER
+        GEMS, STYLE, RISING, THEME, RESOURCEPACK, SHADER, DATAPACK
     }
 
     // "tag" = la categoría o el tipo del que va la fila ("" si no tiene)
@@ -76,8 +76,9 @@ final class Explore {
         load(turn, Id.GEMS, Filters.Kind.MOD, "", 500);
         load(turn, Id.RISING, Filters.Kind.MOD, "", 0);
         load(turn, Id.THEME, Filters.Kind.MOD, theme, 120);
-        Filters.Kind other = List.of(Filters.Kind.RESOURCEPACK, Filters.Kind.SHADER, Filters.Kind.DATAPACK).get(RANDOM.nextInt(3));
-        load(turn, Id.OTHER, other, other.api(), 150);
+        load(turn, Id.RESOURCEPACK, Filters.Kind.RESOURCEPACK, Filters.Kind.RESOURCEPACK.api(), 150);
+        load(turn, Id.SHADER, Filters.Kind.SHADER, Filters.Kind.SHADER.api(), 60);
+        load(turn, Id.DATAPACK, Filters.Kind.DATAPACK, Filters.Kind.DATAPACK.api(), 150);
         // (para saber tu estilo, antes hay que reconocer los mods instalados)
         Installer.scan(() -> Modrinth.pool().execute(() -> {
             String style = style(theme);
@@ -123,12 +124,20 @@ final class Explore {
         ROWS[id.ordinal()] = new Row(id, tag, List.of(), true, false);
         int from = spread == 0 ? 0 : RANDOM.nextInt(spread);
         Modrinth.pool().execute(() -> {
-            Row row;
-            try {
-                row = new Row(id, tag, pick(id, kind, tag, from), false, false);
-            } catch (Exception e) {
-                ComfysModMenu.LOGGER.info("Comfy's Mod Menu: Explore could not reach Modrinth ({})", e.toString());
-                row = new Row(id, tag, List.of(), false, true);
+            Row row = new Row(id, tag, List.of(), false, true);
+            // (si una fila falla, se vuelve a pedir un par de veces: que no desaparezca por un tropiezo de la conexión)
+            for (int tries = 0; tries < 3 && row.error(); tries++) {
+                try {
+                    if (tries > 0) {
+                        Thread.sleep(1200L * tries);
+                    }
+                    row = new Row(id, tag, pick(id, kind, tag, from), false, false);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception e) {
+                    ComfysModMenu.LOGGER.info("Comfy's Mod Menu: Explore could not reach Modrinth ({})", e.toString());
+                }
             }
             synchronized (Explore.class) {
                 if (turn == generation) {
@@ -148,7 +157,7 @@ final class Explore {
             case GEMS -> rules.addAll(List.of("downloads>3000", "downloads<100000", "follows>80"));
             case RISING -> rules.addAll(List.of("created_timestamp>" + (System.currentTimeMillis() / 1000 - THREE_MONTHS), "follows>10"));
             case STYLE, THEME -> rules.addAll(List.of("categories:" + tag, "follows>60", "downloads<1000000"));
-            case OTHER -> rules.add("follows>60");
+            case RESOURCEPACK, SHADER, DATAPACK -> rules.add("follows>60");
         }
         JsonArray facets = new JsonArray();
         for (String rule : rules) {
