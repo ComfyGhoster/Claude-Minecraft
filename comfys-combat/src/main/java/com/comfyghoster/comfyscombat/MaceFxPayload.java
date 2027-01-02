@@ -12,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 public record MaceFxPayload(int kind, int playerId, double x, double y, double z, float radius, boolean great) implements CustomPacketPayload {
     public static final int SLAM = 0;
     public static final int HIT = 1;
+    // Caer en creativo tras dejar de volar (CreativeLanding): como SLAM, pero los bloques saltan más alto cuanto mayor es "radius"
+    public static final int LANDING = 2;
     public static final Type<MaceFxPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "mace_fx"));
     public static final StreamCodec<ByteBuf, MaceFxPayload> CODEC = StreamCodec.of((buf, p) -> {
         buf.writeByte(p.kind());

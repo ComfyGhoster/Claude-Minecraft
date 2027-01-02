@@ -152,9 +152,10 @@ public final class MaceFx {
             return;
         }
         Vec3 center = new Vec3(payload.x(), payload.y(), payload.z());
-        boolean slam = payload.kind() == MaceFxPayload.SLAM;
+        boolean slam = payload.kind() != MaceFxPayload.HIT;
         double radius = payload.radius();
-        double peak = slam ? (payload.great() ? 1.0 : 0.7) : 0.35;
+        // (al caer en creativo, de medio bloque a dos según la altura)
+        double peak = payload.kind() == MaceFxPayload.LANDING ? 0.25 + radius * 0.125 : slam ? (payload.great() ? 1.0 : 0.7) : 0.35;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         // (la onda de bloques es de Comfy's Core: también la usa el "trasero al suelo" de Comfy's Movements)
         if (Config.MACE_SLAM_BLOCKS.get()) {

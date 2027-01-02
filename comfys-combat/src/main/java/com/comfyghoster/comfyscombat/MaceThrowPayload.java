@@ -12,6 +12,8 @@ public record MaceThrowPayload(int playerId, int action) implements CustomPacket
     public static final int RAISE = 0;
     public static final int LOWER = 1;
     public static final int THROW = 2;
+    // Jugador -> servidor: lo siguiente que suelte, el tridente, sí se lanza (TridentThrow)
+    public static final int TRIDENT = 3;
     public static final Type<MaceThrowPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "mace_throw"));
     public static final StreamCodec<ByteBuf, MaceThrowPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, MaceThrowPayload::playerId,

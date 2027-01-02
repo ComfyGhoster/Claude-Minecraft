@@ -340,7 +340,11 @@ public enum Combo {
     // Cubierto: dos estocadas, sin bajar la guardia
     TIDE_GUARD(178, Pool.PICK, Who.ANY, TIDE_STAB, TIDE_THRUST),
     // Deslizándose: el tridente clavado y la patada de frente; con más clics, encadena la estocada y la rompiente
-    TIDE_SLIDING(179, Pool.PICK, Who.ANY, TIDE_SLIDE, TIDE_THRUST, TIDE_CRASH);
+    TIDE_SLIDING(179, Pool.PICK, Who.ANY, TIDE_SLIDE, TIDE_THRUST, TIDE_CRASH),
+
+    // Quitarse al zombi de encima: no es un combo, es la lista (cada "golpe" es el de un arma: ShakeOff)
+    SHAKE_OFF(180, Pool.PICK, Who.ANY, SHAKE_SWORD, SHAKE_AXE, SHAKE_MACE, SHAKE_TRIDENT, SHAKE_PICK, SHAKE_SHOVEL, SHAKE_HOE, SHAKE_SHIELD,
+            SHAKE_BOW, SHAKE_FISTS);
 
     // ¿Sale al azar o lo elige el cliente por un gesto?
     public enum Pool {

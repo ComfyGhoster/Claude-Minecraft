@@ -48,6 +48,7 @@ public final class MaceThrow {
                 }
             }
             case MaceThrowPayload.LOWER -> lower(player);
+            case MaceThrowPayload.TRIDENT -> TridentThrow.allow(player);
             case MaceThrowPayload.THROW -> {
                 Integer since = RAISED_SINCE.get(player);
                 Integer last = LAST_THROW.get(player);

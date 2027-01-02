@@ -42,6 +42,16 @@ public final class CombatApi {
         return mc.player != null && Fists.kindOf(mc.player.getMainHandItem()) != null;
     }
 
+    // Solo en el servidor. Comfy's Scary Monsters: el jugador se quita de encima al que se le ha subido, con el gesto del arma que lleva (lo ven
+    // todos). Devuelve { ticks hasta que sale despedido, velocidad al frente, hacia arriba, hacia la izquierda }; en ese tick, shakeOffImpact
+    public static double[] shakeOff(ServerPlayer player) {
+        return ShakeOff.start(player);
+    }
+
+    public static void shakeOffImpact(ServerPlayer player, net.minecraft.world.entity.LivingEntity thrown) {
+        ShakeOff.impact(player, thrown);
+    }
+
     // Solo en el cliente. Comfy's Voice: ¿la voz de los ataques la pide cada golpe (ClientVoiceApi.strike)? Entonces no suena con el clic
     public static boolean strikesSpeak() {
         return com.comfyghoster.comfyscombat.client.StrikeVoice.ownsClicks();

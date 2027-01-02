@@ -103,6 +103,11 @@ public final class MaceThrowClient {
         return raised || MaceDive.isBusy() || ticks - throwAt < THROW_LOCK_TICKS || vanillaSmash(player);
     }
 
+    // Recién lanzado el tridente con el clic izquierdo: ese mismo clic no empieza también un golpe
+    static void lockAfterThrow() {
+        throwAt = ticks;
+    }
+
     public static boolean isRaised() {
         return raised;
     }

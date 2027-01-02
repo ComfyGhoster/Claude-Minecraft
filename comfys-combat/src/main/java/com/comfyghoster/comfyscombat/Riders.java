@@ -44,6 +44,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -265,6 +266,27 @@ public final class Riders {
         }
     }
 
+    // ---- Un jinete, un caballo
+
+    // El enemigo va SIEMPRE delante, llevando las riendas, y solo. Minecraft pone al jugador en el primer asiento aunque ya vaya alguien (y Icy's Better
+    // Horses tiene dos): al subirte al caballo de un zombi, él pasaba al de atrás y te pegaba desde ahí. Ahora, para quedarte con el caballo, primero
+    // hay que derribar a su jinete; y ninguno se sube detrás de nadie
+    @SubscribeEvent
+    static void onMount(EntityMountEvent event) {
+        if (!event.isMounting() || event.getLevel().isClientSide() || !(event.getEntityBeingMounted() instanceof LivingEntity mount) || mount instanceof Player) {
+            return;
+        }
+        Entity rider = event.getEntityMounting();
+        if (rider instanceof Player player) {
+            if (mount.getFirstPassenger() instanceof Mob mob && isRiderMob(mob)) {
+                event.setCanceled(true);
+                player.displayClientMessage(Component.translatable("comfyscombat.mounted.taken"), true);
+            }
+        } else if (isRiderMob(rider) && mount.isVehicle()) {
+            event.setCanceled(true);
+        }
+    }
+
     // ---- Cerebro de los jinetes
 
     @SubscribeEvent
@@ -292,6 +314,12 @@ public final class Riders {
     // El jinete que no puede pegar desde la silla se acerca a caballo y, a pocos bloques, se baja y sigue a pie
     private static void riderTick(Mob mob) {
         if (!onLivingMount(mob) || !(mob.getVehicle() instanceof LivingEntity vehicle)) {
+            return;
+        }
+        // (detrás de otro: de una partida guardada antes de onMount, o puesto ahí por otro mod)
+        if (vehicle.getFirstPassenger() != mob) {
+            mob.stopRiding();
+            DISMOUNTED_AT.put(mob, mob.tickCount);
             return;
         }
         LivingEntity target = mob.getTarget();

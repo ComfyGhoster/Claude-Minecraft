@@ -193,7 +193,8 @@ public final class FistAnimator {
         KeyframeAnimation animation;
         try {
             // (los remates al suelo y los lanzadores de las herramientas llevan su propia animación de cuerpo entero: GroundAnimations)
-            animation = GroundAnimations.handles(strike)
+            animation = strike.isShake() ? ShakeAnimations.of(strike, player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT)
+                    : GroundAnimations.handles(strike)
                     ? GroundAnimations.of(strike, player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT,
                             !player.getMainHandItem().isEmpty())
                     : strike.kind == Strike.Kind.SWORD
@@ -261,7 +262,7 @@ public final class FistAnimator {
                 : STRIKE_FADE_TICKS;
         // (golpes normales: andando, las piernas siguen con el paso; patadas, giros y golpes especiales usan todo el cuerpo)
         boolean boxing = Strike.keepsGuard(combo) && strike.kind == Strike.Kind.FIST && low == LowStance.Mode.NONE;
-        boolean legsFollow = !WaterCombat.isKick(strike) && !FlowAnimations.turns(strike) && !boxing && (strike.power == Strike.Power.NORMAL || strike.power == Strike.Power.FINISHER
+        boolean legsFollow = !strike.isShake() && !WaterCombat.isKick(strike) && !FlowAnimations.turns(strike) && !boxing && (strike.power == Strike.Power.NORMAL || strike.power == Strike.Power.FINISHER
                 || strike.power == Strike.Power.SLASH || strike.power == Strike.Power.HEAVY || strike.power == Strike.Power.STAB
                 || strike.power == Strike.Power.FLURRY);
         int length = strike.length;

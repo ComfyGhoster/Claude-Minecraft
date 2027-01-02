@@ -87,6 +87,12 @@ public final class ClientPayloadHandler {
                 GuardClient.onBlocked();
             } else if (action == FistAction.GUARD_STOP) {
                 GuardClient.serverBrokeGuard();
+            } else if (action == FistAction.STRIKE && payload.combo() == com.comfyghoster.comfyscombat.Combo.SHAKE_OFF.id) {
+                // (quitarse al zombi de encima lo decide el servidor: el propio jugador también lo recibe)
+                Strike strike = Strike.of(payload.combo(), payload.step());
+                if (strike != null) {
+                    FistAnimator.playStrike(mc.player, strike, payload.combo(), payload.step());
+                }
             }
             return;
         }

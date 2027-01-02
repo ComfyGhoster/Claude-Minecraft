@@ -42,14 +42,15 @@ final class BladeRig {
                     TWO_HAND_DIAGONAL, TWO_HAND_SWEEP, TWO_HAND_CLEAVE, TWO_HAND_RISING, QUICK_CUT_IN, QUICK_CUT_OUT, QUICK_RISE, RUNNING_CUT,
                     AXE_SWING_R, AXE_SWING_L, AXE_CHOP, AXE_RISING, AXE_WHIRL, AXE_SMASH, AXE_AIR, AXE_LEAP, HAFT_BASH, PICK_PECK, PICK_PECK_BACK, PICK_OVERHEAD,
                     PICK_IMPALE, SHOVEL_SLAP, SHOVEL_SWEEP, SHOVEL_THRUST, SHOVEL_SCOOP, HOE_REAP, HOE_REAP_BACK, HOE_HOOK, HOE_SPIN,
-                    AXE_GROUND_CHOP, PICK_GROUND_STRIKE, HOE_GROUND_STRIKE, SHOVEL_GROUND_SCOOP, PICK_UPPER, SHOVEL_UPPER, HOE_UPPER -> true;
+                    AXE_GROUND_CHOP, PICK_GROUND_STRIKE, HOE_GROUND_STRIKE, SHOVEL_GROUND_SCOOP, PICK_UPPER, SHOVEL_UPPER, HOE_UPPER,
+                    SHAKE_SWORD, SHAKE_AXE, SHAKE_MACE, SHAKE_TRIDENT, SHAKE_PICK, SHAKE_SHOVEL, SHAKE_HOE -> true;
             default -> false;
         };
     }
 
     private static boolean flat(Strike strike) {
         return strike == Strike.SHOVEL_SLAP || strike == Strike.SHOVEL_SWEEP || strike == Strike.SHOVEL_SCOOP
-                || strike == Strike.SHOVEL_GROUND_SCOOP || strike == Strike.SHOVEL_UPPER;
+                || strike == Strike.SHAKE_SHOVEL || strike == Strike.SHOVEL_GROUND_SCOOP || strike == Strike.SHOVEL_UPPER;
     }
 
     // Lo último al definir el golpe (con el brazo y el cuerpo ya como van a quedar): reescribe los giros del arma
@@ -133,7 +134,7 @@ final class BladeRig {
         int from = Math.max(0, hit * 2 - 2);
         int to = Math.min(tip.length - 1, hit * 2 + 1);
         Vector3f axis = new Vector3f(along[hit * 2]).cross(new Vector3f(tip[to]).sub(tip[from]));
-        boolean thrust = strike == Strike.SHOVEL_THRUST || axis.length() < 1.0f;
+        boolean thrust = strike == Strike.SHOVEL_THRUST || strike == Strike.SHAKE_TRIDENT || axis.length() < 1.0f;
         if (thrust) {
             axis.set(1.0f, 0.0f, 0.0f);
         }

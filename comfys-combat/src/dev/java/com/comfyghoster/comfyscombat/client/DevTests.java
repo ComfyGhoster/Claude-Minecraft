@@ -78,5 +78,7 @@ public final class DevTests {
         DevCueTest.init();
         // contorno (DevOutlineTest): el contorno blanco de día, de noche y con el Brillo de verdad
         DevOutlineTest.init();
+        // montar (DevMountTest): el caballo de un zombi, el salto atascado y lanzar el tridente con el clic izquierdo
+        DevMountTest.init();
     }
 }

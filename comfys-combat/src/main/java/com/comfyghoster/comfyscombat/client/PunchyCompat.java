@@ -58,7 +58,7 @@ final class PunchyCompat {
 
     // Cómo se anima este golpe (combo -1 = golpe suelto)
     static Mode modeFor(AbstractClientPlayer player, Strike strike, int combo) {
-        if (!active() || player != Minecraft.getInstance().player || WaterCombat.isKick(strike) || strike.isFlow()) {
+        if (!active() || player != Minecraft.getInstance().player || WaterCombat.isKick(strike) || strike.isFlow() || strike.isShake()) {
             return Mode.COMBAT;
         }
         // Nadando, los golpes del agua son de aquí (solo brazos, sobre la pose de nado)

@@ -45,6 +45,8 @@ final class Footwork {
             case QUICK_RISE -> 0.35;
             case RUNNING_CUT -> 0.0;
             case FLURRY -> 0.0;
+            // (quitarse al zombi de encima: se hace en el sitio)
+            case SHAKE_SWORD, SHAKE_AXE, SHAKE_MACE, SHAKE_TRIDENT, SHAKE_PICK, SHAKE_SHOVEL, SHAKE_HOE, SHAKE_SHIELD, SHAKE_BOW, SHAKE_FISTS -> 0.0;
             // ---- A mano: el jab apenas entra; el directo, la palma y la palmada doble se lanzan con el cuerpo
             case JAB -> 0.3;
             case CROSS -> 0.55;

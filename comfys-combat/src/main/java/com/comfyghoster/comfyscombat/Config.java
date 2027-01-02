@@ -1343,6 +1343,11 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .comment("Radius of the charged slam, in blocks (a fully charged one; a short charge reaches about two thirds)")
             .defineInRange("maceSlamRadius", 6.0, 2.0, 16.0));
 
+    public static final ServerValue<Boolean> CREATIVE_LANDING = server(SERVER
+            .comment("Just for fun, creative mode only: if you stop flying in mid-air and fall, or fly down to the ground, the blocks around jump like with the mace slam",
+                    "(only drawn: nothing breaks and nobody is hurt). The higher the fall, the bigger the wave")
+            .define("creativeLanding", true));
+
     public static final ServerValue<Double> MACE_SLAM_LIFT = server(SERVER
             .comment("How high the charged slam throws mobs (upward speed; 1.0 = about 4-5 blocks). Bosses are only pushed")
             .defineInRange("maceSlamLift", 0.95, 0.0, 3.0));

@@ -283,7 +283,20 @@ public enum Strike {
     TIDE_STAB(9, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.2),
     TIDE_STAB_LOW(10, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.2),
     TIDE_STAB_HIGH(10, 4, Power.STAB, 0.16f, 0.0f, false, new int[] { 4 }, new int[] { 0 }, 1.1),
-    TIDE_STAB_DOUBLE(14, 4, Power.STAB, 0.2f, 0.0f, false, new int[] { 4, 9 }, new int[] { 0, 0 }, 1.3);
+    TIDE_STAB_DOUBLE(14, 4, Power.STAB, 0.2f, 0.0f, false, new int[] { 4, 9 }, new int[] { 0, 0 }, 1.3),
+
+    // ---- QUITARSE AL ZOMBI DE ENCIMA, según lo que se lleve (ShakeOff, client.ShakeAnimations): no van en ningún combo de ataque ni hacen daño; los pide
+    // Comfy's Scary Monsters cuando te sueltas. En el impacto el zombi sale despedido. NO cambiar el orden: es el número de golpe de Combo.SHAKE_OFF
+    SHAKE_SWORD(18, 8, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_AXE(21, 9, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_MACE(22, 10, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_TRIDENT(20, 9, Power.STAB, 0.0f, 0.0f, false),
+    SHAKE_PICK(21, 9, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_SHOVEL(19, 8, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_HOE(21, 11, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_SHIELD(18, 7, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_BOW(18, 7, Power.HEAVY, 0.0f, 0.0f, false),
+    SHAKE_FISTS(23, 10, Power.FINISHER, 0.0f, 0.0f, false);
 
     public enum Power { NORMAL, FINISHER, KICK, AIR_SMASH, DROPKICK, SLASH, HEAVY, STAB, FLURRY, LEAP }
 
@@ -320,6 +333,11 @@ public enum Strike {
     // ¿Es un golpe de hacha? (todos los del hacha van seguidos, de AXE_SWING_R a AXE_LEAP)
     public boolean isAxe() {
         return (ordinal() >= AXE_SWING_R.ordinal() && ordinal() <= AXE_LEAP.ordinal()) || this == AXE_GROUND_CHOP;
+    }
+
+    // ¿Es de quitarse a un enemigo de encima?
+    public boolean isShake() {
+        return ordinal() >= SHAKE_SWORD.ordinal() && ordinal() <= SHAKE_FISTS.ordinal();
     }
 
     // ¿Es un golpe de MAZO? (todos seguidos, de MACE_SWING_R a MACE_TOSS)
@@ -389,7 +407,8 @@ public enum Strike {
     // (a dos solo al talar o picar: ToolSwing). La vuelta de la azada va con el brazo estirado y el otro libre; el escudo no tiene mango
     public boolean twoHanded() {
         // (el mazo, siempre a dos manos; menos al lanzarlo de bumerán, que sale de una mano)
-        return (isTool() && this != HOE_SPIN) || (isMace() && this != MACE_TOSS) || isTide();
+        return (isTool() && this != HOE_SPIN) || (isMace() && this != MACE_TOSS) || isTide()
+                || this == SHAKE_MACE || this == SHAKE_TRIDENT || this == SHAKE_PICK || this == SHAKE_SHOVEL;
     }
 
     // ¿Es un golpe con el ESCUDO? (poco daño, mucho empuje)

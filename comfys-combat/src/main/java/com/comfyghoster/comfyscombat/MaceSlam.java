@@ -127,17 +127,22 @@ public final class MaceSlam {
         groundEffects(player, player.position(), radius, great, MaceFxPayload.SLAM, false);
     }
 
+    // Caer en creativo tras dejar de volar (CreativeLanding)
+    static void landing(ServerPlayer player, double radius, boolean great) {
+        groundEffects(player, player.position(), radius, great, MaceFxPayload.LANDING, false);
+    }
+
     private static void groundEffects(ServerPlayer player, Vec3 center, double radius, boolean great, int kind, boolean blast) {
         ServerLevel level = player.serverLevel();
         BlockPos ground = BlockPos.containing(center.x, center.y - 0.2, center.z);
         BlockState state = level.getBlockState(ground);
         if (!state.isAir()) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), center.x, center.y + 0.1, center.z,
-                    kind == MaceFxPayload.SLAM ? (great ? 120 : 70) : 30, radius * 0.35, 0.15, radius * 0.35, 0.25);
+                    kind != MaceFxPayload.HIT ? (great ? 120 : 70) : 30, radius * 0.35, 0.15, radius * 0.35, 0.25);
         }
-        level.sendParticles(ParticleTypes.POOF, center.x, center.y + 0.2, center.z, kind == MaceFxPayload.SLAM ? 24 : 8, radius * 0.3, 0.05,
+        level.sendParticles(ParticleTypes.POOF, center.x, center.y + 0.2, center.z, kind != MaceFxPayload.HIT ? 24 : 8, radius * 0.3, 0.05,
                 radius * 0.3, 0.06);
-        if (kind == MaceFxPayload.SLAM) {
+        if (kind != MaceFxPayload.HIT) {
             if (blast) {
                 level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 0.3, center.z, great ? 3 : 1, 0.4, 0.1, 0.4, 0.0);
             }

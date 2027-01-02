@@ -406,6 +406,17 @@ public final class SwingTrails {
                 line(player, 8.5, 1.5, 0, 0.9, 1.15, 0.14, 0.45, sword - 0.4, 0.6, 1.6, WATER, 0.9f);
             }
             case TIDE_GROUND_STAB -> vertical(player, 5, 2, 95, -85, 1.5, -0.1 * m, 0, 0.5, sword, Ease.IN, WATER, 1.0f, 3.2);
+            // ---- Quitarse al zombi de encima (ShakeOff), a la altura de la cabeza: los tajos, en arco; los empujones (tridente, escudo, arco), rectos
+            case SHAKE_SWORD -> swordSweep(player, 6, 3, 90 * m, -75 * m, -42 * m, sword, sword, 1.9);
+            case SHAKE_AXE -> vertical(player, 7, 3, 125, -45, 1.7, -0.2 * m, 0, 0.55, sword, Ease.IN, SWORD, 1.0f, 3.6);
+            case SHAKE_MACE -> vertical(player, 7, 3, -60, 120, 1.35, -0.1 * m, 0, 0.6, sword, Ease.OUT, SWORD, 1.0f, 3.9);
+            case SHAKE_TRIDENT -> line(player, 7.5, 1.5, 0, 1.45, 2.9, -0.15 * m, 0.4, sword, 0.75, 2.2, WATER, 1.0f);
+            case SHAKE_PICK -> vertical(player, 7, 3, 120, -40, 1.65, -0.2 * m, 26 * m, 0.55, sword, Ease.IN, SWORD, 1.0f, 3.2);
+            case SHAKE_SHOVEL -> swordSweep(player, 6, 3, -90 * m, 85 * m, 0, sword, sword, 1.9);
+            case SHAKE_HOE -> swordSweep(player, 4, 7, -330 * m, 30 * m, 0, sword, sword, 1.9);
+            case SHAKE_SHIELD -> line(player, 5.5, 1.5, 0, 1.5, 2.3, 0.1 * m, 0.4, fist - 0.4, 0.9, 2.6, FIST, 1.0f);
+            case SHAKE_BOW -> line(player, 5.5, 1.5, 0, 1.6, 1.9, 0.0, 0.4, fist - 0.5, 0.8, 2.2, FIST, 0.95f);
+            case SHAKE_FISTS -> vertical(player, 8, 3, 125, -50, 1.5, 0.0, 0, 0.45, fist, Ease.IN, FIST, 1.0f, 3.0);
             case MACE_AIR -> swordSweep(player, 3, 3, -62 * m, 62 * m, -58 * m, sword, sword);
             case MACE_GROUND_SMASH -> vertical(player, 6, 3, 122, -88, 1.6, -0.15 * m, 4 * m, 0.62, sword + 0.2, Ease.IN, SWORD, 1.0f, 3.9);
             case SHIELD_UPPERCUT -> vertical(player, 3, 2, -40, 110, 1.15, 0.0, 0, 0.35, sword - 0.6, Ease.OUT, FIST, 0.95f, 2.6);
@@ -698,11 +709,17 @@ public final class SwingTrails {
 
     private static void swordSweep(LivingEntity player, double delay, double duration, double from, double to, double tilt,
             double sweepForward, double sweepSide) {
+        swordSweep(player, delay, duration, from, to, tilt, sweepForward, sweepSide, 1.45);
+    }
+
+    // (height = a qué altura pasa: 1,45 el pecho, 1,9 la cabeza)
+    private static void swordSweep(LivingEntity player, double delay, double duration, double from, double to, double tilt,
+            double sweepForward, double sweepSide, double height) {
         Swing s = base(player, delay, blade, 1.0f);
         s.from = from;
         s.to = to;
         s.tilt = tilt;
-        s.height = 1.45 - LowStance.trailDrop(player);
+        s.height = height - LowStance.trailDrop(player);
         s.inner = 0.55;
         s.bandWidth = 1.3;
         s.sweepForward = sweepForward;
