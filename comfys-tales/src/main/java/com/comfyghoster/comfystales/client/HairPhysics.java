@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import com.comfyghoster.comfyscore.api.client.RenderedEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -141,7 +142,17 @@ public final class HairPhysics {
         if (screen) {
             // Solo cuenta hacia dónde está girado el muñeco; en una pantalla "abajo" es +Y
             m.setTranslation(0.0f, 0.0f, 0.0f);
-            m = new Matrix4f().scaling(0.9375f / scale, -0.9375f / scale, 0.9375f / scale).mul(m);
+            // Cada eje de la pantalla, con su escala: el muñeco de Comfy's HUD se dibuja con la PROFUNDIDAD ESTIRADA (para que la armadura no se pelee con
+            // la piel), y con una sola escala el espacio quedaba deformado: el pelo medía más de fondo que de ancho, no cabía en su largo y saltaba
+            // de un lado a otro sin parar
+            float wide = m.getRow(0, new Vector4f()).length();
+            float tall = m.getRow(1, new Vector4f()).length();
+            float deep = m.getRow(2, new Vector4f()).length();
+            if (!(wide > 1.0e-3f) || !(tall > 1.0e-3f) || !(deep > 1.0e-3f)) {
+                return null;
+            }
+            scale = wide;
+            m = new Matrix4f().scaling(0.9375f / wide, -0.9375f / tall, 0.9375f / deep).mul(m);
         } else if (!shadows) {
             origin = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             Vec3 feet = player.getPosition(partialTicks);
@@ -177,7 +188,10 @@ public final class HairPhysics {
         }
         HairPhysics physics = new HairPhysics(sim, advance, dt, now, m, origin, floor, player.isInWater());
         if (screen) {
-            m.transformDirection(physics.air.set(0.0f, -lift * 9.0f, wind * 7.0f)).mul(16.0f / 0.9375f);
+            // (en pausa no corre el aire: si se pausaba corriendo o cayendo, el muñeco se quedaba con ese viento para siempre)
+            if (!Minecraft.getInstance().isPaused()) {
+                m.transformDirection(physics.air.set(0.0f, -lift * 9.0f, wind * 7.0f)).mul(16.0f / 0.9375f);
+            }
         } else if (!shadows) {
             // EL VIENTO DEL MUNDO (Comfy's Atmosphere), a la altura de la cabeza
             Vec3 eye = player.getEyePosition(partialTicks);
