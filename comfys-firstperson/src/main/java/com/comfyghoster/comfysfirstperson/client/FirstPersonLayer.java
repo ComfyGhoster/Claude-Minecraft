@@ -1124,6 +1124,11 @@ public final class FirstPersonLayer {
                         float[] turtle = Bridges.turtle(player, tickDelta);
                         Vec3f stroke = turtle != null ? Poses.turtleArm(right, type, turtle[1], turtle[2], turtle[3], look)
                                 : Poses.swimArm(player, right, type, tickDelta, look, motion.ticks + tickDelta);
+                        if (turtle != null && turtle.length > 4 && turtle[4] > 0.0f) {
+                            // (hacia atrás, de espaldas)
+                            Vec3f back = Poses.backstrokeArm(right, type, turtle[1], look);
+                            stroke = stroke == null || back == null ? stroke : Poses.blend(stroke, back, turtle[4]);
+                        }
                         out = Poses.blend(out, stroke, sw);
                     }
                     // Volando como Superman: el puño (o los dos, a toda velocidad) al frente, a un lado de la vista (no en acciones ni usando algo)

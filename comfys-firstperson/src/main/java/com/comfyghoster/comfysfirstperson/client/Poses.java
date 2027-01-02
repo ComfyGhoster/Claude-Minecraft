@@ -255,22 +255,49 @@ final class Poses {
         return type == TransformType.ROTATION && pose != null ? new Vec3f(pose.getX(), pose.getY() + (right ? -SWIM_IN : SWIM_IN), pose.getZ()) : pose;
     }
 
+    // La fila de una tabla de brazadas en u (0 a 1), pasando suave de una a la siguiente
+    private static float[] sampleStroke(float[][] table, float u) {
+        for (int i = 0; i < table.length - 1; i++) {
+            if (u <= table[i + 1][0]) {
+                float t = (u - table[i][0]) / Math.max(1.0e-4f, table[i + 1][0] - table[i][0]);
+                t = t * t * (3.0f - 2.0f * t);
+                float[] s = new float[7];
+                for (int j = 1; j < 7; j++) {
+                    s[j] = Mth.lerp(t, table[i][j], table[i + 1][j]);
+                }
+                return s;
+            }
+        }
+        return table[0];
+    }
+
+    // DE ESPALDAS (nadando hacia atrás): cada brazo, por turnos, sube estirado por su lado de la vista hasta perderse por arriba y vuelve abriéndose por fuera.
+    // Las mismas columnas que TURTLE
+    private static final float[][] BACKSTROKE = {
+            { 0.00f, 0.45f, 0.05f, 4.6f, 3.6f, 0.2f, -0.25f },
+            { 0.24f, -0.10f, 0.02f, 4.2f, 0.4f, -2.4f, -0.08f },
+            { 0.48f, -0.62f, 0.10f, 4.4f, -2.6f, -2.6f, -0.1f },
+            { 0.66f, -0.45f, 0.70f, 6.2f, -1.6f, -0.6f, -0.45f },
+            { 0.84f, 0.30f, 0.80f, 6.6f, 2.6f, 1.4f, -0.5f },
+            { 1.00f, 0.45f, 0.05f, 4.6f, 3.6f, 0.2f, -0.25f } };
+
+    static Vec3f backstrokeArm(boolean right, TransformType type, float u, float look) {
+        float side = right ? -1.0f : 1.0f;
+        float turn = u + (right ? 0.0f : 0.5f);
+        float[] s = sampleStroke(BACKSTROKE, turn - (float) Math.floor(turn));
+        return swimBody(type, switch (type) {
+            case ROTATION -> new Vec3f(-1.5f + look * 0.6f + s[1], -side * s[2], -side * 0.1f);
+            case POSITION -> new Vec3f(side * s[3], restDown() + s[4], restForward() + s[5]);
+            case BEND -> new Vec3f(0.0f, s[6], 0.0f);
+            default -> null;
+        });
+    }
+
     private static Vec3f turtleStroke(boolean right, TransformType type, float u, float tread, float move, float look) {
         float side = right ? -1.0f : 1.0f;
         float out = -side;
         float[] k = TURTLE[0];
-        float[] s = k;
-        for (int i = 0; i < TURTLE.length - 1; i++) {
-            if (u <= TURTLE[i + 1][0]) {
-                float t = (u - TURTLE[i][0]) / Math.max(1.0e-4f, TURTLE[i + 1][0] - TURTLE[i][0]);
-                t = t * t * (3.0f - 2.0f * t);
-                s = new float[7];
-                for (int j = 1; j < 7; j++) {
-                    s[j] = Mth.lerp(t, TURTLE[i][j], TURTLE[i + 1][j]);
-                }
-                break;
-            }
-        }
+        float[] s = sampleStroke(TURTLE, u);
         // (sin avanzar las brazadas son más cortas, cerca del planeo)
         float act = Mth.lerp(move, 0.5f, 1.0f);
         float sc = Mth.sin(u * Mth.TWO_PI);
