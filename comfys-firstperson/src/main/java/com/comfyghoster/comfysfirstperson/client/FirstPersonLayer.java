@@ -571,7 +571,9 @@ public final class FirstPersonLayer {
             bodyVisible = Config.FULL_BODY.get() && crawl < 0.05f && swim < 0.05f && !player.isVisuallySwimming() && !player.isFallFlying()
                     && !player.isAutoSpinAttack()
                     // (tumbado boca abajo en el doble salto con el tridente: el cuerpo queda detrás de los ojos)
-                    && Bridges.viewDrop(1.0f) <= 0.0f;
+                    && Bridges.viewDrop(1.0f) <= 0.0f
+                    // (derribado: los ojos están en el suelo y el pecho taparía el cielo; se ven los brazos)
+                    && !StrikeBridge.cameraDown();
             // A caballo (también mula, burro, llama no: solo los que se guían; el camello es un AbstractHorse): la velocidad de la montura
             rideO = ride;
             gaitO = gait;

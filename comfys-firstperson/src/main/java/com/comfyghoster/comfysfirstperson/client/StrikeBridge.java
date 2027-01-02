@@ -63,6 +63,31 @@ final class StrikeBridge {
         return isKick(strike);
     }
 
+    private static boolean triedFall;
+    private static Method cameraDown;
+
+    // ¿Te han derribado y la cámara está caída mirando al cielo? (TumbleCamera de Combat)
+    static boolean cameraDown() {
+        if (!triedFall) {
+            triedFall = true;
+            if (ModList.get().isLoaded("comfyscombat")) {
+                try {
+                    cameraDown = Class.forName("com.comfyghoster.comfyscombat.client.TumbleCamera").getMethod("isDown");
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    cameraDown = null;
+                }
+            }
+        }
+        if (cameraDown == null) {
+            return false;
+        }
+        try {
+            return (Boolean) cameraDown.invoke(null);
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
     private static boolean triedHunger;
     private static Method hungerHand;
 
