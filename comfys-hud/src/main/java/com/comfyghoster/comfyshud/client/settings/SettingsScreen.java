@@ -1,5 +1,7 @@
 package com.comfyghoster.comfyshud.client.settings;
 
+import com.comfyghoster.comfyshud.client.ScrollBar;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -797,10 +799,8 @@ public class SettingsScreen extends Screen {
         g.disableScissor();
         // Barra de las pestañas, si no caben
         if (sections.size() > visible) {
-            int track = tabsBottom - tabsTop - 6;
-            int knob = Math.max(14, track * visible / sections.size());
-            int ky = tabsTop + 3 + (track - knob) * tabScroll / Math.max(1, sections.size() - visible);
-            g.fill(tabsRight - 3, ky, tabsRight - 1, ky + knob, T.buttonShadow());
+            ScrollBar.draw(g, tabsRight - 3, 3, tabsTop + 3, tabsBottom - 3, visible / (double) sections.size(),
+                    tabScroll / (double) Math.max(1, sections.size() - visible), T.scrollTrack(), T.buttonShadow());
         }
         return hovered;
     }
@@ -907,15 +907,12 @@ public class SettingsScreen extends Screen {
         }
         g.disableScissor();
 
-        // La barra de desplazamiento (estilo Bedrock: un botón alargado)
+        // La barra de desplazamiento
         double max = maxScroll();
         if (max > 0) {
             int track = listBottom - listTop;
-            int knob = Math.max(18, (int) (track * (track / (double) (track + max))));
-            int ky = listTop + (int) ((track - knob) * (scroll / max));
-            g.fill(listRight - 4, listTop, listRight, listBottom, T.scrollTrack());
-            g.fill(listRight - 4, ky, listRight, ky + knob, T.outline());
-            g.fill(listRight - 3, ky + 1, listRight - 1, ky + knob - 1, T.buttonShadow());
+            ScrollBar.draw(g, listRight - 4, ScrollBar.WIDTH, listTop, listBottom, track / (track + max), scroll / max, T.scrollTrack(),
+                    lerpColor(T.buttonShadow(), T.subtext(), 0.55f));
         }
         return new ContentHit(label, control);
     }

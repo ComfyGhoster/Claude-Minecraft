@@ -652,14 +652,7 @@ public final class EffectsPanel {
         int x = width - INSET - 2;
         int y0 = INSET;
         int y1 = height - INSET;
-        g.fill(x, y0, x + 2, y1, argb(SLOT_SHADOW, 0.8f * a));
-        float track = y1 - y0;
-        float thumbH = Math.max(8.0f, track * view / content);
-        float thumbY = y0 + (float) ((track - thumbH) * (maxScroll <= 0.0 ? 0.0 : scroll / maxScroll));
-        int ty0 = Math.round(thumbY);
-        int ty1 = Math.round(thumbY + thumbH);
-        g.fill(x, ty0, x + 2, ty1, argb(0x9E6A3E, a));
-        g.fill(x + 1, ty0, x + 2, ty1, argb(0x7E4E2D, a));
+        ScrollBar.draw(g, x - 1, 3, y0, y1, view / content, maxScroll <= 0.0 ? 0.0 : scroll / maxScroll, argb(SLOT_SHADOW, 0.8f * a), argb(0x9E6A3E, a));
         // Arriba y abajo de la lista, una sombra suave (del color de la sombra de la corteza) dice que hay más efectos por ese lado: las
         // filas parecen meterse por debajo del marco
         float topShade = (float) Mth.clamp(scroll / 6.0, 0.0, 1.0);
