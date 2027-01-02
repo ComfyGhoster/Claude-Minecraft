@@ -151,6 +151,7 @@ public class AtlasScreen extends Screen {
             tab.init(this);
         }
         if (openTicks == 0) {
+            com.comfyghoster.comfysatlas.client.map.HandMap.refresh();
             if (!fromHands) {
                 play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.1f, 0.6f);
             }
@@ -209,6 +210,10 @@ public class AtlasScreen extends Screen {
 
     public boolean isOpen() {
         return !closing && openAge >= OPEN_TICKS;
+    }
+
+    public int ticksOpen() {
+        return openTicks;
     }
 
     public boolean isClosing() {
@@ -449,6 +454,7 @@ public class AtlasScreen extends Screen {
             return;
         }
         mapTab.closeMenu();
+        com.comfyghoster.comfysatlas.client.map.HandMap.refresh();
         closing = true;
         openAge = Math.min(openAge, OPEN_TICKS);
         play(SoundEvents.BOOK_PAGE_TURN, 0.8f, 0.7f);

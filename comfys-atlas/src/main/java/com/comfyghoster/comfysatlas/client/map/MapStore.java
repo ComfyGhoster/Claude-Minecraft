@@ -178,6 +178,13 @@ public final class MapStore {
         return region.getArgb(x & (MapRegion.SIZE - 1), z & (MapRegion.SIZE - 1));
     }
 
+    // EL LIBRO ABIERTO enseña el mapa tal como estaba al abrirlo: las regiones cambiadas no se suben hasta cerrarlo. (Recién abierto, sí: lo pendiente)
+    public static void uploadStill(int ticksOpen) {
+        if (ticksOpen < 10 || MapScanner.pending() > 40) {
+            uploadDirty();
+        }
+    }
+
     // Sube a la tarjeta las regiones cambiadas (como mucho 2 por llamada)
     public static void uploadDirty() {
         int budget = 2;

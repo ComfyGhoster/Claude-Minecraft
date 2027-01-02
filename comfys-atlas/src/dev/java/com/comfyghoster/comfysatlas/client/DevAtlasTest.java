@@ -78,6 +78,42 @@ public final class DevAtlasTest {
 
     // Con run/comfysatlas-logros.txt: la sección de logros con algunos conseguidos (comfysatlas-logros-*.png)
     private static void featTest(Minecraft mc, MinecraftServer server, UUID id, int t) {
+        if (new File(mc.gameDirectory, "comfysatlas-quieto.txt").exists()) {
+            // El mapa de la mano andando: ¿cambia el color de algún sitio del mundo entre repintados? Luego, un hueco en el suelo: ¿cuándo sale?
+            if (t == 0) {
+                onServer(server, id, p -> {
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ComfysAtlas.ATLAS.get()));
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.teleportTo(p.getX(), 130.0, p.getZ());
+                });
+            }
+            mc.options.keyUp.setDown(t >= 60 && t < 120);
+            if (t >= 50 && t < 120 && t % 2 == 0) {
+                int[] r = com.comfyghoster.comfysatlas.client.map.DevMapProbe.compare();
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] quieto {}: {} sitios comparados, {} han cambiado (sin el arreglo, {})", t, r[0], r[1], r[2]);
+            }
+            int hx = net.minecraft.util.Mth.floor(mc.player.getX()) + 6, hz = net.minecraft.util.Mth.floor(mc.player.getZ()) + 6;
+            if (t == 130) {
+                hole = new net.minecraft.core.BlockPos(hx, mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, hx, hz) - 1, hz);
+                before = com.comfyghoster.comfysatlas.client.map.DevMapProbe.colors(hole);
+                onServer(server, id, p -> net.minecraft.core.BlockPos.betweenClosed(hole.offset(-2, -3, -2), hole.offset(2, 1, 2))
+                        .forEach(b -> p.level().setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState())));
+            }
+            if (t > 130 && t <= 150 || t == 175) {
+                int[] now = com.comfyghoster.comfysatlas.client.map.DevMapProbe.colors(hole);
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] hueco {}: HUD {}, mano {}", t - 130, now[0] != before[0] ? "ya sale" : "aun no", now[1] != before[1] ? "ya sale" : "aun no");
+            }
+            if (t == 155) {
+                mc.setScreen(new AtlasScreen(0));
+            } else if (t == 165) {
+                mc.screen.onClose();
+            } else if (t == 176) {
+                mc.stop();
+            }
+            return;
+        }
         if (new File(mc.gameDirectory, "comfysatlas-otro.txt").exists()) {
             // En supervivencia: las misiones con el Atlas en la mochila y sin él; y otro jugador que abre y guarda su libro
             if (t == 0) {
@@ -167,6 +203,8 @@ public final class DevAtlasTest {
     }
 
     private static net.minecraft.client.player.RemotePlayer other;
+    private static net.minecraft.core.BlockPos hole;
+    private static int[] before;
     private static long farSince;
 
     // Un mundo "explorado" enorme, de mentira: 22 x 14 regiones pintadas con ruido (en la carpeta del mundo de prueba)

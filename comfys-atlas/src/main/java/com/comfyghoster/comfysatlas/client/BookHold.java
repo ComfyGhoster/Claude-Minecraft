@@ -82,6 +82,9 @@ public final class BookHold {
             } else if (holding && !state.holding) {
                 state.age = 0;
                 state.speed = 1.0f;
+                if (player == mc.player) {
+                    com.comfyghoster.comfysatlas.client.map.HandMap.refresh();
+                }
             } else if (state.age < DONE) {
                 state.speed = Math.max(1.0f, state.speed);
                 state.age += state.speed;

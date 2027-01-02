@@ -60,6 +60,17 @@ public final class MapScanner {
         }
     }
 
+    // (solo si se ve desde arriba: lo de dentro de la tierra no sale en el mapa)
+    public static void blockChanged(ClientLevel level, BlockPos pos) {
+        if (!level.dimensionType().hasCeiling() && pos.getY() + 1 < level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ())) {
+            return;
+        }
+        long key = new ChunkPos(pos).toLong();
+        if (QUEUED.add(key)) {
+            QUEUE.addFirst(key);
+        }
+    }
+
     public static int pending() {
         return QUEUE.size();
     }

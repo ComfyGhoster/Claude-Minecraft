@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 // EL MAPA DE LAS DOS PÁGINAS (en la mano). Una imagen de 256x128 (dos páginas de 128x128, una al lado de la otra) que se vuelve a componer
-// 10 veces por segundo mientras llevas el Atlas: papel de fondo, el mapa alrededor del jugador encima "impreso" en el papel, la sombra
+// 10 veces por segundo mientras llevas el Atlas (el terreno, siempre el mismo dibujo: StillMap; las nubes y las marcas, vivas): papel de fondo, el mapa alrededor del jugador encima "impreso" en el papel, la sombra
 // del pliegue central, el viñeteado de los bordes, una pequeña rosa de los vientos y las marcas. El jugador queda en el centro (sobre el
 // pliegue). Con "rotateMap", el mapa gira para que lo que miras quede siempre arriba
 public final class HandMap {
@@ -57,6 +57,12 @@ public final class HandMap {
         }
     }
 
+    // Al abrir o cerrar el libro: el terreno se vuelve a mirar
+    public static void refresh() {
+        StillMap.refresh();
+        lastUpdate = -100;
+    }
+
     // Recompone la imagen (como mucho cada 2 ticks)
     public static void update(Minecraft mc, boolean showMap) {
         ensure();
@@ -74,7 +80,9 @@ public final class HandMap {
         float zoom = (float) (double) Config.HAND_ZOOM.get();
         float yaw = player.getYRot();
         drawnYaw = yaw;
-        double px = player.getX(), pz = player.getZ();
+        StillMap.prepare(zoom);
+        // (de píxel en píxel: así el dibujo se desliza entero)
+        double px = Math.floor(player.getX() * zoom) / zoom, pz = Math.floor(player.getZ() * zoom) / zoom;
         float rad = yaw * Mth.DEG_TO_RAD;
         // Vectores del mapa: "derecha" y "arriba" de la página en el mundo
         double rx = 1, rz = 0, ux = 0, uz = -1;
@@ -103,9 +111,7 @@ public final class HandMap {
                 }
                 if (showMap && AtlasArt.inside(x, y, X0, Y0, X1, Y1, RADIUS)) {
                     double sx = (x - W / 2 + 0.5) / zoom, sy = (y - H / 2 + 0.5) / zoom;
-                    int wx = Mth.floor(px + sx * rx - sy * ux);
-                    int wz = Mth.floor(pz + sx * rz - sy * uz);
-                    int m = MapStore.sample(wx, wz);
+                    int m = StillMap.at(px + sx * rx - sy * ux, pz + sx * rz - sy * uz);
                     if ((m >>> 24) != 0) {
                         c = print(m, c);
                     }
