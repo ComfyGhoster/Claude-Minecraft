@@ -120,6 +120,8 @@ public final class DevTests {
             new Test("trazo", 80000, DevIllustratedTest::run),
             // la luz volumétrica y la exposición automática en un bosque por la mañana
             new Test("volumetrica", 60000, DevVolumetricLightTest::run),
+            // la niebla de dentro de una nube, con bloques a 4, 8, 12 y 16 (2027-01-02)
+            new Test("nubedentro", 42000, DevCloudShadowsTest::inside),
             // las sombras de las nubes sobre el suelo a mediodía
             new Test("sombranubes", 40000, DevCloudShadowsTest::run),
             // el paisaje lejano con el preset Máximo (tercera y primera persona, y sin desenfoque)

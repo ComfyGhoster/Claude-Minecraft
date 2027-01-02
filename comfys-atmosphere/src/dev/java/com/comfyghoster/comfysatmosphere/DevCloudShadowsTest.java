@@ -50,6 +50,63 @@ final class DevCloudShadowsTest {
     private DevCloudShadowsTest() {
     }
 
+    private static void insideReport(Minecraft mc, String name) {
+        StringBuilder wool = new StringBuilder();
+        var eye = mc.player.getEyePosition();
+        for (var pos : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-20, -20, -20), mc.player.blockPosition().offset(20, 20, 20))) {
+            if (mc.level.getBlockState(pos).is(net.minecraft.tags.BlockTags.WOOL)) {
+                wool.append(String.format(" %s a (%.1f %.1f %.1f)", mc.level.getBlockState(pos).getBlock().getName().getString(), pos.getX() - eye.x, pos.getY() - eye.y, pos.getZ() - eye.z));
+            }
+        }
+        ComfysAtmosphere.LOGGER.info("[DevTests] {}: dentro {}, {}, mirando {} {}, lana:{}", name, com.comfyghoster.comfysatmosphere.clouds.Clouds.inside(),
+                com.comfyghoster.comfysatmosphere.fog.FogOnScreen.stats(), mc.player.getYRot(), mc.player.getXRot(), wool);
+    }
+
+    // DENTRO DE UNA NUBE: hasta dónde se ve (lana de colores a 4, 8, 12 y 16 bloques, en escalera hacia la derecha)
+    static void inside(Minecraft mc, MinecraftServer server, UUID id, int s) {
+        switch (s) {
+            case 0 -> {
+                Config.CLOUD_AMOUNT.set(0.68);
+                // (quietas: si no, el viento se lleva la nube antes de la foto)
+                Config.CLOUD_WIND_SPEED.set(0.0);
+                Config.CLOUD_DAILY_VARIETY.set(false);
+                time(server, id, 6000L);
+                onServer(server, id, p -> p.teleportTo(p.serverLevel(), p.getX(), Config.CLOUD_HEIGHT.get() + 4.0, p.getZ(), 0.0f, 0.0f));
+            }
+            case 60 -> {
+                double[] spot = com.comfyghoster.comfysatmosphere.clouds.DevClouds.findInside(mc.level, mc.gameRenderer.getMainCamera().getPosition());
+                if (spot == null) {
+                    ComfysAtmosphere.LOGGER.info("[DevTests] ninguna nube para entrar");
+                    return;
+                }
+                onServer(server, id, p -> {
+                    p.teleportTo(p.serverLevel(), spot[0], spot[1] - 1.6, spot[2], 0.0f, 0.0f);
+                    var wool = new net.minecraft.world.level.block.Block[] { net.minecraft.world.level.block.Blocks.RED_WOOL,
+                            net.minecraft.world.level.block.Blocks.YELLOW_WOOL, net.minecraft.world.level.block.Blocks.GREEN_WOOL,
+                            net.minecraft.world.level.block.Blocks.BLACK_WOOL };
+                    for (int n = 0; n < 4; n++) {
+                        p.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(spot[0] + 2 - n * 2.5, spot[1], spot[2] + 4 * (n + 1)),
+                                wool[n].defaultBlockState());
+                    }
+                });
+            }
+            case 190 -> {
+                ComfysAtmosphere.LOGGER.info("[DevTests] dentro de la nube: {}", com.comfyghoster.comfysatmosphere.clouds.Clouds.inside());
+                insideReport(mc, "con niebla");
+                cloudShot(mc, "nubes-dentro");
+                Config.CLOUD_INSIDE_FOG.set(false);
+            }
+            case 220 -> {
+                insideReport(mc, "sin niebla");
+                cloudShot(mc, "nubes-dentro-sin");
+                Config.CLOUD_INSIDE_FOG.set(true);
+            }
+            case 230 -> mc.stop();
+            default -> {
+            }
+        }
+    }
+
     // LAS SOMBRAS DE LAS NUBES: a mediodía, por encima del terreno mirando abajo; dos fotos con 15 s de diferencia (las manchas se mueven), y
     // una de las nubes de cerca a mediodía
     static void run(Minecraft mc, MinecraftServer server, UUID id, int s) {

@@ -540,7 +540,7 @@ public final class Config {
             .defineInRange("cloudEventChance", 0.15, 0.0, 1.0);
 
     public static final ModConfigSpec.BooleanValue CLOUD_INSIDE_FOG = BUILDER
-            .comment("Thick fog inside the clouds: when the camera is inside a cloud you only see a few blocks, and the cubes of the cloud",
+            .comment("Thick fog inside the clouds: when the camera is inside a cloud you only see nearby blocks, and the cubes of the cloud",
                     "are not drawn from inside")
             .define("cloudInsideFog", true);
 

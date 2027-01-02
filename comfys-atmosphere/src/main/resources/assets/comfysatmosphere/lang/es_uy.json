@@ -233,7 +233,7 @@
   "comfysatmosphere.cloudevent.command": "lanzado con un comando",
   "comfysatmosphere.cloudevent.vanilla": "Aviso: los eventos de nubes solo funcionan con las nubes de Comfy's Atmosphere (actívalas en sus ajustes).",
   "comfysatmosphere.configuration.cloudInsideFog": "Niebla dentro de las nubes",
-  "comfysatmosphere.configuration.cloudInsideFog.tooltip": "Dentro de una nube hay una niebla muy espesa y solo se ven unos pocos bloques",
+  "comfysatmosphere.configuration.cloudInsideFog.tooltip": "Dentro de una nube hay una niebla espesa y solo se ve lo que está cerca",
   "comfysatmosphere.configuration.fog": "Niebla",
   "comfysatmosphere.configuration.fog.tooltip": "Niebla de la atmósfera: distancia y color según el bioma, bruma de mañana y de atardecer, más espesa con lluvia. Sustituye a los mods de niebla",
   "comfysatmosphere.configuration.fogDensity": "Densidad de la niebla",

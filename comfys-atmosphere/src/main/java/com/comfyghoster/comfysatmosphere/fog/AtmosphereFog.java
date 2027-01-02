@@ -189,6 +189,8 @@ public final class AtmosphereFog {
     }
 
     private static final float[] SHOWN = new float[3];
+    // Hasta dónde se ve dentro de una nube, en bloques (2027-01-02: eran 5 y ahogaba)
+    private static final float INSIDE_CLOUD_SIGHT = 14.0f;
 
     // El color de la niebla de este fotograma, tal como se ve (con el bioma y el estilo)
     public static float[] shownColor() {
@@ -248,11 +250,11 @@ public final class AtmosphereFog {
                 && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) {
             return;
         }
-        // DENTRO DE UNA NUBE: niebla muy espesa (pocos bloques), que entra y sale suave según lo metida que está la cámara
+        // DENTRO DE UNA NUBE: niebla espesa (se ve a unos INSIDE_CLOUD_SIGHT bloques), que entra y sale suave según lo metida que está la cámara
         float cloud = com.comfyghoster.comfysatmosphere.clouds.Clouds.inside();
         if (cloud > 0.001f && event.getType() == FogType.NONE) {
             float k = (float) Math.sqrt(cloud);
-            float far = event.getFarPlaneDistance() + (5.0f - event.getFarPlaneDistance()) * k;
+            float far = event.getFarPlaneDistance() + (INSIDE_CLOUD_SIGHT - event.getFarPlaneDistance()) * k;
             event.setFarPlaneDistance(far);
             event.setNearPlaneDistance(event.getNearPlaneDistance() * (1.0f - k) - 2.0f * k);
             event.setFogShape(FogShape.SPHERE);

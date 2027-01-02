@@ -233,7 +233,7 @@
   "comfysatmosphere.cloudevent.command": "started with a command",
   "comfysatmosphere.cloudevent.vanilla": "Note: cloud events only work with the clouds of Comfy's Atmosphere (turn them on in its settings).",
   "comfysatmosphere.configuration.cloudInsideFog": "Fog inside clouds",
-  "comfysatmosphere.configuration.cloudInsideFog.tooltip": "Inside a cloud there is a very thick fog and you can only see a few blocks",
+  "comfysatmosphere.configuration.cloudInsideFog.tooltip": "Inside a cloud there is a thick fog and you can only see what is near",
   "comfysatmosphere.configuration.fog": "Fog",
   "comfysatmosphere.configuration.fog.tooltip": "Atmosphere fog: distance and color by biome, morning and evening mist, thicker in rain. Replaces fog mods",
   "comfysatmosphere.configuration.fogDensity": "Fog density",
