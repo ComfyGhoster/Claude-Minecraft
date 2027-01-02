@@ -53,6 +53,8 @@
   "comfyscamera.configuration.lookDownCenter.tooltip": "Al mirar hacia abajo la cámara se centra sobre el personaje, con la mira encima, para poner bloques bajo tus pies",
   "comfyscamera.configuration.fenceCamera": "Cámara en vallas",
   "comfyscamera.configuration.fenceCamera.tooltip": "Sobre vallas y muros la cámara sube, se centra y se aleja un poco para ver dónde pisas",
+  "comfyscamera.configuration.swimCamera": "Cámara más alta al nadar",
+  "comfyscamera.configuration.swimCamera.tooltip": "Por la superficie sube, para ver por encima del agua sin tener que mirar abajo, que es lo que te sumerge",
   "comfyscamera.configuration.ladderCamera": "Cámara en escaleras",
   "comfyscamera.configuration.ladderCamera.tooltip": "Trepando escaleras y enredaderas la cámara se centra, sube y se aleja un poco para ver hacia arriba",
   "comfyscamera.configuration.elytraCamera": "Cámara con élitros",

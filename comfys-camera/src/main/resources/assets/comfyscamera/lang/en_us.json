@@ -53,6 +53,8 @@
   "comfyscamera.configuration.lookDownCenter.tooltip": "Looking down, the camera slides to the center above the player, with the crosshair over them, to place blocks under your feet",
   "comfyscamera.configuration.fenceCamera": "Fence camera",
   "comfyscamera.configuration.fenceCamera.tooltip": "On top of fences and walls the camera goes higher, more centered and farther, to see where you step",
+  "comfyscamera.configuration.swimCamera": "Higher camera when swimming",
+  "comfyscamera.configuration.swimCamera.tooltip": "Along the surface it goes up so you see over the water without looking down, which is what makes you dive",
   "comfyscamera.configuration.ladderCamera": "Ladder camera",
   "comfyscamera.configuration.ladderCamera.tooltip": "Climbing ladders and vines the camera centers, rises and moves back a little to see upwards",
   "comfyscamera.configuration.elytraCamera": "Elytra camera",

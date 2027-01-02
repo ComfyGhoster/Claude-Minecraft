@@ -19,6 +19,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //  - sobre una VALLA o un muro: algo más alta, más centrada y más lejos, para ver dónde pisas
 //  - en una ESCALERA (o enredadera): más centrada, más alta y algo más lejos, para ver hacia arriba
 //  - con ÉLITROS: centrada detrás, más lejos y alta, que se inclina con los giros y abre el campo de visión con la velocidad
+//  - NADANDO POR LA SUPERFICIE: bastante más alta (tumbado, los ojos quedan a ras de agua), como al tensar el arco: se ve por encima del agua sin tener que
+//    mirar abajo, que es lo que sumerge
 //  - VOLANDO en creativo deprisa: centrada detrás y algo más lejos (despacio, para construir, se queda en el hombro)
 //  - apuntando a un bloque MUY CERCA: se quita casi todo el hombro y se acerca, para que la mira y el bloque coincidan
 //  - con un MAPA en la mano mirando abajo: se acerca por encima del hombro, centrada, para leerlo
@@ -31,6 +33,9 @@ final class Framing {
     private static float flight;
     private static float near;
     private static float map;
+    // Por la superficie del agua: nadando tumbado, y flotando
+    private static float swim;
+    private static float floating;
     // En una cueva (modo adaptativo): la cámara algo más cerca
     private static float cave;
     // Inclinación (grados) y campo de visión extra (multiplicador) con élitros, ya suavizados
@@ -83,6 +88,10 @@ final class Framing {
         cave = approach(cave, Config.ADAPTIVE_CAMERA.get() && AdaptiveCamera.inCave ? 1.0f : 0.0f, k * 0.25f);
         map = approach(map, Config.MAP_CAMERA.get() && mob != null && holdsMap(mob) && pitch > 25.0f ? 1.0f : 0.0f, k);
 
+        boolean surface = Config.SWIM_CAMERA.get() && mob != null && mob.isInWater() && !mob.isUnderWater();
+        swim = approach(swim, surface && mob.isSwimming() ? 1.0f : 0.0f, k * 0.7f);
+        floating = approach(floating, surface && !mob.isSwimming() && !mob.onGround() ? 1.0f : 0.0f, k * 0.7f);
+
         // Por prioridad: lo de arriba aplasta a lo de abajo
         float free = 1.0f - higher;
         float closeUp = Math.max(near, map) * free;
@@ -92,10 +101,10 @@ final class Framing {
         float e = elytra * movement;
         float c = flight * movement;
 
-        extraDistance = 0.6f * f + 0.8f * l + 1.6f * e + 0.9f * c;
-        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.3f * c + 0.1f * map * free;
+        extraDistance = 0.5f * swim * free + 0.6f * f + 0.8f * l + 1.6f * e + 0.9f * c;
+        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.3f * c + 0.1f * map * free + (1.25f * swim + 0.25f * floating) * free;
         distanceScale = (1.0f - 0.25f * near * free - 0.45f * map * free) * (1.0f - 0.2f * cave);
-        center = Math.max(Math.max(0.6f * f, l), Math.max(Math.max(e, c), Math.max(0.75f * near * free, map * free)));
+        center = Math.max(Math.max(Math.max(0.6f * f, 0.7f * swim * free), l), Math.max(Math.max(e, c), Math.max(0.75f * near * free, map * free)));
 
         // Élitros: se inclina con el giro (lo rápido que cambia el rumbo) y abre el campo de visión con la velocidad
         float yaw = entity.getYRot();

@@ -95,6 +95,10 @@ public final class Config {
             .comment("On top of fences and walls the camera goes a bit higher, more centered and farther, to see where you step")
             .define("fenceCamera", true);
 
+    public static final ModConfigSpec.BooleanValue SWIM_CAMERA = BUILDER
+            .comment("Swimming along the surface, the camera goes up so you can see over the water without looking down (looking down is what makes you dive)")
+            .define("swimCamera", true);
+
     public static final ModConfigSpec.BooleanValue LADDER_CAMERA = BUILDER
             .comment("Climbing ladders and vines the camera centers, rises and moves back a little, to see upwards")
             .define("ladderCamera", true);
