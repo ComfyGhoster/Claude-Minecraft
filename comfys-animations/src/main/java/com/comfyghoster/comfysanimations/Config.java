@@ -232,6 +232,10 @@ public final class Config {
             .comment("Small water splashes at each footstep while wading")
             .define("wadeSplashes", true);
 
+    public static final ModConfigSpec.BooleanValue BACK_FLOAT = BUILDER
+            .comment("Floating still at the surface for a few seconds, you lie on your back with your arms open, adrift")
+            .define("backFloat", true);
+
     public static final ModConfigSpec.BooleanValue TURTLE_SWIM = BUILDER
             .comment("Swimming like a turtle instead of the front crawl: the arms sweep out and back like flippers (elbows folding on the",
                     "way back) and the legs kick in turns, with a glide between strokes. Still in deep water it treads water. Also in first",

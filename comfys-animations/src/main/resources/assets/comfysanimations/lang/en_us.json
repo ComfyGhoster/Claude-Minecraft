@@ -86,6 +86,8 @@
   "comfysanimations.configuration.wadeIntensity.tooltip": "How high the knees rise and how much the arms open while wading (1 = normal)",
   "comfysanimations.configuration.wadeSplashes": "Splashes while wading",
   "comfysanimations.configuration.wadeSplashes.tooltip": "Small water splashes at each footstep while wading",
+  "comfysanimations.configuration.backFloat": "Floating on your back",
+  "comfysanimations.configuration.backFloat.tooltip": "Still at the surface for a few seconds, you lie on your back with your arms open, adrift",
   "comfysanimations.configuration.turtleSwim": "Swim like a turtle",
   "comfysanimations.configuration.turtleSwim.tooltip": "Instead of the front crawl, the arms sweep out and back like flippers (elbows folding on the way back) and the legs kick in turns, with a glide between strokes. Still in deep water it treads water. Also in first person",
   "comfysanimations.configuration.turtleSwimPace": "Swimming stroke pace",

@@ -64,6 +64,11 @@ public final class FlightPose {
     private FlightPose() {
     }
 
+    // SUMERGIÉNDOSE A PICO (Comfy's Movements: agachado en el agua): la misma postura que al bajar volando
+    static boolean sinking(AbstractClientPlayer player) {
+        return player.isInWater() && player.isShiftKeyDown() && !player.isSwimming() && !player.onGround() && !player.isPassenger() && player.getY() - player.yo < -0.12;
+    }
+
     public static void registerLayer() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_ID, LAYER_PRIORITY, Flight::new);
     }
@@ -185,7 +190,7 @@ public final class FlightPose {
 
             boolean valid = player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSleeping() && !player.isFallFlying()
                     && !player.isAutoSpinAttack() && !player.onClimbable();
-            boolean flying = valid && Config.FLIGHT_ANIMATION.get() && player.getAbilities().flying;
+            boolean flying = valid && Config.FLIGHT_ANIMATION.get() && (player.getAbilities().flying || sinking(player));
             // Lo que se movió este tick (un teletransporte no cuenta)
             double dx = player.getX() - player.xo;
             double dy = player.getY() - player.yo;

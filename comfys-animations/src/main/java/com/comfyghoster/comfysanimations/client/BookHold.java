@@ -35,6 +35,15 @@ public final class BookHold {
     static final float LOOK_FOLLOW = 0.35f;
     // (codos doblados)
     static final float ELBOW = -0.8f;
+    // Hacia dónde mira leyendo (hacia abajo, radianes)
+    static final float READ_PITCH = 0.42f;
+    // Acercándoselo a la cara
+    static final float FACE_FORWARD = -0.95f;
+    static final float FACE_ELBOW = -1.15f;
+    // Con el libro contra el pecho
+    static final float HUG_FORWARD = -0.1f;
+    static final float HUG_INWARD = 0.5f;
+    static final float HUG_ELBOW = -1.45f;
 
     private BookHold() {
     }
@@ -99,6 +108,8 @@ public final class BookHold {
         // La izquierda va a su aire: llega después, a la tapa
         private float kLeft;
         private float look;
+        private float hug;
+        private float near;
 
         Hold(AbstractClientPlayer player) {
             this.player = player;
@@ -133,14 +144,32 @@ public final class BookHold {
             }
             // (al sacar y guardar el libro, cada mano va cuando le toca)
             float[] opening = opening(player, tickDelta);
+            // (pegando con él, los brazos son del golpe)
+            if (opening != null && opening.length > 5) {
+                k *= 1.0f - opening[5];
+            }
             kLeft = k * (opening == null ? 1.0f : opening[1]);
             k *= opening == null ? 1.0f : opening[2];
+            // (agachado, el libro contra el pecho: brazos recogidos, antebrazos cruzados sobre él)
+            hug = opening == null || opening.length < 4 ? 0.0f : opening[3];
+            // (leyendo en grande, a la cara)
+            near = opening == null || opening.length < 5 ? 0.0f : opening[4];
             float pitch = player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD;
             look = Mth.clamp(pitch, -0.6f, 0.9f) * LOOK_FOLLOW;
         }
 
         @Override
         public @NotNull Vec3f get3DTransform(@NotNull String modelName, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
+            if ("head".equals(modelName)) {
+                // Leyendo en grande, la cabeza mira al libro hasta que lo cierre (con el vaivén de los ojos siguiendo las líneas). La cámara no se toca
+                float read = near * k;
+                if (read <= 0.0f || type != TransformType.ROTATION) {
+                    return value0;
+                }
+                float time = player.tickCount + tickDelta;
+                return new Vec3f(Mth.lerp(read, value0.getX(), READ_PITCH + 0.04f * Mth.sin(time * 0.05f)), Mth.lerp(read, value0.getY(), 0.14f * Mth.sin(time * 0.09f)),
+                        Mth.lerp(read, value0.getZ(), 0.0f));
+            }
             boolean right = "rightArm".equals(modelName);
             if (!right && !"leftArm".equals(modelName)) {
                 return value0;
@@ -151,11 +180,11 @@ public final class BookHold {
             }
             if (type == TransformType.ROTATION) {
                 float s = right ? -1.0f : 1.0f;
-                return new Vec3f(Mth.lerp(k, value0.getX(), ARM_FORWARD + look), Mth.lerp(k, value0.getY(), s * ARM_INWARD),
+                return new Vec3f(Mth.lerp(k, value0.getX(), Mth.lerp(near, Mth.lerp(hug, ARM_FORWARD + look, HUG_FORWARD), FACE_FORWARD + look)), Mth.lerp(k, value0.getY(), s * Mth.lerp(hug, ARM_INWARD, HUG_INWARD)),
                         Mth.lerp(k, value0.getZ(), 0.0f));
             }
             if (type == TransformType.BEND) {
-                return new Vec3f(value0.getX(), Mth.lerp(k, value0.getY(), ELBOW), value0.getZ());
+                return new Vec3f(value0.getX(), Mth.lerp(k, value0.getY(), Mth.lerp(near, Mth.lerp(hug, ELBOW, HUG_ELBOW), FACE_ELBOW)), value0.getZ());
             }
             return value0;
         }

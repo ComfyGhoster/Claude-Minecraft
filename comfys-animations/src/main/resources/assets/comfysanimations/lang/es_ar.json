@@ -86,6 +86,8 @@
   "comfysanimations.configuration.wadeIntensity.tooltip": "Cuánto suben las rodillas y se abren los brazos al vadear (1 = normal)",
   "comfysanimations.configuration.wadeSplashes": "Salpicaduras al vadear",
   "comfysanimations.configuration.wadeSplashes.tooltip": "Pequeñas salpicaduras de agua en cada pisada al vadear",
+  "comfysanimations.configuration.backFloat": "Flotar boca arriba",
+  "comfysanimations.configuration.backFloat.tooltip": "Quieto en la superficie unos segundos, te tumbas boca arriba con los brazos abiertos, a la deriva",
   "comfysanimations.configuration.turtleSwim": "Nadar como una tortuga",
   "comfysanimations.configuration.turtleSwim.tooltip": "En vez del crol, los brazos barren hacia los lados y hacia atrás como aletas (los codos se doblan al volver) y las piernas patean por turnos, con un deslizamiento entre brazadas. Quieto en agua honda, se mantiene a flote. También en primera persona",
   "comfysanimations.configuration.turtleSwimPace": "Ritmo de las brazadas",

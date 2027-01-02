@@ -29,6 +29,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
 //  - EL RITMO va con la velocidad (rápido, ~0,7 s por brazada; despacio, ~1,5 s) y hay un DESLIZAMIENTO tras cada brazada (los brazos
 //    estirados un momento, quietos)
 //  - QUIETO en agua honda: se mantiene a flote ("treading water"): las piernas pedalean suave y los brazos reman despacio a los lados
+//  - FLOTANDO en la superficie, medio cuerpo fuera: las manos dibujan ochos despacio a los lados, a ras de agua, las piernas giran por turnos como un batidor
+//    (así se flota de verdad) y el cuerpo se mece. Unos segundos sin moverse y SE TUMBA BOCA ARRIBA, los brazos abiertos, a la deriva (haciendo el muerto)
 //  - Nadando despacio (sin sprint) el cuerpo se inclina hacia donde va: tumbado al avanzar, de pie al subir y de cabeza al bajar. Nadando
 //    rápido Minecraft ya lo tumba hacia donde mira: aquí solo se ondula un poco con cada brazada. La cabeza sigue mirando al frente
 //  - Un brazo que golpea o usa algo se deja como venga
@@ -63,6 +65,13 @@ public final class TurtleSwim {
             { 0.72f, 2.0f, 62.0f, 7.0f },
             { 0.86f, 19.0f, 10.0f, 3.0f },
             { 1.00f, 12.0f, 6.0f, 3.0f } };
+
+    // Ticks quieto en la superficie antes de tumbarse boca arriba, y lo que puede moverse por sí mismo sin dejar de estar quieto (bloques por tick)
+    private static final int BACK_AFTER = 70;
+    private static final double STILL = 0.02;
+    // Lo inclinado que va tumbado (90 = del todo; las piernas, algo más hundidas) y lo que sube como mucho para quedar a ras de agua (más con armadura: flota más hundido)
+    private static final float BACK_LEAN = 79.0f;
+    private static final float BACK_RISE = 0.9f;
 
     // (SOLO para las pruebas)
     public static volatile String devState = "";
@@ -99,7 +108,8 @@ public final class TurtleSwim {
             return null;
         }
         s.compute(delta);
-        return new float[] { s.w, s.cycle, s.tread, s.mv };
+        // (tumbado boca arriba, los brazos quedan fuera de la vista)
+        return new float[] { s.w * (1.0f - s.lying), s.cycle, s.tread, s.mv };
     }
 
     // Para las estelas de Comfy's Movements (por reflexión; nombre y forma estables): {pitch y apertura del brazo derecho, pitch y
@@ -148,6 +158,16 @@ public final class TurtleSwim {
         private float bodyRoll;
         private float bodyBob;
         private final Quaternionf bodyModel = new Quaternionf();
+        // Flotando en la superficie (0 a 1), tumbado boca arriba (0 a 1) y los ticks que lleva quieto
+        private float afloat;
+        private float afloatO;
+        private float back;
+        private float backO;
+        private int stillFor;
+        private float lying;
+        private float bodyYaw;
+        // A qué altura de su cuerpo le llega el agua
+        private float waterline = 1.0f;
         private final float[] armPitch = new float[2];
         private final float[] armSigma = new float[2];
         private final float[] armYaw = new float[2];
@@ -172,9 +192,13 @@ public final class TurtleSwim {
             armWeightO[1] = armWeight[1];
             boolean valid = Config.TURTLE_SWIM.get() && player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSleeping()
                     && !player.isFallFlying() && !player.isAutoSpinAttack() && !player.getAbilities().flying && !player.onClimbable();
-            boolean deep = player.isInWater() && (player.isSwimming() || player.isUnderWater() || player.getFluidHeight(FluidTags.WATER) >= MIN_DEPTH);
+            boolean deep = player.isInWater() && (player.isSwimming() || player.isUnderWater() || player.getFluidHeight(FluidTags.WATER) >= MIN_DEPTH
+                    // (flotando con medio cuerpo fuera: le llega a la barriga, pero debajo hay más)
+                    || !player.onGround() && player.getFluidHeight(FluidTags.WATER) > 0.0
+                            && player.level().getFluidState(player.blockPosition().below()).is(FluidTags.WATER));
             boolean fast = valid && deep && player.isSwimming();
-            boolean slow = valid && deep && !fast && !player.onGround();
+            // (sumergiéndose a pico, la postura es la de bajar volando)
+            boolean slow = valid && deep && !fast && !player.onGround() && !FlightPose.sinking(player);
             // (el planeo tras el dash de Movements, en el jugador propio: se le deja ver)
             if (player == Minecraft.getInstance().player && System.currentTimeMillis() - MovementsBridge.lastSwimDashMillis() < DASH_MILLIS) {
                 fast = false;
@@ -186,13 +210,30 @@ public final class TurtleSwim {
             double dx = player.getX() - player.xo;
             double dy = player.getY() - player.yo;
             double dz = player.getZ() - player.zo;
-            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            // (lo que lo lleva la corriente no es nadar)
+            double horizontal = WaterBridge.ownMotion(player, dx, dz).length();
             double speed = Math.sqrt(horizontal * horizontal + dy * dy);
             if (speed > 1.5) {
                 horizontal = 0.0;
                 dy = 0.0;
                 speed = 0.0;
             }
+            // Flotando: en la superficie, sin nadar. Lo que sube y baja meciéndose tampoco es nadar
+            boolean surface = slow && !player.isUnderWater();
+            afloatO = afloat;
+            afloat += ((surface ? 1.0f : 0.0f) - afloat) * 0.15f;
+            if (surface && Math.abs(dy) < 0.09) {
+                dy = 0.0;
+                speed = horizontal;
+            }
+            boolean still = surface && Config.BACK_FLOAT.get() && horizontal < STILL && dy == 0.0 && !player.isCrouching() && !player.swinging && !player.isUsingItem()
+                    && player.hurtTime == 0;
+            stillFor = still ? stillFor + 1 : 0;
+            if (surface) {
+                waterline += ((float) player.getFluidHeight(FluidTags.WATER) - waterline) * 0.2f;
+            }
+            backO = back;
+            back = Mth.clamp(back + (stillFor > BACK_AFTER ? 0.035f : -0.12f), 0.0f, 1.0f);
             float target = fast ? 1.0f : Mth.clamp((float) ((speed - 0.012) / 0.06), 0.0f, 1.0f);
             move += (target - move) * 0.15f;
             // El ritmo: una brazada cada 14 a 22 ticks nadando rápido; cada 24 a 34 despacio; a flote, una vuelta de pataleo cada 40
@@ -222,8 +263,8 @@ public final class TurtleSwim {
                 armWeight[i] += Mth.clamp(t - armWeight[i], -0.34f, 0.34f);
             }
             if (!FMLEnvironment.production && player == Minecraft.getInstance().player) {
-                devState = String.format(java.util.Locale.ROOT, "peso=%.2f rapido=%.2f avanza=%.2f inclinacion=%.0f ciclo=%.2f vel=%.3f",
-                        weight, fastW, move, lean, phase - Math.floor(phase), speed);
+                devState = String.format(java.util.Locale.ROOT, "peso=%.2f rapido=%.2f avanza=%.2f inclinacion=%.0f ciclo=%.2f vel=%.3f flota=%.2f tumbado=%.2f",
+                        weight, fastW, move, lean, phase - Math.floor(phase), speed, afloat, back);
             }
         }
 
@@ -309,7 +350,49 @@ public final class TurtleSwim {
             bodyRoll = 2.0f * Mth.sin(cycle * Mth.TWO_PI * 2.0f) * mv * (1.0f - f) + 2.0f * Mth.sin(cycle * Mth.TWO_PI) * f;
             // A flote sube y baja un poco con cada pataleo
             bodyBob = 0.035f * Mth.sin(cycle * Mth.TWO_PI * 2.0f) * tread;
-            bodyModel.rotationZYX(rad(bodyRoll) * w, 0.0f, -rad(bodyPitch) * w);
+            bodyYaw = 0.0f;
+            // ---- FLOTANDO: todo despacio, una vuelta cada 4 segundos
+            float q = (age + delta) * 0.075f;
+            float s = Mth.sin(q);
+            float up = smooth(Mth.lerp(delta, afloatO, afloat)) * tread;
+            lying = smooth(Mth.lerp(delta, backO, back)) * up;
+            if (up > 0.0f) {
+                for (int i = 0; i < 2; i++) {
+                    float late = i * 0.5f;
+                    // Los ochos de las manos: de lado a lado una vez mientras suben y bajan dos
+                    float pitch = -44.0f + 11.0f * Mth.sin(2.0f * q + late);
+                    float sigma = 56.0f + 21.0f * Mth.sin(q + late);
+                    float bend = 30.0f - 14.0f * Mth.cos(q + late);
+                    // El batidor de las piernas
+                    float u = q * 1.7f + i * Mth.PI;
+                    float thigh = -22.0f + 17.0f * Mth.sin(u);
+                    float shin = 46.0f + 26.0f * Mth.cos(u);
+                    float apart = 11.0f + 8.0f * Mth.sin(u + 0.8f);
+                    // Boca arriba: brazos en cruz, a merced del agua, y las piernas sueltas, subiendo y bajando apenas
+                    pitch = Mth.lerp(lying, pitch, 5.0f + 4.0f * Mth.sin(q * 0.8f + late));
+                    sigma = Mth.lerp(lying, sigma, 82.0f + 7.0f * Mth.sin(q * 0.6f + late * 2.0f));
+                    bend = Mth.lerp(lying, bend, 14.0f + 7.0f * Mth.sin(q * 0.7f + late));
+                    thigh = Mth.lerp(lying, thigh, 2.0f + 5.0f * Mth.sin(q * 0.9f + i * 1.6f));
+                    shin = Mth.lerp(lying, shin, 12.0f + 7.0f * Mth.sin(q * 0.9f + i * 1.6f + 1.0f));
+                    apart = Mth.lerp(lying, apart, 9.0f + 2.0f * s);
+                    float side = i == 0 ? 1.0f : -1.0f;
+                    double angle = Math.toRadians(pitch);
+                    armPitch[i] = Mth.lerp(up, armPitch[i], pitch);
+                    armSigma[i] = Mth.lerp(up, armSigma[i], sigma);
+                    armYaw[i] = Mth.lerp(up, armYaw[i], side * (float) (-sigma * Math.sin(angle)));
+                    armRoll[i] = Mth.lerp(up, armRoll[i], side * (float) (sigma * Math.cos(angle)));
+                    elbow[i] = Mth.lerp(up, elbow[i], bend);
+                    legPitch[i] = Mth.lerp(up, legPitch[i], thigh);
+                    knee[i] = Mth.lerp(up, knee[i], shin);
+                    legRoll[i] = Mth.lerp(up, legRoll[i], side * apart);
+                }
+                // El cuerpo se mece; tumbado, hacia atrás y a ras de agua
+                bodyPitch = Mth.lerp(up, bodyPitch, Mth.lerp(lying, -6.0f - 2.5f * s, BACK_LEAN + 2.0f * Mth.sin(q * 0.8f)));
+                bodyRoll = Mth.lerp(up, bodyRoll, 3.0f * Mth.sin(q * 0.5f));
+                bodyYaw = up * (1.0f - lying) * 4.0f * Mth.sin(q * 0.5f + 1.0f);
+                bodyBob = Mth.lerp(up, bodyBob, 0.03f * s + Mth.clamp(waterline - 0.74f, 0.0f, BACK_RISE) * lying);
+            }
+            bodyModel.rotationZYX(rad(bodyRoll) * w, -rad(bodyYaw) * w, -rad(bodyPitch) * w);
         }
 
         // El valor de una tabla {u, a, b, c} en u (de 0 a 1), pasando suave de una fila a la siguiente
@@ -339,7 +422,7 @@ public final class TurtleSwim {
             switch (modelName) {
                 case "body" -> {
                     if (type == TransformType.ROTATION) {
-                        return mix(value0, w, rad(bodyPitch), value0.getY(), rad(bodyRoll));
+                        return mix(value0, w, rad(bodyPitch), value0.getY() + rad(bodyYaw), rad(bodyRoll));
                     }
                     if (type == TransformType.POSITION) {
                         return new Vec3f(value0.getX(), value0.getY() + bodyBob * w, value0.getZ());
@@ -394,6 +477,10 @@ public final class TurtleSwim {
             float f = smooth(Mth.lerp(delta, fastWO, fastW));
             Vec3f raw = new Vec3f(Mth.lerp(f, pitchNow, value0.getX()), Mth.lerp(f, yawRel, value0.getY()), Mth.lerp(f, 0.0f, value0.getZ()));
             Vec3f local = headLocal(raw);
+            if (lying > 0.0f) {
+                // (tumbado, la cabeza descansa en el agua mirando al cielo, y se ladea un poco hacia donde mire)
+                local = mix(local, lying, -0.12f, Mth.clamp(yawRel, -0.5f, 0.5f) + 0.1f * Mth.sin((age + delta) * 0.03f), 0.0f);
+            }
             return mix(value0, w, local.getX(), local.getY(), local.getZ());
         }
 
