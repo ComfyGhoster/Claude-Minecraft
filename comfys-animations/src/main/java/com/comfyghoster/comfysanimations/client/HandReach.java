@@ -224,8 +224,8 @@ public final class HandReach {
         // Por brazo (0 = derecho, 1 = izquierdo): cuánto se ve (0 a 1), su valor anterior, y el ángulo al que va (pitch, roll, codo)
         private final float[] amount = new float[2];
         private final float[] amountO = new float[2];
-        private final float[][] angles = new float[2][3];
-        private final float[][] anglesO = new float[2][3];
+        // La visera: dónde están la cara y los hombros
+        private final HandToFace face = new HandToFace();
         // Dónde se apoya el centro del puño en la pared, respecto a los pies (null = esa mano no va a una pared)
         private final Vec3[] wall = new Vec3[2];
         private final Vec3[] wallO = new Vec3[2];
@@ -280,9 +280,8 @@ public final class HandReach {
             for (int arm = 0; arm < 2; arm++) {
                 amountO[arm] = amount[arm];
                 wallO[arm] = wall[arm];
-                System.arraycopy(angles[arm], 0, anglesO[arm], 0, 3);
                 boolean right = arm == 0;
-                float[] direct = null;
+                boolean shade = false;
                 // (tocando algo concreto, la otra mano no se apoya en la pared de al lado)
                 Vec3 target = targets[arm];
                 linger[arm] = target != null ? 3 : linger[arm] - 1;
@@ -291,29 +290,21 @@ public final class HandReach {
                 }
                 dragged[arm] = target != null && aside[arm] ? Math.min(1.0f, dragged[arm] + 0.08f) : amount[arm] < 0.05f ? 0.0f : dragged[arm];
                 if (target == null && enabled && right && !onTouch) {
-                    direct = sunVisor();
+                    shade = sunVisor();
                 }
                 if (right) {
-                    mode = direct != null ? 6 : target != null ? 1 : 0;
+                    mode = shade ? 6 : target != null ? 1 : 0;
                 }
                 float want = 0.0f;
-                if (target != null || direct != null) {
+                if (target != null || shade) {
                     if (target != null) {
                         want = aside[arm] ? 1.0f : 0.9f;
                         Vec3 at = target.subtract(player.position());
                         wall[arm] = wall[arm] == null || amount[arm] < 0.05f ? at : wall[arm].lerp(at, 0.5);
                         wallO[arm] = wallO[arm] == null || amount[arm] < 0.05f ? wall[arm] : wallO[arm];
                     } else {
-                        float[] a = direct;
-                        want = 0.9f;
+                        want = 1.0f;
                         wall[arm] = null;
-                        float k = amount[arm] < 0.05f ? 1.0f : 0.4f;
-                        for (int i = 0; i < 3; i++) {
-                            angles[arm][i] += (a[i] - angles[arm][i]) * k;
-                        }
-                        if (amountO[arm] < 0.05f) {
-                            System.arraycopy(angles[arm], 0, anglesO[arm], 0, 3);
-                        }
                     }
                 }
                 amount[arm] += (want - amount[arm]) * 0.25f;
@@ -717,29 +708,24 @@ public final class HandReach {
         }
 
         // ---- VISERA AL SOL: mirando cerca del sol de día, con el cielo a la vista, el antebrazo sobre los ojos para taparse el brillo
-        private float[] sunVisor() {
+        private boolean sunVisor() {
             if (!Config.SUN_SHADE.get() || player.isUsingItem() || player.swinging || player.isUnderWater()) {
-                return null;
+                return false;
             }
             var level = player.level();
             if (level.dimensionType().hasCeiling() || level.isRaining()) {
-                return null;
+                return false;
             }
             float angle = level.getSunAngle(1.0f);
             double sx = -Mth.sin(angle);
             double sy = Mth.cos(angle);
             if (sy < 0.12) {
-                return null;
+                return false;
             }
             Vec3 view = Vec3.directionFromRotation(player.getXRot(), player.getYHeadRot());
             double dot = view.x * sx + view.y * sy;
             // (a menos de ~22 grados del sol y viendo el cielo desde los ojos)
-            if (dot < 0.93 || !level.canSeeSky(BlockPos.containing(player.getEyePosition()))) {
-                return null;
-            }
-            // El brazo arriba, cruzado hacia la frente y con el codo muy doblado: la mano queda sobre los ojos, como una visera
-            float lookUp = Mth.clamp(-player.getXRot() * Mth.DEG_TO_RAD, 0.0f, 1.2f);
-            return new float[] { -2.35f - lookUp * 0.35f, -0.55f, 1.9f };
+            return dot >= 0.93 && level.canSeeSky(BlockPos.containing(player.getEyePosition()));
         }
 
         private boolean aside(int arm) {
@@ -873,6 +859,13 @@ public final class HandReach {
 
         @Override
         public @NotNull Vec3f get3DTransform(@NotNull String modelName, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
+            if ("head".equals(modelName) && !dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.isFirstPersonPass()) {
+                if (type == TransformType.ROTATION) {
+                    HandToFace.set(face.head, value0);
+                } else if (type == TransformType.POSITION) {
+                    HandToFace.set(face.neck, value0);
+                }
+            }
             return reach(modelName, type, tickDelta, rest(modelName, type, tickDelta, value0));
         }
 
@@ -883,6 +876,7 @@ public final class HandReach {
                 return value0;
             }
             if (type == TransformType.POSITION) {
+                HandToFace.set(face.shoulder[arm], value0);
                 if (wall[arm] != null && Math.abs(value0.getX()) >= 1.0f) {
                     float side = arm == 0 ? -1.0f : 1.0f;
                     Vector3f shoulder = new Vector3f(value0.getX(), value0.getY(), value0.getZ());
@@ -898,6 +892,11 @@ public final class HandReach {
                         // (el codo, hacia abajo y hacia fuera)
                         rested[arm] = BowAim.reach(side, shoulder, target, new Vector3f(side * 0.9f, 0.7f, 0.3f), 0.0f);
                     }
+                }
+                float shrug = wall[arm] == null ? Mth.lerp(tickDelta, amountO[arm], amount[arm]) : 0.0f;
+                if (shrug > 0.001f) {
+                    Vector3f up = face.visor(arm == 0).shift;
+                    return new Vec3f(value0.getX() + up.x * shrug, value0.getY() + up.y * shrug, value0.getZ() + up.z * shrug);
                 }
                 return value0;
             }
@@ -915,13 +914,15 @@ public final class HandReach {
                 written[arm].set(out.getX(), out.getY(), out.getZ());
                 return out;
             }
-            float pitch = Mth.lerp(tickDelta, anglesO[arm][0], angles[arm][0]);
-            float roll = Mth.lerp(tickDelta, anglesO[arm][1], angles[arm][1]);
-            float elbow = Mth.lerp(tickDelta, anglesO[arm][2], angles[arm][2]);
+            // La visera: la mano, a la ceja, mire a donde mire
+            BowAim.Arm shade = face.visor(arm == 0);
             if (type == TransformType.BEND) {
-                return new Vec3f(Mth.lerp(w, value0.getX(), 0.0f), Mth.lerp(w, value0.getY(), -elbow), 0.0f);
+                return new Vec3f(Mth.lerp(w, value0.getX(), 0.0f), Mth.lerp(w, value0.getY(), shade.bend), 0.0f);
             }
-            return new Vec3f(Mth.lerp(w, value0.getX(), pitch), Mth.lerp(w, value0.getY(), 0.0f), Mth.lerp(w, value0.getZ(), roll));
+            Vector3f now = new Vector3f(value0.getX(), value0.getY(), value0.getZ());
+            Vec3f out = turned(BowAim.fromAngles(now.x, now.y, now.z).slerp(shade.turn, w), w > 0.5f ? written[arm] : now);
+            written[arm].set(out.getX(), out.getY(), out.getZ());
+            return out;
         }
     }
 }

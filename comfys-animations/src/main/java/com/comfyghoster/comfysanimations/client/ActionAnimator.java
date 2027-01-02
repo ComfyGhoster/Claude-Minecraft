@@ -38,13 +38,8 @@ public final class ActionAnimator {
     private static final float CLIMB_CYCLE = 1.6f;
     // El codo se dobla con el signo contrario que la rodilla (como en StepAnimator)
     private static final float ARM_BEND_SIGN = -1.0f;
-    // Comer y beber: el brazo (pitch, giro hacia dentro y codo, en radianes) para llevar la mano a la boca
-    static float EAT_PITCH = -1.0f;
-    static float EAT_YAW = -0.95f;
-    static float EAT_ELBOW = 2.25f;
-    static float DRINK_PITCH = -1.3f;
-    static float DRINK_YAW = -0.62f;
-    static float DRINK_ELBOW = 1.95f;
+    // El brazo que come, colgando delante (para escribir su giro con los ángulos más parecidos a estos)
+    private static final org.joml.Vector3f RAISED = new org.joml.Vector3f(-1.2f, 0.0f, 0.0f);
 
     private ActionAnimator() {
     }
@@ -120,6 +115,10 @@ public final class ActionAnimator {
             this.player = player;
         }
 
+        private org.joml.Vector3f eatShift = new org.joml.Vector3f();
+        // Dónde están la cara y los hombros, para llevar la comida a la boca de verdad
+        private final HandToFace face = new HandToFace();
+
         void update() {
             age++;
             eatO = eat;
@@ -188,35 +187,30 @@ public final class ActionAnimator {
             }
         }
 
-        // Comer y beber. El brazo que lo sostiene: el hombro hacia delante y hacia dentro (hacia la boca), el codo muy doblado (la mano
-        // vuelve hacia la cara); al masticar sube y baja un poco. El otro brazo, suelto con el codo algo doblado
+        // Comer y beber. El brazo que lo sostiene lleva la COMIDA a la boca, esté como esté la cabeza (HandToFace); al masticar sube y baja un
+        // poco. El otro brazo, suelto con el codo algo doblado
         private void computeEat(float delta, float e, float d) {
             float t = useTicks + delta;
             float chew = Mth.sin(t / CHEW_PERIOD * Mth.TWO_PI);
             // Comiendo: la mano en la boca, mordiendo. Bebiendo: el brazo sube más (inclina la botella) y la cabeza se echa atrás poco a poco
             float tilt = Mth.clamp(t / 20.0f, 0.0f, 1.0f);
-            // (el brazo baja algo hacia delante y GIRA HACIA DENTRO, hacia el centro del cuerpo, y el codo se dobla mucho: así la mano queda
-            // delante de la boca y no a la altura del hombro)
-            float pitch = Mth.lerp(d / Math.max(e + d, 1.0e-3f), EAT_PITCH + 0.06f * chew, DRINK_PITCH - 0.2f * tilt);
-            float yaw = Mth.lerp(d / Math.max(e + d, 1.0e-3f), EAT_YAW, DRINK_YAW);
-            float elbow = Mth.lerp(d / Math.max(e + d, 1.0e-3f), EAT_ELBOW - 0.1f * chew, DRINK_ELBOW) * ARM_BEND_SIGN;
-            // (comiendo, la muñeca inclinada hacia dentro: la comida queda delante de la boca, no del hombro)
-            float roll = -0.32f * (1.0f - d / Math.max(e + d, 1.0e-3f));
-            // (yaw hacia dentro: negativo para el brazo derecho, positivo para el izquierdo)
+            BowAim.Arm arm = face.eat(rightHand, d / Math.max(e + d, 1.0e-3f), tilt, chew);
+            org.joml.Vector3f turn = BowAim.anglesNear(arm.turn, RAISED);
+            eatShift = arm.shift;
             if (rightHand) {
-                armPitchR = pitch;
-                armYawR = yaw;
-                armRollR = roll;
-                elbowR = elbow;
+                armPitchR = turn.x;
+                armYawR = turn.y;
+                armRollR = turn.z;
+                elbowR = arm.bend;
                 armPitchL = -0.15f;
                 armYawL = 0.1f;
                 armRollL = -0.08f;
                 elbowL = 0.3f * ARM_BEND_SIGN;
             } else {
-                armPitchL = pitch;
-                armYawL = -yaw;
-                armRollL = -roll;
-                elbowL = elbow;
+                armPitchL = turn.x;
+                armYawL = turn.y;
+                armRollL = turn.z;
+                elbowL = arm.bend;
                 armPitchR = -0.15f;
                 armYawR = -0.1f;
                 armRollR = 0.08f;
@@ -282,6 +276,14 @@ public final class ActionAnimator {
             if (type == TransformType.SCALE) {
                 return value0;
             }
+            if (type == TransformType.POSITION && !dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.isFirstPersonPass()) {
+                int i = "rightArm".equals(modelName) ? 0 : "leftArm".equals(modelName) ? 1 : -1;
+                if (i >= 0) {
+                    HandToFace.set(face.shoulder[i], value0);
+                } else if ("head".equals(modelName)) {
+                    HandToFace.set(face.neck, value0);
+                }
+            }
             compute(tickDelta);
             float wArms = Math.max(wEat, wClimb);
             if (wArms <= 0.0f) {
@@ -299,8 +301,19 @@ public final class ActionAnimator {
                     default -> value0;
                 };
             }
+            if (type == TransformType.POSITION && wEat > 0.0f && wClimb <= 0.0f && (eatsRight ? "rightArm" : "leftArm").equals(modelName)) {
+                // (si no llega, el hombro sube un poco)
+                return new Vec3f(value0.getX() + eatShift.x * wEat, value0.getY() + eatShift.y * wEat, value0.getZ() + eatShift.z * wEat);
+            }
             if (type != TransformType.ROTATION) {
                 return value0;
+            }
+            if ("head".equals(modelName)) {
+                Vec3f turned = new Vec3f(value0.getX() + headPitch * wArms, value0.getY(), value0.getZ());
+                if (!dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.isFirstPersonPass()) {
+                    HandToFace.set(face.head, turned);
+                }
+                return turned;
             }
             return switch (modelName) {
                 case "rightArm" -> otherArmFree && !eatsRight ? value0 : mix(value0, armPitchR, armYawR, armRollR, wArms);
@@ -309,7 +322,6 @@ public final class ActionAnimator {
                 case "leftLeg" -> wClimb > 0.0f ? mix(value0, legPitchL, 0.0f, -0.04f, wClimb) : value0;
                 // El cuerpo y la cabeza: se SUMA a lo que ya traían (los pasos siguen meciéndolos)
                 case "body" -> new Vec3f(value0.getX() + bodyPitch * wArms, value0.getY(), value0.getZ());
-                case "head" -> new Vec3f(value0.getX() + headPitch * wArms, value0.getY(), value0.getZ());
                 default -> value0;
             };
         }
