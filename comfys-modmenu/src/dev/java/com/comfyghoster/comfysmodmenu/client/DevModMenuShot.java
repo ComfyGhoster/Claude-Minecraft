@@ -52,14 +52,20 @@ public final class DevModMenuShot {
                 mc.setScreen(new ShopScreen(new TitleScreen()));
             }
             if (mc.screen instanceof ShopScreen shop) {
-                if (t == 100 || t == 170) {
-                    shop.devPress(t == 100 ? "tab:search" : "tab:explore");
-                }
-                if (t == 130) {
-                    Config.DARK_MODE.set(true);
+                switch (t) {
+                    case 70 -> shop.devShopkeeper("TOSS");
+                    case 105 -> shop.devShopkeeper("WIPE");
+                    case 130 -> shop.devShopkeeper("WALK");
+                    case 165 -> shop.devPress("tab:search");
+                    case 180 -> {
+                        Config.DARK_MODE.set(true);
+                        shop.devPress("tab:explore");
+                    }
+                    default -> {
+                    }
                 }
             }
-            if (t == 12 || t == 60 || t >= 101 && t <= 110 && t % 2 == 1 || t == 125 || t == 176 || t == 200) {
+            if (t == 16 || t == 36 || t == 42 || t == 82 || t == 88 || t == 120 || t == 142 || t == 150 || t >= 166 && t <= 174 && t % 2 == 0 || t == 200) {
                 shot(mc, "aldeano-" + t);
             }
             if (t == 205) {

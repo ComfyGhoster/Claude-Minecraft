@@ -308,7 +308,7 @@ public class ShopScreen extends Screen {
             drawDetail(g, mouseX, mouseY);
         }
         // (el tendero, detrás del mostrador: solo en Explorar)
-        shopkeeper.draw(g, exploring, detailRight - Shopkeeper.WIDTH - 18, footerTop - 1, mouseX, mouseY, dt, now, night);
+        shopkeeper.draw(g, exploring, listLeft + 60, detailRight - 68, footerTop - 1, mouseX, mouseY, dt, night);
         drawFooter(g, mouseX, mouseY);
         if (!exploring) {
             drawFilters(g, view, mouseX, mouseY);
@@ -1479,6 +1479,10 @@ public class ShopScreen extends Screen {
 
     void devPress(String key) {
         press(key);
+    }
+
+    void devShopkeeper(String what) {
+        shopkeeper.devDo(what);
     }
 
     // Un clic de verdad en el centro de ese botón (false = no está a la vista)
