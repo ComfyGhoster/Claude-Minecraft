@@ -76,6 +76,11 @@ public class Config {
                     + "GLASS = the previous style: a big glass heart (or the health orb, see heartHud) and the hunger apple")
             .defineEnum("statsStyle", StatsStyle.ICONS);
 
+    // Al comer, el muslo y lo que ha rellenado, flotando junto al jugador (client/FoodGain; necesita Comfy's Core)
+    public static final ModConfigSpec.BooleanValue FOOD_GAIN = BUILDER
+            .comment("When you eat, a drumstick with how much it filled (+1, +2.5...) floats next to you. Needs Comfy's Core")
+            .define("foodGain", true);
+
     // El icono de la fila de la armadura
     public enum ArmorIcon {
         CHESTPLATE, SHIELD

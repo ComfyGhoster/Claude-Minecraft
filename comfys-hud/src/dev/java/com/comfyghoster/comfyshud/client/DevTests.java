@@ -30,5 +30,7 @@ public final class DevTests {
         DevTrashTest.init();
         // mochila: guardar, sacar, morir, cambiar de dimensión, creativo...
         DevPouchTest.init();
+        // comer: el muslo que flota con lo que ha rellenado la comida
+        DevFoodGainTest.init();
     }
 }

@@ -108,6 +108,8 @@
   "comfyshud.configuration.showBarValues": "Exact numbers next to the bars",
   "comfyshud.configuration.statsStyle": "Health and hunger style",
   "comfyshud.configuration.statsStyle.tooltip": "Rows of hearts and drumsticks (each one is 2 points), or the previous style: the glass heart and the apple.",
+  "comfyshud.configuration.foodGain": "Show what you eat",
+  "comfyshud.configuration.foodGain.tooltip": "When you eat, a drumstick with how much it filled (+1, +2.5...) floats next to you",
   "comfyshud.configuration.statsStyle.icons": "Hearts and drumsticks",
   "comfyshud.configuration.statsStyle.glass": "Glass heart and apple",
   "comfyshud.configuration.armorIcon": "Armor icon",

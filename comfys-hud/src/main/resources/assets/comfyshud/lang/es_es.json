@@ -108,6 +108,8 @@
   "comfyshud.configuration.showBarValues": "Números exactos junto a las barras",
   "comfyshud.configuration.statsStyle": "Estilo de la vida y el hambre",
   "comfyshud.configuration.statsStyle.tooltip": "Filas de corazones y muslos (cada uno vale 2 puntos), o el estilo anterior: el corazón de cristal y la manzana.",
+  "comfyshud.configuration.foodGain": "Mostrar lo que comes",
+  "comfyshud.configuration.foodGain.tooltip": "Al comer sale a tu lado un muslo con lo que ha rellenado (+1, +2.5...)",
   "comfyshud.configuration.statsStyle.icons": "Corazones y muslos",
   "comfyshud.configuration.statsStyle.glass": "Corazón de cristal y manzana",
   "comfyshud.configuration.armorIcon": "Icono de la armadura",

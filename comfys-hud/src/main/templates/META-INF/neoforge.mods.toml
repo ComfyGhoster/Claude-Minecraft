@@ -50,6 +50,14 @@ config="${mod_id}.common.mixins.json"
     ordering="AFTER"
     side="CLIENT"
 
+# Comfy's Core: opcional. Si está, al comer sale flotando el muslo con lo que ha rellenado
+[[dependencies.${mod_id}]]
+    modId="comfyscore"
+    type="optional"
+    versionRange="[1.0.4,)"
+    ordering="AFTER"
+    side="CLIENT"
+
 # Player Animator: opcional. Si está, el muñeco del HUD solo enseña los golpes y giros (no el nadar, escalar...)
 [[dependencies.${mod_id}]]
     modId="playeranimator"

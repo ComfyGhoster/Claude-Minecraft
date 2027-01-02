@@ -228,6 +228,14 @@ final class StatIcons {
         }
     }
 
+    // El muslo lleno, para el texto que flota al comer (FoodGain)
+    static com.comfyghoster.comfyscore.api.client.FloatingText.Icon drumstick() {
+        float w = 5 * CELL;
+        float h = 7 * CELL;
+        return new com.comfyghoster.comfyscore.api.client.FloatingText.Icon(ICONS, (COL_FULL * CELL + 1) / w, (ROW_MEAT * CELL + 1) / h,
+                (COL_FULL * CELL + 1 + ART) / w, (ROW_MEAT * CELL + 1 + ART) / h, 11.0f);
+    }
+
     private static void icon(GuiGraphics g, int x, int y, int row, int col) {
         boolean armor = row == ROW_ARMOR;
         ResourceLocation texture = armor ? ARMOR_ICONS : ICONS;

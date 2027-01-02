@@ -37,6 +37,8 @@ sourceSets.main.resources {
 }
 
 repositories {
+    // Comfy's Core se publica aquí con '.\gradlew.bat publishToMavenLocal' desde comfys-core
+    mavenLocal()
     // Player Animator (KosmX): la librería de animaciones del jugador
     maven {
         name = 'KosmX maven'
@@ -155,6 +157,9 @@ configurations {
 }
 
 dependencies {
+    // Comfy's Core: opcional (el texto que flota al comer). No va dentro de nuestro jar
+    implementation "com.comfyghoster.comfyscore:comfyscore:${comfyscore_version}"
+
     // Player Animator: opcional (sin ella el muñeco del HUD no filtra animaciones, porque no las hay). No va dentro de nuestro jar
     implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}"
 
