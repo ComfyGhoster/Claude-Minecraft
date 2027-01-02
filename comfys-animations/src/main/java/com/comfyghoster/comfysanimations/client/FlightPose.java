@@ -213,7 +213,10 @@ public final class FlightPose {
             float rel = horizontal > 0.03f ? (float) Math.toDegrees(Math.atan2(vRight, vForward)) : 0.0f;
             // Superman: avanzando (hasta ~45° de la mirada del todo; a 70° ya nada) o subiendo deprisa
             float aligned = horizontal > 0.03f ? 1.0f - smooth((Math.abs(rel) - 40.0f) / 30.0f) : 0.0f;
-            float advance = Math.max(horizontal * aligned, Math.max(0.0f, vUp - 0.05f) * 1.2f);
+            // EN PICADO (Comfy's Movements: volar hacia donde se mira): avanzando con la mirada hacia abajo, de cabeza y no erguido con los brazos en alto
+            boolean ahead = !(player instanceof net.minecraft.client.player.LocalPlayer self) || self.input.forwardImpulse > 0.0f;
+            float dive = flying && ahead && vUp < -0.04f ? smooth((player.getXRot() - 10.0f) / 20.0f) : 0.0f;
+            float advance = Math.max(Math.max(horizontal * aligned, Math.max(0.0f, vUp - 0.05f) * 1.2f), -vUp * dive);
             float supTarget = flying ? smooth((advance - 0.04f) / FLY_SLOW) : 0.0f;
             superman = approach(superman, supTarget, supTarget > superman ? 0.12f : 0.09f);
             speed = approach(speed, smooth((total - 0.3f) / (FLY_FAST - 0.3f)), 0.1f);
@@ -225,20 +228,20 @@ public final class FlightPose {
             run = approach(run, sprinting || burst ? 1.0f : rise, burst ? 0.4f : 0.14f);
             boolean fastRun = flying && (MovementsBridge.fastSprint(player) || total > FAST_RUN_SPEED || rise > 0.5f && vUp > FAST_RISE_SPEED);
             twoArms = approach(twoArms, fastRun ? 1.0f : 0.0f, 0.14f);
-            down = approach(down, flying ? smooth((-vUp - 0.1f - horizontal * 0.25f) / 0.15f) : 0.0f, 0.15f);
+            down = approach(down, flying ? smooth((-vUp - 0.1f - horizontal * 0.25f) / 0.15f) * (1.0f - dive) : 0.0f, 0.15f);
             // El rumbo del cuerpo: si vuela en diagonal hacia delante, el cuerpo apunta adonde va; si no, adonde mira
             float headingTarget = aligned > 0.0f && horizontal > 0.05f ? Mth.clamp(rel, -50.0f, 50.0f) * Mth.DEG_TO_RAD * aligned : 0.0f;
             heading += (headingTarget - heading) * 0.2f;
             // El cabeceo: hacia donde vuela (en horizontal, casi tumbado; subiendo en vertical, de pie; bajando, de cabeza un poco más)
             float along = Math.max(0.05f, horizontal * aligned);
             float climb = (float) Math.toDegrees(Math.atan2(vUp, along));
-            climb = Mth.clamp(climb, -35.0f, 85.0f);
+            climb = Mth.clamp(climb, Mth.lerp(dive, -35.0f, -80.0f), 85.0f);
             // (despacio no se tumba del todo; y la opción flightLean)
             float lean = Mth.lerp(smooth(total / 0.45f), 0.55f, 1.0f) * Config.FLIGHT_LEAN.get().floatValue();
             // (sin correr, a medio tumbar; subiendo en vertical, recto: antes quedaba echado hacia delante y parecía subir en diagonal)
-            lean *= Mth.lerp(run, 0.55f, 1.0f) * (1.0f - rise)
+            lean *= Mth.lerp(Math.max(run, dive), 0.55f, 1.0f) * (1.0f - rise)
                     // (quieto, derecho: si no, al echar a subir o a bajar arrancaba tumbado y tardaba un segundo en enderezarse)
-                    * smooth((horizontal * aligned - 0.02f) / 0.12f);
+                    * Math.max(dive, smooth((horizontal * aligned - 0.02f) / 0.12f));
             float pitchTarget = -(90.0f - climb) * 0.94f * lean * Mth.DEG_TO_RAD;
             pitch += (pitchTarget - pitch) * (burst ? 0.4f : 0.14f);
             // El alabeo al girar: cuánto gira el cuerpo por tick (grados) → se ladea hacia el giro

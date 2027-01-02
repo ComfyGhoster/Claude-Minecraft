@@ -86,8 +86,9 @@ public final class SpringLayer implements IAnimation {
     private boolean striking;
 
     // Contra el VIENTO fuerte (Comfy's Atmosphere) el cuerpo se inclina: cabeceo y ladeo (radianes)
-    private static final float WIND_FROM = 4.5f;
-    private static final float WIND_LEAN = 0.022f;
+    private static final float WIND_FROM = 6.0f;
+    // (como mucho, unos 3 grados: con 10 parecía que se caía)
+    private static final float WIND_LEAN = 0.0066f;
     private final org.joml.Vector3f air = new org.joml.Vector3f();
     private float windPitch;
     private float windRoll;

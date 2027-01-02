@@ -109,7 +109,7 @@ public final class MovementsBridge {
         }
     }
 
-    // ¿Está en pleno dash, esquive, bola o culazo? Mientras, la postura del arco tensado (BowDraw) se aparta
+    // ¿Está en pleno dash, esquive, bola o trasero al suelo? Mientras, la postura del arco tensado (BowDraw) se aparta
     public static boolean isDashing(AbstractClientPlayer player) {
         resolveMore();
         if (dashing == null) {
