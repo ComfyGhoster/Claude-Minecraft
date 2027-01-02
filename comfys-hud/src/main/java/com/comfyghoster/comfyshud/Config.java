@@ -81,6 +81,15 @@ public class Config {
             .comment("When you eat, a drumstick with how much it filled (+1, +2.5...) floats next to you. Needs Comfy's Core")
             .define("foodGain", true);
 
+    // El daño que haces, flotando junto al enemigo (client/DamageNumbers; necesita Comfy's Core)
+    public static final ModConfigSpec.BooleanValue DAMAGE_NUMBERS = BUILDER
+            .comment("The damage you deal floats next to the enemy, coloured by how strong it was. Needs Comfy's Core (and this mod on the server)")
+            .define("damageNumbers", true);
+
+    public static final ModConfigSpec.BooleanValue DAMAGE_NUMBERS_OTHERS = BUILDER
+            .comment("In multiplayer, also show the damage dealt by the other players near you")
+            .define("damageNumbersOthers", true);
+
     // El icono de la fila de la armadura
     public enum ArmorIcon {
         CHESTPLATE, SHIELD

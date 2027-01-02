@@ -26,6 +26,7 @@ public class ComfysHud {
         container.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
         // La papelera del inventario (guarda el último objeto; la lleva el servidor)
         TrashPayload.init(modEventBus);
+        DamagePayload.init(modEventBus);
         // La mochila de 3 x 3 de la bolsita de la cadera
         PouchBag.init(modEventBus);
         // La mano libre: la casilla vacía a la derecha de la hotbar

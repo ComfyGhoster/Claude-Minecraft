@@ -32,5 +32,6 @@ public final class DevTests {
         DevPouchTest.init();
         // comer: el muslo que flota con lo que ha rellenado la comida
         DevFoodGainTest.init();
+        DevDamageTest.init();
     }
 }
