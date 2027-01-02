@@ -80,6 +80,42 @@ public final class DevAtlasTest {
         DevDeathTest.init();
     }
 
+    // Con run/comfysatlas-mano.txt: el libro 3D. Lo saca del bolsillo en primera persona, en tercera por delante y por detrás (una captura cada 3 ticks:
+    // comfysatlas-mano-<vista>-<tick>.png) y, ya abierto, se gira deprisa y echa a andar para ver moverse las hojas
+    private static void handTest(Minecraft mc, LocalPlayer player, int t) {
+        applyBest();
+        applyBestFp();
+        if (t < 0) {
+            return;
+        }
+        int slot = 0;
+        while (slot < 8 && !HandBook.isAtlas(player.getInventory().getItem(slot))) {
+            slot++;
+        }
+        int view = t / 70;
+        int in = t % 70;
+        String[] names = { "ojos", "frente", "espalda" };
+        if (view >= names.length) {
+            mc.stop();
+            return;
+        }
+        if (in == 0) {
+            player.getInventory().selected = (slot + 4) % 9;
+            mc.options.setCameraType(new CameraType[] { CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK }[view]);
+        }
+        player.setXRot(view == 0 ? 42.0f : 8.0f);
+        if (in == 10) {
+            player.getInventory().selected = slot;
+        }
+        if (in >= 52 && in < 60) {
+            player.setYRot(player.getYRot() + 14.0f);
+        }
+        boolean shot = in >= 12 && in <= 36 && (in - 12) % 3 == 0 || in == 48 || in == 56 || in == 60 || in == 64;
+        if (shot) {
+            shot(mc, "mano-" + names[view] + "-" + in);
+        }
+    }
+
     private static ResourceLocation quest(String path) {
         return ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "ejemplos/" + path);
     }
@@ -89,6 +125,7 @@ public final class DevAtlasTest {
         if (ticks < 0) {
             if ((mc.screen instanceof TitleScreen || mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)
                     && mc.level == null && mc.getOverlay() == null && (new File(mc.gameDirectory, "comfysatlas-prueba.txt").exists()
+                            || new File(mc.gameDirectory, "comfysatlas-mano.txt").exists()
                             || new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists())) {
                 ticks = 0;
                 openWorld(mc);
@@ -129,6 +166,10 @@ public final class DevAtlasTest {
         }
         if (t >= 10) {
             player.setXRot(step < 2 ? 38.0f : 20.0f);
+        }
+        if (new File(mc.gameDirectory, "comfysatlas-mano.txt").exists()) {
+            handTest(mc, player, t - 60);
+            return;
         }
         // Con run/comfysatlas-misiones.txt: solo las misiones en la pantalla (QuestHud): recién salidas, avanzando, tachando un objetivo, una
         // misión completada, desvanecida y en reposo

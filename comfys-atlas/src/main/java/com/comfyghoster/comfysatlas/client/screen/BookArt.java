@@ -83,7 +83,8 @@ public final class BookArt {
         }
     }
 
-    private static Sprite upload(AtlasArt.Canvas canvas) {
+    // Un lienzo de AtlasArt, como imagen de Minecraft
+    public static NativeImage image(AtlasArt.Canvas canvas) {
         NativeImage image = new NativeImage(canvas.w, canvas.h, false);
         for (int y = 0; y < canvas.h; y++) {
             for (int x = 0; x < canvas.w; x++) {
@@ -92,8 +93,12 @@ public final class BookArt {
                 image.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255);
             }
         }
+        return image;
+    }
+
+    private static Sprite upload(AtlasArt.Canvas canvas) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "art/" + counter++);
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image(canvas)));
         return new Sprite(id, canvas.w, canvas.h);
     }
 

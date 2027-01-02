@@ -23,7 +23,6 @@ public class GenerarTexturas {
         item();
         paper();
         icons();
-        bookModel();
         System.out.println("Texturas escritas en " + new File(OUT).getAbsolutePath());
     }
 
@@ -358,47 +357,4 @@ public class GenerarTexturas {
         }
     }
 
-    // ---------- textura del libro 3D (en la mano): 64x32 ----------
-    // (0,0)-(32,32): cuero de la tapa con costura y esquinas; (32,0)-(64,8): el canto de las hojas; (32,8)-(48,24): el lomo
-    static void bookModel() throws Exception {
-        BufferedImage im = img(64, 32);
-        for (int y = 0; y < 32; y++) {
-            for (int x = 0; x < 32; x++) {
-                float n = smooth(x, y, 8, 81) * 0.5f + noise(x, y, 82) * 0.5f;
-                im.setRGB(x, y, mix(LEATHER_D, LEATHER_L, n * 0.8f));
-            }
-        }
-        for (int i = 2; i < 30; i += 2) {
-            px(im, i, 2, STITCH);
-            px(im, i, 29, STITCH);
-            px(im, 2, i, STITCH);
-            px(im, 29, i, STITCH);
-        }
-        rect(im, 0, 0, 3, 3, BRASS);
-        rect(im, 29, 0, 3, 3, BRASS);
-        rect(im, 0, 29, 3, 3, BRASS_D);
-        rect(im, 29, 29, 3, 3, BRASS_D);
-        // Rosa de los vientos en el centro de la tapa
-        for (int i = -5; i <= 5; i++) {
-            px(im, 16 + i, 16, Math.abs(i) < 2 ? BRASS_L : BRASS);
-            px(im, 16, 16 + i, i < -2 ? RED : (Math.abs(i) < 2 ? BRASS_L : BRASS));
-        }
-        // Canto de las hojas (líneas finas)
-        for (int y = 0; y < 8; y++) {
-            for (int x = 32; x < 64; x++) {
-                im.setRGB(x, y, (y % 2 == 0) ? PAPER : PAPER_D);
-            }
-        }
-        // Lomo
-        for (int y = 8; y < 24; y++) {
-            for (int x = 32; x < 48; x++) {
-                int c = mix(LEATHER_DD, LEATHER_D, noise(x, y, 83));
-                if (y == 11 || y == 20) {
-                    c = BRASS_D;
-                }
-                im.setRGB(x, y, c);
-            }
-        }
-        save(im, "entity/book_model.png");
-    }
 }

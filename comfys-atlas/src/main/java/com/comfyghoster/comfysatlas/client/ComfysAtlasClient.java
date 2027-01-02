@@ -83,6 +83,7 @@ public class ComfysAtlasClient {
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, HandBook::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, BookLife::onFrame);
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
             if (event.getLevel().isClientSide()) {
                 MapScanner.enqueue(event.getChunk().getPos());
@@ -107,6 +108,7 @@ public class ComfysAtlasClient {
 
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        BookSkin.prepare();
         MapStore.tick(mc);
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
@@ -114,6 +116,7 @@ public class ComfysAtlasClient {
             return;
         }
         MapScanner.tick(mc);
+        BookHold.tick(mc);
         if (mc.screen == null) {
             AtlasScreen.prepare(mc);
         }

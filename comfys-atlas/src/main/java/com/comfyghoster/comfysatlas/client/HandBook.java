@@ -82,12 +82,35 @@ public final class HandBook {
         float f2 = -0.4F * Mth.sin(f * (float) Math.PI);
         pose.translate(0.0F, -f1 / 2.0F, f2);
         float t = tilt(pitch);
-        pose.translate(0.0F, 0.04F + equip * -1.2F + t * -0.5F, -0.72F);
+        float age = BookHold.age(player, mc.getTimer().getGameTimeDeltaPartialTick(false));
+        if (age < BookHold.POCKET) {
+            return;
+        }
+        // (al sacarlo manda su animación; después, el vaivén normal de Minecraft al golpear o cambiar)
+        float settled = Mth.clamp((age - BookHold.OPEN) / 4.0F, 0.0F, 1.0F);
+        pose.translate(0.0F, 0.04F + equip * settled * -1.2F + t * -0.5F, -0.72F);
         pose.mulPose(Axis.XP.rotationDegrees(t * -85.0F));
+        // Del bolsillo (abajo a la derecha, de canto) hasta delante
+        float away = 1.0F - BookHold.carried(age);
+        pose.translate(away * 0.5F, away * -0.95F, away * 0.2F);
+        pose.mulPose(Axis.ZP.rotationDegrees(away * -50.0F));
+        pose.mulPose(Axis.XP.rotationDegrees(away * 35.0F));
+        // Cerrado, el libro es solo su mitad derecha: se centra, y al abrirse vuelve a su sitio. Cada mano va pegada al borde de su tapa
+        float open = BookHold.open(age);
+        float size = bookScale * 2.0F;
+        float shift = -0.5F * (1.0F - open);
+        float[] edge = BookModel.coverEdge(open);
+        float[] flat = BookModel.coverEdge(1.0F);
+        float missing = 1.0F - BookHold.reached(age);
         if (!player.isInvisible()) {
             pose.pushPose();
+            pose.translate(shift * size, 0.0F, 0.0F);
             pose.mulPose(Axis.YP.rotationDegrees(90.0F));
             arm(mc, player, pose, buffers, light, HumanoidArm.RIGHT, spread);
+            pose.popPose();
+            pose.pushPose();
+            pose.translate((edge[0] + shift - flat[0]) * size - missing * 0.9F, missing * -0.75F, (edge[1] - flat[1]) * size);
+            pose.mulPose(Axis.YP.rotationDegrees(90.0F));
             arm(mc, player, pose, buffers, light, HumanoidArm.LEFT, spread);
             pose.popPose();
         }
@@ -98,7 +121,8 @@ public final class HandBook {
         pose.translate(0, bookUp, bookFwd);
         pose.mulPose(Axis.XP.rotationDegrees(90.0F));
         pose.scale(bookScale, bookScale, bookScale);
-        BookModel.render(pose, buffers, light, HandMap.texture(), arrowAngle(player));
+        pose.translate(shift, 0.0F, 0.0F);
+        BookModel.render(pose, buffers, light, HandMap.texture(), arrowAngle(player), age, player, true);
     }
 
     private static void oneHanded(Minecraft mc, LocalPlayer player, PoseStack pose, MultiBufferSource buffers, int light, float equip,
@@ -113,7 +137,7 @@ public final class HandBook {
         pose.mulPose(Axis.XP.rotationDegrees(f2 * -45.0F + 50.0F));
         pose.mulPose(Axis.YP.rotationDegrees(side * -12.0F));
         pose.scale(0.24f, 0.24f, 0.24f);
-        BookModel.render(pose, buffers, light, HandMap.texture(), arrowAngle(player));
+        BookModel.render(pose, buffers, light, HandMap.texture(), arrowAngle(player), BookHold.age(player, mc.getTimer().getGameTimeDeltaPartialTick(false)), player, true);
         pose.popPose();
     }
 

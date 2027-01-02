@@ -1,5 +1,6 @@
 package com.comfyghoster.comfysatlas.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
@@ -13,12 +14,19 @@ public final class AtlasArmPose {
             (IArmPoseTransformer) (model, entity, arm) -> {
                 // La cabeza manda un poco: si miras abajo, el libro baja contigo
                 float look = Mth.clamp(model.head.xRot, -0.6f, 0.9f) * 0.35f;
-                model.rightArm.xRot = -1.05f + look;
-                model.rightArm.yRot = -0.42f;
-                model.rightArm.zRot = 0.0f;
-                model.leftArm.xRot = -1.05f + look;
-                model.leftArm.yRot = 0.42f;
-                model.leftArm.zRot = 0.0f;
+                // Al sacarlo: la derecha va al bolsillo y sube con el libro cerrado; la izquierda cruza hasta la tapa y la abre
+                float age = BookHold.age(entity, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                float up = BookHold.carried(age);
+                float reach = BookHold.reached(age);
+                float open = Mth.clamp(BookHold.open(age), 0.0f, 1.0f);
+                float pocket = Mth.clamp(age / BookHold.POCKET, 0.0f, 1.0f);
+                float lift = Mth.sin(open * Mth.PI) * 0.22f;
+                model.rightArm.xRot = Mth.lerp(up, Mth.lerp(pocket, model.rightArm.xRot, 0.42f), -1.05f + look);
+                model.rightArm.yRot = Mth.lerp(up, Mth.lerp(pocket, model.rightArm.yRot, 0.25f), -0.42f);
+                model.rightArm.zRot = Mth.lerp(up, Mth.lerp(pocket, model.rightArm.zRot, 0.16f), 0.0f);
+                model.leftArm.xRot = Mth.lerp(reach, model.leftArm.xRot, -1.05f + look - lift);
+                model.leftArm.yRot = Mth.lerp(reach, model.leftArm.yRot, Mth.lerp(open, 0.95f, 0.42f));
+                model.leftArm.zRot = Mth.lerp(reach, model.leftArm.zRot, 0.0f);
             });
 
     private AtlasArmPose() {

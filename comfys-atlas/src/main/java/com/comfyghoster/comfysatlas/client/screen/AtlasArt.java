@@ -706,6 +706,13 @@ public final class AtlasArt {
     // ---------- LA TAPA DE FUERA (se ve girar al abrirlo) ----------
 
     public static Canvas front(int w, int h) {
+        Canvas c = medallion(w, h);
+        corner(c, w - 1, 0, -1, 1);
+        corner(c, w - 1, h - 1, -1, -1);
+        return c;
+    }
+
+    private static Canvas medallion(int w, int h) {
         Canvas c = new Canvas(w, h);
         cover(c, 0, 0, w, h);
         int cx = w / 2;
@@ -721,9 +728,148 @@ public final class AtlasArt {
             return d <= r && d >= r - 4 || across <= (1.0 - along / r) * r * 0.24 && along <= r;
         }, BRASS, 2.6f, 0.5f, 0.55f, 0.6f, BRASS[0], 33);
         gem(c, cx, cy, 4.4f);
-        corner(c, w - 1, 0, -1, 1);
-        corner(c, w - 1, h - 1, -1, -1);
         return c;
+    }
+
+    // ---------- EL LIBRO EN LA MANO (3D: BookModel) ----------
+
+    // La piel del modelo, todo en una imagen de 256 x 256. Los sitios de cada cosa (x, y, ancho, alto):
+    public static final int SKIN = 256;
+    public static final int[] SKIN_FRONT = { 0, 0, 84, 95 };
+    public static final int[] SKIN_BACK = { 84, 0, 84, 95 };
+    public static final int[] SKIN_INSIDE = { 168, 0, 84, 95 };
+    public static final int[] SKIN_SPINE = { 0, 96, 24, 95 };
+    public static final int[] SKIN_EDGES = { 24, 96, 96, 10 };
+    public static final int[] SKIN_CORNER = { 24, 108, 19, 19 };
+    public static final int[] SKIN_CLASP = { 46, 108, 47, 19 };
+    public static final int[] SKIN_RIBBON = { 160, 96, 10, 64 };
+    public static final int[] SKIN_FLOWER = { 96, 108, 15, 15 };
+    // Las hojas: seis, una al lado de otra
+    public static final int[] SKIN_LEAF = { 24, 130, 20, 12 };
+    // Colores lisos, un píxel por tono: esmeralda, corteza y latón
+    public static final int[] SKIN_EMERALD = { 24, 146, 6, 1 };
+    public static final int[] SKIN_BARK = { 32, 146, 5, 1 };
+    public static final int[] SKIN_BRASS = { 40, 146, 7, 1 };
+
+    public static Canvas skin() {
+        Canvas c = new Canvas(SKIN, SKIN);
+        c.draw(medallion(SKIN_FRONT[2], SKIN_FRONT[3]), SKIN_FRONT[0], SKIN_FRONT[1]);
+        // (las esquinas de la imagen, rellenas: las redondea la forma del modelo)
+        Canvas back = new Canvas(SKIN_BACK[2], SKIN_BACK[3]);
+        cover(back, 0, 0, back.w, back.h);
+        c.draw(back, SKIN_BACK[0], SKIN_BACK[1]);
+        c.draw(back, SKIN_INSIDE[0], SKIN_INSIDE[1]);
+        for (int y = 0; y < 95; y++) {
+            for (int x = 0; x < 252; x++) {
+                if (c.get(x, y) >>> 24 < 255) {
+                    c.set(x, y, LEATHER[1]);
+                }
+            }
+        }
+        // El lomo: cuero con cuatro nervios y filetes dorados
+        for (int y = 0; y < SKIN_SPINE[3]; y++) {
+            for (int x = 0; x < SKIN_SPINE[2]; x++) {
+                int band = Math.floorMod(y - 9, 19);
+                float round = (float) Math.sin(Math.PI * (x + 0.5) / SKIN_SPINE[2]);
+                float v = 0.18f + 0.34f * round + (smooth(x, y, 5, 401) - 0.5f) * 0.24f + (band < 3 ? 0.2f - band * 0.12f : 0.0f);
+                boolean gold = band == 4 || band == 17;
+                c.set(SKIN_SPINE[0] + x, SKIN_SPINE[1] + y, tone(gold ? BRASS : LEATHER, clamp01(gold ? 0.25f + 0.45f * round : v), x, y, 0.6f));
+            }
+        }
+        // El canto de las hojas: muchas, finas y desiguales
+        for (int y = 0; y < SKIN_EDGES[3]; y++) {
+            for (int x = 0; x < SKIN_EDGES[2]; x++) {
+                float v = (y % 2 == 0 ? 0.76f : 0.44f) + (noise(x / 11, y, 402) - 0.5f) * 0.2f - (noise(x / 5, y, 403) > 0.88f ? 0.2f : 0.0f);
+                c.set(SKIN_EDGES[0] + x, SKIN_EDGES[1] + y, tone(PAPER, clamp01(v), x, y, 0.4f));
+            }
+        }
+        Canvas corner = new Canvas(19, 19);
+        smallCorner(corner, 0, 0, 19, false, false);
+        c.draw(corner, SKIN_CORNER[0], SKIN_CORNER[1]);
+        Canvas plate = new Canvas(47, 19);
+        clasp(plate, 23, 0, true);
+        for (int i = 0; i < plate.px.length; i++) {
+            if (plate.px[i] >>> 24 < 255) {
+                plate.px[i] = 0;
+            }
+        }
+        c.draw(plate, SKIN_CLASP[0], SKIN_CLASP[1]);
+        int[] red = cloth(0xA8322A);
+        for (int y = 0; y < SKIN_RIBBON[3]; y++) {
+            for (int x = 0; x < SKIN_RIBBON[2]; x++) {
+                int notch = y - (SKIN_RIBBON[3] - 1) + Math.abs(x * 2 - 9) / 2;
+                if (y > SKIN_RIBBON[3] - 6 && notch < -4 + 0 || y <= SKIN_RIBBON[3] - 6 || Math.abs(x * 2 - 9) >= (y - (SKIN_RIBBON[3] - 6)) * 2 - 9 + 0) {
+                    boolean border = x == 0 || x == 9;
+                    boolean gold = x == 2 || x == 7;
+                    float v = 0.55f + (float) Math.sin(y * 0.21f) * 0.1f + (x < 4 ? 0.08f : -0.05f);
+                    boolean cut = y > SKIN_RIBBON[3] - 6 && Math.abs(x * 2 - 9) < (y - (SKIN_RIBBON[3] - 6)) * 2;
+                    if (!cut) {
+                        c.set(SKIN_RIBBON[0] + x, SKIN_RIBBON[1] + y, border ? red[1] : gold && y % 4 != 3 ? tone(BRASS, v, x, y, 0.3f) : tone(red, v, x, y, 0.5f));
+                    }
+                }
+            }
+        }
+        Canvas bloom = new Canvas(15, 15);
+        flower(bloom, 7, 7, true);
+        c.draw(bloom, SKIN_FLOWER[0], SKIN_FLOWER[1]);
+        int[][] ramps = { LEAF, LEAF, LEAF_BACK, LEAF, LEAF_BACK, LEAF_GOLD };
+        for (int i = 0; i < ramps.length; i++) {
+            Canvas one = new Canvas(SKIN_LEAF[2], SKIN_LEAF[3]);
+            leaf(one, 1.0f, 5.5f, 0.0f, 17.0f, ramps[i], 0.44f + i % 2 * 0.1f);
+            c.draw(one, SKIN_LEAF[0] + i * SKIN_LEAF[2], SKIN_LEAF[1]);
+        }
+        swatch(c, SKIN_EMERALD, EMERALD);
+        swatch(c, SKIN_BARK, BARK);
+        swatch(c, SKIN_BRASS, BRASS);
+        return c;
+    }
+
+    private static void swatch(Canvas c, int[] at, int[] ramp) {
+        for (int i = 0; i < ramp.length; i++) {
+            c.set(at[0] + i, at[1], ramp[i]);
+        }
+    }
+
+    // Las dos páginas juntas, para el libro de la mano (sketch: con los dibujos a tinta, si no hay mapa). Las puntas de fuera, redondeadas
+    public static Canvas pages(int w, int h, boolean sketch) {
+        Canvas c = new Canvas(w, h);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                c.set(x, y, tone(PAPER, 0.45f, x, y, 0.5f));
+            }
+        }
+        page(c, 0, w, 0, 0, h, w / 2, true);
+        page(c, 0, w, 0, 0, h, w / 2, false);
+        if (sketch) {
+            c.draw(sketch(w / 2, h, true), 0, 0);
+            c.draw(sketch(w / 2, h, false), w / 2, 0);
+        }
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (!roundRect(x, y, 0, 0, w, h, 5)) {
+                    c.px[y * w + x] = 0;
+                }
+            }
+        }
+        return c;
+    }
+
+    // ¿Cae dentro del mapa de la mano, de esquinas redondas?
+    public static boolean inside(int x, int y, int x0, int y0, int x1, int y1, int radius) {
+        return roundRect(x, y, x0, y0, x1, y1, radius);
+    }
+
+    // Una cantonera pequeña (la del minimapa y la del libro 3D)
+    private static void smallCorner(Canvas c, int ox, int oy, int size, boolean right, boolean low) {
+        int far = size - 3;
+        relief(c, ox, oy, size, size, (i, j) -> {
+            int u = (right ? size - 1 - i : i) - 1;
+            int v = (low ? size - 1 - j : j) - 1;
+            int a = Math.max(u, v);
+            int b = Math.min(u, v);
+            return u >= 0 && v >= 0 && u + v >= 1 && (a <= far && b <= (a > far - 3 ? far - a + 1 : 4) || Math.hypot(u - 5, v - 5) <= 4.4);
+        }, BRASS, 2.0f, 0.5f, 0.55f, 0.6f, BRASS[0], 36);
+        gem(c, right ? ox + size - 7 : ox + 6, low ? oy + size - 7 : oy + 6, 1.8f);
     }
 
     // ---------- EL MARCO DEL MINIMAPA ----------
@@ -755,16 +901,7 @@ public final class AtlasArt {
             boolean right = n % 2 == 1;
             boolean low = n > 1;
             int size = 17;
-            int ox = right ? m + w + 5 - size : m - 5;
-            int oy = low ? m + h + 5 - size : m - 5;
-            relief(c, ox, oy, size, size, (i, j) -> {
-                int u = (right ? size - 1 - i : i) - 1;
-                int v = (low ? size - 1 - j : j) - 1;
-                int a = Math.max(u, v);
-                int b = Math.min(u, v);
-                return u >= 0 && v >= 0 && u + v >= 1 && (a <= 14 && b <= (a > 11 ? 14 - a + 1 : 4) || Math.hypot(u - 5, v - 5) <= 4.4);
-            }, BRASS, 2.0f, 0.5f, 0.55f, 0.6f, BRASS[0], 36);
-            gem(c, right ? ox + size - 7 : ox + 6, low ? oy + size - 7 : oy + 6, 1.8f);
+            smallCorner(c, right ? m + w + 5 - size : m - 5, low ? m + h + 5 - size : m - 5, size, right, low);
         }
         Random random = new Random(5);
         Canvas leaves = new Canvas(c.w, c.h);
@@ -789,13 +926,17 @@ public final class AtlasArt {
     // El marco del mapa grande: dos líneas a tinta que siguen las esquinas redondas y una sombra por dentro, como si el mapa estuviera hundido en la hoja.
     // Sobresale 3 píxeles por cada lado
     public static Canvas mapFrame(int w, int h) {
+        return mapFrame(w, h, MAP_RADIUS);
+    }
+
+    public static Canvas mapFrame(int w, int h, int radius) {
         Canvas c = new Canvas(w + 6, h + 6);
-        innerShade(c, 3, 3, w, h, MAP_RADIUS);
+        innerShade(c, 3, 3, w, h, radius);
         for (int y = 0; y < c.h; y++) {
             for (int x = 0; x < c.w; x++) {
-                if (ring(x, y, 2, w + 2, h + 2, MAP_RADIUS + 1)) {
+                if (ring(x, y, 2, w + 2, h + 2, radius + 1)) {
                     c.set(x, y, 0x4A3018);
-                } else if (ring(x, y, 0, w + 6, h + 6, MAP_RADIUS + 3)) {
+                } else if (ring(x, y, 0, w + 6, h + 6, radius + 3)) {
                     c.glaze(x, y, INK, 110);
                 }
             }

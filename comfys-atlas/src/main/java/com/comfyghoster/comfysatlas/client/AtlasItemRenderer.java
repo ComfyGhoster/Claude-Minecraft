@@ -1,15 +1,16 @@
 package com.comfyghoster.comfysatlas.client;
 
-import com.comfyghoster.comfysatlas.ComfysAtlas;
 import com.comfyghoster.comfysatlas.Config;
 import com.comfyghoster.comfysatlas.client.map.HandMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,14 +19,12 @@ import net.minecraft.world.item.ItemStack;
 // AtlasArmPose). Si es TU libro, en sus páginas se ve tu mapa; si es el de otro, papel. En el inventario, en el suelo y en marcos se ve el
 // dibujo plano del objeto (lo decide el modelo atlas.json con "separate_transforms")
 public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
-    private static final ResourceLocation PAPER = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/paper.png");
-
     // Ajustes de la colocación (en el espacio del objeto en la mano)
     public static float rotX = 45f, rotY = 0f, rotZ = 0f, offX = -0.25f, offY = 0.05f, offZ = 0.0f, scale = 0.4f;
     // Y en PRIMERA PERSONA con Comfy's First Person (tu propio libro, visto desde tus ojos): allí los brazos van en la postura de leer de
     // ese mod (Poses.bookArm), distinta de la de tercera persona, así que el libro necesita otra colocación para quedar centrado entre las
     // dos manos, con las páginas hacia los ojos (el libro va de la mano derecha hacia el centro: con esos brazos, hacia -x)
-    public static float fpRotX = 45f, fpRotY = 0f, fpRotZ = 0f, fpOffX = -0.385f, fpOffY = 0.0f, fpOffZ = 0.0f, fpScale = 0.46f;
+    public static float fpRotX = 45f, fpRotY = 0f, fpRotZ = 0f, fpOffX = -0.385f, fpOffY = 0.0f, fpOffZ = 0.0f, fpScale = 0.42f;
 
     public AtlasItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -58,8 +57,15 @@ public class AtlasItemRenderer extends BlockEntityWithoutLevelRenderer {
             pose.translate(side * (twoHands ? offX : 0.0f), offY, offZ);
             pose.scale(scale, scale, scale);
         }
-        ResourceLocation pages = mine && Config.MAP_IN_HAND.get() ? HandMap.texture() : PAPER;
-        BookModel.render(pose, buffers, light, pages, mine ? HandBook.arrowAngle(mc.player) : Float.NaN);
+        ResourceLocation pages = mine && Config.MAP_IN_HAND.get() ? HandMap.texture() : BookSkin.PAGES;
+        AbstractClientPlayer holder = BookHold.holder(stack);
+        float age = BookHold.age(holder, mc.getTimer().getGameTimeDeltaPartialTick(false));
+        // (en el bolsillo no se ve; al salir crece un poco, como si saliera de la tela)
+        if (age >= BookHold.POCKET) {
+            float out = Mth.lerp(Math.min(1.0f, (age - BookHold.POCKET) / 3.0f), 0.55f, 1.0f);
+            pose.scale(out, out, out);
+            BookModel.render(pose, buffers, light, pages, mine ? HandBook.arrowAngle(mc.player) : Float.NaN, age, holder, false);
+        }
         pose.popPose();
     }
 }

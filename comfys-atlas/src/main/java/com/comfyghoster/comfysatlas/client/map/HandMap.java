@@ -1,12 +1,12 @@
 package com.comfyghoster.comfysatlas.client.map;
 
-import java.io.InputStream;
-
 import org.jetbrains.annotations.Nullable;
 
 import com.comfyghoster.comfysatlas.ComfysAtlas;
 import com.comfyghoster.comfysatlas.Config;
 import com.comfyghoster.comfysatlas.client.ClientQuests;
+import com.comfyghoster.comfysatlas.client.BookSkin;
+import com.comfyghoster.comfysatlas.client.screen.AtlasArt;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
@@ -23,11 +23,14 @@ import net.minecraft.util.Mth;
 public final class HandMap {
     public static final int W = 256, H = 128;
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "map/hand");
-    private static final ResourceLocation PAPER = ResourceLocation.fromNamespaceAndPath(ComfysAtlas.MODID, "textures/gui/paper.png");
+    // El rectángulo del mapa dentro de las dos páginas, de esquinas redondas
+    private static final int X0 = 11, Y0 = 9, X1 = W - 11, Y1 = H - 9, RADIUS = 9;
 
     @Nullable
     private static DynamicTexture texture;
     private static int[] paper;
+    // El marco a tinta y la sombra de dentro, que van encima del mapa (ARGB)
+    private static int[] frame;
     private static long lastUpdate = -100;
     // Lo que se dibujó por última vez (para colocar la flecha del jugador)
     public static float drawnYaw;
@@ -46,15 +49,11 @@ public final class HandMap {
         }
         texture = new DynamicTexture(W, H, true);
         Minecraft.getInstance().getTextureManager().register(TEXTURE, texture);
-        paper = new int[64 * 64];
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(PAPER); NativeImage image = NativeImage.read(in)) {
-            for (int y = 0; y < 64; y++) {
-                for (int x = 0; x < 64; x++) {
-                    paper[y * 64 + x] = MapRegion.abgrToArgb(image.getPixelRGBA(x % image.getWidth(), y % image.getHeight()));
-                }
-            }
-        } catch (Exception e) {
-            java.util.Arrays.fill(paper, 0xFFEAD9B0);
+        paper = BookSkin.get().blank().px;
+        frame = new int[W * H];
+        AtlasArt.Canvas line = AtlasArt.mapFrame(X1 - X0, Y1 - Y0, RADIUS);
+        for (int y = 0; y < line.h; y++) {
+            System.arraycopy(line.px, y * line.w, frame, (Y0 - 3 + y) * W + X0 - 3, line.w);
         }
     }
 
@@ -89,8 +88,13 @@ public final class HandMap {
         boolean clouds = showMap && MapClouds.prepareHand(px, pz, Math.sqrt(W * W + H * H) / 2.0 / zoom, zoom);
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
-                int c = paper[(y & 63) * 64 + (x & 63)];
-                if (showMap) {
+                int c = paper[y * W + x];
+                if ((c >>> 24) == 0) {
+                    // (las puntas de las hojas, redondas)
+                    image.setPixelRGBA(x, y, 0);
+                    continue;
+                }
+                if (showMap && AtlasArt.inside(x, y, X0, Y0, X1, Y1, RADIUS)) {
                     double sx = (x - W / 2 + 0.5) / zoom, sy = (y - H / 2 + 0.5) / zoom;
                     int wx = Mth.floor(px + sx * rx - sy * ux);
                     int wz = Mth.floor(pz + sx * rz - sy * uz);
@@ -103,15 +107,18 @@ public final class HandMap {
                     if (cloud != 0) {
                         c = over(cloud, c);
                     }
+                    c = spineShade(c, x);
                 }
-                c = pageShade(c, x, y);
+                if (showMap && frame[y * W + x] != 0) {
+                    c = over(frame[y * W + x], c);
+                }
                 image.setPixelRGBA(x, y, MapRegion.argbToAbgr(c));
             }
         }
         if (showMap) {
             drawMarkers(mc, image, px, pz, zoom, rx, rz, ux, uz);
             if (!rotate) {
-                compass(image, 10, 10);
+                compass(image, X0 + 11, Y0 + 11);
             }
         }
         texture.upload();
@@ -136,23 +143,15 @@ public final class HandMap {
         return 0xFF000000 | Math.min(255, r) << 16 | Math.min(255, g) << 8 | Math.min(255, b);
     }
 
-    // Sombra del pliegue en el centro y viñeteado hacia los bordes de cada página
-    static int pageShade(int c, int x, int y) {
-        int local = x < W / 2 ? x : x - W / 2;
-        float toSpine = x < W / 2 ? (W / 2 - 1 - x) : (x - W / 2);
-        float f = 1f;
-        if (toSpine < 10) {
-            float t = 1 - toSpine / 10f;
-            f *= 1 - t * t * 0.28f;
+    // La sombra de la costura sobre el mapa: la hoja se hunde hacia el centro
+    private static int spineShade(int c, int x) {
+        float in = Math.abs(x + 0.5f - W / 2.0f);
+        if (in >= 14.0f) {
+            return c;
         }
-        float edgeX = x < W / 2 ? local : (W / 2 - 1 - local);
-        float edge = Math.min(edgeX, Math.min(y, H - 1 - y));
-        if (edge < 8) {
-            float t = 1 - edge / 8f;
-            f *= 1 - t * t * 0.22f;
-        }
-        int r = (int) (((c >> 16) & 255) * f), g = (int) (((c >> 8) & 255) * f), b = (int) ((c & 255) * f * 0.97f);
-        return 0xFF000000 | r << 16 | g << 8 | b;
+        float t = 1.0f - in / 14.0f;
+        float f = 1.0f - t * t * 0.45f;
+        return 0xFF000000 | (int) ((c >> 16 & 255) * f) << 16 | (int) ((c >> 8 & 255) * f) << 8 | (int) ((c & 255) * f);
     }
 
     private static void drawMarkers(Minecraft mc, NativeImage image, double px, double pz, float zoom, double rx, double rz, double ux,
@@ -199,7 +198,7 @@ public final class HandMap {
         // Inversa de la rotación (los vectores son ortonormales)
         double sx = dx * rx + dz * rz, sy = -(dx * ux + dz * uz);
         int x = (int) Math.floor(sx * zoom + W / 2.0), y = (int) Math.floor(sy * zoom + H / 2.0);
-        if (x < 3 || y < 3 || x >= W - 3 || y >= H - 3) {
+        if (x < X0 + 3 || y < Y0 + 3 || x >= X1 - 3 || y >= Y1 - 3) {
             return null;
         }
         return new int[] { x, y };
