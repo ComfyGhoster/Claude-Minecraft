@@ -24,7 +24,9 @@ final class SleepShot {
     // La salida cuando la omites
     private static final double CUT_OUT = 5.0;
     // Tras el parpadeo: el negro se va y la cámara se levanta
-    private static final double RISE_TICKS = 18.0;
+    // (en tercera persona, tu personaje además se estira)
+    private static final double RISE_EYES = 26.0;
+    private static final double RISE_OUTSIDE = 34.0;
     private static final double OPEN_EYES = 12.0;
     private static final double BARS_OUT = 12.0;
     // En negro, hasta que esté dibujado lo que se va a ver (ticks): lo menos y lo más que se espera
@@ -94,9 +96,10 @@ final class SleepShot {
     }
 
     // De pie, donde está de verdad. Pasa siempre, acabe como acabe
-    void standUp(LocalPlayer player) {
+    // (true = se acaba de levantar ahora)
+    boolean standUp(LocalPlayer player) {
         if (!lying) {
-            return;
+            return false;
         }
         lying = false;
         if (bed != null) {
@@ -107,6 +110,16 @@ final class SleepShot {
         player.setOldPosAndRot();
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
+        return true;
+    }
+
+    // ¿La vives desde tus ojos?
+    boolean eyes() {
+        return type.isFirstPerson();
+    }
+
+    private double riseTicks() {
+        return eyes() ? RISE_EYES : RISE_OUTSIDE;
     }
 
     // El chat que dejaste a medias (una sola vez)
@@ -173,7 +186,7 @@ final class SleepShot {
     }
 
     double lengthTicks() {
-        return end + RISE_TICKS;
+        return end + riseTicks();
     }
 
     // Cuánto negro hay (1 = todo)
@@ -205,13 +218,17 @@ final class SleepShot {
     // Te levantas. En primera persona, la vista sube de la almohada a tus ojos. En tercera, un paso atrás hasta donde queda la cámara
     // (con Comfy's Camera, ella sigue desde ahí hasta el hombro)
     private HordeShot.View rise(LocalPlayer player, double t, float partial) {
-        double e = HordeShot.smooth((t - end) / RISE_TICKS);
+        double e = HordeShot.smooth((t - end) / riseTicks());
         Vec3 eye = player.getEyePosition(partial);
         float yaw = player.getYRot();
         float pitch = player.getXRot();
         if (type.isFirstPerson()) {
             Vec3 pillow = bed == null ? eye.add(0.0, -0.9, 0.0) : new Vec3(bed.getX() + 0.5, bed.getY() + 1.05, bed.getZ() + 0.5);
-            return new HordeShot.View(pillow.lerp(eye, e), yaw, Mth.lerp((float) e, pitch - 38.0f, pitch), 1.0);
+            // (te incorporas con un balanceo: primero sentado, mirando abajo, y luego de pie)
+            double sway = Math.sin(Math.PI * e);
+            double side = yaw * Mth.DEG_TO_RAD;
+            return new HordeShot.View(pillow.lerp(eye, e).add(-Math.cos(side) * 0.14 * sway, 0.0, -Math.sin(side) * 0.14 * sway), yaw - (float) sway * 7.0f,
+                    Mth.lerp((float) e, pitch - 38.0f, pitch) + (float) (sway * sway) * 30.0f, 1.0);
         }
         boolean front = type == CameraType.THIRD_PERSON_FRONT;
         Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(front ? 1.0 : -1.0);

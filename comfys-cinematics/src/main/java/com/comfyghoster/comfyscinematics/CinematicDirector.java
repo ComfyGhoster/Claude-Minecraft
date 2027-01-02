@@ -118,7 +118,57 @@ public final class CinematicDirector {
     private static double lastFov = 1.0;
     private static final CinematicOverlay OVERLAY = new CinematicOverlay();
 
+    // La caída del cielo, vivida desde tus ojos
+    private static boolean fallEyes;
+
     private CinematicDirector() {
+    }
+
+    // ¿Juegas en primera persona? saved = la vista que tenías la última vez (Comfy's Camera; null = la de ahora). De eso depende qué versión de cada
+    // cinemática se ve (Scenes)
+    static boolean seesFirst(Minecraft mc, String saved) {
+        if (saved != null) {
+            return saved.equals(CameraType.FIRST_PERSON.name());
+        }
+        return (typeBefore != null ? typeBefore : mc.options.getCameraType()).isFirstPerson();
+    }
+
+    // Dónde está ahora la cámara del juego
+    static HordeShot.View viewNow(Minecraft mc) {
+        var now = mc.gameRenderer.getMainCamera();
+        return new HordeShot.View(now.getPosition(), now.getYRot(), now.getXRot(), 1.0);
+    }
+
+    // Tu personaje actúa (y los demás jugadores lo ven)
+    private static void act(Cinematic cinematic) {
+        ActorPose.Act act = Scenes.act(cinematic);
+        if (act == null) {
+            ActorPose.end();
+            return;
+        }
+        ActorPose.begin(act, cinematic.lengthTicks(), CinematicDirector::frameTime);
+        int others = FallPose.modeFor(act);
+        if (others > 0) {
+            sendStage(others);
+        }
+    }
+
+    // Cuánto están cerrados los párpados en este fotograma (0 = abiertos; en las escenas desde tus ojos)
+    static double lids() {
+        if (fallEyes && state == State.LANDED) {
+            return Scenes.lyingLids(landedTicks + realPartial);
+        }
+        return state == State.PLAYING && current != null ? Scenes.lids(current, frameTime()) : 0.0;
+    }
+
+    // ¿Se cierran los ojos como párpados al dormir? (en primera persona)
+    static boolean sleepsWithEyes() {
+        return sleep != null && sleep.eyes();
+    }
+
+    // ¿Hay que dibujar solo tus brazos, vistos desde tus ojos?
+    static boolean showsArms() {
+        return camera != null && ActorPose.showsArms();
     }
 
     public static State state() {
@@ -189,7 +239,16 @@ public final class CinematicDirector {
 
     // Pone una pose de la caída (a ti y, por el servidor, a los demás)
     private static void setPose(LocalPlayer player, int mode) {
-        FallPose.apply(player, mode);
+        if (fallEyes) {
+            // (desde tus ojos solo se ven los brazos)
+            switch (mode) {
+                case 1 -> ActorPose.begin(ActorPose.Act.FALL_EYES, 1.0, () -> playTicks + realPartial);
+                case 3 -> ActorPose.begin(ActorPose.Act.RISE_EYES, FallPose.GET_UP_TICKS, () -> getUpTicks + realPartial);
+                default -> ActorPose.end();
+            }
+        } else {
+            FallPose.apply(player, mode);
+        }
         sendStage(mode);
     }
 
@@ -256,10 +315,11 @@ public final class CinematicDirector {
         takeCamera(mc);
         // (las de la horda y dormir ya lo miran ellas, y el vuelo del teletransporte baja a cielo abierto)
         Vec3 head = cinematic.origin().add(0.0, mc.player.getEyeHeight(), 0.0);
-        clearPath = cinematic.id().equals("horde") || cinematic.id().equals(Cinematics.SLEEP) || Cinematics.isTeleport(cinematic) ? null
+        clearPath = cinematic.eyes() || cinematic.id().equals("horde") || cinematic.id().equals(Cinematics.SLEEP) || Cinematics.isTeleport(cinematic) ? null
                 : new ClearPath(mc.level, head, cinematic.lengthTicks(), t -> cameraAt(cinematic, sample(cinematic, t)));
         state = State.PLAYING;
         mc.setOverlay(OVERLAY);
+        act(cinematic);
         return true;
     }
 
@@ -347,6 +407,10 @@ public final class CinematicDirector {
         if (sleep != null) {
             return sleep.hidesPlayer(frameTime());
         }
+        // (desde tus ojos: o solo los brazos, o nada)
+        if (state == State.PLAYING && current != null && current.eyes() || fallEyes && isFallState()) {
+            return !showsArms();
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         return state == State.PLAYING && camera != null && player != null && camera.getEyePosition().distanceToSqr(player.getEyePosition()) < 0.3;
     }
@@ -361,6 +425,7 @@ public final class CinematicDirector {
         clearPath = null;
         playTicks = 0;
         lastYaw = Float.NaN;
+        act(next);
         return true;
     }
 
@@ -498,14 +563,32 @@ public final class CinematicDirector {
             horde = null;
             endSleep(mc);
             state = State.IDLE;
-            if (!play(Cinematics.death(mc.player.position(), mc.player.getYRot(), mc.player.getXRot()))) {
+            if (!play(death(mc))) {
                 return false;
             }
             blendFrom = from;
             barsFrom = bars;
             return true;
         }
-        return play(Cinematics.death(mc.player.position(), mc.player.getYRot(), mc.player.getXRot()));
+        return play(death(mc));
+    }
+
+    // En primera persona, caes tú; en tercera, la cámara sale de donde la tenías
+    private static Cinematic death(Minecraft mc) {
+        Vec3 feet = mc.player.position();
+        float yaw = mc.player.getYRot();
+        return seesFirst(mc, null) ? Scenes.deathEyes(feet, yaw, mc.player.getXRot()) : Scenes.deathOutside(feet, yaw, viewNow(mc));
+    }
+
+    // La de entrar al mundo, según la vista a la que se va a volver (afterTales = la que empieza en el destello de Comfy's Tales)
+    private static Cinematic join(Minecraft mc, boolean afterTales) {
+        LocalPlayer p = mc.player;
+        handoffView = CameraCompat.takeSavedView();
+        if (seesFirst(mc, handoffView)) {
+            return Scenes.joinEyes(p.position(), p.getYRot(), p.getXRot());
+        }
+        return afterTales ? Cinematics.joinWorldAfterTales(p.position(), p.getYRot(), p.getXRot(), CameraCompat.available())
+                : Cinematics.joinWorld(p.position(), p.getYRot(), p.getXRot(), CameraCompat.available());
     }
 
     // Acabó la cinemática de la muerte: se reaparece y se espera (en negro) al jugador nuevo
@@ -525,6 +608,8 @@ public final class CinematicDirector {
             sendStage(0);
         }
         endSleep(mc);
+        ActorPose.end();
+        fallEyes = false;
         fallTeleported = false;
         readyStreak = 0;
         if (guiHiddenByUs) {
@@ -593,10 +678,8 @@ public final class CinematicDirector {
                         takeOverFlash(mc, underFlash);
                         return;
                     }
-                    if (play(Cinematics.joinWorldAfterTales(mc.player.position(), mc.player.getYRot(), mc.player.getXRot(),
-                            CameraCompat.available()))) {
-                        // al acabar, la cámara vuela a la vista que tenía el jugador la última vez (Comfy's Camera)
-                        handoffView = CameraCompat.takeSavedView();
+                    // (al acabar, la cámara vuela a la vista que tenía el jugador la última vez: Comfy's Camera)
+                    if (play(join(mc, true))) {
                         takeOverFlash(mc, underFlash);
                         ThoughtsCompat.joinWorld();
                     } else {
@@ -620,17 +703,15 @@ public final class CinematicDirector {
                 placeAtPlayer(mc);
                 // Se espera (en negro) a que el terreno esté cargado y dibujado: lo que tarde, tarda
                 if (terrainReady(mc, loadingTicks) && mc.screen == null) {
-                    LocalPlayer p = mc.player;
                     if (pendingFall != null && startFirstFall(mc)) {
                         return;
                     }
-                    Cinematic cinematic = Cinematics.joinWorld(p.position(), p.getYRot(), p.getXRot(), CameraCompat.available());
+                    Cinematic cinematic = join(mc, false);
                     state = State.IDLE;
                     if (!play(cinematic)) {
                         finish();
                         return;
                     }
-                    handoffView = CameraCompat.takeSavedView();
                     // la voz de entrada al mundo de Comfy's Thoughts suena mientras se ve la cinemática
                     ThoughtsCompat.joinWorld();
                 }
@@ -644,6 +725,11 @@ public final class CinematicDirector {
                 if (horde != null) {
                     tickHorde(mc);
                     return;
+                }
+                if (mc.isPaused() && current.id().equals("death")) {
+                    // El juego está en pausa (si no, Minecraft haría desaparecer el cuerpo en una nube a media toma): el cuerpo cae con el reloj
+                    // de la cinemática
+                    mc.player.deathTime = Math.min(mc.player.deathTime + 1, 19);
                 }
                 boolean skip = current.skippable() && playTicks > 20 && (isDown(mc, 32) || isDown(mc, 256));
                 // (la del teletransporte se corta si te hacen daño: no te pueden pegar sin que lo veas)
@@ -672,7 +758,8 @@ public final class CinematicDirector {
                     if (terrainReady(mc, respawnWait) && mc.screen == null) {
                         LocalPlayer p = mc.player;
                         state = State.IDLE;
-                        if (play(Cinematics.respawn(p.position(), p.getYRot(), p.getXRot()))) {
+                        if (play(seesFirst(mc, null) ? Scenes.respawnEyes(p.position(), p.getYRot(), p.getXRot())
+                                : Scenes.respawnOutside(p.position(), p.getYRot(), p.getXRot(), CameraCompat.available()))) {
                             ThoughtsCompat.respawn();
                         } else {
                             finish();
@@ -739,7 +826,12 @@ public final class CinematicDirector {
         }
         skipReleased |= !pressed;
         if (playTicks >= sleep.nightEnd()) {
-            sleep.standUp(mc.player);
+            if (sleep.standUp(mc.player) && !sleep.eyes()) {
+                // (al levantarse, se estira)
+                double from = sleep.nightEnd();
+                ActorPose.begin(ActorPose.Act.WAKE, sleep.lengthTicks() - from, () -> frameTime() - from);
+                sendStage(FallPose.modeFor(ActorPose.Act.WAKE));
+            }
             NightClock.finish();
         }
         if (playTicks >= sleep.lengthTicks()) {
@@ -803,6 +895,7 @@ public final class CinematicDirector {
         state = State.FALLING;
         // al acabar, la cámara vuela a la vista que tenía el jugador la última vez (Comfy's Camera)
         handoffView = CameraCompat.takeSavedView();
+        fallEyes = seesFirst(mc, handoffView);
         return true;
     }
 
@@ -898,12 +991,16 @@ public final class CinematicDirector {
 
     // La cámara de la caída en cada fotograma. Cayendo, VARIOS PLANOS que cambian cada pocos ticks (general orbitando, desde abajo mirando
     // hacia arriba, de lado, desde arriba mirando al suelo y primer plano de la cara); tumbado, un plano bajo que se acerca; levantándose,
-    // un plano medio que gira; y al final se acerca acelerando hasta su cabeza (justo donde está la vista normal)
+    // un plano medio que gira; y al final vuela hasta su espalda. (En primera persona, frameFallEyes)
     private static void frameFall(Minecraft mc, float partial) {
         LocalPlayer p = mc.player;
         // La posición del jugador en este fotograma, interpolada igual que se dibuja su cuerpo
         Vec3 pos = new Vec3(Mth.lerp((double) partial, p.xo, p.getX()), Mth.lerp((double) partial, p.yo, p.getY()),
                 Mth.lerp((double) partial, p.zo, p.getZ()));
+        if (fallEyes) {
+            frameFallEyes(p, pos);
+            return;
+        }
         if (state == State.RUSH && CameraCompat.available()) {
             // Con Comfy's Camera: el último plano se queda quieto mientras se retiran las franjas, y luego Camera vuela hasta la vista
             // del jugador (sus ojos o el hombro: la que tenía la última vez)
@@ -917,7 +1014,8 @@ public final class CinematicDirector {
             Vec3 eye = p.getEyePosition(partial);
             Vec3 view = Vec3.directionFromRotation(landPitch, landYaw);
             Vec3 lookEnd = eye.add(view.scale(40.0));
-            Vec3 camera = lastCameraPos.lerp(eye, e);
+            // (en tercera persona: hasta la cámara de detrás de Minecraft)
+            Vec3 camera = lastCameraPos.lerp(eye.subtract(view.scale(4.0)), e);
             Vec3 look = lastCameraLook.lerp(lookEnd, Math.pow(s, 1.6));
             fovScale = s < 0.8 ? Mth.lerp(s / 0.8, 0.92, 1.08) : Mth.lerp((s - 0.8) / 0.2, 1.08, 1.0);
             aimCamera(camera, look);
@@ -991,6 +1089,28 @@ public final class CinematicDirector {
         lastFov = fov;
         aimCamera(camera, look);
     }
+
+    // La caída vivida desde tus ojos (Scenes.falling, lying, rising). Acaba justo en tu vista
+    private static void frameFallEyes(LocalPlayer p, Vec3 pos) {
+        float base = state == State.FALLING || state == State.LANDED ? landYaw : p.getYRot();
+        double[] v = switch (state) {
+            case FALLING -> {
+                double yaw = base * Mth.DEG_TO_RAD;
+                double lean = (-Math.cos(yaw) * steerX - Math.sin(yaw) * steerZ) / STEER_SPEED;
+                yield Scenes.falling(playTicks + realPartial, lean, Math.min(1.0, -p.getDeltaMovement().y / FALL_SPEED));
+            }
+            case LANDED -> Scenes.lying(landedTicks + realPartial);
+            case GETUP -> Scenes.rising(getUpTicks + realPartial, p.getXRot());
+            default -> new double[] { 0.0, 0.0, p.getEyeHeight(), 0.0, p.getXRot(), 1.0, 0.0 };
+        };
+        double yawRad = base * Mth.DEG_TO_RAD;
+        Vec3 at = pos.add(-Math.sin(yawRad) * v[0] - Math.cos(yawRad) * v[1], v[2], Math.cos(yawRad) * v[0] - Math.sin(yawRad) * v[1]);
+        lastYaw = base;
+        fovScale = lastFov = v[5];
+        roll = v[6];
+        setCamera(at, base + (float) v[3], (float) v[4]);
+    }
+
     // Pone la cámara en "pos" mirando a "look" (con el giro continuo, sin saltos de 360 grados)
     private static void aimCamera(Vec3 pos, Vec3 look) {
         Vec3 d = look.subtract(pos);
@@ -1097,7 +1217,7 @@ public final class CinematicDirector {
     // La inclinación de lado de la cámara (la de los giros tipo dron)
     @SubscribeEvent
     static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        if (state == State.PLAYING && roll != 0.0) {
+        if ((state == State.PLAYING || fallEyes && isFallState()) && roll != 0.0) {
             event.setRoll(event.getRoll() + (float) roll);
         }
     }

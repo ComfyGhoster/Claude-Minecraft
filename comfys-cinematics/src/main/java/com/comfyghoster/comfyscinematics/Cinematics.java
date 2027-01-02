@@ -13,12 +13,9 @@ public final class Cinematics {
     private Cinematics() {
     }
 
-    // ENTRAR AL MUNDO (tipo 1, con franjas, 5,4 s): arranca en un plano bajo y abierto de frente al personaje, se acerca a su
-    // cara, da la vuelta por un lado hasta ponerse detrás y por encima del hombro y avanza hasta meterse en su cabeza: termina
-    // exactamente donde está la vista normal, así que al acabar no hay ningún salto. Mira siempre al personaje hasta el último
-    // tramo, donde la mirada pasa a lo que tiene delante
-    // handoff = está Comfy's Camera: la cinemática acaba detrás del personaje (sin lanzarse a la cabeza) y Camera vuela desde ahí,
-    // suave, hasta la vista que tenía la última vez (sus ojos o el hombro)
+    // ENTRAR AL MUNDO en TERCERA persona (con franjas, unos 5 s; en primera, Scenes.joinEyes): arranca en un plano bajo y abierto de frente al
+    // personaje, se acerca a su cara y da la vuelta por un lado hasta ponerse detrás y por encima del hombro. Él mientras actúa (ActorPose)
+    // handoff = está Comfy's Camera: acaba detrás del personaje y Camera vuela desde ahí, suave, hasta el hombro
     public static Cinematic joinWorld(Vec3 feet, float yaw, float pitch, boolean handoff) {
         List<Keyframe> keys = new ArrayList<>();
         // (tick, ángulo alrededor del personaje, radio, altura): el ángulo 0 es delante de él y crece hacia su derecha
@@ -31,28 +28,17 @@ public final class Cinematics {
         if (handoff) {
             return new Cinematic("join_world", keys, true, 10, 0, true, feet, yaw);
         }
-        // el lanzamiento final: desde la espalda hasta la cabeza ACELERANDO (arranca despacio y termina muy rápido); la mirada se
-        // va hacia delante por el camino, en pasos pequeños para que la curva no exagere el giro, y la vista se abre un poco
-        // al final, como un tirón de velocidad
-        double far = 40.0;
-        double[][] rush = { { 95, -2.45, 2.2, 0.0 }, { 99, -2.0, 2.05, 3.0 }, { 102, -1.35, 1.9, 8.0 }, { 105, -0.55, 1.75, 16.0 },
-                { 107, 0.0, EYE, far } };
-        for (double[] r : rush) {
-            double fov = r[0] >= 105 ? 1.08 : 0.9;
-            keys.add(new Keyframe(r[0], r[1], 0, r[2], r[3], 0, EYE - Math.tan(Math.toRadians(pitch)) * r[3], r[3] == 0.0 ? 0.85 : fov));
-        }
-        keys.set(keys.size() - 1, new Keyframe(107, 0, 0, EYE, far, 0, EYE - Math.tan(Math.toRadians(pitch)) * far, 1.0));
+        // (sin ella, acaba en la cámara de detrás de Minecraft)
+        Scenes.behind(keys, 104, pitch, false);
         return new Cinematic("join_world", keys, true, 10, 0, true, feet, yaw);
     }
 
     // ENTRAR AL MUNDO DESPUÉS DE COMFY'S TALES: Tales acaba su entrada con el destello del portal y, en ese corte, la cámara ya es un
     // dron alto y lejos (ya NO empieza en primera persona: se respeta la vista que tenga el jugador) que gira hasta encontrar al
     // personaje, baja rodeándolo inclinándose en las curvas y se pone detrás de él.
-    // - Con Comfy's Camera (handoff): acaba ahí y Camera vuela suave hasta la vista que tenía la última vez (sus ojos o el hombro)
-    // - Sin ella: se lanza a su cabeza, como siempre, y termina en su vista
+    // - Con Comfy's Camera (handoff): acaba ahí y Camera vuela suave hasta el hombro
+    // - Sin ella: acaba en la cámara de detrás de Minecraft. (En primera persona, Scenes.joinEyes)
     public static Cinematic joinWorldAfterTales(Vec3 feet, float yaw, float pitch, boolean handoff) {
-        double far = 40.0;
-        double tan = Math.tan(Math.toRadians(Mth.clamp(pitch, -60.0f, 60.0f)));
         List<Keyframe> keys = new ArrayList<>();
         // El dron. (tick, ángulo alrededor del personaje, radio, altura, fov, inclinación); el ángulo 0 es delante de él
         double[][] drone = { { 0, 55, 13.0, 9.0, 1.14, 9 }, { 10, 72, 11.5, 8.0, 1.08, 5 }, { 34, 118, 9.5, 6.2, 1.0, 4 },
@@ -74,13 +60,8 @@ public final class Cinematics {
         if (handoff) {
             return new Cinematic("join_world", keys, true, 0, 0, true, feet, yaw);
         }
-        // El lanzamiento final a la cabeza (como en la entrada normal)
-        double[][] rush = { { 82, -2.45, 2.2, 0.0, 0.88 }, { 86, -2.0, 2.05, 3.0, 0.9 }, { 89, -1.35, 1.9, 8.0, 0.9 },
-                { 92, -0.55, 1.75, 16.0, 1.08 } };
-        for (double[] r : rush) {
-            keys.add(new Keyframe(r[0], r[1], 0, r[2], r[3], 0, EYE - tan * r[3], r[4]));
-        }
-        keys.add(new Keyframe(94, 0, 0, EYE, far, 0, EYE - tan * far, 1.0));
+        // (sin Comfy's Camera, acaba en la cámara de detrás de Minecraft)
+        Scenes.behind(keys, 90, pitch, false);
         return new Cinematic("join_world", keys, true, 0, 0, true, feet, yaw);
     }
 
@@ -100,33 +81,7 @@ public final class Cinematics {
         return new Cinematic(SLEEP, List.of(start, new Keyframe(lengthTicks, 0, 0, EYE, 1, 0, EYE, 1.0)), true, 0, 0, true, feet, yaw);
     }
 
-    // MORIR (con franjas, 2,5 s): la cámara sale de los ojos del personaje, se eleva y se aleja mirando su cuerpo caído, y se
-    // funde a negro. Después el director reaparece solo (sin la ventana de "Reaparecer / salir al menú")
-    public static Cinematic death(Vec3 feet, float yaw, float pitch) {
-        double far = 40.0;
-        List<Keyframe> keys = new ArrayList<>();
-        keys.add(new Keyframe(0, 0, 0, EYE, far, 0, EYE - Math.tan(Math.toRadians(pitch)) * far, 1.0));
-        keys.add(new Keyframe(6, -0.2, 0.1, 1.9, 6.0, 0, 1.2, 0.97));
-        keys.add(new Keyframe(20, -1.6, 0.9, 2.8, 0, 0, 0.4, 0.92));
-        keys.add(new Keyframe(50, -3.2, 1.6, 6.8, 0, 0, 0.2, 0.82));
-        return new Cinematic("death", keys, true, 0, 18, true, feet, yaw);
-    }
-
-    // REAPARECER (con franjas, 2,2 s, rápida): desde negro, la cámara baja desde lo alto detrás del personaje y se mete en su
-    // cabeza acelerando, como la de entrar al mundo. Termina en la vista normal
-    public static Cinematic respawn(Vec3 feet, float yaw, float pitch) {
-        double far = 40.0;
-        List<Keyframe> keys = new ArrayList<>();
-        double[][] path = { { 0, -3.2, 7.5, 0.0 }, { 16, -2.8, 5.2, 0.0 }, { 30, -2.4, 3.0, 0.0 }, { 36, -1.6, 2.3, 5.0 },
-                { 40, -0.7, 1.9, 14.0 }, { 43, 0.0, EYE, far } };
-        for (double[] p : path) {
-            double look = p[3];
-            keys.add(new Keyframe(p[0], p[1], 0, p[2], look, 0, look == 0.0 ? 1.1 : EYE - Math.tan(Math.toRadians(pitch)) * look,
-                    p[0] >= 40 ? 1.06 : 0.88));
-        }
-        keys.set(keys.size() - 1, new Keyframe(43, 0, 0, EYE, far, 0, EYE - Math.tan(Math.toRadians(pitch)) * far, 1.0));
-        return new Cinematic("respawn", keys, true, 12, 0, true, feet, yaw);
-    }
+    // (MORIR y REAPARECER: Scenes, una versión para cada vista)
 
     // ---- TELETRANSPORTE (los dirige TeleportFx). Son dos: primero el VELO (la cámara quieta en tus ojos, tapada por la luz, mientras
     // llega el terreno del destino) y después el VUELO

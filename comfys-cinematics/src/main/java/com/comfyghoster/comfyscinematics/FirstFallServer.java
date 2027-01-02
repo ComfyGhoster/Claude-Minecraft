@@ -185,6 +185,13 @@ public final class FirstFallServer {
 
     // El jugador cuenta en qué fase de la caída está
     static void onStage(ServerPlayer player, int mode) {
+        // Lo que hace su personaje en otra cinemática (entrar, reaparecer, despertar, llegar): solo se cuenta a los demás
+        if (mode >= 4) {
+            if (mode <= 7) {
+                FirstFallNetwork.sendToOthers(player, new FallPosePayload(player.getId(), mode));
+            }
+            return;
+        }
         Fall fall = FALLING.get(player.getUUID());
         if (fall == null) {
             return;

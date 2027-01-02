@@ -109,6 +109,16 @@ public final class TeleportFx {
         return Config.TELEPORT_INTENSITY.get() / 100.0f;
     }
 
+    // La vista que tenías, ya en el sitio nuevo. La cámara puede seguir en el sitio de antes (y entonces se lleva lo mismo que el salto) o haberse
+    // movido ya contigo. null si no está cerca de ti de ninguna de las dos formas
+    private static HordeShot.View arrivedView(Minecraft mc, TeleportPayload payload) {
+        HordeShot.View now = CinematicDirector.viewNow(mc);
+        Vec3 eye = mc.player.getEyePosition();
+        Vec3 moved = now.pos().add(payload.to().subtract(payload.from()));
+        Vec3 at = now.pos().distanceToSqr(eye) < moved.distanceToSqr(eye) ? now.pos() : moved;
+        return at.distanceToSqr(eye) > 8.0 * 8.0 ? null : new HordeShot.View(at, now.yaw(), now.pitch(), 1.0);
+    }
+
     // Empieza tu efecto: el velo (y luego el vuelo) si el salto es largo; si no, el destello
     private static void begin(Minecraft mc, TeleportPayload payload) {
         LocalPlayer player = mc.player;
@@ -124,7 +134,10 @@ public final class TeleportFx {
         double distance = payload.has(TeleportPayload.OTHER_WORLD) ? Double.MAX_VALUE : payload.from().distanceTo(payload.to());
         boolean longJump = distance >= Config.TELEPORT_CINEMATIC_DISTANCE.get();
         if (longJump && Config.TELEPORT_CINEMATIC.get() && mc.screen == null && !player.isSpectator()) {
-            Cinematic veil = Cinematics.teleportVeil(feet, player.getYRot(), player.getXRot());
+            // (en tercera persona, la vista que tenías, pero ya en el sitio nuevo)
+            HordeShot.View seen = arrivedView(mc, payload);
+            Cinematic veil = CinematicDirector.seesFirst(mc, null) ? Cinematics.teleportVeil(feet, player.getYRot(), player.getXRot())
+                    : Scenes.teleportVeilOutside(feet, player.getYRot(), player.getXRot(), ours ? null : seen);
             // (si ya estabas en mitad de otro vuelo, se vuelve a empezar desde el velo, en el sitio nuevo)
             boolean started = ours ? CinematicDirector.switchTo(veil) : CinematicDirector.play(veil);
             if (started) {
@@ -232,7 +245,9 @@ public final class TeleportFx {
             LocalPlayer player = mc.player;
             Vec3 feet = holdPos != null ? holdPos : player.position();
             float yaw = player.getYRot();
-            if (canFly(mc, feet, yaw) && CinematicDirector.switchTo(Cinematics.teleportFlight(feet, yaw, player.getXRot()))) {
+            if (canFly(mc, feet, yaw) && CinematicDirector.switchTo(CinematicDirector.seesFirst(mc, null)
+                    ? Cinematics.teleportFlight(feet, yaw, player.getXRot())
+                    : Scenes.teleportFlightOutside(feet, yaw, player.getXRot(), CameraCompat.available()))) {
                 open(mc, true);
             } else {
                 CinematicDirector.finish();

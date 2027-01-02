@@ -43,7 +43,19 @@ final class FallPose {
         return (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER_ID);
     }
 
-    // 0 = quitar la pose; 1 = cayendo; 2 = tumbado; 3 = levantándose
+    // Las actuaciones de las demás cinemáticas (ActorPose), para que las vean los demás: el número que viaja por la red (0 = no se cuenta)
+    private static final ActorPose.Act[] SHARED = { ActorPose.Act.JOIN, ActorPose.Act.RESPAWN, ActorPose.Act.WAKE, ActorPose.Act.ARRIVE };
+    static final int FIRST_SHARED = 4;
+    static final int LAST_SHARED = 7;
+
+    // (en primera persona haces lo mismo: los demás ven la versión de fuera)
+    static int modeFor(ActorPose.Act act) {
+        ActorPose.Act seen = act == ActorPose.Act.JOIN_EYES ? ActorPose.Act.JOIN : act == ActorPose.Act.RESPAWN_EYES ? ActorPose.Act.RESPAWN : act;
+        int i = java.util.Arrays.asList(SHARED).indexOf(seen);
+        return i < 0 ? 0 : FIRST_SHARED + i;
+    }
+
+    // 0 = quitar la pose; 1 = cayendo; 2 = tumbado; 3 = levantándose; 4 a 7 = SHARED
     static void apply(AbstractClientPlayer player, int mode) {
         ModifierLayer<IAnimation> layer = layerOf(player);
         if (layer == null) {
@@ -53,6 +65,8 @@ final class FallPose {
             case 1 -> layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(8, Ease.OUTQUAD), new KeyframeAnimationPlayer(fall()));
             case 2 -> layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(4, Ease.OUTCUBIC), new KeyframeAnimationPlayer(lie()));
             case 3 -> layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(3, Ease.INOUTSINE), new KeyframeAnimationPlayer(getUp()));
+            case FIRST_SHARED, 5, 6, LAST_SHARED -> layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(4, Ease.INOUTSINE),
+                    new KeyframeAnimationPlayer(ActorPose.of(SHARED[mode - FIRST_SHARED])));
             default -> {
                 if (layer.getAnimation() != null) {
                     layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(6, Ease.INOUTSINE), null);
@@ -104,6 +118,12 @@ final class FallPose {
             circle(b.rightLeg.roll, 28, 8, 18);
             circle(b.leftLeg.pitch, 6, 9, 0);
             circle(b.leftLeg.roll, -28, 8, 6);
+            // Codos y rodillas sueltos, cediendo al viento
+            circle(b.rightArm.bend, -22, 12, 3);
+            circle(b.leftArm.bend, -22, 12, 15);
+            circle(b.rightLeg.bend, 30, 14, 9);
+            circle(b.leftLeg.bend, 30, 14, 21);
+            circle(b.head.pitch, -38, 6, 4);
             fall = b.build();
         }
         return fall;
@@ -124,6 +144,12 @@ final class FallPose {
                 key(b.rightLeg.roll, tick, 16, Ease.LINEAR);
                 key(b.leftLeg.pitch, tick, 0, Ease.LINEAR);
                 key(b.leftLeg.roll, tick, -16, Ease.LINEAR);
+                // (hecho polvo: un brazo y una pierna recogidos, la cara a un lado)
+                key(b.rightArm.bend, tick, -62, Ease.LINEAR);
+                key(b.leftArm.bend, tick, -16, Ease.LINEAR);
+                key(b.leftLeg.bend, tick, 34, Ease.LINEAR);
+                key(b.rightLeg.bend, tick, 4, Ease.LINEAR);
+                key(b.head.yaw, tick, 52, Ease.LINEAR);
             }
             lie = b.build();
         }
@@ -186,6 +212,30 @@ final class FallPose {
             key(b.leftLeg.roll, 0, -16, Ease.LINEAR);
             key(b.leftLeg.roll, 14, -6, Ease.INOUTSINE);
             key(b.leftLeg.roll, end, 0, Ease.OUTSINE);
+            // codos: doblados bajo el pecho -> empujan y se estiran -> sueltos
+            for (boolean right : new boolean[] { true, false }) {
+                var arm = right ? b.rightArm : b.leftArm;
+                var leg = right ? b.rightLeg : b.leftLeg;
+                key(arm.bend, 0, right ? -62 : -16, Ease.LINEAR);
+                key(arm.bend, 5, -78, Ease.INOUTSINE);
+                key(arm.bend, 12, -10, Ease.INOUTSINE);
+                key(arm.bend, 20, -38, Ease.INOUTSINE);
+                key(arm.bend, end, 0, Ease.OUTSINE);
+                // rodillas: se recogen bajo el cuerpo, una antes que la otra, y se estiran al ponerse de pie
+                key(leg.bend, 0, right ? 4 : 34, Ease.LINEAR);
+                key(leg.bend, 9, right ? 66 : 40, Ease.INOUTSINE);
+                key(leg.bend, 18, right ? 92 : 78, Ease.INOUTSINE);
+                key(leg.bend, 26, right ? 30 : 38, Ease.INOUTSINE);
+                key(leg.bend, end, 0, Ease.OUTSINE);
+            }
+            key(b.head.yaw, 0, 52, Ease.LINEAR);
+            key(b.head.yaw, 10, 0, Ease.INOUTSINE);
+            key(b.head.yaw, 23, 16, Ease.INOUTSINE);
+            key(b.head.yaw, 27, -14, Ease.INOUTSINE);
+            key(b.head.yaw, end, 0, Ease.OUTSINE);
+            key(b.head.pitch, 0, 0, Ease.LINEAR);
+            key(b.head.pitch, 12, 22, Ease.INOUTSINE);
+            key(b.head.pitch, end, 0, Ease.OUTSINE);
             getUp = b.build();
         }
         return getUp;

@@ -1,11 +1,9 @@
 package com.comfyghoster.comfyscinematics;
 
-import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -28,14 +26,14 @@ final class ClientInit {
         NeoForge.EVENT_BUS.register(MouseLock.class);
         // El efecto del teletransporte (viento, hojas y luz; y el vuelo desde el cielo en los saltos largos)
         NeoForge.EVENT_BUS.register(TeleportFx.class);
-        // En la toma de la horda en primera persona, la cámara está en tu cabeza: tu cuerpo no se dibuja
-        NeoForge.EVENT_BUS.addListener(RenderPlayerEvent.Pre.class, event -> {
-            if (CinematicDirector.hidesPlayer() && event.getEntity() == Minecraft.getInstance().player) {
-                event.setCanceled(true);
-            }
-        });
+        // Tu personaje: entero, escondido o solo los brazos
+        ArmsOnly.register();
         // La capa de animación de la pose de caída (Player Animator)
-        modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(FallPose::registerLayer));
+        modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
+            FallPose.registerLayer();
+            // La actuación de tu personaje
+            ActorPose.registerLayer();
+        }));
         // Solo al probar el mod desde la carpeta del proyecto (runClient)
         // Las pruebas de desarrollo (src/dev/java) no van en el jar: se buscan por su nombre
         if (!FMLEnvironment.production) {

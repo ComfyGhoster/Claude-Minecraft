@@ -14,5 +14,6 @@ public final class DevTests {
         DevServerTest.init();
         DevTalesTest.init();
         DevSleepTest.init();
+        DevScenesTest.init();
     }
 }
