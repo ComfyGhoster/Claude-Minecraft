@@ -76,6 +76,33 @@ public final class DevAtlasTest {
         DevDeathTest.init();
     }
 
+    // Con run/comfysatlas-logros.txt: la sección de logros con algunos conseguidos (comfysatlas-logros-*.png)
+    private static void featTest(Minecraft mc, MinecraftServer server, UUID id, int t) {
+        switch (t) {
+            case 0 -> onServer(server, id, p -> {
+                for (String grant : new String[] { "@s only minecraft:story/smelt_iron", "@s until minecraft:story/mine_diamond", "@s only minecraft:story/root", "@s only minecraft:story/mine_stone",
+                        "@s only minecraft:adventure/adventuring_time minecraft:plains", "@s only minecraft:adventure/adventuring_time minecraft:forest", "@s only minecraft:end/kill_dragon",
+                        "@s only minecraft:husbandry/whole_pack minecraft:woods" }) {
+                    server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "advancement grant " + grant);
+                }
+            });
+            case 20 -> {
+                com.comfyghoster.comfysatlas.client.screen.FeatTab.devSelect("minecraft:story/root", "minecraft:story/cure_zombie_villager");
+                mc.setScreen(new AtlasScreen(2));
+            }
+            case 60 -> shot(mc, "logros-1");
+            case 61 -> com.comfyghoster.comfysatlas.client.screen.FeatTab.devSelect("minecraft:adventure/root", "minecraft:adventure/adventuring_time");
+            case 70 -> shot(mc, "logros-2");
+            case 71 -> com.comfyghoster.comfysatlas.client.screen.FeatTab.devSelect("minecraft:end/root", "minecraft:end/kill_dragon");
+            case 80 -> shot(mc, "logros-3");
+            case 81 -> com.comfyghoster.comfysatlas.client.screen.FeatTab.devSelect("minecraft:nether/root", "minecraft:nether/all_effects");
+            case 90 -> shot(mc, "logros-4");
+            case 95 -> mc.stop();
+            default -> {
+            }
+        }
+    }
+
     private static long farSince;
 
     // Un mundo "explorado" enorme, de mentira: 22 x 14 regiones pintadas con ruido (en la carpeta del mundo de prueba)
@@ -172,6 +199,7 @@ public final class DevAtlasTest {
             if ((mc.screen instanceof TitleScreen || mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)
                     && mc.level == null && mc.getOverlay() == null && (new File(mc.gameDirectory, "comfysatlas-prueba.txt").exists()
                             || new File(mc.gameDirectory, "comfysatlas-mano.txt").exists()
+                            || new File(mc.gameDirectory, "comfysatlas-logros.txt").exists()
                             || new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists())) {
                 ticks = 0;
                 openWorld(mc);
@@ -225,6 +253,10 @@ public final class DevAtlasTest {
         }
         if (t >= 10) {
             player.setXRot(step < 2 ? 38.0f : 20.0f);
+        }
+        if (new File(mc.gameDirectory, "comfysatlas-logros.txt").exists()) {
+            featTest(mc, server, id, t - 40);
+            return;
         }
         if (new File(mc.gameDirectory, "comfysatlas-mano.txt").exists()) {
             handTest(mc, player, t - 60);

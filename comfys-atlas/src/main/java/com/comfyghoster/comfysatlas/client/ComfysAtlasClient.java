@@ -50,6 +50,7 @@ public class ComfysAtlasClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ComfysAtlas.openAtlasHook = () -> Minecraft.getInstance().setScreen(new AtlasScreen());
         AtlasNetwork.onSync = ClientQuests::onSync;
+        AtlasNetwork.onFeats = ClientFeats::onPayload;
         AtlasNetwork.onNotify = ClientQuests::onNotify;
 
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> event.register(AtlasKeys.OPEN));

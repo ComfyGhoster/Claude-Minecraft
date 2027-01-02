@@ -183,8 +183,8 @@ public class QuestTab implements AtlasScreen.Tab {
         Component done = Component.translatable("comfysatlas.quests.completed", count(true));
         int ay = top + 48;
         int ax = x + 14, dx = x + w / 2 + 2;
-        drawFilter(g, font, active, ax, ay, !showCompleted, mouseX, mouseY);
-        drawFilter(g, font, done, dx, ay, showCompleted, mouseX, mouseY);
+        BookArt.filter(g, font, active, ax, ay, !showCompleted, mouseX, mouseY);
+        BookArt.filter(g, font, done, dx, ay, showCompleted, mouseX, mouseY);
         // La lista
         int lt = listTop(), lb = listBottom();
         g.enableScissor(x, lt, x + w, lb);
@@ -233,14 +233,6 @@ public class QuestTab implements AtlasScreen.Tab {
         int total = rows.size() * ROW, view = lb - lt;
         if (total > view) {
             ScrollBar.draw(g, x + w - 8, ScrollBar.WIDTH, lt, lb, view / (double) total, scroll / (double) Math.max(1, total - view), 0x303B2A1A, 0xC05B4028);
-        }
-    }
-
-    private void drawFilter(GuiGraphics g, Font font, Component text, int x, int y, boolean on, int mouseX, int mouseY) {
-        boolean hover = mouseX >= x && mouseX < x + font.width(text) && mouseY >= y - 1 && mouseY < y + 10;
-        g.drawString(font, text, x, y, on ? BookArt.INK : (hover ? BookArt.INK_SOFT : BookArt.INK_FADED), false);
-        if (on) {
-            g.fill(x, y + 9, x + font.width(text), y + 10, BookArt.INK_RED);
         }
     }
 

@@ -15,6 +15,8 @@ public final class AtlasNetwork {
     };
     public static Consumer<QuestNotifyPayload> onNotify = payload -> {
     };
+    public static Consumer<FeatsPayload> onFeats = payload -> {
+    };
 
     private AtlasNetwork() {
     }
@@ -26,6 +28,12 @@ public final class AtlasNetwork {
                 (payload, context) -> context.enqueueWork(() -> onSync.accept(payload)));
         registrar.playToClient(QuestNotifyPayload.TYPE, QuestNotifyPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> onNotify.accept(payload)));
+        registrar.playToClient(FeatsPayload.TYPE, FeatsPayload.CODEC, (payload, context) -> context.enqueueWork(() -> onFeats.accept(payload)));
+        registrar.playToServer(FeatsRequestPayload.TYPE, FeatsRequestPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                FeatsPayload.answer(player);
+            }
+        }));
         registrar.playToServer(DeathTeleportPayload.TYPE, DeathTeleportPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 DeathPoints.teleport(player, payload.pos());

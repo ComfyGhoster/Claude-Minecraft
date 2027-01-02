@@ -1101,6 +1101,45 @@ public final class AtlasArt {
         return c;
     }
 
+    // La medalla de un logro (ver BookArt.medal)
+    public static Canvas medal(int size, int shape, boolean done) {
+        Canvas c = new Canvas(size + 1, size + 2);
+        float half = size / 2.0f;
+        float rim = size < 20 ? 2.0f : 3.6f;
+        for (int pass = 0; pass < 3; pass++) {
+            float in = pass == 2 ? rim : 0.0f;
+            Shape outer = (x, y) -> {
+                double dx = x + 0.5 - half;
+                double dy = y + 0.5 - half;
+                double d = Math.hypot(dx, dy);
+                return switch (shape) {
+                    case 1 -> d <= half - 0.9 - in;
+                    case 2 -> d <= (half - 0.9) * (0.86 + 0.14 * Math.cos(Math.atan2(dy, dx) * 8.0)) - in;
+                    default -> roundRect(x, y, 1 + in, 1 + in, size - 1 - in, size - 1 - in, Math.max(1.0f, size / 8.0f - in * 0.4f));
+                };
+            };
+            if (pass == 1) {
+                relief(c, 0, 0, size, size, outer, done ? BRASS : WOOD, size < 20 ? 1.5f : 2.2f, 0.52f, 0.5f, 0.5f, done ? BRASS[0] : WOOD[0], 37);
+                continue;
+            }
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    if (!outer.in(x, y)) {
+                        continue;
+                    }
+                    if (pass == 0) {
+                        c.glaze(x + 1, y + 2, 0x1E0F06, 90);
+                    } else {
+                        // (el hueco, con la sombra del borde por arriba y por la izquierda)
+                        boolean shade = !outer.in(x - 1, y) || !outer.in(x, y - 1);
+                        c.set(x, y, tone(PAPER, (done ? 0.74f : 0.5f) - (shade ? 0.3f : 0.0f), x, y, 0.4f));
+                    }
+                }
+            }
+        }
+        return c;
+    }
+
     // El sello de lacre (26 x 26): la gota aplastada, el cuño hundido y una hoja en relieve
     public static Canvas seal() {
         Canvas c = new Canvas(28, 29);

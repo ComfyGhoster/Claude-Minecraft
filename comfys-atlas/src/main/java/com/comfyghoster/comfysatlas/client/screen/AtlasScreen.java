@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 
 // LA VISTA COMPLETA DEL ATLAS (tecla M o clic derecho con el libro): un libro grande abierto en el centro de la pantalla, a doble página.
 // Se abre con una pequeña animación (la tapa gira y aparecen las páginas) y con sonido de libro. A la derecha, marcapáginas de tela para
-// cambiar de sección: "Mapa", "Misiones" y un hueco para las secciones futuras. Al cambiar de sección, se pasa una hoja.
+// cambiar de sección: "Mapa", "Misiones", "Logros" y un hueco para las secciones futuras. Al cambiar de sección, se pasa una hoja.
 // Cada sección (Tab) dibuja su contenido sobre las dos páginas
 public class AtlasScreen extends Screen {
     // Las secciones. Para añadir una nueva: una clase que implemente Tab y una línea en el constructor
@@ -107,8 +107,9 @@ public class AtlasScreen extends Screen {
         questTab = new QuestTab(this);
         tabs.add(mapTab);
         tabs.add(questTab);
+        tabs.add(new FeatTab(this));
         tabs.add(new FutureTab(Component.translatable("comfysatlas.tab.journal"), 0x4F6FA8));
-        current = Mth.clamp(startTab, 0, 1);
+        current = Mth.clamp(startTab, 0, 2);
     }
 
     @Override

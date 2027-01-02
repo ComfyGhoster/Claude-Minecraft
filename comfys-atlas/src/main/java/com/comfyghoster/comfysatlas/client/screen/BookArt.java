@@ -209,6 +209,20 @@ public final class BookArt {
         draw(g, sprite("frame", AtlasArt::frame), x, y);
     }
 
+    // La medalla de un logro: shape 0 = cuadrada, 1 = redonda, 2 = de estrella; de latón si se tiene y de madera si falta
+    public static void medal(GuiGraphics g, int x, int y, int size, int shape, boolean done) {
+        draw(g, sprite("medal:" + size + ":" + shape + done, () -> AtlasArt.medal(size, shape, done)), x, y);
+    }
+
+    // Una opción escrita a tinta; la elegida, subrayada en rojo
+    public static void filter(GuiGraphics g, Font font, Component text, int x, int y, boolean on, int mouseX, int mouseY) {
+        boolean hover = mouseX >= x && mouseX < x + font.width(text) && mouseY >= y - 1 && mouseY < y + 10;
+        g.drawString(font, text, x, y, on ? INK : hover ? INK_SOFT : INK_FADED, false);
+        if (on) {
+            g.fill(x, y + 9, x + font.width(text), y + 10, INK_RED);
+        }
+    }
+
     public static void quill(GuiGraphics g, int x, int y) {
         draw(g, sprite("quill", AtlasArt::quill), x, y);
     }
