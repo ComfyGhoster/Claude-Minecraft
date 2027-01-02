@@ -27,6 +27,8 @@ public final class DevTests {
         DevHangTest.init();
         // Cuándo sale el salto de pared (run/comfysmovements-pared.txt)
         DevWallJumpTest.init();
+        // Flotar y sumergirse (run/comfysmovements-flotando.txt)
+        DevFloatTest.init();
         // Caminar lento y levantarse al correr o saltar (run/comfysmovements-lento.txt)
         DevSlowWalkTest.init();
         // Correr tensando el arco (run/comfysmovements-tensar.txt)

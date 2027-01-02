@@ -93,7 +93,17 @@ public final class SwimAnimator {
     // hace falta agua de al menos MIN_DEPTH bloques. (Minecraft mide esa altura solo dentro de la caja del jugador, que nadando mide
     // 0,6: por eso, tumbado, no se puede fiar de ella)
     public static boolean isDeepEnough(net.minecraft.world.entity.player.Player player) {
-        return player.isInWater() && (player.isSwimming() || player.isUnderWater() || player.getFluidHeight(FluidTags.WATER) >= MIN_DEPTH);
+        return player.isInWater() && (player.isSwimming() || player.isUnderWater() || player.getFluidHeight(FluidTags.WATER) >= MIN_DEPTH
+                // (flotando con medio cuerpo fuera: el agua le llega a la barriga, pero debajo hay más)
+                || !player.onGround() && player.getFluidHeight(FluidTags.WATER) > 0.0
+                        && player.level().getFluidState(player.blockPosition().below()).is(FluidTags.WATER));
+    }
+
+    // ¿Se está sumergiendo a pico (agachado en el agua)? Vale para todos los jugadores: se ve cómo bajan. Su postura es la de bajar volando, de Comfy's
+    // Animations (FlightPose): el nado se aparta
+    public static boolean isSinking(net.minecraft.world.entity.player.Player player) {
+        return Config.SWIM_SINK_SPEED.get() > 0.0 && player.isInWater() && player.isShiftKeyDown() && !player.isSwimming() && !player.onGround() && !player.isPassenger()
+                && !player.getAbilities().flying && player.getY() - player.yo < -0.12;
     }
 
     // Un dash o un salto de delfín (lo llama MoveAnimator.play, para el tuyo y para los de los demás)
@@ -189,7 +199,7 @@ public final class SwimAnimator {
                     && !player.isAutoSpinAttack() && !player.isSpectator() && !player.getAbilities().flying && !player.isDeadOrDying();
             boolean inWater = player.isInWater();
             boolean fast = valid && inWater && player.isSwimming();
-            boolean slow = valid && !fast && isDeepEnough(player) && !player.onGround();
+            boolean slow = valid && !fast && isDeepEnough(player) && !player.onGround() && !isSinking(player);
             swimmingFast = fast;
 
             // Lo que avanzó este tick (un teletransporte o un salto grande de posición no cuenta)

@@ -180,6 +180,12 @@ public final class SwimFx {
         boolean enabled = Config.SWIM_EFFECTS.get();
         for (AbstractClientPlayer player : level.players()) {
             Vec3[] anchors = enabled ? SwimAnimator.anchors(player) : null;
+            // Sumergiéndose a pico: una columna de burbujas que se queda atrás
+            if (enabled && SwimAnimator.isSinking(player)) {
+                for (int i = 0; i < 4; i++) {
+                    level.addParticle(ParticleTypes.BUBBLE, player.getRandomX(0.7), player.getY() + 1.0 + RANDOM.nextDouble() * 1.1, player.getRandomZ(0.7), 0.0, 0.12, 0.0);
+                }
+            }
             Ribbon[] ribbons = RIBBONS.get(player.getId());
             if (anchors != null) {
                 if (ribbons == null) {

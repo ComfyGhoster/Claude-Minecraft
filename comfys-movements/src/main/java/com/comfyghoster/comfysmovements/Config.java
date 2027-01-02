@@ -417,12 +417,17 @@ public class Config {
 
     public static final ModConfigSpec.BooleanValue SWIM_SURFACE_FLOAT = COMMON_BUILDER
             .comment("At the water surface you float with your head out (you can breathe) and do not sink. You only dive by swimming fast",
-                    "(sprint key) while looking down at least swimDiveAngle degrees; otherwise fast swimming skims along the surface")
+                    "(sprint key) while looking down at least swimDiveLook degrees; otherwise fast swimming skims along the surface")
             .define("swimSurfaceFloat", true);
 
-    public static final ModConfigSpec.DoubleValue SWIM_DIVE_ANGLE = COMMON_BUILDER
+    public static final ModConfigSpec.DoubleValue SWIM_SINK_SPEED = COMMON_BUILDER
+            .comment("Hold sneak in the water to dive straight down fast: speed in blocks per tick (0 = off)")
+            .defineInRange("swimSinkSpeed", 0.42, 0.0, 1.0);
+
+    // (hasta el 2027-01-02 era "swimDiveAngle", 20 grados: se sumergía sin querer)
+    public static final ModConfigSpec.DoubleValue SWIM_DIVE_LOOK = COMMON_BUILDER
             .comment("Degrees you must look down, while swimming fast at the surface, to dive")
-            .defineInRange("swimDiveAngle", 20.0, 5.0, 80.0);
+            .defineInRange("swimDiveLook", 50.0, 5.0, 80.0);
 
     public static final ModConfigSpec.BooleanValue CLIMBABLE_BLOCKS = COMMON_BUILDER
             .comment("Players can climb fences, bamboo, chains, iron bars... like a ladder (walk into them or jump; sneak to hold on).",

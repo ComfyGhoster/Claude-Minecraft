@@ -44,11 +44,16 @@ final class SwimController {
     // Nunca más de esto (bloques por tick) en horizontal al nadar rápido, sea cual sea el multiplicador
     private static final double MAX_FAST_SPEED = 0.9;
 
-    // Flotar: los ojos quedan 0,15 bloques sobre el agua; el muelle actúa si están entre 0,6 por debajo y 0,6 por encima de la superficie
-    private static final double SURFACE_EYE_OFFSET = 0.15;
+    // Flotar de pie: fuera del agua desde la barriga hasta la cabeza (los ojos, 0,68 bloques sobre ella). Nadando rápido, tumbado: 0,25. El muelle actúa
+    // si los ojos están entre 0,6 por debajo y 1,7 por encima de la superficie
+    private static final double FLOAT_EYE_OFFSET = 0.68;
+    private static final double SWIM_EYE_OFFSET = 0.25;
     private static final double SURFACE_ZONE_BELOW = 0.6;
-    private static final double SURFACE_ZONE_ABOVE = 0.6;
+    private static final double SURFACE_ZONE_ABOVE = 1.7;
     private static final int SURFACE_DASH_GRACE_TICKS = 12;
+    // Cuánto se recuerda que estaba en la superficie (ticks)
+    private static final int SURFACE_MEMORY = 20;
+    private static long lastSurfaceTick = Long.MIN_VALUE / 2;
     private static long lastDashTick = Long.MIN_VALUE / 2;
     // Para Comfy's Combat (por reflexión): tras un dash en el agua, el siguiente golpe en el agua se engancha al enemigo que alcance
     private static long lastDashMillis = Long.MIN_VALUE / 2;
@@ -73,6 +78,10 @@ final class SwimController {
     // Pulsó el dash con la tecla de saltar y sigue pulsándola: mientras tanto no cuenta como "subir nadando"
     private static boolean jumpSuppressed;
     private static boolean fastNotified;
+    // Pidió nadar rápido y no ha parado
+    private static boolean wantsFast;
+    private static final int SPRINT_MEMORY = 15;
+    private static long sprintAskedAt = Long.MIN_VALUE / 2;
     private static boolean dolphinFlight;
     private static boolean dolphinExitReset;
     private static int dolphinTicks;
@@ -91,6 +100,7 @@ final class SwimController {
         wasJumpDown = false;
         jumpSuppressed = false;
         fastNotified = false;
+        wantsFast = false;
         dolphinFlight = false;
     }
 
@@ -130,12 +140,29 @@ final class SwimController {
 
         // Nado rápido con una sola pulsación de correr, también en la superficie
         boolean sprintDown = mc.options.keySprint.isDown();
-        if (Config.SWIM_SPRINT_ONCE.get() && sprintDown && !wasSprintDown && screenFree && !player.isSwimming() && canSwim(player)
+        // (se recuerda un momento: si se pulsa justo al caer al agua o al incorporarse, también vale)
+        if (sprintDown && !wasSprintDown) {
+            sprintAskedAt = ticks;
+        }
+        if (Config.SWIM_SPRINT_ONCE.get() && sprintDown && ticks - sprintAskedAt < SPRINT_MEMORY && !wantsFast && screenFree && !player.isSwimming() && canSwim(player)
+                && !player.input.shiftKeyDown
                 && player.input.hasForwardImpulse() && (player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly)) {
             player.setSprinting(true);
             player.setSwimming(true);
+            wantsFast = true;
         }
         wasSprintDown = sprintDown;
+        // En la superficie, el servidor puede contestar tarde que "no nada" (Minecraft solo lo cree con la cabeza dentro) y apagarlo: mientras siga avanzando
+        // y nadie lo pare, se mantiene
+        if (wantsFast) {
+            if (!player.input.hasForwardImpulse() || player.input.shiftKeyDown || !canSwim(player)
+                    || player.getFoodData().getFoodLevel() <= 6 && !player.getAbilities().mayfly) {
+                wantsFast = false;
+            } else if (!player.isSwimming() && !player.isUsingItem()) {
+                player.setSprinting(true);
+                player.setSwimming(true);
+            }
+        }
 
         boolean fastNow = player.isSwimming() && inWater;
         // Se corta al agacharse (parar y salir del agua ya lo cortan Minecraft y el chequeo de arriba)
@@ -166,28 +193,85 @@ final class SwimController {
         wasJumpDown = jumpDown;
     }
 
-    // Flotar en la superficie: al llegar arriba el jugador se queda con la cabeza justo fuera del agua (respira) y no se hunde solo; quieto,
-    // flota. Solo se sumerge si nada rápido (correr) mirando al menos swimDiveAngle grados hacia abajo; si no, nada SOBRE la superficie
+    // Flotar en la superficie: al llegar arriba el jugador se queda con medio cuerpo fuera del agua (respira) y no se hunde solo; quieto,
+    // flota. Solo se sumerge si nada rápido (correr) mirando al menos swimDiveLook grados hacia abajo; si no, nada SOBRE la superficie
     // (también mirando arriba o al frente). Un muelle suave empuja la altura de los ojos hacia la superficie cuando están cerca de ella.
     // Se salta mientras dura un dash (el dash mirando abajo sí sumerge) y el vuelo del salto de delfín
     private static void holdSurface(LocalPlayer player, long ticks) {
+        if (sink(player)) {
+            return;
+        }
         if (!Config.SWIM_SURFACE_FLOAT.get() || dolphinFlight || ticks - lastDashTick < SURFACE_DASH_GRACE_TICKS || !canSwim(player)) {
             return;
         }
-        if (player.isSwimming() && player.getXRot() >= Config.SWIM_DIVE_ANGLE.get()) {
+        if (player.isSwimming() && player.getXRot() >= Config.SWIM_DIVE_LOOK.get()) {
             return;
         }
-        double surface = surfaceY(player.level(), player.getX(), player.getEyeY(), player.getZ(), 1.0);
+        if (!player.isSwimming()) {
+            buoy(player, ticks);
+            return;
+        }
+        // (al tumbarse para nadar los ojos bajan de golpe más de un bloque: viniendo de la superficie, sigue siendo la superficie)
+        boolean fromSurface = ticks - lastSurfaceTick < SURFACE_MEMORY;
+        double below = fromSurface ? 1.7 : SURFACE_ZONE_BELOW;
+        double surface = surfaceY(player.level(), player.getX(), player.getEyeY(), player.getZ(), 1.0 + below);
         if (Double.isNaN(surface)) {
             return;
         }
         double gap = player.getEyeY() - surface;
-        if (gap < -SURFACE_ZONE_BELOW || gap > SURFACE_ZONE_ABOVE) {
+        if (gap < -below || gap > SURFACE_ZONE_ABOVE) {
             return;
         }
-        double vertical = Mth.clamp((SURFACE_EYE_OFFSET - gap) * 0.3, -0.12, 0.12);
+        lastSurfaceTick = ticks;
+        double vertical = Mth.clamp((SWIM_EYE_OFFSET - gap) * 0.3, -0.12, fromSurface ? 0.22 : 0.12);
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, vertical, motion.z);
+    }
+
+    // SUMERGIRSE A PICO: agachado en el agua, hacia el fondo deprisa, como al bajar volando en creativo (y con su misma postura). Acelera en medio segundo
+    private static boolean sink(LocalPlayer player) {
+        double speed = Config.SWIM_SINK_SPEED.get();
+        if (speed <= 0.0 || !player.input.shiftKeyDown || player.isSwimming() || player.onGround() || !canSwim(player)) {
+            return false;
+        }
+        Vec3 motion = player.getDeltaMovement();
+        // (el agua frena un 20 % cada tick: se cuenta con ello)
+        double down = Math.max(-speed, Math.min(motion.y, 0.0) * 1.25 - 0.05);
+        player.setDeltaMovement(motion.x, down, motion.z);
+        return true;
+    }
+
+    // EL EMPUJE DEL AGUA, flotando sin nadar rápido: como en la vida real, el agua empuja hacia arriba tanto más cuanto más cuerpo está dentro, hasta que se
+    // iguala con el peso. Así que al caer te hundes, subes, te pasas un poco y te balanceas hasta quedarte quieto. La ARMADURA pesa: con una completa de las
+    // buenas el agua llega al cuello. Los PULMONES: al coger aire subes un dedo, y al soltarlo bajas. Agachado sueltas el aire y te hundes
+    private static final double BUOYANCY = 0.035;
+    private static final double FLOAT_DRAG = 1.08;
+    private static final double ARMOR_SINKS = 0.5;
+    private static final double BREATH = 0.025;
+    // Cuánto más abajo de la superficie sigue subiendo solo (más hondo se queda donde está, para poder trabajar bajo el agua)
+    private static final double RISES_FROM = 2.5;
+
+    private static void buoy(LocalPlayer player, long ticks) {
+        if (player.input.shiftKeyDown || player.onGround()) {
+            return;
+        }
+        double surface = surfaceY(player.level(), player.getX(), player.getEyeY(), player.getZ(), RISES_FROM);
+        if (Double.isNaN(surface)) {
+            return;
+        }
+        double gap = player.getEyeY() - surface;
+        if (gap < -RISES_FROM || gap > SURFACE_ZONE_ABOVE) {
+            return;
+        }
+        if (gap > -SURFACE_ZONE_BELOW) {
+            lastSurfaceTick = ticks;
+        }
+        double heavy = Mth.clamp(player.getArmorValue() / 20.0, 0.0, 1.0);
+        double rest = FLOAT_EYE_OFFSET - ARMOR_SINKS * heavy + BREATH * Math.sin(player.tickCount * 0.075);
+        // (el agua de Minecraft ya frena un 20 % cada tick: FLOAT_DRAG le devuelve algo, para que se balancee)
+        Vec3 motion = player.getDeltaMovement();
+        double up = motion.y * FLOAT_DRAG + BUOYANCY * Mth.clamp(rest - gap, -0.5, 0.45) + 0.005;
+        player.setDeltaMovement(motion.x, Mth.clamp(up, -0.6, 0.2), motion.z);
     }
 
     // Nada rápido más que Minecraft: tras mover al jugador se le añade un poco de empuje, que el agua frena igual que el resto.
