@@ -36,6 +36,8 @@ final class Framing {
     // Por la superficie del agua: nadando tumbado, y flotando
     private static float swim;
     private static float floating;
+    // Nadando hacia atrás, también sumergido: viene hacia la cámara, y tumbado se salía de la pantalla
+    private static float backstroke;
     // En una cueva (modo adaptativo): la cámara algo más cerca
     private static float cave;
     // Inclinación (grados) y campo de visión extra (multiplicador) con élitros, ya suavizados
@@ -92,6 +94,10 @@ final class Framing {
         swim = approach(swim, surface && mob.isSwimming() ? 1.0f : 0.0f, k * 0.7f);
         floating = approach(floating, surface && !mob.isSwimming() && !mob.onGround() ? 1.0f : 0.0f, k * 0.7f);
 
+        boolean back = Config.SWIM_CAMERA.get() && entity instanceof net.minecraft.client.player.LocalPlayer me && me.isInWater() && !me.onGround() && !me.isSwimming()
+                && !me.getAbilities().flying && me.input.forwardImpulse < -0.1f;
+        backstroke = approach(backstroke, back ? 1.0f : 0.0f, k * 0.6f);
+
         // Por prioridad: lo de arriba aplasta a lo de abajo
         float free = 1.0f - higher;
         float closeUp = Math.max(near, map) * free;
@@ -101,10 +107,10 @@ final class Framing {
         float e = elytra * movement;
         float c = flight * movement;
 
-        extraDistance = 0.5f * swim * free + 0.6f * f + 0.8f * l + 1.6f * e + 0.9f * c;
-        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.3f * c + 0.1f * map * free + (1.25f * swim + 0.25f * floating) * free;
+        extraDistance = (0.5f * swim + 2.0f * backstroke) * free + 0.6f * f + 0.8f * l + 1.6f * e + 0.9f * c;
+        extraHeight = 0.5f * f + 0.4f * l + 0.4f * e + 0.3f * c + 0.1f * map * free + (1.25f * swim + 0.25f * floating + 0.45f * backstroke) * free;
         distanceScale = (1.0f - 0.25f * near * free - 0.45f * map * free) * (1.0f - 0.2f * cave);
-        center = Math.max(Math.max(Math.max(0.6f * f, 0.7f * swim * free), l), Math.max(Math.max(e, c), Math.max(0.75f * near * free, map * free)));
+        center = Math.max(Math.max(Math.max(0.6f * f, Math.max(0.7f * swim, 0.5f * backstroke) * free), l), Math.max(Math.max(e, c), Math.max(0.75f * near * free, map * free)));
 
         // Élitros: se inclina con el giro (lo rápido que cambia el rumbo) y abre el campo de visión con la velocidad
         float yaw = entity.getYRot();
@@ -172,6 +178,7 @@ final class Framing {
     }
 
     static void reset() {
+        backstroke = 0.0f;
         fence = ladder = elytra = flight = near = map = cave = roll = fovBoost = 0.0f;
         closing = false;
         lastYaw = Float.NaN;
