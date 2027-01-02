@@ -82,6 +82,8 @@ public final class DevTests {
         DevMountTest.init();
         // tumbocam (DevTumbleCameraTest): la cámara al ser derribado, en primera y tercera persona
         DevTumbleCameraTest.init();
+        // mazocorre (DevMaceRunTest): lanzar el mazo corriendo rápido
+        DevMaceRunTest.init();
         // apuntar (DevTridentAimTest): apuntar con el tridente quieto, andando, corriendo y lanzando
         DevTridentAimTest.init();
     }

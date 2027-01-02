@@ -320,7 +320,7 @@ public final class DevRushTest {
     }
 
     // FastSprint.devHeld de Comfy's Movements (la tecla de correr "sostenida"), por reflexión
-    private static void setFast(Boolean held) {
+    static void setFast(Boolean held) {
         try {
             Field field = Class.forName("com.comfyghoster.comfysmovements.client.FastSprint").getDeclaredField("devHeld");
             field.setAccessible(true);

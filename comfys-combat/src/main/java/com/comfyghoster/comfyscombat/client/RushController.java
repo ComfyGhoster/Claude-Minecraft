@@ -75,8 +75,9 @@ public final class RushController {
     }
 
     // ¿Puede embestir ahora? (correr rápido, el arma, poder moverse...)
+    // (con el mazo alzado no: ese clic izquierdo es para lanzarlo. Con el tridente ya pasa solo, porque apuntar es usar un objeto)
     static boolean eligible(LocalPlayer player) {
-        return Config.RUSH.get() && Rush.kindOf(player) != Rush.NONE && MovementsCompat.isFastSprinting(player) && canAct(player)
+        return Config.RUSH.get() && !MaceThrowClient.ownsLeftClick() && Rush.kindOf(player) != Rush.NONE && MovementsCompat.isFastSprinting(player) && canAct(player)
                 && !SpinController.isBusy();
     }
 

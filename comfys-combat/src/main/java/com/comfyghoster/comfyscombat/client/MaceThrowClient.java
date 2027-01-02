@@ -100,7 +100,12 @@ public final class MaceThrowClient {
 
     // ¿El clic izquierdo no debe empezar a cargar? (alzado, recién lanzado, o cayendo con el golpe aplastante)
     static boolean blocksCharge(LocalPlayer player) {
-        return raised || MaceDive.isBusy() || ticks - throwAt < THROW_LOCK_TICKS || vanillaSmash(player);
+        return ownsLeftClick() || MaceDive.isBusy() || vanillaSmash(player);
+    }
+
+    // ¿El clic izquierdo es para lanzar? (mazo alzado, o recién lanzado: ese mismo clic no empieza además una embestida)
+    static boolean ownsLeftClick() {
+        return raised || ticks - throwAt < THROW_LOCK_TICKS;
     }
 
     // Recién lanzado el tridente con el clic izquierdo: ese mismo clic no empieza también un golpe
