@@ -118,6 +118,19 @@ public class ThrownMace extends Projectile {
         return mace;
     }
 
+    // ¿Es el libro del Atlas? (suena a tapas, no a hierro, y pega lo suyo)
+    public boolean isBook() {
+        return Weapons.isBook(getItem());
+    }
+
+    // Derecho a ese enemigo, contando con lo que cae por el camino
+    void aimAt(LivingEntity target) {
+        Vec3 to = target.getBoundingBox().getCenter().subtract(position());
+        double speed = getDeltaMovement().length();
+        double time = to.length() / Math.max(0.1, speed);
+        setDeltaMovement(to.normalize().scale(speed).add(0.0, GRAVITY * time * 0.5, 0.0));
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_ITEM, ItemStack.EMPTY);
@@ -216,7 +229,7 @@ public class ThrownMace extends Projectile {
         if (still && !isResting()) {
             entityData.set(DATA_RESTING, true);
             setDeltaMovement(Vec3.ZERO);
-            level.playSound(null, getX(), getY(), getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.35f, 1.4f);
+            level.playSound(null, getX(), getY(), getZ(), isBook() ? SoundEvents.BOOK_PUT : SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, isBook() ? 1.0f : 0.35f, isBook() ? 0.8f : 1.4f);
         } else if (!onGround() && isResting()) {
             entityData.set(DATA_RESTING, false);
         }
@@ -242,6 +255,10 @@ public class ThrownMace extends Projectile {
         Entity owner = getOwner();
         double speed = v.length();
         float base = thrownDamage >= 0.0f ? thrownDamage : (float) Fencing.attackDamage(owner, 6.0);
+        if (isBook()) {
+            // (el libro no tiene daño de ataque: el de sus golpes, por dos)
+            base = (float) (Config.SHIELD_HAND_DAMAGE.get() * 2.0) + Math.max(0.0f, base - 1.0f);
+        }
         float damage = base * Config.MACE_THROW_DAMAGE_MULTIPLIER.get().floatValue()
                 * (float) (0.5 + 0.5 * Math.min(1.0, speed / Config.MACE_THROW_SPEED.get()));
         DamageSource source = damageSources().thrown(this, owner == null ? this : owner);
@@ -254,7 +271,7 @@ public class ThrownMace extends Projectile {
             EnchantmentHelper.doPostAttackEffects(level, target, source);
             Vec3 c = target.getBoundingBox().getCenter();
             level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 10, 0.3, 0.3, 0.3, 0.3);
-            level.playSound(null, c.x, c.y, c.z, SoundEvents.MACE_SMASH_AIR, SoundSource.PLAYERS, 1.0f, 1.0f);
+            level.playSound(null, c.x, c.y, c.z, isBook() ? SoundEvents.BOOK_PUT : SoundEvents.MACE_SMASH_AIR, SoundSource.PLAYERS, isBook() ? 1.6f : 1.0f, isBook() ? 0.6f : 1.0f);
             if (owner instanceof ServerPlayer player) {
                 ServerHitStop.impact(player, java.util.List.of(target), 3, 2, false, 0.5);
             }
@@ -275,7 +292,7 @@ public class ThrownMace extends Projectile {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), getX(), getY() + 0.1, getZ(), (int) (6 + speed * 10), 0.2, 0.1,
                     0.2, 0.15);
         }
-        level.playSound(null, getX(), getY(), getZ(), speed > 0.8 ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS,
+        level.playSound(null, getX(), getY(), getZ(), isBook() ? SoundEvents.BOOK_PUT : speed > 0.8 ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS,
                 (float) Mth.clamp(speed * 0.5, 0.15, 0.8), 1.2f + random.nextFloat() * 0.3f);
     }
 

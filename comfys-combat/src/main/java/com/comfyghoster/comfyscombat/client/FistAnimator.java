@@ -218,10 +218,11 @@ public final class FistAnimator {
                 low = LowStance.Mode.NONE;
             }
         }
-        // Nadando: solo los brazos (o las piernas) del golpe, el cuerpo sigue con la pose de nado
+        // Con el agua hasta la cintura, haciendo pie: solo los brazos (o las piernas) del golpe. Sin hacer pie, el golpe entero, adaptado a la postura del agua
+        // como al volar (FlyingBody)
         if (low == LowStance.Mode.CRAWL) {
             // (gateando ya son solo los brazos)
-        } else if (WaterCombat.fighting(player) && Strike.isWaterCombo(combo)) {
+        } else if (WaterCombat.fighting(player) && Strike.isWaterCombo(combo) && !WaterCombat.afloat(player)) {
             try {
                 animation = WaterCombat.forWater(animation, strike);
             } catch (RuntimeException e) {
@@ -647,7 +648,8 @@ public final class FistAnimator {
     }
 
     // ¿Está dando un golpe? (cubrirse no cuenta)
-    static boolean isStriking(AbstractClientPlayer player) {
+    // (también para Comfy's Atlas, por su nombre: no cambiar. El libro se cierra mientras pega)
+    public static boolean isStriking(AbstractClientPlayer player) {
         return !GUARDING.contains(player) && isAnimating(player);
     }
 

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ShovelItem;
 public final class Weapons {
     public enum Weapon {
         // (el MAZO va al final: el orden de los de antes no cambia)
-        SWORD, AXE, PICKAXE, SHOVEL, HOE, SHIELD, MACE, TRIDENT;
+        SWORD, AXE, PICKAXE, SHOVEL, HOE, SHIELD, MACE, TRIDENT, BOOK;
 
         // ¿Es una herramienta (pico, pala, azada)?
         public boolean isTool() {
@@ -57,6 +57,9 @@ public final class Weapons {
                 return Weapon.HOE;
             }
         }
+        if (Config.BOOK_COMBAT.get() && isBook(stack)) {
+            return Weapon.BOOK;
+        }
         if (Config.SHIELD_BASH_COMBOS.get() && isShield(stack)) {
             return Weapon.SHIELD;
         }
@@ -68,7 +71,14 @@ public final class Weapons {
     public static boolean isToolOrShield(ItemStack stack) {
         Weapon weapon = of(stack);
         // (el mazo tampoco: en el aire cayendo manda su golpe aplastante de Minecraft)
-        return weapon != null && (weapon.isTool() || weapon == Weapon.SHIELD || weapon == Weapon.MACE || weapon == Weapon.TRIDENT);
+        return weapon != null && (weapon.isTool() || weapon == Weapon.SHIELD || weapon == Weapon.MACE || weapon == Weapon.TRIDENT || weapon == Weapon.BOOK);
+    }
+
+    // El ATLAS de Comfy's Atlas (por su nombre: no es obligatorio tenerlo): un libro gordo de tapas duras
+    private static final net.minecraft.resources.ResourceLocation ATLAS = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas");
+
+    public static boolean isBook(ItemStack stack) {
+        return !stack.isEmpty() && ATLAS.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     // ¿Pelea con el mazo? (el mazo en la mano y su combate encendido)

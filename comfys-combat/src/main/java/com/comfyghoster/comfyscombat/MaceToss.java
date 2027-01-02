@@ -68,7 +68,7 @@ public final class MaceToss {
 
     // El enemigo al que va: el que esté en el aire (lanzado) en el cono de delante, el más cercano; si no hay ninguno en el aire, el más
     // cercano del cono
-    private static LivingEntity findTarget(ServerPlayer player) {
+    static LivingEntity findTarget(ServerPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         double cos = Math.cos(Math.toRadians(HALF_ANGLE));

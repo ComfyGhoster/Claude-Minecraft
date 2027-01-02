@@ -27,6 +27,11 @@ final class WaterCombat {
                 && (player.isSwimming() || player.isUnderWater() || player.getFluidHeight(FluidTags.WATER) >= 0.6);
     }
 
+    // ¿Sin hacer pie, nadando o flotando? El golpe va entonces sobre la postura del agua, como volando (FlyingBody)
+    static boolean afloat(Player player) {
+        return fighting(player) && !player.onGround();
+    }
+
     // ¿Es un golpe de pierna (patada)?
     static boolean isKick(Strike strike) {
         // (los remates al suelo y los lanzadores de las herramientas, igual: necesitan todo el cuerpo, y Punchy Moves no los tiene)

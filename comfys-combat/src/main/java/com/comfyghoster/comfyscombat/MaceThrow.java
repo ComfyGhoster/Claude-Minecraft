@@ -121,6 +121,28 @@ public final class MaceThrow {
         return true;
     }
 
+    // EL LIBRO del Atlas, en el remate raro de sus combos (Strike.BOOK_TOSS): vuela, rebota y se queda en el suelo igual que el mazo. También en creativo sale
+    // del inventario: la gracia es ir a por él
+    static void throwBook(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        if (!Weapons.isBook(stack) || !canAct(player)) {
+            return;
+        }
+        net.minecraft.world.entity.LivingEntity target = MaceToss.findTarget(player);
+        int slot = player.getInventory().selected;
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ThrownMace book = ThrownMace.shoot(player, stack, slot, false);
+        if (target != null) {
+            book.aimAt(target);
+        }
+        if (!player.serverLevel().addFreshEntity(book)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return;
+        }
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 1.0f, 0.5f);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 0.7f);
+    }
+
     static void broadcast(ServerPlayer player, int action) {
         PacketDistributor.sendToPlayersTrackingEntity(player, new MaceThrowPayload(player.getId(), action));
     }

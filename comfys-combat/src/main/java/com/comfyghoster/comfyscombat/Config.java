@@ -550,6 +550,15 @@ public class Config {
                     + "(tools already hit softer than swords and axes)")
             .defineInRange("toolDamageMultiplier", 0.9, 0.1, 5.0));
 
+    // Golpear con el LIBRO del Atlas (Comfy's Atlas)
+    public static final ServerValue<Boolean> BOOK_COMBAT = server(SERVER
+            .comment("Hit with the Atlas (Comfy's Atlas) in hand: it snaps shut, hits with its edge and covers, and opens again. Once in a while the last hit throws it")
+            .define("bookCombat", true));
+
+    public static final ServerValue<Double> BOOK_THROW_CHANCE = server(SERVER
+            .comment("How often a book combo ends throwing the book at the enemy; it stays on the ground until you pick it up (0 = never)")
+            .defineInRange("bookThrowChance", 0.06, 0.0, 1.0));
+
     // Golpear con el ESCUDO EN LA MANO PRINCIPAL: empujón de canto, revés y el remate de "la puerta" (Strike: SHIELD_EDGE...SHIELD_DOOR)
     public static final ServerValue<Boolean> SHIELD_BASH_COMBOS = server(SERVER
             .comment("Shield bash combos: with a shield in the MAIN hand, left click chains an edge shove, a backhand with the rim and the "

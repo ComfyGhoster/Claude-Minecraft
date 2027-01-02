@@ -344,7 +344,25 @@ public enum Combo {
 
     // Quitarse al zombi de encima: no es un combo, es la lista (cada "golpe" es el de un arma: ShakeOff)
     SHAKE_OFF(180, Pool.PICK, Who.ANY, SHAKE_SWORD, SHAKE_AXE, SHAKE_MACE, SHAKE_TRIDENT, SHAKE_PICK, SHAKE_SHOVEL, SHAKE_HOE, SHAKE_SHIELD,
-            SHAKE_BOW, SHAKE_FISTS);
+            SHAKE_BOW, SHAKE_FISTS),
+
+    // ==== EL LIBRO (el Atlas): se cierra de golpe y pega con las tapas y el canto
+    // Lección: revés, canto y encima de la cabeza a dos manos
+    BOOK_LESSON(181, Pool.DRAW, Who.ANY, SHIELD_BACKHAND, SHIELD_EDGE, SHIELD_CRUSH),
+    // Portazo: bofetón con la tapa, revés y gancho de abajo arriba
+    BOOK_SLAM(182, Pool.DRAW, Who.ANY, SHOVEL_SLAP, SHIELD_BACKHAND, SHIELD_UPPERCUT),
+    // Capítulo a capítulo: canto, canto, bofetón y remate
+    BOOK_CHAPTERS(183, Pool.DRAW, Who.ANY, SHIELD_EDGE, SHIELD_EDGE, SHOVEL_SLAP, SHIELD_CRUSH),
+    // Silencio en la biblioteca: gancho, bofetón y revés
+    BOOK_HUSH(184, Pool.DRAW, Who.ANY, SHIELD_UPPERCUT, SHOVEL_SLAP, SHIELD_BACKHAND),
+    // Ida y vuelta: revés, bofetón, revés, bofetón
+    BOOK_PAGES(185, Pool.DRAW, Who.ANY, SHIELD_BACKHAND, SHOVEL_SLAP, SHIELD_BACKHAND, SHOVEL_SLAP),
+    // Fin: bofetón, canto y se lo TIRA. Sale muy pocas veces (Config.BOOK_THROW_CHANCE): hay que ir a recogerlo
+    BOOK_THE_END(186, Pool.PICK, Who.ANY, SHOVEL_SLAP, SHIELD_EDGE, BOOK_TOSS),
+    // Los golpes sueltos de los gestos: de lado, hacia abajo y hacia arriba
+    BOOK_SINGLE(187, Pool.PICK, Who.ANY, SHIELD_BACKHAND),
+    BOOK_DOWN(188, Pool.PICK, Who.ANY, SHIELD_CRUSH),
+    BOOK_UP(189, Pool.PICK, Who.ANY, SHIELD_UPPERCUT);
 
     // ¿Sale al azar o lo elige el cliente por un gesto?
     public enum Pool {
@@ -383,6 +401,7 @@ public enum Combo {
     private static final Set<Combo> MACE = EnumSet.of(MACE_CRUSHER, MACE_SKYFALL, MACE_QUAKE, MACE_UP, MACE_DOWN, MACE_IN_AIR, MACE_DASH,
             MACE_RUN, MACE_FLICK_R, MACE_FLICK_L, MACE_WATER, MACE_DIAG_UP, MACE_DIAG_DOWN, MACE_GROUND, MACE_SKYFIGHT, MACE_SPIKE, MACE_FINISH_UP);
     private static final Set<Combo> TIDE = EnumSet.range(TIDE_FLOW, TIDE_SLIDING);
+    private static final Set<Combo> BOOK = EnumSet.range(BOOK_LESSON, BOOK_UP);
     private static final Set<Combo> SKYFIGHT = EnumSet.of(SWORD_SKYFIGHT, FIST_SKYFIGHT, AGILE_SKYFIGHT, AXE_SKYFIGHT, PICK_SKYFIGHT, SHOVEL_SKYFIGHT,
             HOE_SKYFIGHT, SHIELD_SKYFIGHT, MACE_SKYFIGHT, TIDE_SKYFIGHT);
     private static final Set<Combo> SPIKE = EnumSet.of(SWORD_SPIKE, FIST_SPIKE, AGILE_SPIKE, AXE_SPIKE, PICK_SPIKE, SHOVEL_SPIKE, HOE_SPIKE,
@@ -553,6 +572,9 @@ public enum Combo {
         if (TIDE.contains(this)) {
             return Weapons.Weapon.TRIDENT;
         }
+        if (BOOK.contains(this)) {
+            return Weapons.Weapon.BOOK;
+        }
         return Weapons.Weapon.SWORD;
     }
 
@@ -582,6 +604,15 @@ public enum Combo {
         }
         if (held == Weapons.Weapon.TRIDENT) {
             return forTrident();
+        }
+        if (held == Weapons.Weapon.BOOK) {
+            return switch (this) {
+                case SWORD_GROUND, SWORD_SPIKE, SWORD_DOWN, SWORD_AIR, SWORD_DIAG_DOWN -> BOOK_DOWN;
+                case SWORD_SKY, SWORD_UP, SWORD_DIAG_UP -> BOOK_UP;
+                case SWORD_DASH, SWORD_RUN, SWORD_RUN_CUT, FLICK_SLASH_R, FLICK_SLASH_L, SHIELD_RUSH -> BOOK_SINGLE;
+                // (los demás, uno de los suyos del sorteo)
+                default -> null;
+            };
         }
         // El remate al suelo y el lanzador de mirar arriba: los de cada herramienta y del escudo
         if (this == SWORD_GROUND) {

@@ -189,7 +189,8 @@ final class ComboPicker {
         com.comfyghoster.comfyscombat.Weapons.Weapon weapon = self == null || kind != Strike.Kind.SWORD ? null
                 : com.comfyghoster.comfyscombat.Weapons.of(self.getMainHandItem());
         if (weapon != null && (weapon.isTool() || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.SHIELD
-                || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT)) {
+                || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT
+                || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.BOOK)) {
             return toolCombo(self, weapon).id;
         }
         if (kind == Strike.Kind.SWORD && !axe && self != null && Config.SHIELD_COMBOS.get() && hasShield(self)
@@ -227,6 +228,10 @@ final class ComboPicker {
     static Combo toolCombo(LocalPlayer self, com.comfyghoster.comfyscombat.Weapons.Weapon weapon) {
         if (weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.SHIELD && self.getCooldowns().isOnCooldown(self.getMainHandItem().getItem())) {
             return Combo.SHIELD_BASHER;
+        }
+        // (el libro, muy de vez en cuando, acaba volando)
+        if (weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.BOOK && ThreadLocalRandom.current().nextDouble() < Config.BOOK_THROW_CHANCE.get()) {
+            return Combo.BOOK_THE_END;
         }
         java.util.List<Combo> pool = Combo.drawable(weapon);
         if (pool.isEmpty()) {

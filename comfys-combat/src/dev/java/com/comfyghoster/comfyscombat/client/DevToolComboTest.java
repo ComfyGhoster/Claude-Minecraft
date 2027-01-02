@@ -69,6 +69,8 @@ public final class DevToolComboTest {
     private static int miningAt;
     private static final String MARKER_DENSE = "comfyscombat-combosherramienta-1p.txt";
     private static boolean dense;
+    private static boolean book;
+    private static boolean water;
 
     private DevToolComboTest() {
     }
@@ -81,7 +83,22 @@ public final class DevToolComboTest {
         // Modo minado (run/comfyscombat-combosherramienta-1p.txt): sin combos, solo primera persona minando sin soltar el clic con cada
         // herramienta (pico en piedra, hacha en un tronco, pala en tierra, azada en hierba), con una foto por tick
         dense = new File(MARKER_DENSE).exists();
-        if (!dense) {
+        // (run/comfyscombat-libro.txt: solo los combos del Atlas de Comfy's Atlas, y al final, el libro volando, en el suelo y recogido)
+        book = new File("comfyscombat-libro.txt").exists();
+        if (book) {
+            SEGMENTS.add(new Segment(null, Combo.BOOK_LESSON, "1p"));
+            SEGMENTS.add(new Segment(null, Combo.BOOK_CHAPTERS, "1p"));
+            SEGMENTS.add(new Segment(null, Combo.BOOK_LESSON, "lado"));
+            SEGMENTS.add(new Segment(null, Combo.BOOK_SLAM, "34"));
+            SEGMENTS.add(new Segment(null, Combo.BOOK_LESSON, "1p"));
+            SEGMENTS.add(new Segment(null, Combo.BOOK_THE_END, "lado"));
+        } else if (water = new File("comfyscombat-agua.txt").exists()) {
+            // (run/comfyscombat-agua.txt: los mismos golpes flotando, y nadando en la superficie con "nada")
+            SEGMENTS.add(new Segment(Items.DIAMOND_SWORD, Combo.drawable(com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD).get(0), "lado"));
+            SEGMENTS.add(new Segment(Items.AIR, Combo.byId(Strike.combosOf(Strike.Kind.FIST, Strike.Style.DEFAULT, false)[0]), "lado"));
+            SEGMENTS.add(new Segment(Items.DIAMOND_SWORD, Combo.drawable(com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD).get(0), "nada"));
+            SEGMENTS.add(new Segment(Items.AIR, Combo.byId(Strike.combosOf(Strike.Kind.FIST, Strike.Style.DEFAULT, false)[0]), "nada"));
+        } else if (!dense) {
         SEGMENTS.add(new Segment(Items.IRON_PICKAXE, Combo.PICK_MINER, "lado"));
         SEGMENTS.add(new Segment(Items.IRON_PICKAXE, Combo.PICK_DRILL, "34"));
         SEGMENTS.add(new Segment(Items.IRON_PICKAXE, Combo.PICK_MINER, "1p"));
@@ -124,11 +141,40 @@ public final class DevToolComboTest {
                     PLAN.put(at + Math.max(1, strike.impact - 3), () -> shot(a));
                     PLAN.put(at + strike.impact, () -> shot(b));
                 }
-                at += Strike.isLast(s.combo.id, step) ? strike.length + 10 : strike.impact + 2;
+                // (con el libro, al ritmo que acepta el servidor, contando con la pausa de cada impacto)
+                at += Strike.isLast(s.combo.id, step) ? strike.length + 10 : book ? strike.chainTick() + 6 : strike.impact + 2;
             }
             final Segment done = s;
             PLAN.put(at, () -> endSegment(done));
             at += 6;
+        }
+        if (water) {
+            PLAN.put(at + 5, () -> mc().stop());
+            at += 1000;
+        }
+        if (book) {
+            // (donde acaba el libro lanzado y si vuelve a las manos al ir a por él)
+            int from = at - 6 - Strike.BOOK_TOSS.length - 10;
+            for (int k = 8; k <= 20; k += 3) {
+                final int n = k;
+                PLAN.put(from + k + 1, () -> shot("libro-vuelo-" + (n < 10 ? "0" : "") + n));
+            }
+            PLAN.put(at + 50, () -> {
+                shot("libro-suelo");
+                onServer(p -> {
+                    for (var e : p.serverLevel().getEntitiesOfClass(com.comfyghoster.comfyscombat.ThrownMace.class, p.getBoundingBox().inflate(40))) {
+                        ComfysCombat.LOGGER.info("[DevToolComboTest] libro en el suelo={} es libro={} mano={} a {} bloques", e.isResting(), e.isBook(), p.getMainHandItem(), e.distanceTo(p));
+                        p.teleportTo(p.serverLevel(), e.getX(), e.getY(), e.getZ(), FACING, 8.0f);
+                    }
+                });
+            });
+            PLAN.put(at + 75, () -> {
+                onServer(p -> ComfysCombat.LOGGER.info("[DevToolComboTest] recogido: mano={} quedan={}", p.getMainHandItem(),
+                        p.serverLevel().getEntitiesOfClass(com.comfyghoster.comfyscombat.ThrownMace.class, p.getBoundingBox().inflate(40)).size()));
+                shot("libro-recogido");
+            });
+            PLAN.put(at + 82, () -> mc().stop());
+            at += 1000;
         }
         miningAt = at;
     }
@@ -166,10 +212,40 @@ public final class DevToolComboTest {
                 p.serverLevel().setDayTime(6000L);
                 p.teleportTo(p.serverLevel(), PX, p.getY(), PZ, FACING, 10.0f);
                 p.setInvulnerable(true);
+                // (el bloque que deja la prueba de picar)
+                p.serverLevel().setBlockAndUpdate(new BlockPos(2, p.blockPosition().getY(), 0), Blocks.AIR.defaultBlockState());
             });
             mc.options.hideGui = true;
             player.setYRot(FACING);
             player.setXRot(10.0f);
+        }
+        if (water) {
+            if (t == 6) {
+                onServer(p -> {
+                    BlockPos at = p.blockPosition();
+                    for (BlockPos b : BlockPos.betweenClosed(at.offset(-8, 0, -8), at.offset(24, 5, 8))) {
+                        boolean edge = b.getX() == at.getX() - 8 || b.getX() == at.getX() + 24 || Math.abs(b.getZ() - at.getZ()) == 8;
+                        p.serverLevel().setBlock(b, (edge ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), 2);
+                    }
+                    p.teleportTo(p.serverLevel(), PX, at.getY() + 4.6, PZ, FACING, 8.0f);
+                });
+            }
+            mc.options.keyUp.setDown("nada".equals(view));
+            mc.options.keySprint.setDown("nada".equals(view));
+        }
+        if (t == 9) {
+            // (fuera lo que quedó guardado en el mundo de otras veces: muñecos, que se llevaban los golpes, y el agua)
+            onServer(p -> {
+                p.serverLevel().getEntitiesOfClass(Husk.class, p.getBoundingBox().inflate(60)).forEach(Husk::discard);
+                p.serverLevel().getEntitiesOfClass(com.comfyghoster.comfyscombat.ThrownMace.class, p.getBoundingBox().inflate(60)).forEach(net.minecraft.world.entity.Entity::discard);
+                if (!water) {
+                    BlockPos at = new BlockPos(0, -60, 0);
+                    for (BlockPos b : BlockPos.betweenClosed(at.offset(-9, 0, -9), at.offset(25, 11, 9))) {
+                        p.serverLevel().setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    p.teleportTo(p.serverLevel(), PX, -60.0, PZ, FACING, 8.0f);
+                }
+            });
         }
         if (t == 12) {
             onServer(p -> dummyId = spawn(p, DUMMY_X, p.getY(), PZ));
@@ -189,14 +265,19 @@ public final class DevToolComboTest {
         }
     }
 
+    // (sin objeto: el Atlas. Se busca ahora y no al arrancar, que aún no está registrado)
+    private static Item item(Segment s) {
+        return s.item != null ? s.item : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"));
+    }
+
     private static void startSegment(Segment s) {
         Minecraft mc = mc();
         LocalPlayer player = mc.player;
         view = s.view;
         onServer(p -> {
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(s.item));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item(s)));
             p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-            p.getCooldowns().removeCooldown(s.item);
+            p.getCooldowns().removeCooldown(item(s));
             p.teleportTo(p.serverLevel(), PX, p.getY(), PZ, FACING, 8.0f);
             if (p.serverLevel().getEntity(dummyId) instanceof LivingEntity dummy) {
                 dummy.removeAllEffects();
@@ -204,25 +285,30 @@ public final class DevToolComboTest {
                 dummy.teleportTo(DUMMY_X, p.getY(), PZ);
             }
         });
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(s.item));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item(s)));
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-        player.getCooldowns().removeCooldown(s.item);
+        player.getCooldowns().removeCooldown(item(s));
         // (modo denso con run/comfyscombat-sinagarre.txt: los combos sin el agarre a dos manos, para comparar)
         if (dense) {
             com.comfyghoster.comfyscombat.Config.TWO_HAND_GRIP.set(!new File("comfyscombat-sinagarre.txt").exists());
         }
-        log("empieza " + s.combo + " con " + s.item + " (" + s.view + ")");
+        log("empieza " + s.combo + " con " + item(s) + " (" + s.view + ")");
     }
 
     private static void strike(Segment s, int step) {
         onServer(p -> {
             if (p.serverLevel().getEntity(dummyId) instanceof LivingEntity dummy) {
-                dummy.teleportTo(DUMMY_X, p.getY(), PZ);
+                dummy.teleportTo(book ? 2.1 : DUMMY_X, p.getY(), PZ);
             }
             p.teleportTo(p.serverLevel(), PX, p.getY(), PZ, FACING, 8.0f);
         });
         ComfysCombat.LOGGER.info("[DevToolComboTest] golpe {} paso {} ({})", s.combo, step, Strike.of(s.combo.id, step));
         FistController.devStrike(mc().player, s.combo.id, step);
+        if (book) {
+            int at = Strike.of(s.combo.id, step).impact + 1;
+            PLAN.put(ticks + at, () -> onServer(p -> ComfysCombat.LOGGER.info("[DevToolComboTest] servidor: jugador {} suelo={} mira {}/{} husk {}", p.position(), p.onGround(), p.getYRot(), p.getXRot(),
+                    p.serverLevel().getEntity(dummyId) instanceof LivingEntity d ? d.position() + " vida " + d.getHealth() : "no")));
+        }
     }
 
     private static void endSegment(Segment s) {

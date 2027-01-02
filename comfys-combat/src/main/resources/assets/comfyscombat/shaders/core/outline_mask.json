@@ -1,0 +1,8 @@
+{
+    "vertex": "blit_screen",
+    "fragment": "comfyscombat:outline_mask",
+    "samplers": [ { "name": "DepthSampler" } ],
+    "uniforms": [
+        { "name": "Limit", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

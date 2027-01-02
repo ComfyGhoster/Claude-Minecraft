@@ -38,7 +38,8 @@ public class ThrownMaceRenderer extends EntityRenderer<ThrownMace> {
             // Tumbado: el mango en el suelo y la cabeza algo levantada
             pose.translate(0.0, 0.08, 0.0);
             pose.mulPose(Axis.YP.rotationDegrees(-mace.getYRot() + (mace.getId() % 7) * 23.0f));
-            pose.mulPose(Axis.XP.rotationDegrees(90.0f));
+            // (el libro, sobre su tapa)
+            pose.mulPose(Axis.XP.rotationDegrees(mace.isBook() ? 15.0f : 90.0f));
             pose.mulPose(Axis.ZP.rotationDegrees(-15.0f));
         } else {
             pose.translate(0.0, 0.25, 0.0);
@@ -46,7 +47,8 @@ public class ThrownMaceRenderer extends EntityRenderer<ThrownMace> {
             pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partialTick, mace.spinO, mace.spin)));
         }
         pose.scale(1.1f, 1.1f, 1.1f);
-        items.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, mace.level(), mace.getId());
+        // (el libro, en 3D y cerrado: lo dibuja Comfy's Atlas)
+        items.renderStatic(stack, mace.isBook() ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, mace.level(), mace.getId());
         pose.popPose();
         super.render(mace, yaw, partialTick, pose, buffers, light);
     }

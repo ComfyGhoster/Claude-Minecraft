@@ -8,7 +8,8 @@ import dev.kosmx.playerAnim.core.util.Vec3f;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 
-// ATACAR VOLANDO (vuelo de creativo): el cuerpo lo lleva la postura del vuelo (FlightPose de Comfy's Animations: tumbado, flotando...) y el
+// ATACAR VOLANDO (vuelo de creativo) y EN EL AGUA (nadando o flotando): el cuerpo lo lleva la postura del vuelo o la del nado (FlightPose y TurtleSwim de
+// Comfy's Animations: tumbado, flotando...) y el
 // ataque se pone ENCIMA, en vez de ponerlo de pie:
 // - las piernas y la altura del cuerpo son las del vuelo, y el torso le suma parte de su giro
 // - los brazos siguen golpeando hacia delante aunque el cuerpo vaya tumbado (se les devuelve la inclinación)
@@ -34,7 +35,7 @@ final class FlyingBody extends AbstractModifier {
     public void tick() {
         super.tick();
         amountOld = amount;
-        amount = Mth.clamp(amount + (player.getAbilities().flying ? 0.34f : -0.34f), 0.0f, 1.0f);
+        amount = Mth.clamp(amount + (player.getAbilities().flying || WaterCombat.afloat(player) ? 0.34f : -0.34f), 0.0f, 1.0f);
     }
 
     @Override
@@ -43,7 +44,8 @@ final class FlyingBody extends AbstractModifier {
         float w = Mth.lerp(Mth.clamp(tickDelta, 0.0f, 1.0f), amountOld, amount);
         boolean rotation = type == TransformType.ROTATION;
         if (rotation && "body".equals(modelName)) {
-            belowPitch = value0.getX();
+            // (nadando rápido, quien lo tumba es Minecraft, no la postura)
+            belowPitch = value0.getX() - 1.5f * player.getSwimAmount(Mth.clamp(tickDelta, 0.0f, 1.0f));
         }
         if (w <= 0.0f) {
             return value;

@@ -100,6 +100,7 @@ public class ComfysCombatClient {
         // Si cambias tu estilo de combate en la config estando en un mundo, se le cuenta al servidor
         modEventBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, Styles.ClientSide::onConfigReload);
         // La tecla de fijar objetivo (Tab por defecto, la única de este mod)
+        modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterShadersEvent.class, com.comfyghoster.comfyscombat.client.OutlineOcclusion::registerShader);
         modEventBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(LockOn.KEY));
         // La barra de carga, justo debajo de la mira
         modEventBus.addListener(RegisterGuiLayersEvent.class, event -> {

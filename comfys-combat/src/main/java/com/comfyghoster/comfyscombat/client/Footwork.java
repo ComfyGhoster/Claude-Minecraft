@@ -130,7 +130,7 @@ final class Footwork {
             case MACE_SLAM -> 0.8;
             case MACE_AIR -> 0.0;
             case MACE_GROUND_SMASH -> 0.3;
-            case MACE_TOSS -> 0.25;
+            case MACE_TOSS, BOOK_TOSS -> 0.25;
         };
     }
 

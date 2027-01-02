@@ -14,6 +14,7 @@
   "client": [
     "AbstractZombieModelMixin",
     "CameraMixin",
+    "GameRendererMixin",
     "ItemInHandLayerMixin",
     "LivingEntityRendererMixin",
     "LocalPlayerTridentMixin",

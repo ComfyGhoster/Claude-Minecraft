@@ -35,14 +35,91 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 // cuerpo como si fueras transparente.
 // Antes de pegarla, se "borra" de esa capa la silueta de tu personaje: se dibuja tu cuerpo (con la misma pose y animación, armadura y
 // objetos incluidos) en la capa del contorno con color totalmente transparente. Así el contorno solo se ve alrededor del enemigo, no
-// por encima de ti. Solo en tercera persona y mientras hay algún enemigo marcado
+// por encima de ti. Solo en tercera persona y mientras hay algún enemigo marcado.
+// Y LA REGLA GENERAL, para cualquier cosa (de este mod, de otro o de Minecraft) sin tener que apuntarla aquí: LO QUE ESTÁ DELANTE TAPA EL CONTORNO. Se
+// compara la profundidad de cada píxel (outline_mask) dos veces: con el mundo ya dibujado, lo que esté más cerca que el enemigo marcado más próximo
+// (bloques, plantas, otras criaturas, tu cuerpo), y tras dibujar las manos (behindHands), todo lo que lleves en ellas
 @EventBusSubscriber(modid = ComfysCombat.MODID, value = Dist.CLIENT)
 public final class OutlineOcclusion {
     private OutlineOcclusion() {
     }
 
+    private static ShaderInstance mask;
+
+    public static void registerShader(net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "outline_mask"),
+                    DefaultVertexFormat.BLIT_SCREEN), shader -> mask = shader);
+        } catch (java.io.IOException e) {
+            mask = null;
+            ComfysCombat.LOGGER.error("Comfy's Combat: could not load the outline mask shader (the outline will show over your hands)", e);
+        }
+    }
+
+    // Las manos se dibujan con la profundidad recién vaciada: donde haya algo escrito, hay mano u objeto
+    public static void behindHands() {
+        erase(1.0f);
+    }
+
+    // Lo que queda por delante del enemigo marcado más cercano. Antes de dibujar el agua: dentro de ella el contorno se sigue viendo
+    private static void behindWorld(Minecraft mc, RenderLevelStageEvent event) {
+        Vec3 cam = event.getCamera().getPosition();
+        org.joml.Vector3f corner = new org.joml.Vector3f();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float nearest = Float.MAX_VALUE;
+        for (int id : ReachHighlight.highlightedIds()) {
+            net.minecraft.world.entity.Entity enemy = mc.level == null ? null : mc.level.getEntity(id);
+            if (enemy == null) {
+                continue;
+            }
+            // (con margen: los brazos se salen de su caja)
+            net.minecraft.world.phys.AABB box = enemy.getBoundingBox().move(enemy.getPosition(partial).subtract(enemy.position())).inflate(0.3, 0.0, 0.3);
+            for (int i = 0; i < 8; i++) {
+                corner.set((float) (((i & 1) == 0 ? box.minX : box.maxX) - cam.x), (float) (((i & 2) == 0 ? box.minY : box.maxY) - cam.y),
+                        (float) (((i & 4) == 0 ? box.minZ : box.maxZ) - cam.z));
+                nearest = Math.min(nearest, -event.getModelViewMatrix().transformPosition(corner).z);
+            }
+        }
+        // (encima de ti no hay nada que tape)
+        if (nearest == Float.MAX_VALUE || nearest < 0.1f) {
+            return;
+        }
+        org.joml.Vector4f clip = event.getProjectionMatrix().transform(new org.joml.Vector4f(0.0f, 0.0f, -nearest, 1.0f));
+        erase(clip.z / clip.w * 0.5f + 0.5f);
+    }
+
+    // Borra de la capa del contorno los píxeles con algo más cerca que "limit" (profundidad de la imagen, de 0 a 1)
+    private static void erase(float limit) {
+        Minecraft mc = Minecraft.getInstance();
+        RenderTarget layer = mc.levelRenderer.entityTarget();
+        if (mask == null || layer == null || !mc.levelRenderer.shouldShowEntityOutlines()) {
+            return;
+        }
+        layer.bindWrite(true);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableBlend();
+        mask.setSampler("DepthSampler", mc.getMainRenderTarget().getDepthTextureId());
+        mask.safeGetUniform("Limit").set(limit);
+        mask.apply();
+        BufferBuilder quad = RenderSystem.renderThreadTesselator().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLIT_SCREEN);
+        quad.addVertex(0.0f, 0.0f, 0.0f);
+        quad.addVertex(1.0f, 0.0f, 0.0f);
+        quad.addVertex(1.0f, 1.0f, 0.0f);
+        quad.addVertex(0.0f, 1.0f, 0.0f);
+        BufferUploader.draw(quad.buildOrThrow());
+        mask.clear();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        mc.getMainRenderTarget().bindWrite(true);
+    }
+
     @SubscribeEvent
     static void onRenderStage(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && ReachHighlight.anyHighlighted()) {
+            behindWorld(Minecraft.getInstance(), event);
+            return;
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !ReachHighlight.anyHighlighted()) {
             return;
         }

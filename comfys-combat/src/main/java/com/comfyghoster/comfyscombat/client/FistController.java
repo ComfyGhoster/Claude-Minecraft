@@ -734,7 +734,8 @@ public final class FistController {
         // suyos del sorteo
         com.comfyghoster.comfyscombat.Weapons.Weapon held = com.comfyghoster.comfyscombat.Weapons.of(player.getMainHandItem());
         if (newStep == 0 && held != null && (held.isTool() || held == com.comfyghoster.comfyscombat.Weapons.Weapon.SHIELD
-                || held == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE || held == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT)
+                || held == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE || held == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT
+                || held == com.comfyghoster.comfyscombat.Weapons.Weapon.BOOK)
                 && currentKind(player) == Strike.Kind.SWORD) {
             Combo asked = Combo.byId(newCombo);
             Combo own = asked == null ? null : asked.forWeapon(held);

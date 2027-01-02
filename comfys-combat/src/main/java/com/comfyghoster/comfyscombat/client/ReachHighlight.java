@@ -74,6 +74,10 @@ public final class ReachHighlight {
         return !highlighted.isEmpty();
     }
 
+    static Set<Integer> highlightedIds() {
+        return highlighted;
+    }
+
     // Tus golpes acertaron a estos: cuentan como enemigos un rato
     static void markHit(List<Integer> ids) {
         for (int id : ids) {

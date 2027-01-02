@@ -19,7 +19,7 @@ final class MaceAnimations {
     }
 
     static boolean handles(Strike strike) {
-        return strike.isMace();
+        return strike.isMace() || strike == Strike.BOOK_TOSS;
     }
 
     static void animate(AnimationBuilder a, Strike strike, StateCollection main, StateCollection other, StateCollection mainLeg,
@@ -267,7 +267,7 @@ final class MaceAnimations {
             // El BUMERÁN: el brazo del arma lleva el mazo atrás por encima del hombro (el torso enroscado, el otro brazo apunta al enemigo),
             // lo suelta de un latigazo hacia delante y arriba y se queda con el brazo estirado mientras el mazo vuela; cuando vuelve, la
             // mano sube a cogerlo y el peso le hace retroceder un poco al atraparlo
-            case MACE_TOSS -> {
+            case MACE_TOSS, BOOK_TOSS -> {
                 int release = hit;
                 int catchAt = end - 6;
                 key(main.pitch, 3, -168, Ease.OUTQUAD);
@@ -362,7 +362,7 @@ final class MaceAnimations {
                 key(item.pitch, hit + 3, -66, Ease.OUTCUBIC);
                 key(item.pitch, end, 0, Ease.INOUTSINE);
             }
-            case MACE_TOSS -> {
+            case MACE_TOSS, BOOK_TOSS -> {
                 key(item.pitch, 0, 0, Ease.LINEAR);
                 key(item.pitch, 5, -60, Ease.OUTQUAD);
                 key(item.pitch, hit, 40, Ease.INQUAD);

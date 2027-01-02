@@ -67,6 +67,13 @@ final class ServerStrikes {
             }
             return;
         }
+        // El LIBRO, lanzado: el golpe lo da él al llegar, y ahí se queda hasta que se recoja
+        if (strike == Strike.BOOK_TOSS) {
+            if (index == 0) {
+                MaceThrow.throwBook(player);
+            }
+            return;
+        }
         ServerLevel level = player.serverLevel();
         ItemStack weapon = player.getMainHandItem();
         boolean flurry = strike.power == Strike.Power.FLURRY;
@@ -111,7 +118,8 @@ final class ServerStrikes {
         float baseDamage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier);
         // El escudo en la mano principal no tiene daño de ataque: su daño es fijo (lo que sume el jugador por encima del puño, como la
         // Fuerza, cuenta igual). La puerta pega el doble
-        if (strike.isShieldHand()) {
+        // (el libro del Atlas, igual: es un libro gordo, no un arma)
+        if (strike.isShieldHand() || Weapons.isBook(weapon)) {
             double extra = Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0);
             baseDamage = (float) ((Config.SHIELD_HAND_DAMAGE.get() + extra) * (strike == Strike.SHIELD_DOOR ? 2.0 : 1.0));
             knockback = strike.knockback * Config.SHIELD_KNOCKBACK.get().floatValue();

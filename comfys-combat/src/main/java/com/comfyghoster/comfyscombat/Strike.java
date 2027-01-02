@@ -296,7 +296,10 @@ public enum Strike {
     SHAKE_HOE(21, 11, Power.HEAVY, 0.0f, 0.0f, false),
     SHAKE_SHIELD(18, 7, Power.HEAVY, 0.0f, 0.0f, false),
     SHAKE_BOW(18, 7, Power.HEAVY, 0.0f, 0.0f, false),
-    SHAKE_FISTS(23, 10, Power.FINISHER, 0.0f, 0.0f, false);
+    SHAKE_FISTS(23, 10, Power.FINISHER, 0.0f, 0.0f, false),
+
+    // ---- EL LIBRO (Combo.BOOK_*): sus golpes son los del escudo en la mano y el bofetón de la pala. Este es el remate raro: lo lanza (BookToss)
+    BOOK_TOSS(22, 7, Power.HEAVY, 0.5f, 0.1f, false);
 
     public enum Power { NORMAL, FINISHER, KICK, AIR_SMASH, DROPKICK, SLASH, HEAVY, STAB, FLURRY, LEAP }
 

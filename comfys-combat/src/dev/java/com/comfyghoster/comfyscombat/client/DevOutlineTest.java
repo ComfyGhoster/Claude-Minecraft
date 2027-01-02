@@ -104,7 +104,25 @@ public final class DevOutlineTest {
             });
             case 290 -> shot(mc, "5-noche-con-luz");
             case 291 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().west(2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
-            case 296 -> mc.stop();
+            // LO QUE ESTÁ DELANTE TAPA EL CONTORNO: el Atlas en las manos (si está el mod), la espada, una valla y el agua (esta no lo tapa)
+            case 296 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                onServer(server, id, p -> {
+                    p.serverLevel().setDayTime(6000L);
+                    p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+                });
+            }
+            case 360 -> shot(mc, "6-atlas");
+            case 361 -> onServer(server, id, p -> {
+                p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
+            });
+            case 390 -> shot(mc, "7-valla");
+            case 391 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()));
+            case 400 -> shot(mc, "8-agua");
+            case 401 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+            case 410 -> mc.stop();
             default -> {
             }
         }
