@@ -283,6 +283,10 @@ public final class ShoulderCamera {
             if (length > 0.01) {
                 // Se gira poco a poco hacia donde anda
                 float target = (float) (Mth.atan2(-mx, mz) * Mth.RAD_TO_DEG);
+                // (nadando hacia atrás no se da la vuelta: sigue mirando al frente y nada de espaldas. Desde arriba, como siempre)
+                if (forward < 0.0f && !isTop() && player.isInWater() && !player.onGround() && !player.getAbilities().flying) {
+                    target = camYaw;
+                }
                 float now = player.getYRot();
                 float turned = now + Mth.wrapDegrees(target - now) * Config.TURN_SPEED.get().floatValue();
                 player.setYRot(turned);
