@@ -82,13 +82,13 @@ void main() {
         // cae en el mismo punto del dibujo: por eso salen columnas)
         vec3 a = normalize(cross(s, mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), step(0.9, abs(s.x)))));
         vec3 b = cross(s, a);
-        // Hasta donde se camina: hasta lo que tapa la vista, como mucho 28 bloques; 10 pasos con un desplazamiento distinto en cada
-        // pixel para que no se vean escalones
+        // Hasta donde se camina: hasta lo que tapa la vista, como mucho 28 bloques; 16 pasos con un desplazamiento distinto en cada
+        // pixel para que no se vean escalones (pequeno: con el paso entero se notaba un grano de rayitas diagonales)
         float maxT = min(dist, 28.0);
-        float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        float stepT = maxT / 10.0;
+        float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.5 + 0.25;
+        float stepT = maxT / 16.0;
         float acc = 0.0;
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 16; i++) {
             float tt = (float(i) + jitter) * stepT;
             vec3 pos = CamPos.xyz + dir * tt;
             // Bloques bajo la superficie en ese punto: la luz se va perdiendo al bajar

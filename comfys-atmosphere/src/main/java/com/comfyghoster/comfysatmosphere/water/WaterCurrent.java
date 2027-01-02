@@ -195,6 +195,56 @@ public final class WaterCurrent {
         }
     }
 
+    // ---- PARA LOS DEMÁS MODS ---- (WorldWater de Comfy's Core lo llama por su nombre: no cambiar). A qué velocidad lo lleva el agua, en bloques por tick
+    public static void pushing(Entity entity, org.joml.Vector3f out) {
+        out.set(0.0f);
+        if (entity.isPassenger() || entity.isSpectator() || !entity.isPushedByFluid()) {
+            return;
+        }
+        Vec3 wave = waveAt(entity);
+        if (wave != null) {
+            out.set((float) wave.x, 0.0f, (float) wave.z);
+            return;
+        }
+        if (!entity.isInWater()) {
+            return;
+        }
+        if (Config.WATER_CURRENT.get() > 0.0 && openWater(entity)) {
+            Vec3 current = at(entity.level(), entity.getX(), entity.getZ());
+            out.set((float) current.x, 0.0f, (float) current.z);
+            return;
+        }
+        // (el agua que corre, la de los cubos y las cascadas: la mueve Minecraft, 0,014 por tick con un 20 % de freno)
+        BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() + 0.1, entity.getZ());
+        var fluid = entity.level().getFluidState(pos);
+        if (fluid.is(FluidTags.WATER) && !fluid.isSource()) {
+            Vec3 flow = fluid.getFlow(entity.level(), pos).scale(0.07);
+            out.set((float) flow.x, (float) flow.y, (float) flow.z);
+        }
+    }
+
+    // La velocidad de la ola de choque que tiene encima, o null si ninguna
+    @org.jetbrains.annotations.Nullable
+    private static Vec3 waveAt(Entity entity) {
+        Waves w = waves;
+        if (w == null || !Config.SHORE_WAVE_PUSH.get() || w.dimension() != entity.level().dimension()) {
+            return null;
+        }
+        int x = Mth.floor(entity.getX()) - w.ox();
+        int z = Mth.floor(entity.getZ()) - w.oz();
+        if (x < 0 || z < 0 || x >= w.n() || z >= w.n()) {
+            return null;
+        }
+        int c = z * w.n() + x;
+        float h = w.height()[c];
+        if (h < 0.12f || entity.getY() > w.waterY()[c] + h || entity.getY() < w.waterY()[c] - 2.5) {
+            return null;
+        }
+        // (una ola pequeña empuja menos)
+        double speed = ShoreWaves.speed(Math.max(0.0f, w.dist()[c] - 0.5f)) / 20.0 * Math.min(1.0, h / 0.8);
+        return new Vec3(w.nx()[c] * speed, 0.0, w.nz()[c] * speed);
+    }
+
     // ---- NADANDO ----
     // Quien nada manda sobre su nado: el agua solo le suma su propia velocidad. A favor va más deprisa, y en contra más despacio, pero siempre avanza. Nunca
     // lo saca del agua: Minecraft creería que ha salido y le cortaría el nado
@@ -257,32 +307,27 @@ public final class WaterCurrent {
 
     // ¿Le ha cogido una ola de choque? Lo lleva hacia la orilla a la velocidad de la ola y lo sube con ella
     private static boolean pushedByWave(Entity entity, @org.jetbrains.annotations.Nullable Vec3 stroke) {
+        Vec3 wave = waveAt(entity);
+        if (wave == null) {
+            return false;
+        }
+        // (waves la cambia el cliente entre ticks: la misma que miro waveAt, o casi)
         Waves w = waves;
-        if (w == null || !Config.SHORE_WAVE_PUSH.get() || w.dimension() != entity.level().dimension()) {
+        if (w == null) {
             return false;
         }
-        int x = Mth.floor(entity.getX()) - w.ox();
-        int z = Mth.floor(entity.getZ()) - w.oz();
-        if (x < 0 || z < 0 || x >= w.n() || z >= w.n()) {
-            return false;
-        }
-        int c = z * w.n() + x;
-        float h = w.height()[c];
-        double top = w.waterY()[c] + h;
-        if (h < 0.12f || entity.getY() > top || entity.getY() < w.waterY()[c] - 2.5) {
-            return false;
-        }
-        // (una ola pequeña empuja menos)
-        double strong = Math.min(1.0, h / 0.8);
-        double speed = ShoreWaves.speed(Math.max(0.0f, w.dist()[c] - 0.5f)) / 20.0;
+        int c = (Mth.floor(entity.getZ()) - w.oz()) * w.n() + Mth.floor(entity.getX()) - w.ox();
+        double top = w.waterY()[c] + w.height()[c];
+        double strong = Math.min(1.0, w.height()[c] / 0.8);
+        double speed = wave.length();
         Vec3 to = new Vec3(w.nx()[c], 0.0, w.nz()[c]);
         if (stroke != null) {
-            swimIn(entity, to.scale(speed * strong), stroke);
+            swimIn(entity, wave, stroke);
             // (sube con la ola solo hasta donde hay agua de verdad)
             top = Math.min(top, w.waterY()[c] + 0.15);
         }
         Vec3 v = entity.getDeltaMovement();
-        double missing = stroke != null ? 0.0 : speed * strong - v.dot(to);
+        double missing = stroke != null ? 0.0 : speed - v.dot(to);
         if (missing > 0.0) {
             push(entity, to.scale(Math.min(missing, 0.06 * strong)));
         }
