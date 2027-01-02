@@ -266,7 +266,7 @@
   "comfysmovements.configuration.jumpPunchyVariant": "With Punchy Moves: its jump is one more random jump",
   "comfysmovements.configuration.jumpPunchyVariant.tooltip": "With Punchy Moves installed, its own jump animation is one more random variant of the jumps (as likely as the ninja jump, never twice in a row). Off = only this mod's jumps",
   "comfysmovements.configuration.tridentJumps": "Jumps with a trident",
-  "comfysmovements.configuration.tridentJumps.tooltip": "With a trident in the hand, jumping plants it in the ground and pushes off it, and the double jump is a slash at the ground below. They go as high as always",
+  "comfysmovements.configuration.tridentJumps.tooltip": "With a trident in the hand, jumping plants it in the ground and pushes off it, and the double jump is a slash at the ground below. Pushing off it, the first jump goes slightly higher",
   "comfysmovements.configuration.tridentJumpCamera": "Trident double jump: look at the ground",
   "comfysmovements.configuration.tridentJumpCamera.tooltip": "In first person, the view drops to the ground during the double jump with a trident, because the body lies face down. Your aim does not move",
   "comfysmovements.configuration.landingSlowdown": "Slower for a moment after landing from high up",

@@ -256,6 +256,7 @@ final class JumpController {
         if (TridentJump.holds(player) && TridentJump.findPlant(player) != null) {
             // (con el tridente, siempre su salto: el aspecto lo pone MoveAnimator.lookOf)
             move = Move.JUMP_STAND;
+            TridentJump.push(player);
         } else if (!lastWasFlip && ThreadLocalRandom.current().nextDouble() < Config.JUMP_FLIP_CHANCE.get() && !player.isUsingItem()) {
             move = Move.JUMP_FLIP;
         } else {

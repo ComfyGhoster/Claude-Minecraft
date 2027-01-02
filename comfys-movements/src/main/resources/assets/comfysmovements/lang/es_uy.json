@@ -266,7 +266,7 @@
   "comfysmovements.configuration.jumpPunchyVariant": "Con Punchy Moves: su salto es un salto más al azar",
   "comfysmovements.configuration.jumpPunchyVariant.tooltip": "Con Punchy Moves instalado, su animación de salto es una más de las que salen al azar (tan probable como el salto ninja, nunca dos seguidas). Apagado = solo los saltos de este mod",
   "comfysmovements.configuration.tridentJumps": "Saltos con el tridente",
-  "comfysmovements.configuration.tridentJumps.tooltip": "Con un tridente en la mano, al saltar lo clavas en el suelo y te empujas con él, y el doble salto es un tajo hacia el suelo que te impulsa. Se salta igual de alto que siempre",
+  "comfysmovements.configuration.tridentJumps.tooltip": "Con un tridente en la mano, al saltar lo clavas en el suelo y te empujas con él, y el doble salto es un tajo hacia el suelo que te impulsa. Apoyado en él, el primer salto sube un poquito más",
   "comfysmovements.configuration.tridentJumpCamera": "Doble salto con tridente: mirar al suelo",
   "comfysmovements.configuration.tridentJumpCamera.tooltip": "En primera persona, la vista baja al suelo durante el doble salto con el tridente, porque el cuerpo queda boca abajo. Tu puntería no se mueve",
   "comfysmovements.configuration.landingSlowdown": "Más lento un momento tras aterrizar desde lo alto",

@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-// SALTAR CON EL TRIDENTE EN LA MANO. Se salta igual de alto que siempre; cambia cómo se ve (a ti y a los demás: cada ordenador mira lo que lleva el
+// SALTAR CON EL TRIDENTE EN LA MANO. El primer salto, apoyado en el asta, sube un poquito más (PUSH); lo demás es cómo se ve (a ti y a los demás: cada ordenador mira lo que lleva el
 // jugador, así que no hace falta ningún mensaje nuevo):
 // - el salto: busca un bloque (delante, a los lados o bajo los pies), lo clava AHÍ y se empuja con él como con una pértiga, con las rodillas recogidas; al
 //   llegar arriba lo arranca. Las puntas se quedan quietas en ese punto mientras el cuerpo sube (aim, que llama TridentPlantMixin al dibujarlo). Si no
@@ -57,6 +57,9 @@ public final class TridentJump {
     private static final float SHAFT = 17.0f / 16.0f;
     private static final float MAX_STRETCH = 1.4f;
     private static final float SINK = 3.0f / 16.0f;
+
+    // Lo que empuja de más el asta al clavarla (bloques por tick): de 1,25 a casi 1,5 bloques de altura
+    private static final double PUSH = 0.045;
 
     private TridentJump() {
     }
@@ -133,6 +136,14 @@ public final class TridentJump {
 
     static boolean holds(Player player) {
         return Config.TRIDENT_JUMPS.get() && player.getMainHandItem().getItem() instanceof TridentItem && !player.isUsingItem();
+    }
+
+    // El empujón de la pértiga, al saltar con él clavado (solo el propio jugador: los demás ya lo ven subir)
+    static void push(Player player) {
+        Vec3 v = player.getDeltaMovement();
+        if (v.y > 0.0) {
+            player.setDeltaMovement(v.x, v.y + PUSH, v.z);
+        }
     }
 
     static Move look(Player player, Move move) {
