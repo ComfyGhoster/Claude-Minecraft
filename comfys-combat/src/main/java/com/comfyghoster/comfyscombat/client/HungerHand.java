@@ -185,7 +185,9 @@ public final class HungerHand {
                 case ROTATION -> new Vec3f(Mth.lerp(w, value0.getX(), -0.26f), Mth.lerp(w, value0.getY(), 0.84f * side),
                         Mth.lerp(w, value0.getZ(), 0.04f * side));
                 case BEND -> new Vec3f(Mth.lerp(w, value0.getX(), 0.0f), Mth.lerp(w, value0.getY(), -1.0f), 0.0f);
-                case POSITION -> new Vec3f(value0.getX() * (1.0f - w), value0.getY() * (1.0f - w), value0.getZ() * (1.0f - w));
+                // (el hombro, en su sitio de siempre: la posición se cuenta desde el cuello, y a cero el brazo salía del centro del pecho)
+                case POSITION -> new Vec3f(Mth.lerp(w, value0.getX(), 5.0f * side), Mth.lerp(w, value0.getY(), player.isCrouching() ? 5.2f : 2.0f),
+                        Mth.lerp(w, value0.getZ(), 0.0f));
                 default -> value0;
             };
         }
