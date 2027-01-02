@@ -135,7 +135,17 @@ public final class TridentJump {
     }
 
     static boolean holds(Player player) {
-        return Config.TRIDENT_JUMPS.get() && player.getMainHandItem().getItem() instanceof TridentItem && !player.isUsingItem();
+        return carries(player) && !player.isUsingItem();
+    }
+
+    // Encadenando saltos, la animación de aterrizar no estorba al salto siguiente
+    static boolean chains(Player player, Move current) {
+        return current != null && current.name().startsWith("LAND_") && carries(player);
+    }
+
+    // (también apuntando con él)
+    static boolean carries(Player player) {
+        return Config.TRIDENT_JUMPS.get() && player.getMainHandItem().getItem() instanceof TridentItem;
     }
 
     // El empujón de la pértiga, al saltar con él clavado (solo el propio jugador: los demás ya lo ven subir)

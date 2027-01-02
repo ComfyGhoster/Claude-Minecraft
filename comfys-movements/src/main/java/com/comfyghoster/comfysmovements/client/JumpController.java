@@ -99,7 +99,8 @@ final class JumpController {
         Vec3 motion = player.getDeltaMovement();
 
         // Acaba de saltar: dejó el suelo hacia arriba con la tecla de saltar pulsada
-        if (wasOnGround && !onGround && motion.y > 0.2 && player.input.jumping && Config.JUMP_ANIMATIONS.get() && free(player)) {
+        if (wasOnGround && !onGround && motion.y > 0.2 && player.input.jumping && Config.JUMP_ANIMATIONS.get()
+                && (free(player) || MovementController.canMove(player) && TridentJump.chains(player, MoveAnimator.current(player)))) {
             startJump(player, motion);
         }
 

@@ -36,13 +36,19 @@ public final class JumpHang {
     // Los ticks de referencia para AIR_BRAKE (si se flota más o menos tiempo, el freno se reparte para que el total sea parecido)
     private static final int AIR_BRAKE_TICKS = 4;
 
-    private enum Phase { NONE, RISING, HANG }
+    // CON EL TRIDENTE no flota: al revés, desde la cima cae con algo más de gravedad hasta la altura de la que saltó, para poder encadenar saltos
+    // rápido (2027-01-01, a petición). Más abajo de ahí cae como siempre
+    private static final double TRIDENT_GRAVITY = 2.2;
+
+    private enum Phase { NONE, RISING, HANG, DROP }
 
     private static Phase phase = Phase.NONE;
     // Ticks ya flotando y los que dura este (según la opción)
     private static int hangTick;
     private static int hangLength;
     private static boolean wasOnGround = true;
+    // La altura desde la que saltó (la del último suelo)
+    private static double launchY;
     // Para las pruebas: si no es null, manda sobre la opción jumpHang
     static Boolean devEnabled;
 
@@ -81,6 +87,9 @@ public final class JumpHang {
         boolean onGround = player.onGround();
         boolean launched = wasOnGround && !onGround;
         wasOnGround = onGround;
+        if (onGround) {
+            launchY = player.getY();
+        }
         // (con el doble salto ya hecho en este vuelo, no flota nada hasta volver al suelo: DoubleJumpMove lo olvida al aterrizar)
         if (!enabled() || onGround || !allowed(player) || DoubleJumpMove.isUsed()) {
             phase = Phase.NONE;
@@ -99,6 +108,10 @@ public final class JumpHang {
         switch (phase) {
             case RISING -> {
                 if (motion.y <= APEX_SPEED) {
+                    if (TridentJump.carries(player)) {
+                        phase = Phase.DROP;
+                        return;
+                    }
                     // En la cima. Este tick NO se toca: la gravedad de ahora decide el último tramo de subida; desde el siguiente ya baja
                     phase = Phase.HANG;
                     hangTick = 0;
@@ -119,6 +132,13 @@ public final class JumpHang {
                     phase = Phase.NONE;
                 }
             }
+            case DROP -> {
+                if (player.getY() <= launchY || !TridentJump.carries(player)) {
+                    phase = Phase.NONE;
+                } else {
+                    player.setDeltaMovement(motion.x, motion.y - player.getGravity() * (TRIDENT_GRAVITY - 1.0), motion.z);
+                }
+            }
             default -> {
             }
         }
@@ -136,7 +156,7 @@ public final class JumpHang {
         }
         // Con una animación de Movements puesta, solo si es la de un salto, el doble salto o caer
         Move move = MoveAnimator.current(player);
-        if (move == null) {
+        if (move == null || TridentJump.chains(player, move)) {
             return true;
         }
         return switch (move) {

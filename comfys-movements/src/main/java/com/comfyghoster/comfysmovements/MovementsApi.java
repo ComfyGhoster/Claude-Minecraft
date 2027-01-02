@@ -11,13 +11,13 @@ public final class MovementsApi {
     private MovementsApi() {
     }
 
-    // ¿Está tensando un arco o cargando una ballesta (de Minecraft o de otro mod)? Esquivar y correr no se lo quitan
+    // ¿Está tensando un arco, cargando una ballesta o apuntando con un tridente (de Minecraft o de otro mod)? Esquivar y correr no se lo quitan
     public static boolean isDrawing(Player player) {
         if (!player.isUsingItem()) {
             return false;
         }
         UseAnim anim = player.getUseItem().getUseAnimation();
-        return anim == UseAnim.BOW || anim == UseAnim.CROSSBOW;
+        return anim == UseAnim.BOW || anim == UseAnim.CROSSBOW || anim == UseAnim.SPEAR;
     }
 
     // Comfy's Combat: un bloqueo perfecto (el golpe llega justo al levantar la guardia) congela el entorno como un esquive perfecto
