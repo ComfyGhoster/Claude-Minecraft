@@ -583,10 +583,12 @@ public final class FirstPersonLayer {
             toolStrikeO = toolStrike;
             boolean tool = strike != null && (strike.startsWith("PICK_") || strike.startsWith("SHOVEL_") || strike.startsWith("HOE_")
                     // (el tajazo a la carrera, con espada: también tal cual, que la hoja cruce toda la pantalla)
-                    || "RUN_SLASH".equals(strike));
+                    || "RUN_SLASH".equals(strike)
+                    // (el tridente: los dos brazos y el asta van calculados juntos, y cubriéndose se ve el mango delante)
+                    || strike.startsWith("TIDE_"));
             toolRealO = toolReal;
             toolReal = approach(toolReal, tool ? 1.0f : 0.0f, 0.5f);
-            boolean heavy = strike != null && (strike.startsWith("SHIELD_") || strike.startsWith("MACE_") || strike.startsWith("TIDE_"));
+            boolean heavy = strike != null && (strike.startsWith("SHIELD_") || strike.startsWith("MACE_"));
             toolStrike = approach(toolStrike, heavy ? 1.0f : 0.0f, 0.5f);
             hookRight = approach(hookRight, "RIGHT_HOOK".equals(strike) ? 1.0f : 0.0f, 0.6f);
             hookLeft = approach(hookLeft, "HOOK".equals(strike) ? 1.0f : 0.0f, 0.6f);
