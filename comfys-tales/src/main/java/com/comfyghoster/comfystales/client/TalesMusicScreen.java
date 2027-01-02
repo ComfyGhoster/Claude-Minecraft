@@ -167,15 +167,13 @@ public final class TalesMusicScreen extends Screen {
             g.drawString(font, Component.translatable("comfysmelodies.picker.empty"), listX, listTop + 6, TalesUi.argb(appear, TalesUi.TEXT_DIM), true);
         }
         g.disableScissor();
-        // La barra de desplazamiento: una línea fina
+        // La barra de desplazamiento
         float max = maxScroll();
         if (max > 0.0f) {
             int trackX = listX + listW + 6;
             int trackH = listBottom - listTop;
-            int thumbH = Math.max(16, Math.round(trackH * (trackH / (float) contentHeight)));
-            int thumbY = listTop + Math.round((trackH - thumbH) * (scroll / max));
-            g.fill(trackX, listTop, trackX + 1, listBottom, TalesUi.argb(0.14f * appear, 0xFFFFFF));
-            g.fill(trackX - 1, thumbY, trackX + 2, thumbY + thumbH, TalesUi.argb(0.85f * appear, rgb));
+            ScrollBar.draw(g, trackX - 1, ScrollBar.WIDTH, listTop, listBottom, trackH / (double) contentHeight, scroll / max, TalesUi.argb(0.14f * appear, 0xFFFFFF),
+                    TalesUi.argb(0.85f * appear, rgb));
         }
         // "Volver", abajo
         float backA = TalesUi.easeOut(Mth.clamp((t - 0.3f) / 0.35f, 0.0f, 1.0f));

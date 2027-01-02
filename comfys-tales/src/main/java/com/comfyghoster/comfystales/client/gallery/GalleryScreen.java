@@ -1,5 +1,7 @@
 package com.comfyghoster.comfystales.client.gallery;
 
+import com.comfyghoster.comfystales.client.ScrollBar;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -446,13 +448,10 @@ public class GalleryScreen extends Screen {
         g.pose().popPose();
         g.disableScissor();
         if (maxScroll > 0) {
-            int track = y1 - y0 - 4;
-            int knob = Math.max(16, (int) (track * (double) (y1 - y0) / content));
-            int ky = y0 + 2 + (int) Math.round((track - knob) * (scroll / maxScroll));
             boolean on = over("scroll", right - 16, y0, right - 8, y1, mouseX, mouseY);
             float h = hover("scroll", on || dragging);
-            round(g, right - 13, y0 + 2, right - 10, y1 - 2, 1, T.photo());
-            round(g, right - 13, ky, right - 10, ky + knob, 1, GalleryUi.mix(T.buttonShadow(), T.accent(), h));
+            ScrollBar.draw(g, right - 14, ScrollBar.WIDTH, y0 + 2, y1 - 2, (y1 - y0) / (double) content, scroll / maxScroll, T.photo(),
+                    GalleryUi.mix(T.buttonShadow(), T.accent(), h));
         }
     }
 

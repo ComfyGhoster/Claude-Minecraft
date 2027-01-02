@@ -61,30 +61,35 @@ public final class DevMenuTest {
         });
     }
 
+    // (las pruebas se abren sin la intro: preparar-pruebas.ps1)
+    private static boolean atMenu(Minecraft mc) {
+        return mc.screen instanceof IntroScreen || mc.screen != null && mc.screen.getClass().getSimpleName().contains("Title");
+    }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (step < 0) {
-            if (mc.screen instanceof IntroScreen && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-entry.txt").exists()) {
+            if (atMenu(mc) && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-entry.txt").exists()) {
                 step = 10;
                 ticks = 0;
                 mc.options.pauseOnLostFocus = false;
                 ComfysTales.LOGGER.info("[DevMenuTest] entry test start");
                 return;
             }
-            if (mc.screen instanceof IntroScreen && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-musica.txt").exists()) {
+            if (atMenu(mc) && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-musica.txt").exists()) {
                 step = 40;
                 ticks = 0;
                 mc.options.pauseOnLostFocus = false;
                 ComfysTales.LOGGER.info("[DevMenuTest] music picker test start");
                 return;
             }
-            if (mc.screen instanceof IntroScreen && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-teclas.txt").exists()) {
+            if (atMenu(mc) && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-teclas.txt").exists()) {
                 step = 30;
                 ticks = 0;
                 mc.options.pauseOnLostFocus = false;
                 return;
             }
-            if (mc.screen instanceof IntroScreen && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-menus.txt").exists()) {
+            if (atMenu(mc) && mc.getOverlay() == null && new File(mc.gameDirectory, "comfystales-menus.txt").exists()) {
                 step = 0;
                 ticks = 0;
                 mc.options.pauseOnLostFocus = false;

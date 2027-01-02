@@ -397,9 +397,8 @@ public class PersonalizeScreen extends Screen implements TalesSkin.Skinned {
         g.disableScissor();
         if (content > listBottom - listTop) {
             int tall = listBottom - listTop;
-            int knob = Math.max(10, tall * tall / content);
-            int at = listTop + Math.round((tall - knob) * scroll / Math.max(1, content - tall));
-            g.fill(leftX + leftW - 1, at, leftX + leftW, at + knob, TalesUi.argb(alpha * 0.6f, rgb));
+            ScrollBar.draw(g, leftX + leftW, ScrollBar.WIDTH, listTop, listBottom, tall / (double) content, scroll / (double) Math.max(1, content - tall),
+                    TalesUi.argb(0.14f * alpha, 0xFFFFFF), TalesUi.argb(alpha * 0.85f, rgb));
         }
         // Traer una de un archivo
         int fy = bottom - 24;

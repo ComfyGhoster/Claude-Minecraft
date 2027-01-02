@@ -766,15 +766,13 @@ public class TalesOptionsScreen extends Screen implements TalesSkin.Skinned {
             index++;
         }
         g.disableScissor();
-        // La barra de desplazamiento: una línea fina
+        // La barra de desplazamiento
         float max = maxScroll();
         if (max > 0.0f) {
             int trackX = panelX + panelW - 7;
             int trackH = viewBottom - viewTop;
-            int thumbH = Math.max(16, Math.round(trackH * (trackH / (float) contentHeight)));
-            int thumbY = viewTop + Math.round((trackH - thumbH) * (scroll / max));
-            g.fill(trackX, viewTop, trackX + 1, viewBottom, 0x24FFFFFF);
-            g.fill(trackX - 1, thumbY, trackX + 2, thumbY + thumbH, TalesUi.argb(0.85f, rgb));
+            ScrollBar.draw(g, trackX - 1, ScrollBar.WIDTH, viewTop, viewBottom, trackH / (double) contentHeight, scroll / max, 0x24FFFFFF,
+                    TalesUi.argb(0.85f, rgb));
         }
     }
 
