@@ -173,6 +173,10 @@ public final class FistController {
             // Si se puede cubrir se decide al pulsar, según a qué se apunte en ese momento
             if (useHeldTicks == 0) {
                 guardAllowed = aimAllowsGuard(mc, player);
+            } else if (FistInput.aimingTooClose(player)) {
+                // Apuntando con el tridente y se le echa encima un enemigo: baja el arma (sin lanzarla) y se cubre
+                mc.gameMode.releaseUsingItem(player);
+                guardAllowed = true;
             }
             useHeldTicks++;
         }

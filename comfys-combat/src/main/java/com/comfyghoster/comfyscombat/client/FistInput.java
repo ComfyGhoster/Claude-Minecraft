@@ -206,19 +206,37 @@ final class FistInput {
         return FistTargets.find(player, true);
     }
 
+    // Con el TRIDENTE, a qué distancia (bloques, de cuerpo a cuerpo) y en qué ángulo a cada lado un enemigo hace que el clic derecho cubra. Más que el
+    // alcance de los puños: pulsando a tiempo para el parry el enemigo aún venía de camino, y en vez de cubrir se ponía a apuntar
+    private static final double TRIDENT_GUARD_REACH = 4.0;
+    private static final double TRIDENT_GUARD_CONE = 60.0;
+
     // El clic derecho del TRIDENTE: con un enemigo cerca delante, cubre (guardia y parry, como las demás armas); si no, se lanza como en Minecraft. Con
-    // Propulsión acuática y mojado, siempre la propulsión. Ya cargándolo para lanzar, se sigue cargando
+    // Propulsión acuática y mojado, siempre la propulsión. Ya apuntando, se sigue apuntando
+    // hasta que alguno se pega (aimingTooClose)
     static boolean tridentGuards(LocalPlayer player) {
         ItemStack trident = player.getMainHandItem();
         if (!com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(trident) || player.isUsingItem() || hasRightClickUse(player.getOffhandItem())) {
             return false;
         }
         boolean riptide = net.minecraft.world.item.enchantment.EnchantmentHelper.getTridentSpinAttackStrength(trident, player) > 0.0f;
-        return !(riptide && player.isInWaterOrRain()) && enemyInFront(player);
+        return !(riptide && player.isInWaterOrRain()) && (enemyInFront(player)
+                || anyEnemy(FistTargets.find(player, TRIDENT_GUARD_CONE, TRIDENT_GUARD_REACH, 0.0, true)));
     }
 
     static boolean enemyInFront(LocalPlayer player) {
-        for (LivingEntity target : FistTargets.find(player, true)) {
+        return anyEnemy(FistTargets.find(player, true));
+    }
+
+    // ¿Apunta con el tridente a alguien que ya está al alcance de la mano? (con Propulsión acuática y mojado, no: se va a impulsar)
+    static boolean aimingTooClose(LocalPlayer player) {
+        return TridentAim.movesFreely(player) && player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && !(com.comfyghoster.comfyscombat.TridentThrow.riptide(player, player.getUseItem()) && player.isInWaterOrRain())
+                && !player.isSwimming() && enemyInFront(player);
+    }
+
+    private static boolean anyEnemy(java.util.List<LivingEntity> targets) {
+        for (LivingEntity target : targets) {
             if (target instanceof Enemy || target instanceof Player) {
                 return true;
             }

@@ -49,7 +49,9 @@ public final class DevCueTest {
     private static final int PHASE_TICKS = 220;
     private static final String[] PHASES = { "zombi a puño", "zombi con espada", "duelista a puño", "duelista con espada", "vindicador",
             "esqueleto con arco", "zombi en primera persona", "bebé (sin aviso)", "zombi, tú con pico (sin aviso ni parry)", "zombi, tú con hacha",
-            "zombi, tú con pala", "piglin bruto", "zombi, reacción lenta (0,4 s)", "esqueleto a puñetazos (Scary Monsters)" };
+            "zombi, tú con pala", "piglin bruto", "zombi, reacción lenta (0,4 s)", "esqueleto a puñetazos (Scary Monsters)",
+            "zombi, tú con TRIDENTE (tecla de verdad)", "zombi, tú APUNTANDO con el tridente (soltar y pulsar)",
+            "zombi, tú con el tridente y el clic derecho MANTENIDO" };
     private static int ticks = -1;
     private static int seen;
     private static int guardAt = -1;
@@ -162,6 +164,23 @@ public final class DevCueTest {
         if (t == shotAt && shots++ < 3) {
             Screenshot.grab(mc.gameDirectory, "comfyscombat-aviso-" + phase + "-" + shots + ".png", mc.getMainRenderTarget(), m -> { });
         }
+        if (phase >= 14) {
+            // Con la tecla: pulsada un rato al ver el destello. En la 15, mantenida desde el principio (apuntando): al verlo, soltar un tick y pulsar
+            boolean pressed = t >= guardAt && t < guardAt + 7 && guardAt >= 0;
+            boolean down = phase == 16 ? in > 2 : phase == 15 ? in > 2 && t != guardAt - 1 && t != guardAt + 7 : pressed;
+            mc.options.keyUse.setDown(down);
+            if (t == guardAt) {
+                guardServer = server.getTickCount();
+                double gap = 99.0;
+                for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                    gap = e.getUUID().equals(mobId) ? e.distanceTo(player) : gap;
+                }
+                ComfysCombat.LOGGER.info("[DevCueTest]   pulso el clic derecho con el enemigo a {} bloques", String.format("%.1f", gap));
+            } else if (t == guardAt + 3) {
+                ComfysCombat.LOGGER.info("[DevCueTest]   -> cubierto={} apuntando={}", FistAnimator.isGuarding(player), player.isUsingItem());
+            }
+            return;
+        }
         if (t == guardAt) {
             onServer(server, id, p -> {
                 guardServer = p.server.getTickCount();
@@ -181,7 +200,7 @@ public final class DevCueTest {
         p.serverLevel().setDayTime(18000L);
         Parry.devGuard(p, false);
         p.getInventory().clearContent();
-        p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(phase == 8 ? Items.IRON_PICKAXE : phase == 9 ? Items.IRON_AXE : phase == 10 ? Items.IRON_SHOVEL : Items.IRON_SWORD));
+        p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(phase == 8 ? Items.IRON_PICKAXE : phase == 9 ? Items.IRON_AXE : phase == 10 ? Items.IRON_SHOVEL : phase >= 14 ? Items.TRIDENT : Items.IRON_SWORD));
         for (net.minecraft.world.entity.Entity e : p.serverLevel().getAllEntities()) {
             if (e instanceof Mob || e instanceof net.minecraft.world.entity.projectile.Projectile) {
                 e.discard();
