@@ -5,10 +5,15 @@
 #  3) Si el usuario esta jugando (una instancia de Modrinth App abierta), SIN VOLUMEN, para no molestarle; si no, con sonido
 # Pasarlo justo antes de abrir una prueba: -Mod comfys-camera prepara solo ese (o la ruta de su carpeta).
 # Volver a pasarlo entero despues de compilar Melodies (Gradle crea un archivo nuevo) o al crear un mod.
+#  5) Comfy's Atmosphere (y Sodium, que lo necesita) en run/mods, para disfrutar de como se ve. Tambien por enlaces
 param([string]$Mod, [switch]$ConIntro)
 $raiz = Split-Path $PSScriptRoot -Parent
 $jar = Get-ChildItem "$raiz\comfys-melodies\build\libs\comfysmelodies-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $jar) { throw "Falta compilar Comfy's Melodies" }
+$atmosphere = Get-ChildItem "$raiz\comfys-atmosphere\build\libs\comfysatmosphere-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $atmosphere) { throw "Falta compilar Comfy's Atmosphere" }
+$sodium = Get-ChildItem "$raiz\comfys-atmosphere\run\mods\sodium-neoforge-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $sodium) { throw 'Falta Sodium en comfys-atmosphere/run/mods' }
 Add-Type -AssemblyName System.Windows.Forms
 $hueco = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 # (Windows da las medidas ya escaladas, p. ej. al 125 %; Minecraft las quiere en pixeles de verdad)
@@ -30,6 +35,14 @@ foreach ($carpeta in $carpetas) {
     if ($carpeta.Name -ne 'comfys-melodies') {
         Get-ChildItem "$run\mods" -Filter 'comfysmelodies-*.jar' | Remove-Item
         New-Item -ItemType HardLink -Path "$run\mods\$($jar.Name)" -Target $jar.FullName | Out-Null
+    }
+    # (Atmosphere ya se carga a si mismo, y su Sodium es el de donde salen los enlaces)
+    if ($carpeta.Name -ne 'comfys-atmosphere') {
+        Get-ChildItem "$run\mods" -Filter 'comfysatmosphere-*.jar' | Remove-Item
+        New-Item -ItemType HardLink -Path "$run\mods\$($atmosphere.Name)" -Target $atmosphere.FullName | Out-Null
+        if (-not (Get-ChildItem "$run\mods" -Filter 'sodium-*.jar')) {
+            New-Item -ItemType HardLink -Path "$run\mods\$($sodium.Name)" -Target $sodium.FullName | Out-Null
+        }
     }
     $opciones = "$run\options.txt"
     $lineas = @(if (Test-Path $opciones) { Get-Content $opciones })
