@@ -26,6 +26,11 @@ public final class MovementsApi {
         SlowMotion.perfectDodge(player);
     }
 
+    // Lo mismo, eligiendo si sale el "¡Esquivado!" (text)
+    public static void perfectBlock(ServerPlayer player, boolean text) {
+        SlowMotion.perfectDodge(player, text);
+    }
+
     // Algo "golpea" al jugador sin hacer daño normal (p. ej. un zombi que se le tira encima). Si el jugador está esquivando
     // en ese momento, devuelve true (y si es justo a tiempo, cuenta como esquive perfecto: cámara lenta y "¡Esquivado!")
     public static boolean tryDodge(ServerPlayer player) {

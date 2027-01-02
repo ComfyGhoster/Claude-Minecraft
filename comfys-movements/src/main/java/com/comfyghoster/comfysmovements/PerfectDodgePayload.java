@@ -11,9 +11,10 @@ import net.minecraft.resources.ResourceLocation;
 // Mensaje servidor -> jugadores cercanos: "este jugador ha hecho un esquive perfecto".
 // Con él cada cliente pinta el "¡Esquivado!" flotante y, si se creó la zona lenta (zone = true), el anillo azul, el efecto
 // de pantalla (fuerte para quien esquivó, suave para los jugadores frenados) y la cámara lenta de los proyectiles.
+// text = con el "¡Esquivado!" (un parry con los puños ya enseña "Bloqueado": solo uno).
 // slowedIds son las entidades frenadas (con duración "ticks", la de los jefes es la mitad: va en bossIds)
 public record PerfectDodgePayload(int dodgerId, double x, double y, double z, float radius, int ticks, int tickRate,
-        boolean zone, List<Integer> slowedIds, List<Integer> bossIds) implements CustomPacketPayload {
+        boolean zone, List<Integer> slowedIds, List<Integer> bossIds, boolean text) implements CustomPacketPayload {
     public static final Type<PerfectDodgePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(ComfysMovements.MODID, "perfect_dodge"));
     public static final StreamCodec<FriendlyByteBuf, PerfectDodgePayload> CODEC =
@@ -30,11 +31,12 @@ public record PerfectDodgePayload(int dodgerId, double x, double y, double z, fl
         buf.writeBoolean(zone);
         writeIds(buf, slowedIds);
         writeIds(buf, bossIds);
+        buf.writeBoolean(text);
     }
 
     private static PerfectDodgePayload read(FriendlyByteBuf buf) {
         return new PerfectDodgePayload(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(),
-                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), readIds(buf), readIds(buf));
+                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), readIds(buf), readIds(buf), buf.readBoolean());
     }
 
     private static void writeIds(FriendlyByteBuf buf, List<Integer> ids) {

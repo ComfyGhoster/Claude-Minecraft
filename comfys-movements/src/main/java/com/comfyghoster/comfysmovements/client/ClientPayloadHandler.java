@@ -60,7 +60,7 @@ public final class ClientPayloadHandler {
     // Alguien (tú u otro jugador cercano) hizo un esquive perfecto
     public static void onPerfectDodge(PerfectDodgePayload payload) {
         // El "¡Esquivado!" que flota sobre quien esquivó (Core)
-        if (com.comfyghoster.comfysmovements.Config.SHOW_DODGED_TEXT.get()) {
+        if (payload.text() && com.comfyghoster.comfysmovements.Config.SHOW_DODGED_TEXT.get()) {
             com.comfyghoster.comfyscore.api.client.FloatingText.add(payload.dodgerId(),
                     net.minecraft.network.chat.Component.translatable("comfysmovements.dodged"), 0xFFFFFF);
         }

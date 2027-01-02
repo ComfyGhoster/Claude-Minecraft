@@ -58,6 +58,10 @@ public final class SlowMotion {
 
     // Esquive perfecto: el "¡Esquivado!" sale siempre; la zona, solo si ya pasó su cooldown
     public static void perfectDodge(ServerPlayer dodger) {
+        perfectDodge(dodger, true);
+    }
+
+    public static void perfectDodge(ServerPlayer dodger, boolean text) {
         ServerLevel level = dodger.serverLevel();
         int now = dodger.server.getTickCount();
         float radius = Config.SLOW_ZONE_RADIUS.get().floatValue();
@@ -99,7 +103,7 @@ public final class SlowMotion {
         }
         PacketDistributor.sendToPlayersNear(level, null, dodger.getX(), dodger.getY(), dodger.getZ(), MESSAGE_DISTANCE,
                 new PerfectDodgePayload(dodger.getId(), dodger.getX(), dodger.getY(), dodger.getZ(), radius, ticks, tickRate, zone,
-                        slowedIds, bossIds));
+                        slowedIds, bossIds, text));
     }
 
     private static boolean canBeSlowed(Entity entity, ServerPlayer dodger, int now) {
