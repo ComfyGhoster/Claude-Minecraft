@@ -92,7 +92,13 @@ public class AtlasScreen extends Screen {
     // CERRÁNDOSE: lo mismo que al abrir, hacia atrás y algo más deprisa; ya cerrado, el libro baja y se guarda (openAge sigue bajando hasta -AWAY)
     private boolean closing;
     private static final float CLOSE_SPEED = 1.5f;
+    private static final float OPEN_SPEED = 1.5f;
     private static final float AWAY = 4.5f;
+    // El libro ya estaba abierto en las manos: sin tapa, se acerca desde ellas hasta llenar la pantalla, y al cerrar vuelve
+    private boolean fromHands;
+    private static final float HANDS_SIZE = 0.52f;
+    // (lo que mide ahora mismo, para los recortes)
+    private static float drawnScale = 1.0f;
     private int turnAge = TURN_TICKS;
     private boolean turnForward = true;
     private int openTicks;
@@ -116,6 +122,17 @@ public class AtlasScreen extends Screen {
         current = Mth.clamp(startTab, 0, 2);
     }
 
+    public AtlasScreen fromHands() {
+        fromHands = true;
+        return this;
+    }
+
+    // Recorta el dibujo a un rectángulo del libro. (El recorte de Minecraft no sigue el tamaño con el que se está dibujando: se le aplica aquí)
+    static void clip(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f, s = drawnScale;
+        g.enableScissor(Mth.floor(cx + (x0 - cx) * s), Mth.floor(cy + (y0 - cy) * s), Mth.ceil(cx + (x1 - cx) * s), Mth.ceil(cy + (y1 - cy) * s));
+    }
+
     @Override
     protected void init() {
         // El libro lo más grande posible dejando sitio a los marcapáginas a la derecha (y el mismo margen a la izquierda)
@@ -134,7 +151,9 @@ public class AtlasScreen extends Screen {
             tab.init(this);
         }
         if (openTicks == 0) {
-            play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.1f, 0.6f);
+            if (!fromHands) {
+                play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.1f, 0.6f);
+            }
             play(SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.0f);
         }
     }
@@ -169,13 +188,13 @@ public class AtlasScreen extends Screen {
         openTicks++;
         if (closing) {
             openAge -= CLOSE_SPEED;
-            if (openAge <= -AWAY) {
+            if (openAge <= (fromHands ? 0.0f : -AWAY)) {
                 super.onClose();
             }
             return;
         }
         if (openAge < OPEN_TICKS) {
-            openAge++;
+            openAge = Math.min(OPEN_TICKS, openAge + OPEN_SPEED);
         }
         if (turnAge < TURN_TICKS) {
             turnAge++;
@@ -184,7 +203,7 @@ public class AtlasScreen extends Screen {
     }
 
     public float openProgress(float partialTick) {
-        float t = Mth.clamp((openAge + partialTick * (closing ? -CLOSE_SPEED : 1.0f)) / OPEN_TICKS, 0, 1);
+        float t = Mth.clamp((openAge + partialTick * (closing ? -CLOSE_SPEED : OPEN_SPEED)) / OPEN_TICKS, 0, 1);
         return t * t * (3 - 2 * t);
     }
 
@@ -236,16 +255,19 @@ public class AtlasScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g, mouseX, mouseY, partialTick);
-        float p = openProgress(partialTick);
+        float near = openProgress(partialTick);
+        float p = fromHands ? 1.0f : near;
+        boolean showPages = fromHands || isOpen();
         int half = bw / 2;
         int spine = bx + half;
         g.pose().pushPose();
         // Aparece un poco más pequeño y crece
-        float s = 0.92f + 0.08f * p;
+        float s = fromHands ? Mth.lerp(near, HANDS_SIZE, 1.0f) : 0.92f + 0.08f * p;
+        drawnScale = s;
         g.pose().translate(width / 2f, height / 2f, 0);
         g.pose().scale(s, s, 1);
         g.pose().translate(-width / 2f, -height / 2f, 0);
-        if (closing) {
+        if (closing && !fromHands) {
             float away = Mth.clamp((CLOSE_SPEED * partialTick - openAge) / AWAY, 0.0f, 1.0f);
             g.pose().translate(0, away * away * height, 0);
         }
@@ -267,15 +289,15 @@ public class AtlasScreen extends Screen {
             g.pose().scale(w / (float) half, 1, 1);
             g.pose().translate(-spine, 0, 0);
             BookArt.book(g, bx, by, true);
-            if (!isOpen()) {
+            if (!showPages) {
                 BookArt.foliage(g, bx, by, true);
             }
             g.pose().popPose();
         }
-        if (!isOpen()) {
+        if (!showPages) {
             BookArt.foliage(g, bx, by, false);
         }
-        if (isOpen()) {
+        if (showPages) {
             tabs.get(current).render(g, mouseX, mouseY, partialTick);
             // (por delante de los objetos dibujados en la página)
             g.pose().pushPose();
@@ -284,6 +306,7 @@ public class AtlasScreen extends Screen {
             g.pose().popPose();
         }
         g.pose().popPose();
+        drawnScale = 1.0f;
         // Los botones/campos de texto que la sección haya añadido
         if (isOpen()) {
             for (var renderable : this.renderables) {
@@ -429,7 +452,9 @@ public class AtlasScreen extends Screen {
         closing = true;
         openAge = Math.min(openAge, OPEN_TICKS);
         play(SoundEvents.BOOK_PAGE_TURN, 0.8f, 0.7f);
-        play(SoundEvents.BOOK_PUT, 1.0f, 0.8f);
+        if (!fromHands) {
+            play(SoundEvents.BOOK_PUT, 1.0f, 0.8f);
+        }
     }
 
     @Override

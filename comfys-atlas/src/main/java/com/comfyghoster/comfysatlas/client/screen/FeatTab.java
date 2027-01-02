@@ -244,7 +244,7 @@ public class FeatTab implements AtlasScreen.Tab {
             fx += font.width(label) + 9;
         }
         int lt = listTop(), lb = listBottom();
-        g.enableScissor(screen.leftX, lt, screen.leftX + screen.pageW, lb);
+        AtlasScreen.clip(g, screen.leftX, lt, screen.leftX + screen.pageW, lb);
         int y = lt - scroll;
         if (rows.isEmpty()) {
             BookArt.wrapped(g, font, Component.translatable(filter == Filter.DONE ? "comfysatlas.feats.none_done" : "comfysatlas.feats.none_pending"), x, lt + 6, w,
@@ -343,7 +343,7 @@ public class FeatTab implements AtlasScreen.Tab {
         }
         boolean done = feats.done(feat);
         boolean secret = feats.secret(feat);
-        g.enableScissor(screen.rightX + 4, screen.pageY + 2, screen.rightX + screen.pageW - 2, bottom);
+        AtlasScreen.clip(g, screen.rightX + 4, screen.pageY + 2, screen.rightX + screen.pageW - 2, bottom);
         int y = top - detailScroll;
         // La medalla, el nombre y qué es
         medal(g, font, feat, x, y, 30);

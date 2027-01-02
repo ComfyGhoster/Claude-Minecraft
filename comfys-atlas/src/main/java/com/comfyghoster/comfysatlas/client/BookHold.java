@@ -28,14 +28,20 @@ public final class BookHold {
     // Abierto del todo
     public static final float OPEN = 23.0f;
     private static final float DONE = 30.0f;
-    // Al guardarlo, lo mismo hacia atrás, al doble de velocidad
-    private static final int STOW_SPEED = 2;
+    // Cuánto avanza por tick: al empuñarlo, 1; con la tecla M, más deprisa. Al guardarlo, lo mismo hacia atrás (cambiando de objeto, con prisa)
+    private static final float READ_SPEED = 2.0f;
+    private static final float STOW_SPEED = 2.0f;
+    private static final float SWITCH_SPEED = 4.0f;
 
     private static final class State {
         boolean holding;
         int since;
-        int age;
+        float age;
+        // Lo que avanza (o retrocede) en cada tick
+        float speed = 1.0f;
         boolean stowing;
+        // ¿Lo llevaba en la mano principal, de verdad? (el hueco de la barra)
+        boolean inHand;
     }
 
     private static final Map<Player, State> STATES = new WeakHashMap<>();
@@ -55,16 +61,18 @@ public final class BookHold {
                 // (recién visto: si ya lo llevaba, ya lo tiene abierto)
                 state = new State();
                 state.holding = holding;
-                state.age = (int) DONE;
+                state.age = DONE;
                 STATES.put(player, state);
             }
+            float before = state.age;
             state.stowing = holding && BookReading.leaving(player);
             if (state.stowing) {
                 if (state.age > OPEN) {
-                    state.age = (int) OPEN;
+                    state.age = OPEN;
                     mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 0.6f, 1.0f, false);
                 }
-                state.age -= STOW_SPEED;
+                state.speed = -(BookReading.hurrying(player) ? SWITCH_SPEED : STOW_SPEED);
+                state.age += state.speed;
                 if (state.age <= 0) {
                     state.age = 0;
                     state.stowing = false;
@@ -73,18 +81,42 @@ public final class BookHold {
                 }
             } else if (holding && !state.holding) {
                 state.age = 0;
+                state.speed = 1.0f;
             } else if (state.age < DONE) {
-                state.age++;
+                state.speed = Math.max(1.0f, state.speed);
+                state.age += state.speed;
             }
             state.holding = holding;
             if (state.stowing) {
                 continue;
             }
-            if (holding && state.age == (int) POCKET) {
+            if (holding && before < POCKET && state.age >= POCKET) {
                 mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5f, 1.25f, false);
-            } else if (holding && state.age == (int) GRAB + 2) {
+            } else if (holding && before < GRAB + 2 && state.age >= GRAB + 2) {
                 mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.9f, 0.9f, false);
             }
+        }
+    }
+
+    // Cada fotograma, antes de dibujar: quien acaba de cambiar el libro por otra cosa lo guarda primero, sin que se llegue a ver lo nuevo
+    static void checkSwitch(Minecraft mc) {
+        if (mc.level == null || mc.isPaused()) {
+            return;
+        }
+        for (AbstractClientPlayer player : mc.level.players()) {
+            State state = STATES.get(player);
+            if (state == null) {
+                continue;
+            }
+            boolean inHand = HandBook.isAtlas(player.getInventory().getSelected());
+            if (inHand) {
+                BookReading.holdAgain(player);
+            } else if (state.inHand && state.age > POCKET && !HandBook.isAtlas(player.getOffhandItem()) && player.isAlive()
+                    // (si lo ha tirado o lo ha dejado en un cofre, no hay nada que guardar; de los demás no se sabe)
+                    && (player != mc.player || player.getInventory().contains(stack -> HandBook.isAtlas(stack)))) {
+                BookReading.putAway(player);
+            }
+            state.inHand = inHand;
         }
     }
 
@@ -95,13 +127,14 @@ public final class BookHold {
             state.holding = true;
             state.stowing = false;
             state.age = 0;
+            state.speed = READ_SPEED;
         }
     }
 
     // Cuántos ticks hace que lo empuñó (como mucho, DONE)
     public static float age(@Nullable Entity holder, float partialTick) {
         State state = holder instanceof Player player ? STATES.get(player) : null;
-        return state == null || state.age >= DONE ? DONE : Math.max(0.0f, state.age + partialTick * (state.stowing ? -STOW_SPEED : 1.0f));
+        return state == null || state.age >= DONE ? DONE : Mth.clamp(state.age + partialTick * state.speed, 0.0f, DONE);
     }
 
     // ¿De quién es este libro? (el dibujante de objetos no lo dice: se busca quién lleva justo ese)

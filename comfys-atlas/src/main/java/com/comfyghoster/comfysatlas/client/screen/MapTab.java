@@ -123,7 +123,7 @@ public class MapTab implements AtlasScreen.Tab {
         int x0 = x0(), x1 = x1(), y0 = y0(), y1 = y1();
         // --- Las regiones del mapa ---
         MapStore.uploadDirty();
-        g.enableScissor(x0, y0, x1, y1);
+        AtlasScreen.clip(g, x0, y0, x1, y1);
         g.pose().pushPose();
         g.pose().translate(cx(), cy(), 0);
         g.pose().scale(zoom, zoom, 1);

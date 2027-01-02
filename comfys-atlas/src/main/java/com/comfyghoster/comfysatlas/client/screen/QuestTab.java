@@ -187,7 +187,7 @@ public class QuestTab implements AtlasScreen.Tab {
         BookArt.filter(g, font, done, dx, ay, showCompleted, mouseX, mouseY);
         // La lista
         int lt = listTop(), lb = listBottom();
-        g.enableScissor(x, lt, x + w, lb);
+        AtlasScreen.clip(g, x, lt, x + w, lb);
         int y = lt - scroll;
         if (rows.isEmpty()) {
             Component empty = Component.translatable(showCompleted ? "comfysatlas.quests.none_completed" : "comfysatlas.quests.none_active");
@@ -263,7 +263,7 @@ public class QuestTab implements AtlasScreen.Tab {
             detailScroll = 0;
         }
         QuestDefinition def = quest.def();
-        g.enableScissor(screen.rightX + 4, screen.pageY + 2, screen.rightX + screen.pageW - 2, bottom);
+        AtlasScreen.clip(g, screen.rightX + 4, screen.pageY + 2, screen.rightX + screen.pageW - 2, bottom);
         int y = top - detailScroll;
         // Título (y sello si está completada)
         int titleW = quest.state().completed ? w - 26 : w;

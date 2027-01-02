@@ -45,7 +45,14 @@ public final class HandBook {
         ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
         boolean isMain = event.getHand() == InteractionHand.MAIN_HAND;
         if (!isAtlas(event.getItemStack())) {
-            return;
+            // (Minecraft aún está bajando lo que llevabas: en cuanto el libro sale del bolsillo, manda el libro)
+            if (!BookReading.taking(player) || BookHold.age(player, mc.getTimer().getGameTimeDeltaPartialTick(false)) < BookHold.POCKET) {
+                return;
+            }
+            if (!isMain) {
+                event.setCanceled(true);
+                return;
+            }
         }
         // (con Comfy's First Person delante, el libro va en las manos del cuerpo: AtlasItemRenderer)
         if (FirstPersonCompat.active()) {

@@ -26,11 +26,15 @@ public final class BookReading {
         final ItemStack book = new ItemStack(ComfysAtlas.ATLAS.get());
         // Guardándolo: la animación va hacia atrás
         boolean leaving;
+        // Con prisa: ha cambiado de objeto
+        boolean hurry;
     }
 
     private static final Map<UUID, Reader> READERS = new HashMap<>();
     // Mi libro está saliendo: la pantalla se abre cuando la mano abre la tapa
     private static boolean opening;
+    // Ya lo tenía abierto en las manos: la pantalla no repite la apertura
+    private static boolean fromHands;
 
     private BookReading() {
     }
@@ -52,9 +56,38 @@ public final class BookReading {
         return HandBook.isAtlas(player.getInventory().getSelected()) ? null : reader.book;
     }
 
+    // ¿Lleva el Atlas de verdad en alguna mano?
+    private static boolean holdsReal(Player player) {
+        return HandBook.isAtlas(player.getInventory().getSelected()) || HandBook.isAtlas(player.getInventory().offhand.get(0));
+    }
+
     static boolean leaving(Player player) {
         Reader reader = READERS.get(player.getUUID());
         return reader != null && reader.leaving;
+    }
+
+    // ¿Se le ve un libro que ha sacado con la M?
+    static boolean taking(Player player) {
+        return READERS.containsKey(player.getUUID());
+    }
+
+    static boolean hurrying(Player player) {
+        Reader reader = READERS.get(player.getUUID());
+        return reader != null && reader.hurry;
+    }
+
+    // Llevaba el libro y ha elegido otro objeto: lo guarda deprisa, y entonces aparece lo nuevo. (Cada cliente lo ve por su cuenta: no hace falta avisar)
+    static void putAway(Player player) {
+        Reader reader = READERS.computeIfAbsent(player.getUUID(), id -> new Reader());
+        reader.leaving = true;
+        reader.hurry = true;
+    }
+
+    // Ha vuelto al libro antes de terminar de guardarlo: se abre otra vez desde donde iba
+    static void holdAgain(Player player) {
+        if (leaving(player)) {
+            READERS.remove(player.getUUID());
+        }
     }
 
     // La tecla M (o usar el libro)
@@ -77,15 +110,17 @@ public final class BookReading {
             mc.gameMode.releaseUsingItem(player);
         }
         opening = true;
+        fromHands = holdsReal(player) && BookHold.age(player, 0.0f) >= BookHold.OPEN;
         start(player);
         tell(player, true);
         tickMine(mc, player);
     }
 
     private static void start(Player player) {
-        boolean held = HandBook.isAtlas(player.getMainHandItem());
+        boolean held = HandBook.isAtlas(player.getMainHandItem()) || holdsReal(player);
         Reader reader = READERS.computeIfAbsent(player.getUUID(), id -> new Reader());
         reader.leaving = false;
+        reader.hurry = false;
         if (!held) {
             BookHold.begin(player);
         }
@@ -96,7 +131,7 @@ public final class BookReading {
         if (reader == null || reader.leaving) {
             return;
         }
-        if (HandBook.isAtlas(player.getInventory().getSelected())) {
+        if (holdsReal(player)) {
             // (es lo que lleva en la mano: lo sigue sosteniendo abierto)
             READERS.remove(player.getUUID());
         } else {
@@ -150,7 +185,7 @@ public final class BookReading {
                 leave(player);
             } else if (BookHold.age(player, 0.0f) >= BookHold.GRAB) {
                 opening = false;
-                mc.setScreen(new AtlasScreen());
+                mc.setScreen(fromHands ? new AtlasScreen().fromHands() : new AtlasScreen());
             }
         } else if (!reader.leaving && !(mc.screen instanceof AtlasScreen screen && !screen.isClosing())) {
             leave(player);
