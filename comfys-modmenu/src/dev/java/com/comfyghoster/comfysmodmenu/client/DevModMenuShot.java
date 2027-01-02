@@ -46,6 +46,10 @@ public final class DevModMenuShot {
         }
         int t = ++ticks;
         String mode = testTarget(mc);
+        if (mode.startsWith("cafe")) {
+            coffeeTest(mc, t);
+            return;
+        }
         if (mode.startsWith("aldeano")) {
             // El tendero de la portada: sube, mira, y se tira al ir a ver una lista; y vuelve
             if (t == 2) {
@@ -301,6 +305,62 @@ public final class DevModMenuShot {
     }
 
     // Prueba de la tienda ("tienda" en el archivo de la prueba): buscar, elegir, instalar un mod que necesita otro, deshacerlo y volver a ponerlo
+    // "cafe": la sección del creador en varias fichas, abrir un enlace (sale el aviso de Minecraft) e instalar algo para oír al aldeano
+    private static final String[] COFFEE = { "create", "sodium", "farmers delight", "supplementaries", "waystones", "mouse tweaks" };
+    private static boolean listening;
+
+    private static void coffeeTest(Minecraft mc, int t) {
+        if (!listening) {
+            listening = true;
+            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.sound.PlaySoundEvent.class, e -> {
+                if (e.getName().startsWith("entity.villager")) {
+                    ComfysModMenu.LOGGER.info("[DevModMenuShot] SUENA {} (instalacion: {})", e.getName(), Installer.job().phase());
+                }
+            });
+        }
+        if (t == 5) {
+            mc.setScreen(new ShopScreen(new TitleScreen()));
+            return;
+        }
+        ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
+        int i = (t - 20) / 90, in = (t - 20) % 90;
+        if (t >= 20 && i < COFFEE.length && shop != null) {
+            if (in == 0) {
+                Config.DARK_MODE.set(i % 2 == 1);
+                shop.devSearch(COFFEE[i]);
+            } else if (in == 62 || in == 80) {
+                String links = shop.devCreator();
+                if (in == 80) {
+                    ComfysModMenu.LOGGER.info("[DevModMenuShot] {}", links);
+                    shot(mc, "cafe-" + i);
+                }
+            }
+            return;
+        }
+        int end = t - 20 - COFFEE.length * 90;
+        switch (end) {
+            case 2 -> ComfysModMenu.LOGGER.info("[DevModMenuShot] clic en la primera red: {}", shop.devClick("social:0"));
+            case 8 -> {
+                ComfysModMenu.LOGGER.info("[DevModMenuShot] pantalla tras el clic: {}", mc.screen == null ? null : mc.screen.getClass().getSimpleName());
+                shot(mc, "cafe-enlace");
+            }
+            case 10 -> mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+            case 16 -> shop.devPress("install");
+            case 90 -> shop.devPress("confirm");
+            case 200 -> ComfysModMenu.LOGGER.info("[DevModMenuShot] instalacion: {}", Installer.job().phase());
+            case 202 -> {
+                Installer.dismiss();
+                shop.devPress("undo");
+            }
+            case 210 -> {
+                Config.DARK_MODE.set(wasDark);
+                mc.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
     private static void shopTest(Minecraft mc, int t) {
         ShopScreen shop = mc.screen instanceof ShopScreen s ? s : null;
         if (t > 32 && t < 1202 && shop == null) {

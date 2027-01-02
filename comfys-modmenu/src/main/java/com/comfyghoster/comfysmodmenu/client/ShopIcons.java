@@ -44,7 +44,11 @@ enum ShopIcons {
     // Paquetes de datos: un pergamino escrito
     SCROLL("k5A3A1C pF3E2B8 sD2B37C g3FBF5F rE2493B b3E8FE0",
             "............", ".kkkkkkkkk..", "kssppppppsk.", "kskppppppsk.", ".kkpggggpsk.", "..kppppppsk.",
-            "..kprrrppsk.", "..kppppppsk.", "..kpbbbbpskk", "..kppppkkssk", "..kppppkssk.", "...kkkkkkk..");
+            "..kprrrppsk.", "..kppppppsk.", "..kpbbbbpskk", "..kppppkkssk", "..kppppkssk.", "...kkkkkkk.."),
+    // Apoya al creador: una taza de café con un corazón
+    CUP("k3B2314 wF7F1E6 sD8C9B0 c8A5228 lB9783F rE2493B vAEBFCB",
+            "....v..v....", "...v..v.....", "....v..v....", "............", ".kkkkkkkk...", ".kclcclckkk.",
+            ".kwwwwwskwsk", ".kwrrrwsk.wk", ".kwwrwwskwk.", ".kwwwwwskk..", "..ksssssk...", "kkkkkkkkkkk.");
 
     static final int SIZE = 12;
     // La textura, ampliada sin suavizar: para el difuminado, así quedan manchas de color y no un borrón
@@ -73,24 +77,27 @@ enum ShopIcons {
 
     // Siempre desde el hilo de dibujo
     RemoteImages.Image image() {
-        return IMAGES.computeIfAbsent(this, icon -> {
-            int[] colors = new int[128];
-            for (String color : icon.palette.split(" ")) {
-                int rgb = Integer.parseInt(color.substring(1), 16);
-                // (Minecraft guarda el color al revés: opacidad, azul, verde, rojo)
-                colors[color.charAt(0)] = 0xFF000000 | (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF;
+        return IMAGES.computeIfAbsent(this, icon -> bake("shop_icon/" + icon.name().toLowerCase(java.util.Locale.ROOT), icon.palette, icon.art));
+    }
+
+    // Convierte un dibujo escrito con letras en una textura (también los iconos de CreatorLinks)
+    static RemoteImages.Image bake(String path, String palette, String[] art) {
+        int[] colors = new int[128];
+        for (String color : palette.split(" ")) {
+            int rgb = Integer.parseInt(color.substring(1), 16);
+            // (Minecraft guarda el color al revés: opacidad, azul, verde, rojo)
+            colors[color.charAt(0)] = 0xFF000000 | (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF;
+        }
+        int side = SIZE * ZOOM;
+        NativeImage pixels = new NativeImage(side, side, true);
+        for (int y = 0; y < side; y++) {
+            for (int x = 0; x < side; x++) {
+                pixels.setPixelRGBA(x, y, colors[art[y / ZOOM].charAt(x / ZOOM)]);
             }
-            int side = SIZE * ZOOM;
-            NativeImage pixels = new NativeImage(side, side, true);
-            for (int y = 0; y < side; y++) {
-                for (int x = 0; x < side; x++) {
-                    pixels.setPixelRGBA(x, y, colors[icon.art[y / ZOOM].charAt(x / ZOOM)]);
-                }
-            }
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("comfysmodmenu", "shop_icon/" + icon.name().toLowerCase(java.util.Locale.ROOT));
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(pixels));
-            return new RemoteImages.Image(id, side, side);
-        });
+        }
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("comfysmodmenu", path);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(pixels));
+        return new RemoteImages.Image(id, side, side);
     }
 
     void draw(GuiGraphics g, int x, int y) {

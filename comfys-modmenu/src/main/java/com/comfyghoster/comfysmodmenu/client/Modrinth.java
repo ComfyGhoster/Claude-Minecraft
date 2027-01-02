@@ -42,7 +42,7 @@ public final class Modrinth {
     }
 
     record Project(String id, String slug, String title, String body, String iconUrl, List<GalleryImage> gallery, long downloads, long followers,
-            List<String> categories) {
+            List<String> categories, List<CreatorLinks.Link> links) {
         String pageUrl() {
             return "https://modrinth.com/project/" + slug;
         }
@@ -203,7 +203,8 @@ public final class Modrinth {
         return new Project(str(o, "id"), str(o, "slug"), str(o, "title"), str(o, "body"),
                 // (el icono original: el normal suele ser WEBP, que Minecraft no puede leer)
                 str(o, "raw_icon_url") != null ? str(o, "raw_icon_url") : str(o, "icon_url"), gallery,
-                o.has("downloads") ? o.get("downloads").getAsLong() : 0, o.has("followers") ? o.get("followers").getAsLong() : 0, categories);
+                o.has("downloads") ? o.get("downloads").getAsLong() : 0, o.has("followers") ? o.get("followers").getAsLong() : 0, categories,
+                CreatorLinks.read(o));
     }
 
     static String str(JsonObject o, String key) {

@@ -37,7 +37,12 @@ final class InstallDialog {
             }
             lastPhase = phase;
             if (phase == Installer.Phase.DONE) {
-                sound(SoundEvents.PLAYER_LEVELUP, 1.4f, 0.35f);
+                // (comprado en la tienda: el aldeano, contento)
+                if (Installer.job().update()) {
+                    sound(SoundEvents.PLAYER_LEVELUP, 1.4f, 0.35f);
+                } else {
+                    sound(SoundEvents.VILLAGER_YES, 1.0f, 0.8f);
+                }
             } else if (phase == Installer.Phase.ERROR) {
                 sound(SoundEvents.VILLAGER_NO, 1.0f, 0.4f);
             }

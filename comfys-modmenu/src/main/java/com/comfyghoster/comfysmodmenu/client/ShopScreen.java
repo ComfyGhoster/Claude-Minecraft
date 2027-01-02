@@ -666,26 +666,30 @@ public class ShopScreen extends Screen {
     // El encabezado de una fila: un recuadro con su icono y, detrás, ese mismo icono difuminado. Todo él se pulsa para abrir su lista; al pasar el ratón se
     // levanta, se ilumina, el icono da un saltito y la flecha se desliza
     private void drawRowHeader(GuiGraphics g, Explore.Row row, int x0, int x1, int y, int clip0, int clip1, int mouseX, int mouseY) {
+        drawHeader(g, "all:" + row.id(), ShopIcons.of(row.id()), rowTitle(row), Component.translatable("comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT)
+                + ".why"), !row.loading(), x0, x1, y, clip0, clip1, mouseX, mouseY);
+    }
+
+    private void drawHeader(GuiGraphics g, String key, ShopIcons icon, Component title, Component why, boolean opens, int x0, int x1, int y, int clip0, int clip1,
+            int mouseX, int mouseY) {
         int hy0 = Math.max(y - 4, clip0);
         int hy1 = Math.min(y + 23, clip1);
-        boolean on = !row.loading() && hy1 > hy0 && over("all:" + row.id(), x0, hy0, x1, hy1, mouseX, mouseY);
-        float h = hover("all:" + row.id(), on);
-        float sink = pressed("all:" + row.id());
+        boolean on = opens && hy1 > hy0 && over(key, x0, hy0, x1, hy1, mouseX, mouseY);
+        float h = hover(key, on);
+        float sink = pressed(key);
         int top = y - 4 - Math.round(2 * h * (1.0f - sink));
         Round.fill(g, x0, y - 2, x1, y + 24, 4, T.buttonShadow());
         Round.fill(g, x0, top, x1, top + 27, 4, h > 0.5f ? T.accent() : T.outline());
         Round.fill(g, x0 + 1, top + 1, x1 - 1, top + 26, 3, T.button());
-        ShopIcons icon = ShopIcons.of(row.id());
         Backdrop.fromTop(g, icon.image(), x0 + 1, top + 1, x1 - 1, 22, T.button(), 3, anim.getOrDefault("theme", 0.0f));
         Round.fill(g, x0 + 1, top + 1, x1 - 1, top + 26, 3, withAlpha(0xFFFFFFFF, 0.16f * h));
         // (el saltito: dos botes cada vez más pequeños mientras el ratón esté encima)
         float beat = (Util.getMillis() % 900L) / 900.0f;
         int hop = Math.round(h * 2.4f * Math.abs(Mth.sin(beat * Mth.TWO_PI)) * (1.0f - beat));
         icon.draw(g, x0 + 6, top + 7 - hop);
-        g.drawString(font, rowTitle(row).copy().withStyle(ChatFormatting.BOLD), x0 + 23 + Math.round(2 * h), top + 5, T.text(), false);
-        g.drawString(font, font.plainSubstrByWidth(Component.translatable("comfysmodmenu.explore." + row.id().name().toLowerCase(Locale.ROOT) + ".why")
-                .getString(), x1 - x0 - 48), x0 + 23 + Math.round(2 * h), top + 15, lerpColor(T.subtext(), T.text(), 0.4f), false);
-        if (!row.loading()) {
+        g.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), x0 + 23 + Math.round(2 * h), top + 5, T.text(), false);
+        g.drawString(font, font.plainSubstrByWidth(why.getString(), x1 - x0 - 48), x0 + 23 + Math.round(2 * h), top + 15, lerpColor(T.subtext(), T.text(), 0.4f), false);
+        if (opens) {
             int slide = Math.round(h * (2.0f + 1.5f * Mth.sin(Util.getMillis() / 130.0f)));
             drawIcon(g, ModMenuScreen.ARROW_RIGHT, x1 - 18 + slide, top + 10, lerpColor(T.subtext(), T.accentText(), h));
         }
@@ -1122,10 +1126,41 @@ public class ShopScreen extends Screen {
             }
             y += line.height();
         }
+        y = drawCreator(g, e, x0, x1 - 4, y + 12, mouseX, mouseY);
         g.disableScissor();
         int content = y - start + 8;
         detailScrollTarget = Mth.clamp(detailScrollTarget, 0, Math.max(0, content - (detailBottom - detailTop)));
         scrollbar(g, detailRight - 6, detailTop, detailBottom, content, detailScroll);
+    }
+
+    // AL FINAL DE CADA FICHA: apoyar y seguir a quien lo hizo. El encabezado abre el primer sitio donde apoyarle (si tiene alguno); debajo, un botón por red
+    private int drawCreator(GuiGraphics g, Shop.Entry e, int x0, int x1, int y, int mouseX, int mouseY) {
+        List<CreatorLinks.Link> links = CreatorLinks.of(e);
+        boolean support = links.get(0).network().support;
+        drawHeader(g, "social:0:top", ShopIcons.CUP, Component.literal("Buy me a Coffee"),
+                Component.translatable(support ? "comfysmodmenu.creator.support" : "comfysmodmenu.creator.follow", e.author()), support, x0, x1, y, detailTop, detailBottom,
+                mouseX, mouseY);
+        y += 29;
+        int w = (x1 - x0 - 4) / 2;
+        for (int i = 0; i < links.size(); i++) {
+            CreatorLinks.Network network = links.get(i).network();
+            int bx = x0 + i % 2 * (w + 4);
+            int by = y + i / 2 * 23;
+            int hy0 = Math.max(by, detailTop);
+            int hy1 = Math.min(by + 20, detailBottom);
+            if (hy1 <= hy0) {
+                continue;
+            }
+            String key = "social:" + i;
+            float h = hover(key, over(key, bx, hy0, bx + w, hy1, mouseX, mouseY));
+            float sink = pressed(key);
+            drawButton(g, bx, by, w, 20, h, sink, false, true);
+            int down = Math.round(2 * sink);
+            network.draw(g, bx + 5, by + 3 + down);
+            String name = network.label.isEmpty() ? Component.translatable("comfysmodmenu.creator." + network.name().toLowerCase(Locale.ROOT)).getString() : network.label;
+            g.drawString(font, font.plainSubstrByWidth(name, w - 28), bx + 22, by + 5 + down, T.text(), false);
+        }
+        return y + (links.size() + 1) / 2 * 23;
     }
 
     // Sus fotos, sin las WEBP (Minecraft no sabe leerlas; se ven en su página de Modrinth)
@@ -1293,6 +1328,14 @@ public class ShopScreen extends Screen {
         } else if (key.startsWith("fav:")) {
             Shop.Entry entry = find(key.split(":")[1]);
             pitch = entry != null && Favorites.toggle(entry) ? 1.7f : 0.8f;
+        } else if (key.startsWith("social:")) {
+            // Las redes del creador: se abren en el navegador (Minecraft enseña antes la dirección)
+            List<CreatorLinks.Link> links = selected == null ? List.of() : CreatorLinks.of(selected);
+            int i = Integer.parseInt(key.split(":")[1]);
+            if (i < links.size()) {
+                openLink(links.get(i).url());
+            }
+            pitch = 1.35f;
         } else if (key.startsWith("sort:")) {
             sort = Shop.Sort.valueOf(key.substring(5));
             newSearch();
@@ -1500,6 +1543,12 @@ public class ShopScreen extends Screen {
 
     void devHover(String key) {
         devHovered = key;
+    }
+
+    // (al final de la ficha, y los enlaces de su creador)
+    String devCreator() {
+        detailScrollTarget = 1.0e5;
+        return selected == null ? "nada" : selected.title() + " de " + selected.author() + ": " + CreatorLinks.of(selected);
     }
 
     void devPress(String key) {
