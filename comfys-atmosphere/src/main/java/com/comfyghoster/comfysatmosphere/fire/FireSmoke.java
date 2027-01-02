@@ -199,6 +199,8 @@ public final class FireSmoke {
             float px = (float) (Mth.lerp(partialTick, p.ox, p.x) - c.x);
             float py = (float) (Mth.lerp(partialTick, p.oy, p.y) - c.y);
             float pz = (float) (Mth.lerp(partialTick, p.oz, p.z) - c.z);
+            // (la niebla también lo borra)
+            alpha *= com.comfyghoster.comfysatmosphere.fog.FogOnScreen.clear(px, py, pz);
             float cos = Mth.cos(p.roll) * half;
             float sin = Mth.sin(p.roll) * half;
             // Las esquinas, giradas por "roll" en el plano de la pantalla

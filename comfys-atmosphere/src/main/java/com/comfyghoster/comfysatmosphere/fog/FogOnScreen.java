@@ -47,6 +47,13 @@ public final class FogOnScreen {
         return k * k;
     }
 
+    // Lo que dibujamos nosotros sin niebla (estelas y polvo del viento, humo): cuánto se ve en un punto (x, y, z desde la cámara). 1 = del todo,
+    // 0 = la niebla lo tapa. La misma curva que la niebla de los bloques en Minecraft
+    public static float clear(float x, float y, float z) {
+        float k = Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - start) / (end - start), 0.0f, 1.0f);
+        return 1.0f - k * k * (3.0f - 2.0f * k);
+    }
+
     // x: inicio, y: fin, z y w: 1/P00 y 1/P11 de la cámara (para la distancia real también en las esquinas de la pantalla)
     public static void send(ShaderInstance shader, Matrix4f projection) {
         shader.safeGetUniform("FogRange").set(ignoreForTests ? NO_FOG : start, ignoreForTests ? NO_FOG * 2.0f : end,

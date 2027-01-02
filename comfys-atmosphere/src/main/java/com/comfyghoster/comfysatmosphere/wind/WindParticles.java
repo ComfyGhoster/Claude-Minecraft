@@ -432,6 +432,9 @@ public final class WindParticles {
                     float a0 = s.alpha * grown * fadeAlong(u0);
                     float a1 = s.alpha * grown * fadeAlong(u1);
                     int j = i - 1;
+                    // (la niebla, también la de dentro de una nube, las borra)
+                    a0 *= com.comfyghoster.comfysatmosphere.fog.FogOnScreen.clear(xs[j], ys[j], zs[j]);
+                    a1 *= com.comfyghoster.comfysatmosphere.fog.FogOnScreen.clear(xs[i], ys[i], zs[i]);
                     buffer.addVertex(xs[j] - prevLx, ys[j] - prevLy, zs[j] - prevLz).setUv(0.75f, 0.0f).setColor(s.r, s.g, s.b, a0);
                     buffer.addVertex(xs[j] + prevLx, ys[j] + prevLy, zs[j] + prevLz).setUv(0.75f, 1.0f).setColor(s.r, s.g, s.b, a0);
                     buffer.addVertex(xs[i] + sx, ys[i] + sy, zs[i] + sz).setUv(0.75f, 1.0f).setColor(s.r, s.g, s.b, a1);
@@ -484,6 +487,7 @@ public final class WindParticles {
             if (px * look.x() + py * look.y() + pz * look.z() < -1.0f) {
                 continue;
             }
+            alpha *= com.comfyghoster.comfysatmosphere.fog.FogOnScreen.clear(px, py, pz);
             float half = m.size * (1.0f + 0.4f * against);
             float ax = left.x() * half;
             float ay = left.y() * half;
