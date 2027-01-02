@@ -555,7 +555,9 @@ public final class FirstPersonLayer {
             spin = approach(spin, spinning && spinTicks <= spinLength + 1 ? 1.0f : 0.0f, 0.5f);
             // Cuerpo entero: no tumbado (gateo, nado), planeando con élitros ni con el tridente (ahí el cuerpo de pie quedaría mal)
             bodyVisible = Config.FULL_BODY.get() && crawl < 0.05f && swim < 0.05f && !player.isVisuallySwimming() && !player.isFallFlying()
-                    && !player.isAutoSpinAttack();
+                    && !player.isAutoSpinAttack()
+                    // (tumbado boca abajo en el doble salto con el tridente: el cuerpo queda detrás de los ojos)
+                    && Bridges.viewDrop(1.0f) <= 0.0f;
             // A caballo (también mula, burro, llama no: solo los que se guían; el camello es un AbstractHorse): la velocidad de la montura
             rideO = ride;
             gaitO = gait;
@@ -584,7 +586,7 @@ public final class FirstPersonLayer {
                     || "RUN_SLASH".equals(strike));
             toolRealO = toolReal;
             toolReal = approach(toolReal, tool ? 1.0f : 0.0f, 0.5f);
-            boolean heavy = strike != null && (strike.startsWith("SHIELD_") || strike.startsWith("MACE_"));
+            boolean heavy = strike != null && (strike.startsWith("SHIELD_") || strike.startsWith("MACE_") || strike.startsWith("TIDE_"));
             toolStrike = approach(toolStrike, heavy ? 1.0f : 0.0f, 0.5f);
             hookRight = approach(hookRight, "RIGHT_HOOK".equals(strike) ? 1.0f : 0.0f, 0.6f);
             hookLeft = approach(hookLeft, "HOOK".equals(strike) ? 1.0f : 0.0f, 0.6f);
@@ -928,7 +930,8 @@ public final class FirstPersonLayer {
             float idleW = Math.max(0.0f, 1.0f - action - envW - useW);
             float yawDiff = Mth.wrapDegrees(Mth.lerp(tickDelta, player.yHeadRotO, player.yHeadRot)
                     - Mth.lerp(tickDelta, player.yBodyRotO, player.yBodyRot)) * Mth.DEG_TO_RAD;
-            float look = Mth.lerp(tickDelta, player.xRotO, player.getXRot()) * Mth.DEG_TO_RAD;
+            // (con lo que la baja un movimiento: los brazos van con la vista)
+            float look = (Mth.lerp(tickDelta, player.xRotO, player.getXRot()) + Bridges.viewDrop(tickDelta)) * Mth.DEG_TO_RAD;
             lookNow = look;
             strikeNow = c;
             moveNow = m * (1.0f - c);

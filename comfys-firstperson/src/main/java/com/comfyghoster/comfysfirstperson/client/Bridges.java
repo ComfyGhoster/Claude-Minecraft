@@ -92,6 +92,31 @@ final class Bridges {
     private static Method dash;
 
     // Cuándo fue el último dash en el agua de Comfy's Movements (milisegundos; muy antiguo si no hay)
+    // Cuántos grados baja la vista por un movimiento de Comfy's Movements (el doble salto con el tridente); 0 sin él
+    private static java.lang.reflect.Method viewDrop;
+    private static boolean triedDrop;
+
+    static float viewDrop(float partialTick) {
+        if (!triedDrop) {
+            triedDrop = true;
+            if (ModList.get().isLoaded("comfysmovements")) {
+                try {
+                    viewDrop = Class.forName("com.comfyghoster.comfysmovements.client.MovementsClientApi").getMethod("viewDrop", float.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    viewDrop = null;
+                }
+            }
+        }
+        if (viewDrop == null) {
+            return 0.0f;
+        }
+        try {
+            return (Float) viewDrop.invoke(null, partialTick);
+        } catch (ReflectiveOperationException e) {
+            return 0.0f;
+        }
+    }
+
     static long swimDashMillis() {
         if (!triedDash) {
             triedDash = true;
