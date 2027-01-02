@@ -4,7 +4,7 @@ package com.comfyghoster.comfysscarymonsters.client;
 // "gradlew build". ComfysScaryMonstersClient llama a init() por su nombre (si la clase no está, como en el jar publicado, no pasa nada).
 // Cada prueba arranca solo si existe su archivo marcador en run/:
 //   comfysscarymonsters-cojera.txt (DevShambleTest), -reacciones.txt (DevReactionTest), -sigilo.txt (DevStealthTest),
-//   -lunazombie.txt (DevZombieMoonTest) y -jugador.txt (DevPlayerAnimTest)
+//   -lunazombie.txt (DevZombieMoonTest), -jugador.txt (DevPlayerAnimTest) y -agarre.txt (DevGrabTest)
 public final class DevTests {
     private DevTests() {
     }
@@ -15,5 +15,6 @@ public final class DevTests {
         DevStealthTest.init();
         DevZombieMoonTest.init();
         DevPlayerAnimTest.init();
+        DevGrabTest.init();
     }
 }

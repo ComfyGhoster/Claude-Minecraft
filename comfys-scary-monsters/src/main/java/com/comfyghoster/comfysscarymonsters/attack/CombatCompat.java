@@ -15,6 +15,9 @@ public final class CombatCompat {
     private static Method inDuel;
     private static boolean triedAnnounce;
     private static Method announce;
+    private static boolean triedShake;
+    private static Method shakeOff;
+    private static Method shakeImpact;
 
     private CombatCompat() {
     }
@@ -42,6 +45,42 @@ public final class CombatCompat {
             ComfysScaryMonsters.LOGGER.warn("Announcing a hit to Comfy's Combat failed; disabling it", e);
             announce = null;
             return 0;
+        }
+    }
+
+    // Quitarse al zombi de encima con el gesto del arma que lleva el jugador (Combat lo anima y lo reparte a todos). { ticks hasta que sale despedido,
+    // velocidad al frente, hacia arriba, hacia la izquierda }, o null si Combat no está (entonces, el gesto de siempre)
+    static double[] shakeOff(ServerPlayer player) {
+        if (!triedShake) {
+            triedShake = true;
+            if (ModList.get().isLoaded("comfyscombat")) {
+                try {
+                    Class<?> api = Class.forName("com.comfyghoster.comfyscombat.CombatApi");
+                    shakeImpact = api.getMethod("shakeOffImpact", ServerPlayer.class, LivingEntity.class);
+                    shakeOff = api.getMethod("shakeOff", ServerPlayer.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    ComfysScaryMonsters.LOGGER.warn("Comfy's Combat is installed but too old to shake zombies off with each weapon (update it)");
+                }
+            }
+        }
+        if (shakeOff == null) {
+            return null;
+        }
+        try {
+            return shakeOff.invoke(null, player) instanceof double[] plan && plan.length == 4 ? plan : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ComfysScaryMonsters.LOGGER.warn("Shaking a zombie off with Comfy's Combat failed; disabling it", e);
+            shakeOff = null;
+            return null;
+        }
+    }
+
+    // El momento en que sale despedido: sonido, chispas y pausa del arma
+    static void shakeImpact(ServerPlayer player, LivingEntity zombie) {
+        try {
+            shakeImpact.invoke(null, player, zombie);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ComfysScaryMonsters.LOGGER.warn("The effects of shaking a zombie off failed", e);
         }
     }
 

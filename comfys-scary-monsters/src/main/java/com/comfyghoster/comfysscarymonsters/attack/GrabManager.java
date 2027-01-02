@@ -79,6 +79,8 @@ public final class GrabManager {
         boolean riding;
         // Cuándo lo lanza el jugador tras soltarse (0 = todavía no se ha soltado)
         long throwAt;
+        // Con Comfy's Combat: cómo se lo quita según su arma (ver CombatCompat.shakeOff); null = el gesto de siempre
+        double[] shake;
     }
 
     // Agarres en curso, por jugador
@@ -208,9 +210,11 @@ public final class GrabManager {
     // Mientras tanto sigue quieto (los brazos están ocupados) pero el zombi ya no muerde
     private static void startThrow(Grab grab) {
         grab.progress = 1.0F;
-        grab.throwAt = grab.player.level().getGameTime() + THROW_AT_TICK;
+        grab.shake = CombatCompat.shakeOff(grab.player);
+        grab.throwAt = grab.player.level().getGameTime() + (grab.shake != null ? Math.max(1, (int) grab.shake[0]) : THROW_AT_TICK);
         sync(grab, true);
-        MobAnimPayload.send(grab.player, MobAnim.THROW_OFF, THROW_ANIM_TICKS);
+        // (con Combat, el gesto es suyo: cada arma a su manera)
+        MobAnimPayload.send(grab.player, grab.shake != null ? MobAnim.NONE : MobAnim.THROW_OFF, grab.shake != null ? 0 : THROW_ANIM_TICKS);
         grab.zombie.playSound(SoundEvents.ZOMBIE_HURT, 1.0F, 1.2F);
     }
 
@@ -356,10 +360,18 @@ public final class GrabManager {
                 // Sale de encima de tu cabeza, por delante, y vuela agitando los brazos
                 zombie.moveTo(player.getX() + forward.x * 0.6, player.getY() + 1.3, player.getZ() + forward.z * 0.6,
                         zombie.getYRot(), 0.0F);
-                zombie.setDeltaMovement(forward.x * THROW_SPEED, THROW_LIFT, forward.z * THROW_SPEED);
+                if (grab.shake != null) {
+                    // Hacia donde va el golpe de su arma (la izquierda de "forward" es (z, -x))
+                    double ahead = grab.shake[1];
+                    double left = grab.shake[3];
+                    zombie.setDeltaMovement(forward.x * ahead + forward.z * left, grab.shake[2], forward.z * ahead - forward.x * left);
+                    CombatCompat.shakeImpact(player, zombie);
+                } else {
+                    zombie.setDeltaMovement(forward.x * THROW_SPEED, THROW_LIFT, forward.z * THROW_SPEED);
+                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
+                            player.getSoundSource(), 1.0F, 0.8F);
+                }
                 zombie.hurtMarked = true;
-                player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
-                        player.getSoundSource(), 1.0F, 0.8F);
                 MobAnimPayload.send(zombie, MobAnim.STAGGER, STAGGER_TICKS + 8);
             } else if (shove) {
                 // Te lo quitan de encima: sale despedido hacia atrás (detrás de ti) y se tambalea

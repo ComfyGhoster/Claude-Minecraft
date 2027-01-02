@@ -137,6 +137,10 @@ public final class GrabClient {
             pressShake--;
         }
 
+        // (quitándoselo de encima ya no forcejea: el gesto es firme y va hacia donde mira)
+        if (shakingOff(player)) {
+            return;
+        }
         struggle(player);
         if (ClientConfig.GRAB_HEAD_JERKS.get()) {
             headJerks(player);
@@ -224,7 +228,7 @@ public final class GrabClient {
 
     // Temblor y balanceo de la cámara mientras forcejeas
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        if (!isGrabbed() || !ClientConfig.GRAB_CAMERA_SHAKE.get()) {
+        if (!isGrabbed() || !ClientConfig.GRAB_CAMERA_SHAKE.get() || shakingOff(Minecraft.getInstance().player)) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -248,6 +252,11 @@ public final class GrabClient {
         event.setRoll(event.getRoll() + roll * ramp);
         event.setPitch(event.getPitch() + pitch * ramp);
         event.setYaw(event.getYaw() + yaw * ramp);
+    }
+
+    // ¿Ya se ha soltado y está quitándoselo de encima? (la barra llena y sin la pose de agarrado)
+    private static boolean shakingOff(AbstractClientPlayer player) {
+        return isGrabbed() && progress >= 1.0F && player != null && MobAnimClient.anim(player) != MobAnim.GRABBED;
     }
 
     // ---- Controles
@@ -286,6 +295,10 @@ public final class GrabClient {
                 ? MobAnimClient.elapsed(player, event.getPartialTick())
                 : -1.0F;
         if (!isGrabbed() && throwT < 0.0F) {
+            return;
+        }
+        // (soltándose con el gesto de su arma, el de Comfy's Combat: las manos son las de ese golpe)
+        if (shakingOff(player) && throwT < 0.0F) {
             return;
         }
         // No se dibuja lo normal (mano/objeto); en el turno de la mano principal dibujamos los dos brazos
@@ -384,7 +397,7 @@ public final class GrabClient {
 
     public static void renderHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (!isGrabbed() || mc.options.hideGui || mc.level == null) {
+        if (!isGrabbed() || mc.options.hideGui || mc.level == null || shakingOff(mc.player)) {
             return;
         }
         int cx = graphics.guiWidth() / 2;
