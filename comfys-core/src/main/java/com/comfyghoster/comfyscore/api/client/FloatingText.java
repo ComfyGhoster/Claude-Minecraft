@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import com.comfyghoster.comfyscore.ComfysCore;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -123,6 +124,12 @@ public final class FloatingText {
                         .add(0.0, FIRST_PERSON_LIFT, 0.0);
             } else {
                 position = entity.getPosition(partialTick).add(0.0, entity.getBbHeight() + OVER_HEAD, 0.0);
+            }
+            if (entry.icon() != null) {
+                // (los que llevan dibujo van a un lado, a la altura de la cara: encima de la cabeza taparían la brújula y los otros textos)
+                Vector3f left = camera.getLeftVector();
+                double side = entry.direction() != null ? 0.95 : 0.85;
+                position = position.add(-left.x() * side, entry.direction() != null ? -0.55 : -0.95, -left.z() * side);
             }
             position = position.add(0.0, RISE * age / LIFE_TICKS, 0.0);
             // Dos textos a la vez sobre el mismo (parar y esquivar casi juntos): cada uno en su renglón, el más nuevo abajo
