@@ -139,11 +139,12 @@ public final class BookHold {
         public void setupAnim(float tickDelta) {
             k = Mth.lerp(tickDelta, wO, w);
             Minecraft mc = Minecraft.getInstance();
-            if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
-                k = 0.0f;
-            }
             // (al sacar y guardar el libro, cada mano va cuando le toca)
             float[] opening = opening(player, tickDelta);
+            // (desde los ojos, solo con el libro contra el pecho: ahí Comfy's First Person enseña estos brazos)
+            if (player == mc.player && mc.options.getCameraType().isFirstPerson() && (opening == null || opening.length < 4 || opening[3] <= 0.0f)) {
+                k = 0.0f;
+            }
             // (pegando con él, los brazos son del golpe)
             if (opening != null && opening.length > 5) {
                 k *= 1.0f - opening[5];
@@ -152,6 +153,10 @@ public final class BookHold {
             k *= opening == null ? 1.0f : opening[2];
             // (agachado, el libro contra el pecho: brazos recogidos, antebrazos cruzados sobre él)
             hug = opening == null || opening.length < 4 ? 0.0f : opening[3];
+            if (hug > 0.0f && player == mc.player && mc.options.getCameraType().isFirstPerson()) {
+                // (desde los ojos se ve solo ya en el pecho: sin pasar por la postura de leer, que lo cruzaba por delante de la cara al levantarse)
+                hug = 1.0f;
+            }
             // (leyendo en grande, a la cara)
             near = opening == null || opening.length < 5 ? 0.0f : opening[4];
             float pitch = player.getViewXRot(tickDelta) * Mth.DEG_TO_RAD;
