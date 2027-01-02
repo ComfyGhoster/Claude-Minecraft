@@ -394,7 +394,7 @@ public final class MaceDive {
             absorb(other.pitch, -178, -164, -174, -30, -34, down, stun, end);
             absorb(other.yaw, 14 * m, 18 * m, 14 * m, 16 * m, 16 * m, down, stun, end);
             absorb(other.bend, -8, -62, -24, -14, -22, down, stun, end);
-            absorb(item.pitch, -80, -92, -82, 108, 104, down, stun, end);
+            absorb(item.pitch, -80, -92, -82, -108, -104, down, stun, end);
             absorb(a.body.pitch, -168, -174, -160, -45, -49, down, stun, end);
             absorb(a.body.y, 1.15, 0.72, 1.0, -0.34, -0.38, down, stun, end);
             absorb(a.body.yaw, 0, 0, 0, 0, 0, down, stun, end);
@@ -472,7 +472,7 @@ public final class MaceDive {
             settle(mainLeg.bend, 85, 82, 82, end);
             settle(otherLeg.pitch, -50, -50, -50, end);
             settle(otherLeg.bend, 70, 68, 68, end);
-            settle(item.pitch, 110, 102, 108, end);
+            settle(item.pitch, -110, -102, -108, end);
         });
     }
 
@@ -563,8 +563,8 @@ public final class MaceDive {
             key(otherLeg.bend, hit, 70, Ease.INQUAD);
             key(otherLeg.bend, end, 0, Ease.INOUTSINE);
             key(item.pitch, 0, -45, Ease.LINEAR);
-            key(item.pitch, hit, 105, Ease.INQUAD);
-            key(item.pitch, hit + 4, 100, Ease.LINEAR);
+            key(item.pitch, hit, -105, Ease.INQUAD);
+            key(item.pitch, hit + 4, -100, Ease.LINEAR);
             key(item.pitch, end, 0, Ease.INOUTSINE);
         });
     }

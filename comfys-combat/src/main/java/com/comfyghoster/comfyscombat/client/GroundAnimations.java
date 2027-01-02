@@ -35,7 +35,10 @@ final class GroundAnimations {
     static KeyframeAnimation of(Strike strike, boolean leftHanded, boolean armed) {
         long key = ((long) strike.ordinal() << 2) | (leftHanded ? 1L : 0L) | (armed ? 2L : 0L);
         return CACHE.computeIfAbsent(key, k -> build("ground_" + strike.name().toLowerCase() + (leftHanded ? "_left" : "_right")
-                + (armed ? "_armed" : ""), strike.length, false, a -> animate(a, strike, leftHanded, armed)));
+                + (armed ? "_armed" : ""), strike.length, false, a -> {
+                    animate(a, strike, leftHanded, armed);
+                    BladeRig.apply(a, strike, leftHanded);
+                }));
     }
 
     private static void animate(KeyframeAnimation.AnimationBuilder a, Strike strike, boolean leftHanded, boolean armed) {
@@ -294,8 +297,8 @@ final class GroundAnimations {
                 arm(p.other, 8, -8, 26 * m, -10 * m, -10, Ease.OUTQUAD);
                 arm(p.other, end, 0, 0, 0, 0, Ease.INOUTSINE);
                 item(p.item, 0, 0, Ease.LINEAR);
-                item(p.item, 4, -20, Ease.INQUAD);
-                item(p.item, 8, 40, Ease.OUTQUAD);
+                item(p.item, 4, 20, Ease.INQUAD);
+                item(p.item, 8, -40, Ease.OUTQUAD);
                 item(p.item, end, 0, Ease.INOUTSINE);
                 squat(a, p, 4, 8, 11, end);
             }
@@ -331,8 +334,8 @@ final class GroundAnimations {
                     arm(p.other, end, 0, 0, 0, 0, Ease.INOUTSINE);
                 }
                 item(p.item, 0, 0, Ease.LINEAR);
-                item(p.item, load, 40, Ease.INQUAD);
-                item(p.item, hit, -55, Ease.OUTQUAD);
+                item(p.item, load, -40, Ease.INQUAD);
+                item(p.item, hit, 55, Ease.OUTQUAD);
                 item(p.item, end, 0, Ease.INOUTSINE);
                 leg(p.otherLeg, 0, 0, 0, Ease.LINEAR);
                 leg(p.otherLeg, load, -35, 70, Ease.INQUAD);
@@ -436,6 +439,7 @@ final class GroundAnimations {
 
     // Cómo va el arma en la mano (girada sobre la muñeca: positivo = la punta hacia abajo/delante)
     private static void item(KeyframeAnimation.StateCollection item, int tick, double pitch, Ease ease) {
-        key(item.pitch, tick, pitch, ease);
+        // (en Player Animator, para que la punta siga al brazo el giro es negativo)
+        key(item.pitch, tick, -pitch, ease);
     }
 }

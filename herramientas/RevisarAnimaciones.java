@@ -70,6 +70,9 @@ public class RevisarAnimaciones {
                 OUT.add("ERROR    999 " + name + " " + t);
             }
         });
+        if (Boolean.getBoolean("hojas")) {
+            blades();
+        }
         OUT.sort(Comparator.comparing((String s) -> s.substring(0, 8)).thenComparing(s -> -Double.parseDouble(s.substring(8, 14).trim())));
         if (args.length > 1) {
             draw(args[1], args[2]);
@@ -194,6 +197,64 @@ public class RevisarAnimaciones {
             args[i] = o;
             call(m, base, options, args, i + 1);
         }
+    }
+
+    // ---- HACIA DÓNDE VA LA HOJA (-Dhojas=true): en cada impacto de cada golpe con arma, con el giro del cuerpo entero: cuánto apunta hacia arriba y hacia un
+    // lado (grados; 0 = al frente), lo que se aparta de la línea del antebrazo y hacia dónde se mueve la punta
+    static void blades() throws ReflectiveOperationException {
+        Class<?> type = Class.forName("com.comfyghoster.comfyscombat.Strike");
+        for (Object strike : type.getEnumConstants()) {
+            KeyframeAnimation a = ALL.get("WeaponAnimations.of[" + strike + ",false]");
+            if (a == null) {
+                continue;
+            }
+            int count = (int) type.getMethod("impactCount").invoke(strike);
+            StringBuilder line = new StringBuilder();
+            for (int i = 0; i < count; i++) {
+                int hit = (int) type.getMethod("impactTick", int.class).invoke(strike, i);
+                KeyframeAnimationPlayer p = new KeyframeAnimationPlayer(a);
+                Vector3f before = null;
+                for (int t = 0; t <= hit + 1; t++) {
+                    Vector3f[] b = blade(p);
+                    if (t >= hit - 1) {
+                        double up = Math.toDegrees(Math.asin(-b[0].y));
+                        double side = Math.toDegrees(Math.atan2(b[0].x, -b[0].z));
+                        line.append(String.format(Locale.ROOT, "%s[%3.0f arriba %4.0f lado %3.0f brazo] ", t == hit ? "*" : " ", up, side, Math.toDegrees(b[0].angle(b[1]))));
+                    }
+                    before = b[2];
+                    p.tick();
+                }
+            }
+            PrintStreamGuard.out.printf("HOJA %-18s %s%n", strike, line);
+        }
+        // Las demás animaciones que mueven el arma: los ticks en los que la punta mira hacia el propio hombro
+        ALL.forEach((name, a) -> {
+            var state = a.getBodyParts().get("rightItem");
+            if (name.startsWith("WeaponAnimations.of") || name.startsWith("combo") || state == null || !state.pitch.isEnabled()) {
+                return;
+            }
+            KeyframeAnimationPlayer p = new KeyframeAnimationPlayer(a);
+            StringBuilder back = new StringBuilder();
+            for (int t = 0; t <= Math.min(a.endTick, 200); t++) {
+                Vector3f[] b = blade(p);
+                if (Math.toDegrees(b[0].angle(b[1])) > 135) {
+                    back.append(t).append(" ");
+                }
+                p.tick();
+            }
+            if (!back.isEmpty()) {
+                PrintStreamGuard.out.println("HOMBRO_HOJA " + name + " ticks " + back + "de " + a.endTick);
+            }
+        });
+    }
+
+    // { hacia dónde apunta, hacia dónde va el antebrazo, dónde está la punta } en el mundo del modelo, con el cuerpo girado
+    static Vector3f[] blade(KeyframeAnimationPlayer p) {
+        Vec3f body = get(p, "body", TransformType.ROTATION);
+        Quaternionf whole = new Quaternionf().rotationZYX(body.getZ(), -body.getY(), -body.getX());
+        Quaternionf hand = turn(armTurn(p, "rightArm")).mul(bend(get(p, "rightArm", TransformType.BEND)));
+        Vector3f dir = new Quaternionf(whole).mul(hand).rotateX((float) (-Math.PI / 2)).rotateY((float) Math.PI).mul(turn(itemTurn(p, "rightArm"))).transform(new Vector3f(0, 1, 0));
+        return new Vector3f[] { dir, new Quaternionf(whole).mul(hand).transform(new Vector3f(0, 1, 0)), new Vector3f(dir).mul(14) };
     }
 
     // ---- Comprobarlas

@@ -107,7 +107,10 @@ public final class WeaponAnimations {
         String name = strike.name().toLowerCase() + (leftHanded ? "_left" : "_right") + "_" + combo + "_" + step;
         // Los golpes de la espada según la postura (a dos manos quieto, a una mano andando) van aparte: empiezan y acaban en esa postura
         if (StanceStrikes.handles(strike)) {
-            return build(name, strike.length, false, a -> StanceStrikes.animate(a, strike, leftHanded, combo, step));
+            return build(name, strike.length, false, a -> {
+                StanceStrikes.animate(a, strike, leftHanded, combo, step);
+                BladeRig.apply(a, strike, leftHanded);
+            });
         }
         // El TRIDENTE va entero aparte (TideAnimations): cada pose dice dónde está el asta y de ahí salen los brazos
         if (strike.isTide()) {
@@ -970,6 +973,7 @@ public final class WeaponAnimations {
                 spinFollow(a, end, BodyMotion.specOf(combo, step).look());
             }
             stance(a, main, other, end, Ease.INOUTSINE, m, fence);
+            BladeRig.apply(a, strike, leftHanded);
         });
     }
 
@@ -1104,10 +1108,10 @@ public final class WeaponAnimations {
             key(a.leftLeg.pitch, 4, -42, Ease.OUTQUAD);
             key(a.leftLeg.roll, 0, 0, Ease.LINEAR);
             key(a.leftLeg.roll, 4, 2, Ease.OUTQUAD);
-            // La hoja recta hacia abajo (con los brazos 22° adelantados, la espada se gira 90 + 22)
+            // La hoja recta hacia abajo (con los brazos 22° adelantados, la espada se gira 90 + 22; negativo = la punta sigue al brazo)
             key(item.pitch, 0, 0, Ease.LINEAR);
             key(item.pitch, 1, -30, Ease.OUTQUAD);
-            key(item.pitch, 4, 112, Ease.INCUBIC);
+            key(item.pitch, 4, -112, Ease.INCUBIC);
         });
     }
 
@@ -1144,7 +1148,7 @@ public final class WeaponAnimations {
             key(otherLeg.pitch, 1, -65, Ease.OUTCUBIC);
             key(otherLeg.pitch, 5, -65, Ease.LINEAR);
             key(otherLeg.pitch, end, 0, Ease.INOUTSINE);
-            key(item.pitch, 0, 112, Ease.LINEAR);
+            key(item.pitch, 0, -112, Ease.LINEAR);
             key(item.pitch, 1, BLADE_ALIGNED, Ease.OUTCUBIC);
             key(item.pitch, 5, BLADE_ALIGNED, Ease.LINEAR);
             key(item.pitch, end, 0, Ease.INOUTSINE);
