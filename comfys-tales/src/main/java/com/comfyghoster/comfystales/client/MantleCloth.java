@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.comfyghoster.comfyscore.api.client.RenderedEntity;
 import com.comfyghoster.comfyscore.api.client.WorldWind;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -109,6 +110,10 @@ final class MantleCloth {
     // usar la tela este fotograma
     static boolean update(AbstractClientPlayer player, PoseStack pose, float partialTicks) {
         Sim sim = SIMS.computeIfAbsent(player, p -> new Sim());
+        // (en la pasada de las sombras la pose no va respecto a la cámara: se usa la forma del último fotograma)
+        if (RenderedEntity.inShadows()) {
+            return sim.valid;
+        }
         sim.valid = false;
         try {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

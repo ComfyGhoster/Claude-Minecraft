@@ -34,5 +34,6 @@ public final class DevTests {
         com.comfyghoster.comfystales.client.DevMinecraftFaceTest.init();
         com.comfyghoster.comfystales.client.DevHairMoveTest.init();
         com.comfyghoster.comfystales.client.DevWindTest.init();
+        com.comfyghoster.comfystales.client.DevSwayTest.init();
     }
 }

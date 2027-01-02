@@ -6,6 +6,8 @@ import java.util.WeakHashMap;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.comfyghoster.comfyscore.api.client.WorldWind;
+import com.comfyghoster.comfyscore.api.client.RenderedEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -91,6 +93,10 @@ final class Cloth {
     // legAngle: cuánto se adelanta (paño de delante) o se atrasa (paño de detrás) la pierna que más, en radianes
     boolean update(AbstractClientPlayer player, PoseStack pose, float partialTicks, float legAngle) {
         Sim sim = sims.computeIfAbsent(player, p -> new Sim());
+        // (en la pasada de las sombras la pose no va respecto a la cámara: se usa la forma del último fotograma)
+        if (RenderedEntity.inShadows()) {
+            return sim.valid;
+        }
         sim.valid = false;
         sim.legAngle = Math.max(0.0f, legAngle);
         try {
@@ -123,7 +129,7 @@ final class Cloth {
         if (!(pinDistance < MAX_PIN_DISTANCE)) {
             return false;
         }
-        long now = System.nanoTime();
+        long now = WorldWind.nanos();
         double dt = Mth.clamp((now - sim.lastNanos) / 1.0e9, 0.0, MAX_FRAME_DT);
         boolean teleported = sim.init && Math.sqrt(sq(pins[mid] - sim.pinPrev[mid]) + sq(pins[mid + 1] - sim.pinPrev[mid + 1])
                 + sq(pins[mid + 2] - sim.pinPrev[mid + 2])) > TELEPORT_DISTANCE;

@@ -7,6 +7,8 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.comfyghoster.comfyscore.api.client.WorldWind;
+import com.comfyghoster.comfyscore.api.client.RenderedEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -114,6 +116,10 @@ final class ElfTail {
     // Avanza la simulación de este jugador hasta este fotograma ("pose" = la del torso). false = este fotograma no vale
     static boolean update(AbstractClientPlayer player, PoseStack pose, float partialTicks, float ageInTicks, float speed) {
         Sim sim = SIMS.computeIfAbsent(player, p -> new Sim());
+        // (en la pasada de las sombras la pose no va respecto a la cámara: se usa la forma del último fotograma)
+        if (RenderedEntity.inShadows()) {
+            return sim.valid;
+        }
         sim.valid = false;
         try {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -142,7 +148,7 @@ final class ElfTail {
         if (!(baseDistance < MAX_PIN_DISTANCE)) {
             return false;
         }
-        long now = System.nanoTime();
+        long now = WorldWind.nanos();
         double dt = Mth.clamp((now - sim.lastNanos) / 1.0e9, 0.0, MAX_FRAME_DT);
         boolean teleported = sim.init && Math.sqrt(sq(target[0] - sim.basePrevX) + sq(target[1] - sim.basePrevY)
                 + sq(target[2] - sim.basePrevZ)) > TELEPORT_DISTANCE;
