@@ -12,7 +12,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // POR DIVERSIÓN, SOLO EN CREATIVO: si dejas de volar en el aire y caes al suelo, o bajas volando hasta él, los bloques saltan en una onda como con el azote del mazo, más grande
-// cuanto más alto caes. Solo el dibujo, el polvo y el ruido (MaceSlam.landing): no rompe bloques ni daña a nadie, y lo ven todos.
+// cuanto más alto caes. Daña y lanza a las criaturas de
+// alrededor, también más cuanto más alto (MaceSlam.landing; a tus mascotas y aliados no). No rompe bloques, y lo ven todos.
 // Volando cuenta la última bajada seguida (no lo que volaste antes). Caerse andando por un borde no cuenta
 @EventBusSubscriber(modid = ComfysCombat.MODID)
 public final class CreativeLanding {
@@ -26,6 +27,7 @@ public final class CreativeLanding {
 
     // Ticks que se puede parar a mitad de la bajada sin que vuelva a contar desde ahí
     private static final int PAUSE_TICKS = 5;
+    private static final double GROUND_GAP = 0.2;
 
     // Por jugador: desde qué altura baja (NaN: no viene de volar), dónde estaba en el tick anterior y cuánto lleva sin bajar
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
@@ -38,6 +40,7 @@ public final class CreativeLanding {
 
     // Para las pruebas: el radio de la última onda
     public static volatile double lastRadius;
+    public static volatile double lastGap;
 
     private CreativeLanding() {
     }
@@ -56,6 +59,10 @@ public final class CreativeLanding {
         boolean flying = player.getAbilities().flying;
         if (player.isPassenger() || player.isInWater() || player.isInLava() || player.isFallFlying() || player.onClimbable()) {
             state.from = Double.NaN;
+        } else if (player.onGround() && !standing(player)) {
+            // (dice que pisa suelo pero está en el aire: ni da el golpe ni se olvida desde dónde cae)
+            state.lastY = y;
+            return;
         } else if (player.onGround()) {
             double fallen = state.from - y;
             state.from = Double.NaN;
@@ -64,7 +71,8 @@ public final class CreativeLanding {
                 // (con la raíz: de 5 a 10 bloques se nota tanto como de 40 a 80)
                 double force = Math.sqrt(Mth.clamp((fallen - MIN_FALL) / (MAX_FALL - MIN_FALL), 0.0, 1.0));
                 lastRadius = Mth.lerp(force, MIN_RADIUS, MAX_RADIUS);
-                MaceSlam.landing(player, lastRadius, fallen >= GREAT_FALL);
+                lastGap = gap(player);
+                MaceSlam.landing(player, lastRadius, fallen >= GREAT_FALL, force);
             }
         } else if (flying) {
             state.level = y < state.lastY - 0.01 ? 0 : state.level + 1;
@@ -76,6 +84,21 @@ public final class CreativeLanding {
             state.from = Math.max(state.from, y);
         }
         state.lastY = y;
+    }
+
+    // ¿Hay un bloque de verdad justo bajo los pies? Lo de "en el suelo" lo dice la pantalla de cada jugador y a veces sale en plena caída: la onda
+    // reventaba en el aire
+    private static boolean standing(ServerPlayer player) {
+        return player.level().getBlockCollisions(player, player.getBoundingBox().move(0.0, -GROUND_GAP, 0.0)).iterator().hasNext();
+    }
+
+    // (pruebas) Lo que hay de los pies al suelo
+    private static double gap(ServerPlayer player) {
+        double down = 0.0;
+        while (down < 20.0 && player.level().noCollision(player, player.getBoundingBox().move(0.0, -down - 0.05, 0.0))) {
+            down += 0.05;
+        }
+        return down;
     }
 
     @SubscribeEvent

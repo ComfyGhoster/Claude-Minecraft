@@ -67,6 +67,22 @@ public final class MaceSlam {
         float lift = Config.MACE_SLAM_LIFT.get().floatValue() * (great ? 1.0f : 0.75f);
         float baseDamage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * Config.MACE_SLAM_DAMAGE_MULTIPLIER.get()
                 * (great ? 1.0 : 0.7));
+        List<LivingEntity> landed = strikeAround(player, center, radius, lift, baseDamage, weapon, fx, fz);
+        groundEffects(player, center, radius, great, MaceFxPayload.SLAM, true);
+        if (!landed.isEmpty()) {
+            ServerHitStop.impact(player, landed, HitStopTimes.spin(great) + 2, 3, false, 0.4);
+            if (player.getMainHandItem() == weapon) {
+                weapon.hurtAndBreak(Math.min(3, landed.size()), player, EquipmentSlot.MAINHAND);
+            }
+        }
+        player.causeFoodExhaustion(great ? 1.2f : 0.6f);
+    }
+
+    // Golpea y lanza por los aires a los que pilla la onda (más cuanto más cerca del centro); al caer quedan derribados. (fx, fz) = hacia dónde sale el
+    // que está justo en el centro. Devuelve a quiénes dio
+    private static List<LivingEntity> strikeAround(ServerPlayer player, Vec3 center, double radius, float lift, float baseDamage, ItemStack weapon,
+            double fx, double fz) {
+        ServerLevel level = player.serverLevel();
         DamageSource source = player.damageSources().playerAttack(player);
         AABB area = new AABB(center.x - radius, center.y - BELOW, center.z - radius, center.x + radius, center.y + ABOVE, center.z + radius);
         List<LivingEntity> landed = new ArrayList<>();
@@ -103,14 +119,7 @@ public final class MaceSlam {
             }
             EnchantmentHelper.doPostAttackEffects(level, target, source);
         }
-        groundEffects(player, center, radius, great, MaceFxPayload.SLAM, true);
-        if (!landed.isEmpty()) {
-            ServerHitStop.impact(player, landed, HitStopTimes.spin(great) + 2, 3, false, 0.4);
-            if (player.getMainHandItem() == weapon) {
-                weapon.hurtAndBreak(Math.min(3, landed.size()), player, EquipmentSlot.MAINHAND);
-            }
-        }
-        player.causeFoodExhaustion(great ? 1.2f : 0.6f);
+        return landed;
     }
 
     // Un golpe al suelo de un combo (Strike.MACE_SLAM, MACE_GROUND_SMASH): solo la onda pequeña, el polvo y el ruido (el daño ya lo hace el
@@ -127,8 +136,17 @@ public final class MaceSlam {
         groundEffects(player, player.position(), radius, great, MaceFxPayload.SLAM, false);
     }
 
-    // Caer en creativo tras dejar de volar (CreativeLanding)
-    static void landing(ServerPlayer player, double radius, boolean great) {
+    // Caer en creativo tras dejar de volar (CreativeLanding). force: de 0 (la caída más baja) a 1
+    static void landing(ServerPlayer player, double radius, boolean great, double force) {
+        float damage = (float) (Config.CREATIVE_LANDING_DAMAGE.get() * (0.1 + 0.9 * force));
+        if (damage > 0.0f) {
+            double yaw = Math.toRadians(player.getYRot());
+            List<LivingEntity> landed = strikeAround(player, player.position(), radius, (float) (0.35 + 0.75 * force), damage, ItemStack.EMPTY,
+                    -Math.sin(yaw), Math.cos(yaw));
+            if (!landed.isEmpty()) {
+                ServerHitStop.impact(player, landed, HitStopTimes.spin(great), 3, false, 0.4);
+            }
+        }
         groundEffects(player, player.position(), radius, great, MaceFxPayload.LANDING, false);
     }
 

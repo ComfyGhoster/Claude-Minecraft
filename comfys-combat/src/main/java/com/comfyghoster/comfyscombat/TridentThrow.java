@@ -4,11 +4,17 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 
 // EL TRIDENTE SE LANZA COMO EL MAZO: con el clic derecho mantenido se apunta y con el izquierdo se lanza (client.TridentThrowClient). Soltar el derecho
@@ -25,6 +31,10 @@ public final class TridentThrow {
     private static final Set<UUID> SERVER = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> CLIENT = ConcurrentHashMap.newKeySet();
 
+    // El jugador en creativo que lo está lanzando en este instante (solo en el hilo del servidor), y si de verdad salió uno
+    private static Player creativeThrower;
+    private static boolean thrown;
+
     private TridentThrow() {
     }
 
@@ -39,6 +49,20 @@ public final class TridentThrow {
         }
     }
 
+    // EN CREATIVO también sale de la mano (Minecraft lanza una copia que solo se borra al recogerla): el lanzado pasa a ser el de verdad, y al recogerlo
+    // vuelve al inventario
+    @SubscribeEvent
+    static void onThrown(EntityJoinLevelEvent event) {
+        if (creativeThrower != null && event.getEntity() instanceof ThrownTrident trident && trident.getOwner() == creativeThrower) {
+            trident.pickup = AbstractArrow.Pickup.ALLOWED;
+            thrown = true;
+        }
+    }
+
+    public static boolean riptide(Player player, ItemStack trident) {
+        return EnchantmentHelper.getTridentSpinAttackStrength(trident, player) > 0.0f;
+    }
+
     @SubscribeEvent
     static void onRelease(LivingEntityUseItemEvent.Stop event) {
         if (!(event.getEntity() instanceof Player player) || player.isFakePlayer() || !(event.getItem().getItem() instanceof TridentItem)) {
@@ -48,12 +72,25 @@ public final class TridentThrow {
             event.setCanceled(true);
             return;
         }
+        if (player instanceof ServerPlayer thrower && player.getUsedItemHand() == InteractionHand.MAIN_HAND && !riptide(player, event.getItem())) {
+            // (los demás ven el mismo latigazo que con el mazo)
+            MaceThrow.broadcast(thrower, MaceThrowPayload.THROW);
+        }
         // (el servidor empieza a contar algo más tarde que la pantalla: con un tick de menos Minecraft no lo lanzaba. Se le da por listo)
         int used = player.getTicksUsingItem();
-        if (!player.level().isClientSide() && used < READY_TICKS && used >= READY_TICKS - LATE_TICKS) {
+        if (!player.level().isClientSide() && used >= READY_TICKS - LATE_TICKS) {
             event.setCanceled(true);
             ItemStack trident = event.getItem();
-            trident.releaseUsing(player.level(), player, trident.getUseDuration(player) - READY_TICKS);
+            creativeThrower = player.hasInfiniteMaterials() ? player : null;
+            thrown = false;
+            try {
+                trident.releaseUsing(player.level(), player, trident.getUseDuration(player) - Math.max(used, READY_TICKS));
+            } finally {
+                creativeThrower = null;
+            }
+            if (thrown) {
+                player.setItemInHand(player.getUsedItemHand(), ItemStack.EMPTY);
+            }
         }
     }
 

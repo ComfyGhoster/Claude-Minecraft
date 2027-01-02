@@ -121,7 +121,7 @@ public final class MaceThrow {
         return true;
     }
 
-    private static void broadcast(ServerPlayer player, int action) {
+    static void broadcast(ServerPlayer player, int action) {
         PacketDistributor.sendToPlayersTrackingEntity(player, new MaceThrowPayload(player.getId(), action));
     }
 

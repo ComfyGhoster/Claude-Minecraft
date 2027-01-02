@@ -37,6 +37,8 @@ public final class DevMountTest {
     private static int ticks = -1;
     private static volatile int jumps;
     private static volatile boolean force;
+    private static volatile boolean lie;
+    private static volatile int lied;
     private static Horse horse;
     private static Husk husk;
 
@@ -51,6 +53,13 @@ public final class DevMountTest {
         NeoForge.EVENT_BUS.addListener(LivingEvent.LivingJumpEvent.class, event -> {
             if (event.getEntity() instanceof ServerPlayer) {
                 jumps++;
+            }
+        });
+        // (justo antes de que CreativeLanding lo mire)
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PlayerTickEvent.Post.class, event -> {
+            if (lie && event.getEntity() instanceof ServerPlayer p) {
+                p.setOnGround(true);
+                lied++;
             }
         });
         // (después del arreglo de Voice: como si no estuviera)
@@ -95,6 +104,7 @@ public final class DevMountTest {
         }
         waveShots(mc);
         highest = Math.max(highest, player.getY());
+        airTicks = player.onGround() ? airTicks : airTicks + 1;
         switch (t) {
             case 40 -> server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(player.getUUID());
@@ -164,12 +174,28 @@ public final class DevMountTest {
                 player.onUpdateAbilities();
                 player.setPos(player.getX(), -60.0 + (t == 216 ? 8.0 : 40.0), player.getZ());
                 player.setDeltaMovement(0.0, 0.0, 0.0);
+                server.execute(() -> {
+                    ServerPlayer p = server.getPlayerList().getPlayer(player.getUUID());
+                    if (husk != null) {
+                        husk.discard();
+                    }
+                    husk = EntityType.HUSK.create(p.serverLevel());
+                    husk.setNoAi(true);
+                    husk.moveTo(player.getX() + 2.0, -60.0, player.getZ(), 0.0f, 0.0f);
+                    p.serverLevel().addFreshEntity(husk);
+                });
             }
+            // (en plena caída, decirle al servidor que pisa suelo: no puede dar el golpe ahí)
+            case 256 -> lie = true;
+            case 270 -> lie = false;
+            case 271 -> log("4b «suelo» falso a {} bloques: radio {} (esperado 0.0)", lied + " veces, a " + String.format("%.1f", player.getY() + 60.0),
+                    com.comfyghoster.comfyscombat.CreativeLanding.lastRadius);
             case 222, 252 -> {
                 player.getAbilities().flying = false;
                 player.onUpdateAbilities();
             }
-            case 245, 300 -> log("4 caída en creativo de {}: radio {}", t == 245 ? 8 : 40, com.comfyghoster.comfyscombat.CreativeLanding.lastRadius);
+            case 245, 300 -> log("4 caída en creativo de {}: radio {}, a {} del suelo, vida del zombi {} de 20", t == 245 ? 8 : 40,
+                    com.comfyghoster.comfyscombat.CreativeLanding.lastRadius, com.comfyghoster.comfyscombat.CreativeLanding.lastGap, husk.getHealth());
             case 302 -> {
                 com.comfyghoster.comfyscombat.CreativeLanding.lastRadius = 0.0;
                 player.setPos(player.getX(), -55.0, player.getZ());
@@ -182,6 +208,22 @@ public final class DevMountTest {
                 log("4c bajando volando: en el suelo={}, radio {} (esperado más de 2.5)", player.onGround(), com.comfyghoster.comfyscombat.CreativeLanding.lastRadius);
             }
             // 5) la altura del salto, sin nada y con el tridente (Comfy's Movements)
+            case 336 -> server.execute(() -> server.getPlayerList().getPlayer(player.getUUID()).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT)));
+            case 440 -> {
+                player.setXRot(60.0f);
+                mc.options.keyUse.setDown(true);
+            }
+            case 454 -> KeyMapping.click(mc.options.keyAttack.getKey());
+            case 458 -> {
+                mc.options.keyUse.setDown(false);
+                log("6 creativo, lanzado: tridentes en el inventario={} (esperado 0), fuera={} (esperado 1)", player.getInventory().countItem(Items.TRIDENT), flying(mc));
+                mc.options.keyUp.setDown(true);
+            }
+            case 490 -> {
+                mc.options.keyUp.setDown(false);
+                log("6b tras pasar por encima: en el inventario={} (esperado 1)", player.getInventory().countItem(Items.TRIDENT));
+                mc.stop();
+            }
             case 340, 380 -> server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(player.getUUID());
                 p.setGameMode(GameType.SURVIVAL);
@@ -189,11 +231,18 @@ public final class DevMountTest {
             });
             case 355, 395 -> {
                 highest = player.getY();
+                airTicks = 0;
                 mc.options.keyJump.setDown(true);
             }
             case 357, 397 -> mc.options.keyJump.setDown(false);
-            case 375, 415 -> log("5 salto {}: {} bloques", t == 375 ? "normal" : "con tridente", highest + 60.0);
-            case 418 -> mc.stop();
+            case 375, 415 -> log("5 salto {}: {} bloques, {} ticks en el aire", t == 375 ? "normal" : "con tridente", highest + 60.0, airTicks);
+            case 418 -> server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(player.getUUID());
+                p.serverLevel().getEntitiesOfClass(ThrownTrident.class, p.getBoundingBox().inflate(200.0)).forEach(net.minecraft.world.entity.Entity::discard);
+                p.getInventory().clearContent();
+                p.setGameMode(GameType.CREATIVE);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
+            });
             default -> {
             }
         }
@@ -201,6 +250,7 @@ public final class DevMountTest {
 
     private static int since = -1;
     private static double highest;
+    private static int airTicks;
 
     // Tres capturas de cada onda, desde que sale
     private static void waveShots(Minecraft mc) {

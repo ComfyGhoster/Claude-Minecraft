@@ -59,6 +59,7 @@ public class ComfysCombatClient {
         com.comfyghoster.comfyscombat.client.SwordStance.registerLayer();
         // El mazo alzado para lanzarlo y el lanzamiento
         com.comfyghoster.comfyscombat.client.MaceThrowClient.registerLayer();
+        com.comfyghoster.comfyscombat.client.TridentAim.registerLayer();
     }
 
     public ComfysCombatClient(IEventBus modEventBus, ModContainer container) {
@@ -137,7 +138,7 @@ public class ComfysCombatClient {
     // - los brazos en primera persona: mientras alguna de estas capas está activa, en primera persona se ven tus brazos animados
     // - EMF / Fresh Animations: mientras haya una animación de este mod (el giro, los golpes, la guardia...), EMF no la tapa
     private static void registerWithCore() {
-        for (String layer : new String[] { "fists", "spin", "rush", "shield", "downed_roll", "revive", "mining_swing", "tool_swing", "mace_throw" }) {
+        for (String layer : new String[] { "fists", "spin", "rush", "shield", "downed_roll", "revive", "mining_swing", "tool_swing", "mace_throw", "trident_aim" }) {
             FirstPersonActions.addLayer(ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, layer));
         }
         // La postura con espada se ve casi siempre que se lleva una espada: solo para Comfy's First Person (la primera persona básica de

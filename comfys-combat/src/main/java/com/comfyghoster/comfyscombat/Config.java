@@ -1345,8 +1345,12 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
 
     public static final ServerValue<Boolean> CREATIVE_LANDING = server(SERVER
             .comment("Just for fun, creative mode only: if you stop flying in mid-air and fall, or fly down to the ground, the blocks around jump like with the mace slam",
-                    "(only drawn: nothing breaks and nobody is hurt). The higher the fall, the bigger the wave")
+                    "(only drawn: nothing breaks) and the mobs around are hurt and thrown. The higher the fall, the bigger the wave")
             .define("creativeLanding", true));
+
+    public static final ServerValue<Double> CREATIVE_LANDING_DAMAGE = server(SERVER
+            .comment("Damage of that landing at the highest fall (80 blocks) and right at the center; lower falls and the edge of the wave hurt less. 0 = none")
+            .defineInRange("creativeLandingDamage", 40.0, 0.0, 500.0));
 
     public static final ServerValue<Double> MACE_SLAM_LIFT = server(SERVER
             .comment("How high the charged slam throws mobs (upward speed; 1.0 = about 4-5 blocks). Bosses are only pushed")

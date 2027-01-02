@@ -6,6 +6,7 @@ import com.comfyghoster.comfyscombat.TridentThrow;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.TridentItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,7 +41,9 @@ public final class TridentThrowClient {
         TridentThrow.allow(player);
         // (el permiso llega al servidor antes que el "soltar": van por el mismo camino y en orden)
         PacketDistributor.sendToServer(new MaceThrowPayload(player.getId(), MaceThrowPayload.TRIDENT));
+        // (con Propulsión acuática no sale de la mano: gira él. El latigazo es del brazo principal)
+        boolean whip = player.getUsedItemHand() == InteractionHand.MAIN_HAND && !TridentThrow.riptide(player, player.getUseItem());
         mc.gameMode.releaseUsingItem(player);
-        MaceThrowClient.lockAfterThrow();
+        MaceThrowClient.afterTrident(player, whip);
     }
 }

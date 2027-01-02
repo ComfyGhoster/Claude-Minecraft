@@ -142,6 +142,9 @@ public final class TwoHandGrip {
 
         // El tridente visto desde los ojos (va por encima de todo lo demás)
         private final TideFirstPerson tide;
+        // (y apuntando con él: TridentAim)
+        private float aim;
+        private float aimO;
 
         Layer(AbstractClientPlayer player) {
             this.player = player;
@@ -150,6 +153,8 @@ public final class TwoHandGrip {
 
         void update() {
             tide.update();
+            aimO = aim;
+            aim = Mth.clamp(aim + (TridentAim.isAiming(player) ? 0.25f : -0.25f), 0.0f, 1.0f);
             weightO = weight;
             float target = wanted(player);
             weight = target > weight ? Math.min(target, weight + 1.0f / BLEND_TICKS) : Math.max(target, weight - 1.0f / BLEND_TICKS);
@@ -167,7 +172,7 @@ public final class TwoHandGrip {
         @Override
         public boolean isActive() {
             // (mientras se pregunta a las capas de debajo, como si no estuviera)
-            return !computing && (tide.isActive() || weight > 0.0f || weightO > 0.0f || weightFp > 0.0f || weightFpO > 0.0f);
+            return !computing && (tide.isActive() || aim > 0.0f || aimO > 0.0f || weight > 0.0f || weightO > 0.0f || weightFp > 0.0f || weightFpO > 0.0f);
         }
 
         @Override
@@ -203,6 +208,9 @@ public final class TwoHandGrip {
         public @NotNull Vec3f get3DTransform(@NotNull String modelName, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
             if (computing) {
                 return value0;
+            }
+            if (FirstPersonMode.isFirstPersonPass() && type == TransformType.POSITION && (aim > 0.0f || aimO > 0.0f)) {
+                value0 = TridentAim.seenFromEyes(player, modelName, value0, Mth.lerp(tickDelta, aimO, aim));
             }
             if (FirstPersonMode.isFirstPersonPass() && tide.isActive()) {
                 return tide.transform(modelName, type, tickDelta, grip(modelName, type, tickDelta, value0));

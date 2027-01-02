@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 final class GuardStride extends AbstractModifier {
     // Cuánto de ese giro se devuelve a los brazos (1 = todo)
     private static final float ARM_FOLLOW = 1.0f;
+    private final float armFollow;
     private final AbstractClientPlayer player;
     private final BooleanSupplier enabled;
     // Qué parte del giro del torso se queda en la animación aunque ande (0 = se suelta entero): el latigazo al lanzar el mazo lo necesita
@@ -33,6 +34,12 @@ final class GuardStride extends AbstractModifier {
     }
 
     GuardStride(AbstractClientPlayer player, BooleanSupplier enabled, DoubleSupplier bodyKept) {
+        this(player, enabled, bodyKept, ARM_FOLLOW);
+    }
+
+    // (armFollow = -1: los brazos siguen apuntando exactamente adonde apuntaban con el torso girado. Para el tridente, que va tumbado: con 1 se cruzaba)
+    GuardStride(AbstractClientPlayer player, BooleanSupplier enabled, DoubleSupplier bodyKept, float armFollow) {
+        this.armFollow = armFollow;
         this.player = player;
         this.enabled = enabled;
         this.bodyKept = bodyKept;
@@ -74,7 +81,7 @@ final class GuardStride extends AbstractModifier {
             // giro que el torso pierde, para que sigan apuntando adonde apuntaban en la guardia
             if (type == TransformType.ROTATION && ("rightArm".equals(modelName) || "leftArm".equals(modelName))) {
                 float bodyYaw = super.get3DTransform("body", TransformType.ROTATION, tickDelta, Vec3f.ZERO).getY();
-                return new Vec3f(value.getX(), value.getY() + ARM_FOLLOW * w * (1.0f - (float) bodyKept.getAsDouble()) * bodyYaw, value.getZ());
+                return new Vec3f(value.getX(), value.getY() + armFollow * w * (1.0f - (float) bodyKept.getAsDouble()) * bodyYaw, value.getZ());
             }
             return value;
         }

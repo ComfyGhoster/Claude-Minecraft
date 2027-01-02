@@ -15,6 +15,7 @@
     "AbstractZombieModelMixin",
     "ItemInHandLayerMixin",
     "LivingEntityRendererMixin",
+    "LocalPlayerTridentMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeAccessor",
     "ThrownTridentRendererMixin"

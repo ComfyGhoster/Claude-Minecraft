@@ -104,8 +104,12 @@ public final class MaceThrowClient {
     }
 
     // Recién lanzado el tridente con el clic izquierdo: ese mismo clic no empieza también un golpe
-    static void lockAfterThrow() {
+    static void afterTrident(LocalPlayer player, boolean thrown) {
         throwAt = ticks;
+        if (thrown) {
+            play(player, MaceThrowPayload.THROW);
+            CameraShake.kick(1);
+        }
     }
 
     public static boolean isRaised() {
