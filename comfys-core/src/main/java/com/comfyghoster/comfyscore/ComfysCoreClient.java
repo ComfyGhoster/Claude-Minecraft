@@ -2,6 +2,7 @@ package com.comfyghoster.comfyscore;
 
 import com.comfyghoster.comfyscore.client.ConfigMigration;
 import com.comfyghoster.comfyscore.client.EmfBridge;
+import com.comfyghoster.comfyscore.client.ArmGuard;
 import com.comfyghoster.comfyscore.client.FirstPersonArms;
 
 import net.neoforged.api.distmarker.Dist;
@@ -34,6 +35,7 @@ public class ComfysCoreClient {
         // - que EMF (Fresh Animations) no tape las animaciones de los mods Comfy's
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
             FirstPersonArms.registerLayer();
+            ArmGuard.registerLayer();
             EmfBridge.register();
         }));
     }
