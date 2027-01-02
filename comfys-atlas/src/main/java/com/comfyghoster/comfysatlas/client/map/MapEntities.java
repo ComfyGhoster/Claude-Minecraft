@@ -13,8 +13,8 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.monster.Enemy;
 
-// LAS CRIATURAS DEL MAPA: rombo rojo = hostil, punto verde = amigable (la forma también cambia, para quien no distingue bien esos
-// colores). Las que están muy por encima o por debajo de ti (en una cueva, por ejemplo) se ven apagadas. El cliente solo conoce las que
+// LAS CRIATURAS DEL MAPA: la cara de cada una (MobIcons), con el borde rojo si es hostil. Sin cara, o con esa opción apagada: rombo rojo = hostil, punto
+// verde = amigable. Las que están muy por encima o por debajo de ti (en una cueva, por ejemplo) se ven apagadas. El cliente solo conoce las que
 // el servidor le envía: las cercanas a ti
 public final class MapEntities {
     private static final int OUTLINE = 0xFF2A160A;
@@ -55,7 +55,27 @@ public final class MapEntities {
         return mob instanceof Enemy || mob.isAggressive();
     }
 
-    public static void draw(GuiGraphics g, int x, int y, Dot dot) {
+    // La cara de esta criatura en la imagen de MobIcons, o -1 = un punto
+    public static int icon(Dot dot) {
+        return Config.HEAD_ICONS.get() ? MobIcons.of(dot.mob(), dot.hostile()) : -1;
+    }
+
+    // size = lo que mide la cara con el tamaño normal
+    public static void draw(GuiGraphics g, int x, int y, Dot dot, int size) {
+        int slot = icon(dot);
+        if (slot >= 0) {
+            int s = Math.max(4, Math.round(size * Config.ICON_SIZE.get().floatValue()));
+            int row = MobIcons.SHEET / MobIcons.CELL;
+            // (muy por encima o por debajo de ti: apagada)
+            float light = dot.far() ? 0.55f : 1.0f;
+            g.flush();
+            g.setColor(light, light, light, dot.far() ? 0.8f : 1.0f);
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            g.blit(MobIcons.TEXTURE, x - s / 2, y - s / 2, s, s, slot % row * MobIcons.CELL, slot / row * MobIcons.CELL, MobIcons.CELL, MobIcons.CELL,
+                    MobIcons.SHEET, MobIcons.SHEET);
+            g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+            return;
+        }
         int c = dot.color();
         if (dot.hostile()) {
             g.fill(x, y - 3, x + 1, y + 4, OUTLINE);

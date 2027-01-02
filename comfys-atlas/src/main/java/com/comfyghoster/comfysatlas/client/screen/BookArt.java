@@ -215,7 +215,11 @@ public final class BookArt {
 
     // El marco del minimapa, encima de él (w x h = el minimapa con su borde de "inner" píxeles)
     public static void hudFrame(GuiGraphics g, int w, int h, int inner) {
-        draw(g, sprite("hud:" + w + "x" + h, () -> AtlasArt.hudFrame(w, h, inner)), -AtlasArt.HUD_MARGIN, -AtlasArt.HUD_MARGIN);
+        // (pintado al doble y dibujado a la mitad: un marco fino y con más detalle que no le quita sitio a la pantalla)
+        g.pose().pushPose();
+        g.pose().scale(0.5f, 0.5f, 1.0f);
+        draw(g, sprite("hud:" + w + "x" + h, () -> AtlasArt.hudFrame(w * 2, h * 2, inner * 2)), -AtlasArt.HUD_MARGIN, -AtlasArt.HUD_MARGIN);
+        g.pose().popPose();
     }
 
     public static void note(GuiGraphics g, int x, int y, int w, int h) {

@@ -91,6 +91,13 @@ public final class MapHud {
             for (int rx = Mth.floor((px - reach) / MapRegion.SIZE); rx <= Mth.floor((px + reach) / MapRegion.SIZE); rx++) {
                 // (solo lo que ya está en memoria: aquí se dibuja en cada fotograma y no se mira el disco)
                 MapRegion region = MapStore.get(rx, rz);
+                MapFar.Piece far = region == null ? MapFar.get(rx, rz) : null;
+                if (far != null) {
+                    g.pose().pushPose();
+                    g.pose().translate((float) ((double) rx * MapRegion.SIZE - px), (float) ((double) rz * MapRegion.SIZE - pz), 0);
+                    g.blit(far.texture(), 0, 0, MapRegion.SIZE, MapRegion.SIZE, 0, 0, MapFar.SIZE, MapFar.SIZE, MapFar.SIZE, MapFar.SIZE);
+                    g.pose().popPose();
+                }
                 if (region != null && region.textureId != null) {
                     // Lejos del origen del mundo las coordenadas son enormes: se restan aquí, con precisión doble
                     g.pose().pushPose();
@@ -109,7 +116,7 @@ public final class MapHud {
         g.drawManaged(() -> MapEntities.forEach(mc, partialTick, dot -> {
             double[] p = turned(dot.x() - px, dot.z() - pz, zoom, turn);
             if (Math.abs(p[0]) < cx && Math.abs(p[1]) < cy) {
-                MapEntities.draw(g, (int) Math.round(cx + p[0]), (int) Math.round(cy + p[1]), dot);
+                MapEntities.draw(g, (int) Math.round(cx + p[0]), (int) Math.round(cy + p[1]), dot, 10);
             }
         }));
         // Marcas: muertes, chinchetas y lugares de las misiones (las misiones lejanas se quedan en el borde, hacia donde están)
@@ -127,6 +134,8 @@ public final class MapHud {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().mulPose(Axis.ZP.rotationDegrees(yaw + 180.0f + turn));
+        // (más pequeña que en el libro: no tapa las caras de lo que tienes al lado)
+        g.pose().scale(0.7f, 0.7f, 1.0f);
         BookArt.icon(g, -8, -8, 0, 40, 16, 16);
         g.pose().popPose();
         g.disableScissor();

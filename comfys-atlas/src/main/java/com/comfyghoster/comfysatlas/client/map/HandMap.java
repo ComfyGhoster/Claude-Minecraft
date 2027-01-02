@@ -84,6 +84,13 @@ public final class HandMap {
             rx = -Mth.cos(rad);
             rz = -Mth.sin(rad);
         }
+        centerX = px;
+        centerZ = pz;
+        rightX = rx;
+        rightZ = rz;
+        upX = ux;
+        upZ = uz;
+        scale = zoom;
         // (el círculo que cubre las dos páginas aunque el mapa esté girado)
         boolean clouds = showMap && MapClouds.prepareHand(px, pz, Math.sqrt(W * W + H * H) / 2.0 / zoom, zoom);
         for (int y = 0; y < H; y++) {
@@ -156,18 +163,6 @@ public final class HandMap {
 
     private static void drawMarkers(Minecraft mc, NativeImage image, double px, double pz, float zoom, double rx, double rz, double ux,
             double uz) {
-        // Las criaturas (debajo de las marcas): rojo = hostil, verde = amigable
-        MapEntities.forEach(mc, 1.0f, dot -> {
-            int[] p = toPage(BlockPos.containing(dot.x(), 0, dot.z()), px, pz, zoom, rx, rz, ux, uz);
-            if (p != null) {
-                dot(image, p[0], p[1], 0xFF2A160A);
-                int c = MapRegion.argbToAbgr(dot.color());
-                for (int i = -1; i <= 1; i++) {
-                    set(image, p[0] + i, p[1], c);
-                    set(image, p[0], p[1] + i, c);
-                }
-            }
-        });
         // Misiones con un lugar: una X roja; puntos de muerte: una x oscura; chinchetas: un punto azul
         for (ClientQuests.MapTarget target : ClientQuests.mapTargets(mc.level)) {
             int[] p = toPage(target.pos(), px, pz, zoom, rx, rz, ux, uz);
@@ -202,6 +197,21 @@ public final class HandMap {
             return null;
         }
         return new int[] { x, y };
+    }
+
+    // (con qué se dibujó el mapa la última vez: el centro, la escala y hacia dónde van la derecha y el arriba de la página)
+    private static double centerX, centerZ, rightX, rightZ, upX, upZ;
+    private static float scale = 1.0f;
+
+    // Dónde cae un punto del mundo en las páginas: x de -1 (borde izquierdo) a 1, z de -0.5 (arriba) a 0.5. null = fuera del mapa
+    @Nullable
+    public static float[] onPages(double wx, double wz) {
+        double dx = wx - centerX, dz = wz - centerZ;
+        double x = (dx * rightX + dz * rightZ) * scale + W / 2.0, y = -(dx * upX + dz * upZ) * scale + H / 2.0;
+        if (x < X0 + 4 || y < Y0 + 4 || x >= X1 - 4 || y >= Y1 - 4) {
+            return null;
+        }
+        return new float[] { (float) (x / (W / 2.0) - 1.0), (float) (y / H - 0.5) };
     }
 
     private static void cross(NativeImage image, int x, int y, int r, int argb) {

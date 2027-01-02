@@ -878,17 +878,19 @@ public final class AtlasArt {
     public static final int HUD_MARGIN = 12;
 
     // Un marco de cuero con cantoneras de latón y una ramita. (w, h) = el minimapa con su borde; inner = lo ancho que es ese borde. El hueco, transparente
+    // (el cuero mide 8 píxeles de ancho: lo que sobre del borde queda vacío por fuera)
     public static Canvas hudFrame(int w, int h, int inner) {
         int m = HUD_MARGIN;
+        int o = inner - 8;
         Canvas c = new Canvas(w + 2 * m, h + 2 * m);
         for (int y = 0; y < c.h; y++) {
             for (int x = 0; x < c.w; x++) {
-                if (roundRect(x, y, m - 1, m, m + w + 5, m + h + 6, 6)) {
+                if (roundRect(x, y, m + o + 2, m + o + 3, m + w - o + 2, m + h - o + 3, 6)) {
                     c.px[y * c.w + x] = 0x600A0503;
                 }
             }
         }
-        cover(c, m - 3, m - 3, w + 6, h + 6);
+        cover(c, m + o, m + o, w - 2 * o, h - 2 * o);
         for (int y = m + inner; y < m + h - inner; y++) {
             for (int x = m + inner; x < m + w - inner; x++) {
                 if (roundRect(x, y, m + inner, m + inner, m + w - inner, m + h - inner, 6)) {
@@ -901,12 +903,12 @@ public final class AtlasArt {
             boolean right = n % 2 == 1;
             boolean low = n > 1;
             int size = 17;
-            smallCorner(c, right ? m + w + 5 - size : m - 5, low ? m + h + 5 - size : m - 5, size, right, low);
+            smallCorner(c, right ? m + w - o + 2 - size : m + o - 2, low ? m + h - o + 2 - size : m + o - 2, size, right, low);
         }
         Random random = new Random(5);
         Canvas leaves = new Canvas(c.w, c.h);
-        vine(leaves, random, m + 17, m - 1, 0.03f, 34, 0.7f);
-        vine(leaves, random, m + w - 17, m + h, 3.12f, 40, 0.7f);
+        vine(leaves, random, m + o + 20, m + o + 2, 0.03f, w / 4, 0.75f);
+        vine(leaves, random, m + w - o - 20, m + h - o - 3, 3.12f, w / 4, 0.75f);
         c.draw(leaves, 0, 0);
         return c;
     }

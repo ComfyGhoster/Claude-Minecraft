@@ -27,6 +27,8 @@ public final class MapRegion {
     // El rectángulo cambiado desde la última subida (solo se sube eso)
     private int dirtyX0 = SIZE, dirtyZ0 = SIZE, dirtyX1 = -1, dirtyZ1 = -1;
     boolean unsaved;
+    // Sube con cada cambio (ver MapFar)
+    int version = 1;
     long lastUsed;
 
     private final boolean[] explored = new boolean[CELLS * CELLS];
@@ -88,6 +90,7 @@ public final class MapRegion {
         dirtyX1 = Math.max(dirtyX1, x);
         dirtyZ1 = Math.max(dirtyZ1, z);
         unsaved = true;
+        version++;
     }
 
     // Sube los cambios a la tarjeta gráfica: solo el rectángulo cambiado, y con "clamp" (sin él, el borde de una región se mezclaba

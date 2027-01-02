@@ -8,11 +8,16 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.comfyghoster.comfysatlas.ComfysAtlas;
+import com.comfyghoster.comfysatlas.Config;
+import com.comfyghoster.comfysatlas.client.map.HandMap;
+import com.comfyghoster.comfysatlas.client.map.MapEntities;
+import com.comfyghoster.comfysatlas.client.map.MobIcons;
 import com.comfyghoster.comfysatlas.client.screen.AtlasArt;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -52,6 +57,7 @@ public final class BookModel {
     public static void render(PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation pageTexture, float arrowAngle, float age,
             @Nullable AbstractClientPlayer holder, boolean hands) {
         build();
+        boolean live = pageTexture == HandMap.TEXTURE && Config.MAP_IN_HAND.get();
         float open = BookHold.open(age);
         pose.pushPose();
         // (la base entera: también es el sitio del lomo)
@@ -85,6 +91,9 @@ public final class BookModel {
             page(rightHalf, pages, light, 1, open);
             page(leftHalf, pages, light, -1, open);
         }
+        if (live && open > 0.9f) {
+            creatures(leftHalf, rightHalf, buffers, light, open);
+        }
         // La flecha del jugador, en el centro
         if (!Float.isNaN(arrowAngle) && open > 0.97f) {
             pose.pushPose();
@@ -114,12 +123,13 @@ public final class BookModel {
         return Mth.lerp(open, Mth.PI, TILT);
     }
 
-    // Dónde está el borde de fuera de la tapa izquierda (x, y): ahí la agarra la mano que la abre
-    static float[] coverEdge(float open) {
-        float a = leftAngle(open);
-        float x = -EDGE_X;
-        float y = COVER * 0.5f - HINGE;
-        return new float[] { x * Mth.cos(a) + y * Mth.sin(a), HINGE - x * Mth.sin(a) + y * Mth.cos(a) };
+    // Un punto de la tapa de ese lado (a x del lomo, z hacia abajo de la página), según lo abierto que está: ahí la agarra la mano
+    static Vector3f grip(int side, float open, float x, float z) {
+        float a = side > 0 ? TILT * open : -leftAngle(open);
+        float px = side * x;
+        // (por fuera de la tapa: con el libro abierto, por debajo)
+        float py = -0.2f - HINGE;
+        return new Vector3f(px * Mth.cos(a) - py * Mth.sin(a), HINGE + px * Mth.sin(a) + py * Mth.cos(a), z);
     }
 
     // ---- Lo que no cambia de forma
@@ -261,6 +271,52 @@ public final class BookModel {
             vc.addVertex(m, x1, y1, 0.5f).setColor(-1).setUv(u1, 1).setLight(light);
             vc.addVertex(m, x1, y1, -0.5f).setColor(-1).setUv(u1, 0).setLight(light);
         }
+    }
+
+    // Las caras de las criaturas cercanas, tumbadas sobre el mapa
+    private static void creatures(Matrix4f left, Matrix4f right, MultiBufferSource buffers, int light, float open) {
+        Minecraft mc = Minecraft.getInstance();
+        float half = 0.047f * Config.ICON_SIZE.get().floatValue();
+        int row = MobIcons.SHEET / MobIcons.CELL;
+        float cell = MobIcons.CELL / (float) MobIcons.SHEET;
+        int[] count = new int[1];
+        MapEntities.forEach(mc, mc.getTimer().getGameTimeDeltaPartialTick(false), dot -> {
+            float[] at = HandMap.onPages(dot.x(), dot.z());
+            int slot = at == null ? -1 : MapEntities.icon(dot);
+            if (at == null) {
+                return;
+            }
+            Matrix4f m = at[0] < 0 ? left : right;
+            // (cada una un pelo por encima de la anterior: si se pisan, no parpadean)
+            float y = height(Math.abs(at[0]), open) + 0.006f + count[0]++ % 24 * 0.0006f;
+            int c = dot.far() ? 0xFF8C8C8C : 0xFFFFFFFF;
+            float r = half;
+            float u0 = slot % row * cell;
+            float v0 = slot / row * cell;
+            float u1 = u0 + cell;
+            float v1 = v0 + cell;
+            VertexConsumer vc;
+            if (slot < 0) {
+                // (sin cara: un punto de su color, con un trozo liso de la página)
+                vc = buffers.getBuffer(RenderType.textBackground());
+                c = dot.color();
+                r = half * 0.4f;
+            } else {
+                vc = buffers.getBuffer(RenderType.text(MobIcons.TEXTURE));
+            }
+            corner(vc, m, at[0] - r, y, at[1] - r, c, u0, v0, light, slot >= 0);
+            corner(vc, m, at[0] - r, y, at[1] + r, c, u0, v1, light, slot >= 0);
+            corner(vc, m, at[0] + r, y, at[1] + r, c, u1, v1, light, slot >= 0);
+            corner(vc, m, at[0] + r, y, at[1] - r, c, u1, v0, light, slot >= 0);
+        });
+    }
+
+    private static void corner(VertexConsumer vc, Matrix4f m, float x, float y, float z, int color, float u, float v, int light, boolean textured) {
+        vc.addVertex(m, x, y, z).setColor(color);
+        if (textured) {
+            vc.setUv(u, v);
+        }
+        vc.setLight(light);
     }
 
     // Una hoja suelta que pasa: se dobla hacia atrás, arrastrada por el aire

@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import com.comfyghoster.comfysatlas.client.ClientQuests;
 import com.comfyghoster.comfysatlas.client.map.MapClouds;
 import com.comfyghoster.comfysatlas.client.map.MapEntities;
+import com.comfyghoster.comfysatlas.client.map.MapFar;
 import com.comfyghoster.comfysatlas.client.map.MapRegion;
 import com.comfyghoster.comfysatlas.client.map.MapStore;
 import com.comfyghoster.comfysatlas.death.DeathPoints;
@@ -38,7 +39,9 @@ public class MapTab implements AtlasScreen.Tab {
     private final AtlasScreen screen;
     // Centro de la vista (coordenadas del mundo) y zoom (píxeles de pantalla por bloque)
     private double camX, camZ;
-    private float zoom = 1.5f;
+    // Lo más que se puede alejar: unos 13.000 bloques de lado a lado
+    private static final float FARTHEST = 0.03f;
+    private float zoom = com.comfyghoster.comfysatlas.Config.SCREEN_ZOOM.get().floatValue();
     private boolean follow = true;
     private boolean dragging;
     private double dragDist;
@@ -131,7 +134,8 @@ public class MapTab implements AtlasScreen.Tab {
         RenderSystem.defaultBlendFunc();
         // (un tono de tinta: el mapa se ve impreso, no pegado encima)
         g.setColor(1.0f, 0.97f, 0.92f, 1.0f);
-        for (int rz = rz0; rz <= rz1; rz++) {
+        boolean fromAfar = zoom < MapFar.ZOOM;
+        for (int rz = rz0; rz <= rz1 && !fromAfar; rz++) {
             for (int rx = rx0; rx <= rx1; rx++) {
                 MapRegion region = MapStore.getForView(rx, rz);
                 if (region != null) {
@@ -148,6 +152,25 @@ public class MapTab implements AtlasScreen.Tab {
         g.pose().scale(zoom, zoom, 1);
         MapClouds.drawTab(g, camX, camZ, halfW, halfH, zoom);
         g.pose().popPose();
+        if (fromAfar) {
+            // Muy de lejos, el terreno va por encima de las nubes (cada bola taparía cientos de bloques) y con sus copias pequeñas: caben cientos
+            g.pose().pushPose();
+            g.pose().translate(cx(), cy(), 0);
+            g.pose().scale(zoom, zoom, 1);
+            g.pose().translate(-camX, -camZ, 0);
+            g.setColor(1.0f, 0.97f, 0.92f, 1.0f);
+            for (int rz = rz0; rz <= rz1; rz++) {
+                for (int rx = rx0; rx <= rx1; rx++) {
+                    MapFar.Piece far = MapFar.get(rx, rz);
+                    if (far != null) {
+                        g.blit(far.texture(), rx * MapRegion.SIZE, rz * MapRegion.SIZE, MapRegion.SIZE, MapRegion.SIZE, 0, 0, MapFar.SIZE, MapFar.SIZE, MapFar.SIZE,
+                                MapFar.SIZE);
+                    }
+                }
+            }
+            g.setColor(1, 1, 1, 1);
+            g.pose().popPose();
+        }
         // El grano del papel por encima, muy suave
         g.setColor(1, 1, 1, 0.12f);
         BookArt.tile(g, BookArt.PAPER, x0, y0, x1 - x0, y1 - y0, 64);
@@ -157,8 +180,8 @@ public class MapTab implements AtlasScreen.Tab {
         g.drawManaged(() -> MapEntities.forEach(mc, partialTick, dot -> {
             int[] p = toScreen(dot.x(), dot.z());
             if (p != null) {
-                MapEntities.draw(g, p[0], p[1], dot);
-                if (Math.abs(mouseX - p[0]) < 5 && Math.abs(mouseY - p[1]) < 5) {
+                MapEntities.draw(g, p[0], p[1], dot, 12);
+                if (Math.abs(mouseX - p[0]) < 7 && Math.abs(mouseY - p[1]) < 7) {
                     pointed[0] = dot;
                 }
             }
@@ -462,7 +485,7 @@ public class MapTab implements AtlasScreen.Tab {
         // Zoom hacia el ratón: el punto bajo el cursor se queda quieto
         double wx = camX + (x - cx()) / zoom, wz = camZ + (y - cy()) / zoom;
         float old = zoom;
-        zoom = Mth.clamp(zoom * (amount > 0 ? 1.25f : 0.8f), 0.25f, 8f);
+        zoom = Mth.clamp(zoom * (amount > 0 ? 1.25f : 0.8f), FARTHEST, 8f);
         if (zoom != old && !follow) {
             camX = wx - (x - cx()) / zoom;
             camZ = wz - (y - cy()) / zoom;

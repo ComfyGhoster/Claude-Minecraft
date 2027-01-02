@@ -50,10 +50,6 @@ public final class DevAtlasTest {
             { 0.3f, -0.05f, -0.02f, 0.16f } };
 
     private static void applyBestFp() {
-        HandBook.spread = 0.3f;
-        HandBook.bookUp = -0.05f;
-        HandBook.bookFwd = -0.02f;
-        HandBook.bookScale = 0.16f;
     }
     // rotX, rotY, rotZ, offX, offY, offZ
     private static final float[][] VARIANTS = {
@@ -80,6 +76,38 @@ public final class DevAtlasTest {
         DevDeathTest.init();
     }
 
+    private static long farSince;
+
+    // Un mundo "explorado" enorme, de mentira: 22 x 14 regiones pintadas con ruido (en la carpeta del mundo de prueba)
+    private static void fakeExplored(Minecraft mc) {
+        try {
+            var dir = mc.gameDirectory.toPath().resolve("lejos-prueba");
+            java.nio.file.Files.createDirectories(dir);
+            int cx = mc.player.getBlockX() >> 9, cz = mc.player.getBlockZ() >> 9;
+            var noise = new net.minecraft.world.level.levelgen.synth.SimplexNoise(net.minecraft.util.RandomSource.create(7L));
+            for (int z = -7; z < 7; z++) {
+                for (int x = -11; x < 11; x++) {
+                    if (x == 0 && z == 0 || x * x / 121.0 + z * z / 49.0 >= 1.0) {
+                        continue;
+                    }
+                    try (var image = new com.mojang.blaze3d.platform.NativeImage(512, 512, false)) {
+                        for (int j = 0; j < 512; j++) {
+                            for (int i = 0; i < 512; i++) {
+                                double h = noise.getValue((x * 512 + i) / 900.0, (z * 512 + j) / 900.0) + 0.4 * noise.getValue((x * 512 + i) / 190.0, (z * 512 + j) / 190.0);
+                                // (al revés: azul, verde, rojo)
+                                image.setPixelRGBA(i, j, h < -0.15 ? 0xFFA86438 : h < -0.05 ? 0xFF93C9DC : h < 0.5 ? 0xFF3F8A54 : h < 0.8 ? 0xFF34603A : 0xFF8A8A8A);
+                            }
+                        }
+                        image.writeToFile(dir.resolve("r." + (cx + x) + "." + (cz + z) + ".png"));
+                    }
+                }
+            }
+            com.comfyghoster.comfysatlas.client.map.MapFar.open(dir, java.util.concurrent.Executors.newSingleThreadExecutor());
+        } catch (java.io.IOException e) {
+            ComfysAtlas.LOGGER.warn("[DevAtlasTest] sin mapa de mentira", e);
+        }
+    }
+
     // Con run/comfysatlas-mano.txt: el libro 3D. Lo saca del bolsillo en primera persona, en tercera por delante y por detrás (una captura cada 3 ticks:
     // comfysatlas-mano-<vista>-<tick>.png) y, ya abierto, se gira deprisa y echa a andar para ver moverse las hojas
     private static void handTest(Minecraft mc, LocalPlayer player, int t) {
@@ -96,7 +124,25 @@ public final class DevAtlasTest {
         int in = t % 70;
         String[] names = { "ojos", "frente", "espalda" };
         if (view >= names.length) {
-            mc.stop();
+            // Y al final, el mapa grande
+            if (in == 0) {
+                AtlasScreen screen = new AtlasScreen(0);
+                mc.setScreen(screen);
+            } else if (in == 30) {
+                shot(mc, "mano-grande");
+                fakeExplored(mc);
+                ((AtlasScreen) mc.screen).mapTab.setZoom(0.1f);
+                farSince = System.nanoTime();
+            } else if (in == 50) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] lejos 0.1: {} fps", mc.getFps());
+                shot(mc, "mano-lejos-1");
+                ((AtlasScreen) mc.screen).mapTab.setZoom(0.03f);
+            } else if (in == 68) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] lejos 0.03: {} fps", mc.getFps());
+                shot(mc, "mano-lejos-2");
+            } else if (in == 69) {
+                mc.stop();
+            }
             return;
         }
         if (in == 0) {
@@ -149,7 +195,20 @@ public final class DevAtlasTest {
         if (t == 5) {
             mc.options.renderDistance().set(4);
             com.comfyghoster.comfysatlas.Config.HUD_ZOOM.set(0.6);
-            com.comfyghoster.comfysatlas.Config.HAND_ZOOM.set(0.8);
+            if (new File(mc.gameDirectory, "comfysatlas-mano.txt").exists()) {
+                // (criaturas de todo tipo alrededor, quietas, para ver sus caras en el mapa)
+                String[] mobs = { "zombie", "creeper", "cow", "sheep", "villager", "wolf", "spider", "chicken", "slime", "horse", "iron_golem", "pig", "enderman",
+                        "skeleton", "cat", "fox", "goat", "bee", "pillager", "llama", "rabbit", "axolotl", "phantom", "ghast" };
+                onServer(server, id, p -> {
+                    server.setDifficulty(Difficulty.EASY, true);
+                    for (int i = 0; i < mobs.length; i++) {
+                        double a = i * Math.PI * 2 / mobs.length;
+                        double r = 14 + i % 3 * 13;
+                        server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
+                                String.format(java.util.Locale.ROOT, "summon minecraft:%s ~%.1f ~6 ~%.1f {NoAI:1b,PersistenceRequired:1b,NoGravity:1b}", mobs[i], Math.cos(a) * r, Math.sin(a) * r * 0.55));
+                    }
+                });
+            }
             onServer(server, id, p -> {
                 // (en supervivencia para las misiones: así se ve la vida de Pack, y los avisos tienen que salir debajo)
                 p.setGameMode(new File(mc.gameDirectory, "comfysatlas-misiones.txt").exists() ? GameType.SURVIVAL : GameType.CREATIVE);
@@ -200,11 +259,7 @@ public final class DevAtlasTest {
                         shot(mc, "1-fp-v" + (fpVariant - 1));
                     }
                     float[] v = FP_VARIANTS[fpVariant];
-                    HandBook.spread = v[0];
-                    HandBook.bookUp = v[1];
-                    HandBook.bookFwd = v[2];
-                    HandBook.bookScale = v[3];
-                    fpVariant++;
+                                                                    fpVariant++;
                     step--;
                     waitUntil = t + 3;
                     return;

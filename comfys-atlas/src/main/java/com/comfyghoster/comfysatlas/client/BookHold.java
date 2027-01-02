@@ -109,6 +109,11 @@ public final class BookHold {
         return eased + settle;
     }
 
+    // PARA COMFY'S FIRST PERSON (lo mira por su nombre: no cambiar): con el Atlas a dos manos, el libro y los brazos los dibuja el Atlas (HandBook)
+    public static boolean ownHands() {
+        return true;
+    }
+
     // PARA COMFY'S FIRST PERSON (lo llama por su nombre: no cambiar). Cuánto está abierto el libro de ese jugador y lo que ha llegado la mano que lo abre
     public static float[] opening(AbstractClientPlayer player, float partialTick) {
         float age = age(player, partialTick);

@@ -15,9 +15,26 @@ public final class Config {
             .comment("The map in your hands turns with you (where you look is always up). Off: north is always up and the arrow turns")
             .define("rotateMap", false);
 
+    // (hasta el 2027-01-02 se llamaba "handZoom" y era 1: demasiado cerca)
     public static final ModConfigSpec.DoubleValue HAND_ZOOM = BUILDER
-            .comment("Zoom of the map in your hands: pixels of the page per block (more = closer)")
-            .defineInRange("handZoom", 1.0, 0.25, 4.0);
+            .comment("Zoom of the map in your hands: pixels of the page per block (more = closer, less = more terrain)")
+            .defineInRange("handMapZoom", 0.5, 0.1, 4.0);
+
+    public static final ModConfigSpec.DoubleValue BOOK_SIZE = BUILDER
+            .comment("How big the book is in first person, held with both hands")
+            .defineInRange("bookSize", 1.0, 0.6, 1.5);
+
+    public static final ModConfigSpec.DoubleValue SCREEN_ZOOM = BUILDER
+            .comment("Zoom the big map (M) opens with: pixels per block (the wheel changes it)")
+            .defineInRange("screenZoom", 1.5, 0.03, 8.0);
+
+    public static final ModConfigSpec.BooleanValue HEAD_ICONS = BUILDER
+            .comment("Creatures on the map are shown with their face. Off: simple dots")
+            .define("headIcons", true);
+
+    public static final ModConfigSpec.DoubleValue ICON_SIZE = BUILDER
+            .comment("How big the creature icons are on every map")
+            .defineInRange("iconSize", 1.0, 0.4, 3.0);
 
     public static final ModConfigSpec.BooleanValue MAP_ON_HUD = BUILDER
             .comment("In third person, carrying the Atlas in your inventory shows the map on the screen")
@@ -36,11 +53,11 @@ public final class Config {
             .define("showClouds", true);
 
     public static final ModConfigSpec.BooleanValue SHOW_HOSTILE = BUILDER
-            .comment("Show nearby hostile creatures on the map (red diamonds)")
+            .comment("Show nearby hostile creatures on the map (red border)")
             .define("showHostile", true);
 
     public static final ModConfigSpec.BooleanValue SHOW_FRIENDLY = BUILDER
-            .comment("Show nearby friendly creatures on the map (green dots)")
+            .comment("Show nearby friendly creatures on the map (dark border)")
             .define("showFriendly", true);
 
     public static final ModConfigSpec.BooleanValue REQUIRE_BOOK = BUILDER

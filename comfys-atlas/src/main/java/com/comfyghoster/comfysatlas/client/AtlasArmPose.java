@@ -12,6 +12,12 @@ import net.neoforged.neoforge.client.IArmPoseTransformer;
 public final class AtlasArmPose {
     public static final EnumProxy<HumanoidModel.ArmPose> HOLD_BOOK = new EnumProxy<>(HumanoidModel.ArmPose.class, true,
             (IArmPoseTransformer) (model, entity, arm) -> {
+                if (HandBook.straightArms) {
+                    for (var part : new net.minecraft.client.model.geom.ModelPart[] { model.rightArm, model.leftArm }) {
+                        part.xRot = part.yRot = part.zRot = 0.0f;
+                    }
+                    return;
+                }
                 // La cabeza manda un poco: si miras abajo, el libro baja contigo
                 float look = Mth.clamp(model.head.xRot, -0.6f, 0.9f) * 0.35f;
                 // Al sacarlo: la derecha va al bolsillo y sube con el libro cerrado; la izquierda cruza hasta la tapa y la abre

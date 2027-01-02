@@ -36,7 +36,7 @@ public class VerAtlas {
         put(out, AtlasArt.quill(), 90, y, k);
         put(out, AtlasArt.flourish(110), 130, y + 8, k);
         put(out, AtlasArt.note(90, 50), 260, y, k);
-        put(out, AtlasArt.hudFrame(132, 74, 5), 352, y - 30, k);
+        put(out, AtlasArt.hudFrame(264, 148, 10), 200, 60, k);
         ImageIO.write(out, "png", new File(args[0]));
     }
 

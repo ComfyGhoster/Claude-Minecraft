@@ -135,6 +135,7 @@ public final class MapClouds {
         // Cuánto se ha despejado lo que hay debajo de cada píxel. (Los vecinos casi siempre caen en la misma región: solo se busca al cambiar)
         private void readCleared() {
             MapRegion region = null;
+            MapFar.Piece far = null;
             int rx = 0, rz = 0;
             boolean found = false;
             for (int j = 0; j < h; j++) {
@@ -145,10 +146,12 @@ public final class MapClouds {
                         rx = bx >> MapRegion.SHIFT;
                         rz = bz >> MapRegion.SHIFT;
                         region = MapStore.get(rx, rz);
+                        far = region == null ? MapFar.get(rx, rz) : null;
                         found = true;
                     }
-                    cleared[j * w + i] = region == null ? 0.0f
-                            : region.cover((bx & MapRegion.SIZE - 1) / MapRegion.CELL, (bz & MapRegion.SIZE - 1) / MapRegion.CELL);
+                    int cx = (bx & MapRegion.SIZE - 1) / MapRegion.CELL;
+                    int cz = (bz & MapRegion.SIZE - 1) / MapRegion.CELL;
+                    cleared[j * w + i] = region != null ? region.cover(cx, cz) : far != null && far.explored(cx, cz) ? 1.0f : 0.0f;
                 }
             }
         }

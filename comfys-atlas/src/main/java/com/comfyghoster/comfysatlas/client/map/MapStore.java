@@ -77,6 +77,7 @@ public final class MapStore {
             saveAll(true);
             releaseAll();
             dimension = dim;
+            MapFar.open(Config.SAVE_EXPLORED.get() ? dimensionDir() : null, IO);
             MapScanner.reset();
         }
         long now = System.currentTimeMillis();
@@ -85,6 +86,7 @@ public final class MapStore {
             saveAll(false);
         }
         evict(mc);
+        MapFar.tick();
     }
 
     public static void close() {
@@ -94,6 +96,7 @@ public final class MapStore {
         MARKERS.clear();
         worldDir = null;
         dimension = null;
+        MapFar.open(null, IO);
         MapScanner.reset();
     }
 
@@ -123,6 +126,12 @@ public final class MapStore {
             region.lastUsed = System.currentTimeMillis();
         }
         return region;
+    }
+
+    // (sin contar como usada)
+    @Nullable
+    static MapRegion peek(int rx, int rz) {
+        return REGIONS.get(MapRegion.key(rx, rz));
     }
 
     // La región (la carga del disco o la crea vacía si no existe)
@@ -163,7 +172,8 @@ public final class MapStore {
     public static int sample(int x, int z) {
         MapRegion region = get(x >> MapRegion.SHIFT, z >> MapRegion.SHIFT);
         if (region == null) {
-            return 0;
+            // (lejos de donde estás: su copia pequeña)
+            return MapFar.sample(x, z);
         }
         return region.getArgb(x & (MapRegion.SIZE - 1), z & (MapRegion.SIZE - 1));
     }
@@ -194,6 +204,7 @@ public final class MapStore {
         }
         if (oldest != null) {
             save(oldest);
+            MapFar.keep(oldest);
             oldest.release();
             REGIONS.remove(MapRegion.key(oldest.rx, oldest.rz));
         }
@@ -208,7 +219,7 @@ public final class MapStore {
 
     // ---------- disco ----------
 
-    private static String fileName(int rx, int rz) {
+    static String fileName(int rx, int rz) {
         return "r." + rx + "." + rz + ".png";
     }
 

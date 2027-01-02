@@ -79,7 +79,10 @@ public class ComfysAtlasClient {
         modEventBus.addListener(QuestHud::registerLayer);
         // Al recargar los paquetes de recursos, los colores de los bloques pueden cambiar
         modEventBus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
-                (ResourceManagerReloadListener) manager -> BlockColorCache.clear()));
+                (ResourceManagerReloadListener) manager -> {
+                    BlockColorCache.clear();
+                    com.comfyghoster.comfysatlas.client.map.MobIcons.clear();
+                }));
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, HandBook::onRenderHand);
