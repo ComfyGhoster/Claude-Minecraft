@@ -901,15 +901,11 @@ public class MonitorScreen extends Screen {
             g.fill(listLeft, listViewTop, listRight, listBottom, Look.withAlpha(t.panel, 1.0f - section));
         }
         g.disableScissor();
-        // La barra de desplazamiento (estilo Bedrock: un botón alargado)
+        // La barra de desplazamiento
         double max = maxScroll();
         if (max > 0) {
             int track = listBottom - listViewTop;
-            int knob = Math.max(18, (int) (track * (track / (double) (track + max))));
-            int ky = listViewTop + (int) ((track - knob) * (scroll / max));
-            g.fill(listRight - 4, listViewTop, listRight, listBottom, t.scrollTrack);
-            g.fill(listRight - 4, ky, listRight, ky + knob, t.outline);
-            g.fill(listRight - 3, ky + 1, listRight - 1, ky + knob - 1, t.buttonShadow);
+            ScrollBar.draw(g, listRight - 4, ScrollBar.WIDTH, listViewTop, listBottom, track / (track + max), scroll / max, t.scrollTrack, t.subtext);
         }
     }
 
