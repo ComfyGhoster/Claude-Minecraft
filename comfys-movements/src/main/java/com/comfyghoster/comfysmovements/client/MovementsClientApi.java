@@ -61,6 +61,12 @@ public final class MovementsClientApi {
         return !Config.CLIENT_SPEC.isLoaded() || Config.FALL_ANIMATIONS.get();
     }
 
+    // PARA COMFY'S COMBAT (por su nombre: no cambiar), que pone la otra mano en el asta. Saltando con el tridente: el giro de más del asta en la mano
+    // { x, y, z, w } y los píxeles que ha resbalado hacia las puntas, si es el doble salto (1) o la pértiga (0), los ticks que lleva y los grados que baja la vista; null si no está en ese salto
+    public static float[] tridentJump(net.minecraft.client.player.AbstractClientPlayer player, boolean firstPerson) {
+        return TridentJump.inHand(player, firstPerson);
+    }
+
     // ---- Solo el jugador propio (el que se controla)
 
     // Cuándo fue su último dash en el agua (System.currentTimeMillis; muy antiguo si no hubo). First Person lo usa para la brazada

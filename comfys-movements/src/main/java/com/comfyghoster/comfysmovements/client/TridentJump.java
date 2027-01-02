@@ -54,8 +54,9 @@ public final class TridentJump {
     private static final float RELEASE_TICKS = 10.0f;
     // El tridente de Minecraft en la mano (bloques): de la mano a las puntas, lo que puede resbalar el asta por las manos y lo que se hunde
     private static final float TIP = 13.0f / 16.0f;
-    private static final float SHAFT = 17.0f / 16.0f;
-    private static final float MAX_STRETCH = 1.4f;
+    // (del asta que queda por encima de la mano, se deja siempre un trozo para agarrarla también con la otra)
+    private static final float SHAFT = 11.0f / 16.0f;
+    private static final float MAX_STRETCH = 1.6f;
     private static final float SINK = 3.0f / 16.0f;
 
     // Lo que empuja de más el asta al clavarla (bloques por tick): de 1,25 a casi 1,5 bloques de altura
@@ -102,6 +103,30 @@ public final class TridentJump {
         return between.getType() == HitResult.Type.MISS ? at : null;
     }
 
+    // Cómo se dibujó el asta la última vez (desde fuera y desde los ojos, aparte: la sombra también se dibuja): el giro que se le dio en la mano y lo que
+    // resbaló por ella, en píxeles
+    private record Shaft(float[] turn, int tick) {
+    }
+
+    private static final Map<Player, Shaft[]> SHAFTS = new WeakHashMap<>();
+    private static final float[] STRAIGHT = { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
+
+    // null si no está en uno de estos saltos (ver MovementsClientApi.tridentJump)
+    static float[] inHand(AbstractClientPlayer player, boolean firstPerson) {
+        Move look = MoveAnimator.look(player);
+        if (look != Move.TRIDENT_JUMP && look != Move.TRIDENT_JUMP_LEFT && look != Move.TRIDENT_DOUBLE_JUMP && look != Move.TRIDENT_DOUBLE_JUMP_LEFT
+                || !holds(player)) {
+            return null;
+        }
+        Shaft[] shafts = SHAFTS.get(player);
+        Shaft shaft = shafts == null ? null : shafts[firstPerson ? 1 : 0];
+        float[] turn = shaft == null || Math.abs(player.tickCount - shaft.tick()) > 1 ? STRAIGHT : shaft.turn();
+        boolean twice = look == Move.TRIDENT_DOUBLE_JUMP || look == Move.TRIDENT_DOUBLE_JUMP_LEFT;
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float drop = player == Minecraft.getInstance().player ? MoveCamera.viewDrop(partial) : 0.0f;
+        return new float[] { turn[0], turn[1], turn[2], turn[3], turn[4], twice ? 1.0f : 0.0f, MoveAnimator.age(player) + partial, drop };
+    }
+
     // Al dibujar el tridente en la mano: lo gira y lo corre a lo largo para que las puntas estén en el punto donde se clavó
     public static void aim(LivingEntity entity, HumanoidArm arm, PoseStack poseStack) {
         if (!(entity instanceof Player player) || arm != player.getMainArm() || !isPlanted(player) || !holds(player)) {
@@ -127,11 +152,15 @@ public final class TridentJump {
             return;
         }
         target.normalize();
-        poseStack.mulPose(new Quaternionf().slerp(new Quaternionf().rotationTo(new Vector3f(0.0f, 1.0f, 0.0f), target), weight));
+        Quaternionf turn = new Quaternionf().slerp(new Quaternionf().rotationTo(new Vector3f(0.0f, 1.0f, 0.0f), target), weight);
+        poseStack.mulPose(turn);
         // (en lo más alto el asta no llega por poco: se estira lo justo, para que las puntas no se despeguen del bloque)
         float stretch = Mth.clamp((distance + SINK) / (TIP + SHAFT), 1.0f, MAX_STRETCH);
         poseStack.scale(1.0f, 1.0f + (stretch - 1.0f) * weight, 1.0f);
-        poseStack.translate(0.0f, Mth.clamp((distance + SINK) / stretch - TIP, -0.3f, SHAFT) * weight, 0.0f);
+        float slide = Mth.clamp((distance + SINK) / stretch - TIP, -0.3f, SHAFT) * weight;
+        poseStack.translate(0.0f, slide, 0.0f);
+        SHAFTS.computeIfAbsent(player, p -> new Shaft[2])[dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode.isFirstPersonPass() ? 1 : 0] =
+                new Shaft(new float[] { turn.x, turn.y, turn.z, turn.w, slide * 16.0f }, player.tickCount);
     }
 
     static boolean holds(Player player) {
@@ -187,19 +216,23 @@ public final class TridentJump {
         var other = left ? a.rightArm : a.leftArm;
         var mainLeg = left ? a.leftLeg : a.rightLeg;
         var otherLeg = left ? a.rightLeg : a.leftLeg;
-        track(main.pitch, 1, 0, 0, 1, -40, 4, -14, 7, -8, 10, -24, 14, 0);
-        track(main.yaw, m, 0, 0, 1, -18, 7, -16, 14, 0);
-        track(main.bend, 1, 0, 0, 1, -35, 4, -12, 7, -8, 14, 0);
-        track(other.pitch, 1, 0, 0, 1, -48, 4, -24, 7, -18, 10, -14, 14, 0);
-        track(other.yaw, m, 0, 0, 1, 34, 7, 30, 10, 10, 14, 0);
-        track(other.bend, 1, 0, 0, 1, -30, 4, -12, 7, -10, 14, 0);
-        track(a.body.pitch, 1, 0, 0, 1, -12, 4, -20, 7, -12, 10, 4, 14, 0);
+        // El tridente de pie en el centro; el cuerpo, echado hacia delante en diagonal; los dos brazos RECTOS hacia el asta, en V (la segunda mano la lleva
+        // justo a ella Comfy's Combat)
+        track(main.pitch, 1, 0, 0, 1, -66, 4, -64, 7, -60, 10, -58, 14, -20);
+        track(main.yaw, m, 0, 0, 1, -33, 4, -34, 7, -35, 10, -36, 14, -20);
+        track(main.bend, 1, 0, 0, 1, 0, 10, 0, 14, -10);
+        track(other.pitch, 1, 0, 0, 1, -80, 4, -78, 7, -74, 10, -70, 14, -20);
+        track(other.yaw, m, 0, 0, 1, 30, 4, 31, 7, 32, 10, 33, 14, 20);
+        track(other.bend, 1, 0, 0, 1, 0, 10, 0, 14, -10);
+        track(a.body.pitch, 1, 0, 0, 1, -18, 4, -34, 7, -36, 10, -24, 14, 0);
         track(a.body.y, 1, 0, 0, 1, -0.08, 4, 0, 14, 0);
-        track(a.body.yaw, m, 0, 0, 1, -6, 5, 12, 9, 6, 14, 0);
-        track(mainLeg.pitch, 1, 0, 0, 1, 10, 5, -46, 9, -20, 14, 0);
-        track(otherLeg.pitch, 1, 0, 0, 1, -8, 5, -30, 9, 12, 14, 0);
-        track(mainLeg.bend, 1, 0, 0, 1, 20, 5, 92, 9, 40, 14, 0);
-        track(otherLeg.bend, 1, 0, 0, 1, 20, 5, 78, 9, 34, 14, 0);
+        track(a.body.yaw, m, 0, 0, 14, 0);
+        track(a.head.pitch, 1, 0, 0, 4, -20, 7, -20, 10, -12, 14, 0);
+        // (las piernas, detrás, siguiendo la diagonal del cuerpo)
+        track(mainLeg.pitch, 1, 0, 0, 1, 6, 5, -26, 9, -12, 14, 0);
+        track(otherLeg.pitch, 1, 0, 0, 1, -8, 5, 4, 9, 6, 14, 0);
+        track(mainLeg.bend, 1, 0, 0, 1, 20, 5, 62, 9, 36, 14, 0);
+        track(otherLeg.bend, 1, 0, 0, 1, 20, 5, 34, 9, 22, 14, 0);
     }
 
     // El tajo: se vuelca hasta quedar TUMBADO EN EL AIRE, boca abajo mirando al suelo, y el tridente barre por debajo de un lado al otro, casi horizontal,

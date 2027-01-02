@@ -377,6 +377,17 @@ public final class MoveAnimator {
     }
 
     // El movimiento que está animando ahora (null si ninguno)
+    // Ticks que lleva el movimiento de ahora
+    static long age(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active == null ? 0L : ticks - active.startTick();
+    }
+
+    static Move look(AbstractClientPlayer player) {
+        Active active = ACTIVE.get(player);
+        return active == null ? null : active.look();
+    }
+
     public static Move current(AbstractClientPlayer player) {
         Active active = ACTIVE.get(player);
         return active == null ? null : active.move();
