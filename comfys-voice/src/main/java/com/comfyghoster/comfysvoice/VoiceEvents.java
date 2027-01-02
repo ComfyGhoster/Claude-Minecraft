@@ -294,6 +294,16 @@ public class VoiceEvents {
 
     // ---------------------------------------------------------------- correr y respirar
 
+    // EL SALTO ATASCADO (fallo de Minecraft): el servidor solo se entera de la tecla de saltar cuando vas MONTADO. Si te bajas (o te tiran) con ella
+    // pulsada, nadie le dice que la has soltado: "salta" cada medio segundo sin moverse, suena la voz de salto sin parar y hasta gasta hambre.
+    // A pie, el servidor nunca debe saltar por su cuenta (el salto de verdad le llega con el movimiento)
+    @SubscribeEvent
+    static void onPlayerTickStart(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.isPassenger()) {
+            player.setJumping(false);
+        }
+    }
+
     // Se ejecuta cada tick (20 veces por segundo) para cada jugador
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
