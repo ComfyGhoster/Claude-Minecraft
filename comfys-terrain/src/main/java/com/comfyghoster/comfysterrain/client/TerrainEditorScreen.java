@@ -366,9 +366,8 @@ public class TerrainEditorScreen extends Screen {
         g.disableScissor();
         if (maxScroll() > 0) {
             int trackH = listBottom - listTop;
-            int barH = Math.max(12, trackH * trackH / (list.size() * ROW_H));
-            int barY = listTop + (trackH - barH) * scroll / maxScroll();
-            g.fill(leftX + leftW + 4, barY, leftX + leftW + 6, barY + barH, 0x80E9C873);
+            ScrollBar.draw(g, leftX + leftW + 3, ScrollBar.WIDTH, listTop, listBottom, trackH / (double) (list.size() * ROW_H), scroll / (double) maxScroll(),
+                    0x30FFFFFF, 0xC0E9C873);
         }
         // Ayuda del deslizador bajo el ratón
         if (hoverParam != lastHover && hoverParam != null) {
