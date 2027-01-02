@@ -23,9 +23,7 @@ public class ClientEvents {
     public static final KeyMapping GO_AWAY_KEY = new KeyMapping("key." + ComfysCompanions.MODID + ".go_away",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
-    // V = abre el inventario de Asha si está cerca
-    public static final KeyMapping MENU_KEY = new KeyMapping("key." + ComfysCompanions.MODID + ".menu",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+    // (El inventario de Asha no tiene tecla: se abre con clic derecho mirándola. Antes era la V, la misma que gatear)
 
     private ClientEvents() {
     }
@@ -47,9 +45,6 @@ public class ClientEvents {
         while (GO_AWAY_KEY.consumeClick()) {
             GesturePlayer.play(Gesture.GO_AWAY);
             PacketDistributor.sendToServer(new CommandPayload(CommandPayload.GO_AWAY));
-        }
-        while (MENU_KEY.consumeClick()) {
-            PacketDistributor.sendToServer(new CommandPayload(CommandPayload.OPEN_MENU));
         }
         GesturePlayer.tick();
         tickSitting();
@@ -106,7 +101,8 @@ public class ClientEvents {
                 bestDistance = distance;
             }
         }
-        if (best == null) {
+        // (con un monstruo encima, el clic derecho puede ser para cubrirse: entonces decide el camino normal del clic)
+        if (best == null || !mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, player.getBoundingBox().inflate(5.0)).isEmpty()) {
             return;
         }
         if (backupLogs < 10) {

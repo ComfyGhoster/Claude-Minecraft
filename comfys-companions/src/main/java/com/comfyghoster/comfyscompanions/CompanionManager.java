@@ -214,10 +214,6 @@ public final class CompanionManager {
         }
         // Con poca vida la orden es URGENTE: otras frases (gritos de apuro) y la compañera corre en vez de caminar
         boolean urgent = player.getHealth() <= Config.DANGER_HEALTH_POINTS.get();
-        if (command == CommandPayload.OPEN_MENU) {
-            openMenu(player);
-            return;
-        }
         if (command != CommandPayload.COME_ON && command != CommandPayload.GO_AWAY) {
             return;
         }
@@ -296,17 +292,6 @@ public final class CompanionManager {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(owner, new AshaLinePayload(AshaLine.CALL_REPLY.ordinal(), 2));
             found.glowNow();
         });
-    }
-    // Tecla V: abre el inventario de Asha si es la compañera de este jugador y está a menos de 6 bloques
-    private static void openMenu(ServerPlayer player) {
-        CompanionData.Entry entry = CompanionData.get(player.getServer()).entry(player.getUUID());
-        if (entry.companion == null) {
-            return;
-        }
-        CompanionEntity companion = findLoaded(player.getServer(), entry.companion);
-        if (companion != null && companion.level() == player.level() && companion.distanceTo(player) <= 6.0f) {
-            companion.openMenuFor(player);
-        }
     }
 
     // "Come on" se puede obedecer si te acompaña o está guardada (se la llama); "Go away" solo si te acompaña

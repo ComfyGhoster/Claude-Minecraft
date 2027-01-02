@@ -300,7 +300,6 @@
   "comfyscompanions.configuration.ashaChopsWood.tooltip": "De vez en cuando Asha tala un árbol NATURAL cercano (necesita hojas naturales, así que no toca los pilares de tronco de las construcciones) y recoge los troncos: el 80 % de las veces te los lanza y el 20 % se los queda. No hace nada si la regla mobGriefing está desactivada.",
   "comfyscompanions.configuration.ashaChopCooldownSeconds": "Pausa entre viajes de madera (segundos)",
   "comfyscompanions.configuration.ashaChopCooldownSeconds.tooltip": "Segundos mínimos entre dos viajes a talar (se suma hasta un 50 % al azar).",
-  "key.comfyscompanions.menu": "Abrir el inventario de Asha (si está cerca)",
   "comfyscompanions.configuration.ashaCutsHay": "Asha corta paja",
   "comfyscompanions.configuration.ashaCutsHay.tooltip": "Asha te ayuda a cortar pacas de paja: prioriza las que estás cortando tú y, de vez en cuando, corta un montón grande (4 o más pacas juntas) cercano. No hace nada si la regla mobGriefing está desactivada.",
   "comfyscompanions.configuration.ashaCallBlockMinutes": "Tras 'Come on': minutos sin tareas",

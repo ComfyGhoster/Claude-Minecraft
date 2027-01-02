@@ -29,6 +29,5 @@ public class ComfysCompanionsClient {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(ClientEvents.COME_ON_KEY);
         event.register(ClientEvents.GO_AWAY_KEY);
-        event.register(ClientEvents.MENU_KEY);
     }
 }

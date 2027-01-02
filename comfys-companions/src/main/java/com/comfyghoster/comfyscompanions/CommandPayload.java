@@ -10,8 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 public record CommandPayload(int command) implements CustomPacketPayload {
     public static final int COME_ON = 0;
     public static final int GO_AWAY = 1;
-    // Tecla V: abre el inventario de Asha si está cerca (alternativa al clic derecho)
-    public static final int OPEN_MENU = 2;
+    // (el 2 era la tecla del inventario, que ya no existe)
     // El jugador se ha sentado / se ha levantado con el mod Take a Seat (lo detecta el cliente, ver client/TakeASeatCompat)
     public static final int SIT_START = 3;
     public static final int SIT_STOP = 4;

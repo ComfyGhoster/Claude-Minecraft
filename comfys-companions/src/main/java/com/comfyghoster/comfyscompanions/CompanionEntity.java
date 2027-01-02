@@ -6184,7 +6184,7 @@ public class CompanionEntity extends PathfinderMob implements OwnableEntity {
         return InteractionResult.sidedSuccess(false);
     }
 
-    // Abre su pantalla de equipo y bolsa (clic derecho o tecla V)
+    // Abre su pantalla de equipo y bolsa (clic derecho mirándola)
     public void openMenuFor(ServerPlayer player) {
         if (isLost() || dismissing || (ownerId != null && !ownerId.equals(player.getUUID()))) {
             return;

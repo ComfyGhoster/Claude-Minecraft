@@ -300,7 +300,6 @@
   "comfyscompanions.configuration.ashaChopsWood.tooltip": "Now and then Asha chops a NATURAL tree near you (it needs natural leaves, so log pillars of buildings are left alone) and collects the logs: 80 % of the time she throws them to you, 20 % she keeps them. Does nothing if the mobGriefing game rule is off.",
   "comfyscompanions.configuration.ashaChopCooldownSeconds": "Wood trip cooldown (seconds)",
   "comfyscompanions.configuration.ashaChopCooldownSeconds.tooltip": "Minimum seconds between two wood-chopping trips (up to 50 % more is added at random).",
-  "key.comfyscompanions.menu": "Open Asha's inventory (when she is near)",
   "comfyscompanions.configuration.ashaCutsHay": "Asha cuts hay",
   "comfyscompanions.configuration.ashaCutsHay.tooltip": "Asha helps you cut hay bales: she prioritizes the ones you are cutting and, now and then, cuts a big stack (4+ bales together) near her. Does nothing if the mobGriefing game rule is off.",
   "comfyscompanions.configuration.ashaCallBlockMinutes": "After 'Come on': minutes without chores",
