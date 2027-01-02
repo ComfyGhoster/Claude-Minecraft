@@ -123,6 +123,32 @@ public final class MovementsBridge {
         }
     }
 
+    private static boolean effortLooked;
+    private static MethodHandle effort;
+
+    // Cuánto le cuesta nadar (0 a 1): contra la corriente o subiendo desde lo hondo. 0 sin Movements (o con uno de antes)
+    public static float swimEffort(AbstractClientPlayer player) {
+        if (!effortLooked) {
+            effortLooked = true;
+            if (ModList.get().isLoaded("comfysmovements")) {
+                try {
+                    effort = MethodHandles.publicLookup().findStatic(Class.forName(API), "swimEffort", MethodType.methodType(float.class, AbstractClientPlayer.class));
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    effort = null;
+                }
+            }
+        }
+        if (effort == null) {
+            return 0.0f;
+        }
+        try {
+            return (float) effort.invokeExact(player);
+        } catch (Throwable t) {
+            effort = null;
+            return 0.0f;
+        }
+    }
+
     public static boolean isAnimating(AbstractClientPlayer player) {
         resolveMore();
         if (animating == null) {
