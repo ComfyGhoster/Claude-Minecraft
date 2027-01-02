@@ -146,7 +146,7 @@ public final class OutlineOcclusion {
         MultiBufferSource.BufferSource real = mc.renderBuffers().bufferSource();
         RenderType eraser = Eraser.of(player.getSkin().texture());
         // Todo lo que pida el personaje (piel, armadura, objetos...) va al mismo "borrador", con color transparente
-        MultiBufferSource erase = type -> new Clear(real.getBuffer(eraser));
+        MultiBufferSource erase = type -> type.mode() == VertexFormat.Mode.QUADS ? new Clear(real.getBuffer(eraser)) : NOTHING;
         renderer.render(player, Mth.lerp(partial, player.yRotO, player.getYRot()), partial, pose, erase, 0xF000F0);
         real.endBatch(eraser);
         pose.popPose();
@@ -187,44 +187,74 @@ public final class OutlineOcclusion {
         mc.getMainRenderTarget().bindWrite(false);
     }
 
-    // Un vértice igual, pero de color negro transparente (alpha 0): en la capa del contorno, borra
+    // Un vértice en el mismo sitio, pero de color negro transparente (alpha 0): en la capa del contorno, borra. Solo importa DÓNDE está: lo demás se rellena aquí
+    // con cualquier cosa y se ignora lo que mande quien dibuja. Cada cosa manda unos datos distintos (la página del mapa del Atlas, como un texto, no lleva ni
+    // normal ni daño), y si al borrador le faltaba uno, el juego se cerraba
     private record Clear(VertexConsumer delegate) implements VertexConsumer {
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
-            delegate.addVertex(x, y, z);
+            delegate.addVertex(x, y, z).setColor(0, 0, 0, 0).setUv(0.0f, 0.0f).setUv1(0, 10).setUv2(240, 240).setNormal(0.0f, 1.0f, 0.0f);
             return this;
         }
 
         @Override
         public VertexConsumer setColor(int r, int g, int b, int a) {
-            delegate.setColor(0, 0, 0, 0);
             return this;
         }
 
         @Override
         public VertexConsumer setUv(float u, float v) {
-            delegate.setUv(u, v);
             return this;
         }
 
         @Override
         public VertexConsumer setUv1(int u, int v) {
-            delegate.setUv1(u, v);
             return this;
         }
 
         @Override
         public VertexConsumer setUv2(int u, int v) {
-            delegate.setUv2(u, v);
             return this;
         }
 
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
-            delegate.setNormal(x, y, z);
             return this;
         }
     }
+
+    // (lo que no va en cuadrados, como las líneas, no se puede borrar así: no se dibuja)
+    private static final VertexConsumer NOTHING = new VertexConsumer() {
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    };
 
     // Forma de dibujar que escribe en la capa del contorno, sin mezclar (reemplaza el color) y sin prueba de profundidad
     private static final class Eraser extends RenderType {

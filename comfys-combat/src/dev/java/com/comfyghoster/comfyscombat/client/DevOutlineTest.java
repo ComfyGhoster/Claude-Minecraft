@@ -114,15 +114,21 @@ public final class DevOutlineTest {
                 });
             }
             case 360 -> shot(mc, "6-atlas");
-            case 361 -> onServer(server, id, p -> {
+            // (y en tercera persona: la página del mapa cerraba el juego al borrar el contorno por detrás del cuerpo)
+            case 361 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 385 -> shot(mc, "9-atlas-tercera");
+            case 386 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 400 -> shot(mc, "9-atlas-frente");
+            case 401 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 402 -> onServer(server, id, p -> {
                 p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                 p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
             });
-            case 390 -> shot(mc, "7-valla");
-            case 391 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()));
-            case 400 -> shot(mc, "8-agua");
-            case 401 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
-            case 410 -> mc.stop();
+            case 430 -> shot(mc, "7-valla");
+            case 431 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()));
+            case 440 -> shot(mc, "8-agua");
+            case 441 -> onServer(server, id, p -> p.serverLevel().setBlockAndUpdate(p.blockPosition().south(1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+            case 450 -> mc.stop();
             default -> {
             }
         }
