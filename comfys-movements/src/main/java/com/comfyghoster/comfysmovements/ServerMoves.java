@@ -83,8 +83,9 @@ public final class ServerMoves {
         if ((move.isDash() || move.isDodge()) && (player.isPassenger() || player.isSleeping())) {
             return;
         }
-        // Los del vuelo, solo volando en creativo
-        if (move.isFlight() && (!player.getAbilities().flying || !Config.FLIGHT_MOVES.get())) {
+        // Los del vuelo, solo volando en creativo; en el agua, el esquive y el dash de lado, hacia atrás, hacia arriba o hacia abajo también son los del vuelo
+        boolean inWater = player.isInWater() && !player.getAbilities().flying && (move == Move.FLY_DASH ? Config.SWIM_DASH.get() : Config.SWIM_DODGE.get());
+        if (move.isFlight() && !inWater && (!player.getAbilities().flying || !Config.FLIGHT_MOVES.get())) {
             return;
         }
         if (move == Move.FAST_SPRINT_START || move == Move.FAST_SPRINT_END) {
@@ -108,7 +109,7 @@ public final class ServerMoves {
                     && !player.isPassenger());
             return;
         }
-        if (move == Move.SWIM_DASH || move == Move.DOLPHIN_LEAP) {
+        if (move == Move.SWIM_DASH || move == Move.DOLPHIN_LEAP || move == Move.FLY_DASH && inWater) {
             // El impulso lo mueve el cliente: aquí solo se valida lo justo (que esté en el agua y que no llegue una ráfaga de avisos) para
             // no animar ni sonar de más, y se avisa a los demás
             Integer last = LAST_SWIM_DASH.get(player);

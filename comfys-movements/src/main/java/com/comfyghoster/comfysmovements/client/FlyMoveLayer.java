@@ -26,8 +26,8 @@ import net.neoforged.fml.ModList;
 //  - esquivar desplazándose: un tonel con los brazos cruzados en el pecho
 public final class FlyMoveLayer implements IAnimation {
     static final ResourceLocation LAYER_ID = ResourceLocation.fromNamespaceAndPath(ComfysMovements.MODID, "fly_moves");
-    // Justo encima de los demás movimientos (900)
-    private static final int LAYER_PRIORITY = 905;
+    // Encima de los demás movimientos (900) y del nado (945 y, en Comfy's Animations, 946): en el agua también se esquiva así, sobre la postura de nadar o flotar
+    private static final int LAYER_PRIORITY = 948;
     private static final float FADE_IN = 2.0f;
     private static final float FADE_OUT = 5.0f;
 
@@ -49,7 +49,9 @@ public final class FlyMoveLayer implements IAnimation {
 
     // Empieza la animación (el jugador propio y los demás) y, en el dash, las estelas
     static void play(AbstractClientPlayer player, Move move) {
-        if (move == Move.FLY_DASH) {
+        if (move == Move.FLY_DASH && player.isInWater()) {
+            SwimFx.onMove(player, Move.SWIM_DASH);
+        } else if (move == Move.FLY_DASH) {
             DashWindFx.start(player, move);
             FlyFx.dash(player);
         }

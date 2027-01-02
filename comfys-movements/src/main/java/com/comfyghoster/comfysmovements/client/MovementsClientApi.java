@@ -31,6 +31,11 @@ public final class MovementsClientApi {
         return CrawlAnimator.isAnimating(player);
     }
 
+    // PARA COMFY'S ANIMATIONS (por su nombre: no cambiar): cuánto le cuesta nadar ahora (0 a 1), contra la corriente o subiendo desde lo hondo
+    public static float swimEffort(AbstractClientPlayer player) {
+        return WaterPush.effort(player);
+    }
+
     // ¿Está nadando con la animación de nado de Movements?
     public static boolean isSwimming(AbstractClientPlayer player) {
         return SwimAnimator.isAnimating(player);

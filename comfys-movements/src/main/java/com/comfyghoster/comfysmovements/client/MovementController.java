@@ -142,6 +142,7 @@ public final class MovementController {
         // Nadar: nado rápido con una pulsación de correr, dash con Espacio y salto de delfín (en el agua canMove es siempre falso,
         // así que nada de lo de arriba ni de abajo se mezcla con esto)
         SwimController.tick(mc, player, ticks, jumpUsed);
+        WaterPush.tick(player);
 
         // (agacharse también suelta de la pared: esa pulsación no es un trasero al suelo)
         boolean onWall = MovementsClientApi.isOnWall();

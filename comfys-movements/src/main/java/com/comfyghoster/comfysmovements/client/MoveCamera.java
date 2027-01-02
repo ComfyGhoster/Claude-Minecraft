@@ -121,6 +121,7 @@ final class MoveCamera {
         double now = MovementController.now() + event.getPartialTick();
         shake(event, now - ObstacleMoves.lastDoorBash() - MoveAnimator.DOOR_IMPACT_DELAY_TICKS, Config.DOOR_BASH_CAMERA_SHAKE.get());
         shake(event, now - GroundPound.landedAt(), Config.GROUND_POUND_CAMERA_SHAKE.get());
+        WaterPush.camera(event, now);
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             return;
         }

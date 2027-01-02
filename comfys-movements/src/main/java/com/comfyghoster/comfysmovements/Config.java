@@ -424,6 +424,18 @@ public class Config {
             .comment("Hold sneak in the water to dive straight down fast: speed in blocks per tick (0 = off)")
             .defineInRange("swimSinkSpeed", 0.42, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue SWIM_DODGE = COMMON_BUILDER
+            .comment("Dodge in the water, like when flying in creative")
+            .define("swimDodge", true);
+
+    public static final ModConfigSpec.DoubleValue WATER_CAMERA = COMMON_BUILDER
+            .comment("How much the camera moves with you in the water: floating, every stroke, turns, and much more when waves drag you (0 = not at all)")
+            .defineInRange("waterCamera", 1.0, 0.0, 2.0);
+
+    public static final ModConfigSpec.DoubleValue SWIM_BACKWARD = COMMON_BUILDER
+            .comment("Swimming backwards (S in the water, also underwater): how much faster than Minecraft (1 = the same)")
+            .defineInRange("swimBackward", 1.35, 1.0, 3.0);
+
     public static final ModConfigSpec.DoubleValue WATER_PRESSURE = COMMON_BUILDER
             .comment("Water pressure: how much slower you swim UP at 40 blocks deep or more (0.65 = 65% slower; it starts at 5 blocks; 0 = off).",
                     "Conduit Power cancels it")

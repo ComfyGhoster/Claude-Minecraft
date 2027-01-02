@@ -132,7 +132,7 @@ final class DodgeMove {
         lastDirection = direction;
         dodgeStartedAt = ticks;
         dodgeLength = backstep ? BACKSTEP_TICKS : DODGE_TICKS;
-        dodgeSpeed = Config.DODGE_SPEED.get() * (backstep ? BACKSTEP_SPEED_FACTOR : 1.0);
+        dodgeSpeed = Config.DODGE_SPEED.get() * (backstep ? BACKSTEP_SPEED_FACTOR : 1.0) * WaterPush.factor(player, direction);
 
         // Baja el escudo (o deja de comer...) y corta lo que estuviera haciendo. El arco y la ballesta no: siguen tensándose
         if (player.isUsingItem() && mc.gameMode != null && !MovementsApi.isDrawing(player)) {

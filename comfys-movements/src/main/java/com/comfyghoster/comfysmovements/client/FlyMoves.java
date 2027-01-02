@@ -45,6 +45,10 @@ public final class FlyMoves {
     private static boolean pushIsDash;
     private static long dashedAt = Long.MIN_VALUE / 2;
     private static boolean rollRight;
+    private static boolean pushInWater;
+    // En el agua se va más despacio que en el aire: desde esta velocidad ya es "desplazándose", y el esquive llega algo menos lejos
+    private static final double MOVING_SPEED_WATER = 0.07;
+    private static final double WATER_DODGE = 0.85;
     // Volando hacia donde se mira: la mirada casi horizontal no cuenta (para poder volar recto), y la velocidad vertical que lleva (bloques por tick)
     private static final float LOOK_LEVEL_DEGREES = 6.0f;
     // Lo que tarda en coger y perder velocidad: lo mismo que en horizontal (Minecraft la deja en 0,91 cada tick)
@@ -74,7 +78,11 @@ public final class FlyMoves {
     // Cada tick, después de FastSprint (lo llama MovementController)
     static void tick(Minecraft mc, LocalPlayer player) {
         if (!isFlying(player)) {
+            // (esquivando en el agua, el impulso sigue)
+            Vec3 kept = pushInWater && SwimController.canSwim(player) ? pushDirection : null;
             reset();
+            pushDirection = kept;
+            updatePush(player);
             return;
         }
         sprintVertical(mc, player);
@@ -171,15 +179,7 @@ public final class FlyMoves {
         if (pushDirection != null || !MovementController.DASH.isReady(now)) {
             return true;
         }
-        float forward = player.input.forwardImpulse;
-        float left = player.input.leftImpulse;
-        float pitch = Math.abs(player.getXRot()) < LEVEL_DEGREES ? 0.0f : player.getXRot();
-        Vec3 look = Vec3.directionFromRotation(pitch, player.getYRot());
-        int up = vertical(player);
-        // (hacia atrás o de lado, en horizontal; con saltar o agacharse, hacia arriba o hacia abajo)
-        Vec3 ahead = forward < 0.0f || up != 0 ? MovementController.forward(player) : look;
-        Vec3 wanted = ahead.scale(forward).add(MovementController.left(player).scale(left)).add(0.0, up, 0.0);
-        Vec3 direction = wanted.lengthSqr() > 1.0E-4 ? wanted.normalize() : look;
+        Vec3 direction = wantedDirection(player);
         double speed = Config.FLIGHT_DASH_SPEED.get() * (FastSprint.isFast(player) ? Config.FAST_SPRINT_DASH_MULTIPLIER.get() : 1.0);
         push(player, direction, DASH_TICKS, speed, DASH_DECAY, true);
         dashedAt = now;
@@ -188,8 +188,22 @@ public final class FlyMoves {
         return true;
     }
 
+    // Hacia dónde va un dash sin suelo (volando o en el agua): hacia donde se mira, o hacia las teclas pulsadas
+    static Vec3 wantedDirection(LocalPlayer player) {
+        float forward = player.input.forwardImpulse;
+        float left = player.input.leftImpulse;
+        float pitch = Math.abs(player.getXRot()) < LEVEL_DEGREES ? 0.0f : player.getXRot();
+        Vec3 look = Vec3.directionFromRotation(pitch, player.getYRot());
+        int up = vertical(player);
+        // (hacia atrás o de lado, en horizontal; con saltar o agacharse, hacia arriba o hacia abajo)
+        Vec3 ahead = forward < 0.0f || up != 0 ? MovementController.forward(player) : look;
+        Vec3 wanted = ahead.scale(forward).add(MovementController.left(player).scale(left)).add(0.0, up, 0.0);
+        return wanted.lengthSqr() > 1.0E-4 ? wanted.normalize() : look;
+    }
+
     static boolean tryDodge(LocalPlayer player) {
-        if (!isFlying(player)) {
+        boolean water = !isFlying(player) && Config.SWIM_DODGE.get() && SwimController.canSwim(player);
+        if (!isFlying(player) && !water) {
             return false;
         }
         long now = MovementController.now();
@@ -201,7 +215,7 @@ public final class FlyMoves {
         Vec3 side = MovementController.left(player);
         Vec3 ahead = MovementController.forward(player);
         boolean sideways = Math.abs(left) > MovementController.INPUT_THRESHOLD;
-        boolean moving = player.getDeltaMovement().horizontalDistance() > MOVING_SPEED;
+        boolean moving = player.getDeltaMovement().horizontalDistance() > (water ? MOVING_SPEED_WATER : MOVING_SPEED);
         Move move;
         Vec3 direction;
         if (forward < -MovementController.INPUT_THRESHOLD || (!moving && !sideways && forward < MovementController.INPUT_THRESHOLD)) {
@@ -219,7 +233,10 @@ public final class FlyMoves {
             move = Move.FLY_DODGE_FORWARD;
             direction = ahead;
         }
-        push(player, direction, DODGE_TICKS, Config.DODGE_SPEED.get() * 1.3, DODGE_DECAY, false);
+        // (en el agua, según la corriente o la ola que haya)
+        double speed = Config.DODGE_SPEED.get() * 1.3 * (water ? WATER_DODGE * WaterPush.factor(player, direction) : 1.0);
+        push(player, direction, DODGE_TICKS, speed, DODGE_DECAY, false);
+        pushInWater = water;
         MovementController.DODGE.start(now, Config.dodgeCooldownTicks());
         // (en primera persona, la cámara da la vuelta con el cuerpo, como en los esquives del suelo)
         if (move == Move.FLY_DODGE_FORWARD) {
@@ -238,6 +255,7 @@ public final class FlyMoves {
         pushSpeed = speed;
         pushDecay = decay;
         pushIsDash = dash;
+        pushInWater = false;
         updatePush(player);
     }
 

@@ -147,7 +147,7 @@ final class DashMove {
         }
         // El dash se acorta (daba demasiada ventaja), más aún en el aire: ahí se sumaba a lo que ya se iba volando
         boolean inAir = !player.onGround();
-        speed *= inAir ? AIR_DASH_SCALE : GROUND_DASH_SCALE;
+        speed *= (inAir ? AIR_DASH_SCALE : GROUND_DASH_SCALE) * WaterPush.factor(player, direction);
         if (boost > 1.0) {
             speed *= boost;
             // (el salto largo sube algo más para que la distancia extra no se la coma el suelo; los demás, igual)
