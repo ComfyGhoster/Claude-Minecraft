@@ -75,7 +75,8 @@ final class LimbStretch {
             key(limb.scaleX, tick, frame[2], Ease.INOUTSINE);
             key(limb.scaleZ, tick, frame[2], Ease.INOUTSINE);
             if (moveOut) {
-                key(limb.x, tick, outward * Math.max(0.0, Math.min(1.0, (frame[2] - 1.0) / (FAT - 1.0))), Ease.INOUTSINE);
+                // (la posición se cuenta desde el centro del cuerpo: hay que sumarle dónde está el hombro; a secas, el brazo salía del pecho)
+                key(limb.x, tick, limb.x.defaultValue + outward * Math.max(0.0, Math.min(1.0, (frame[2] - 1.0) / (FAT - 1.0))), Ease.INOUTSINE);
             }
         }
     }

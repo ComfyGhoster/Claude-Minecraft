@@ -67,7 +67,9 @@ public final class DevHungerTest {
             new Case("tajazo-hambre", 'T', Items.IRON_SWORD, 4, 2),
             new Case("tropiezo", 'X', Items.AIR, 4, 3), new Case("tropiezo-1p", 'X', Items.AIR, 4, 0));
 
-    private static final List<Case> CASES = LOOK ? ALL.stream().filter(c -> "GPT".indexOf(c.kind) >= 0 && c.food < 20 && (c.camera == 2 || c.name.equals("espada-hambre-1p"))).toList() : ALL;
+    // (con algo escrito en ese marcador: los mismos golpes SIN hambre)
+    private static final boolean FED = new File(Minecraft.getInstance().gameDirectory, "comfyscombat-hambre-ver.txt").length() > 2;
+    private static final List<Case> CASES = FED ? ALL.stream().filter(c -> c.kind == 'P' && c.food == 20).toList() : LOOK ? ALL.stream().filter(c -> "GPT".indexOf(c.kind) >= 0 && c.food < 20 && (c.camera == 2 || c.name.equals("espada-hambre-1p"))).toList() : ALL;
 
     private static int release;
     private static int stunned;

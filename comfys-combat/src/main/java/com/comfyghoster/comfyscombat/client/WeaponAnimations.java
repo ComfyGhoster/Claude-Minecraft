@@ -1098,11 +1098,12 @@ public final class WeaponAnimations {
             key(a.rightLeg.pitch, 0, 0, Ease.LINEAR);
             key(a.rightLeg.pitch, 4, -42, Ease.OUTQUAD);
             key(a.rightLeg.roll, 0, 0, Ease.LINEAR);
-            key(a.rightLeg.roll, 4, -10, Ease.OUTQUAD);
+            // (juntas, sin meterse una en la otra)
+            key(a.rightLeg.roll, 4, -2, Ease.OUTQUAD);
             key(a.leftLeg.pitch, 0, 0, Ease.LINEAR);
             key(a.leftLeg.pitch, 4, -42, Ease.OUTQUAD);
             key(a.leftLeg.roll, 0, 0, Ease.LINEAR);
-            key(a.leftLeg.roll, 4, 10, Ease.OUTQUAD);
+            key(a.leftLeg.roll, 4, 2, Ease.OUTQUAD);
             // La hoja recta hacia abajo (con los brazos 22° adelantados, la espada se gira 90 + 22)
             key(item.pitch, 0, 0, Ease.LINEAR);
             key(item.pitch, 1, -30, Ease.OUTQUAD);

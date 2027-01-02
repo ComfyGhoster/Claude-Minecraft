@@ -23,7 +23,8 @@ final class Expressive {
     static final double ARM_SWING = 1.3;
     static final double BODY_TWIST = 1.2;
     // Cuánto se adelanta el hombro en el impacto (píxeles del modelo: 16 = un bloque) y cuánto se estira el brazo
-    static final double SHOULDER_FORWARD = 5.0;
+    // (el brazo mide 4 de fondo: con más de 3 se despega del pecho)
+    static final double SHOULDER_FORWARD = 2.8;
     // (2026-11-19: de 1,4 a 1,08: el codo ya se estira de verdad)
     static final double ARM_STRETCH = 1.08;
 
