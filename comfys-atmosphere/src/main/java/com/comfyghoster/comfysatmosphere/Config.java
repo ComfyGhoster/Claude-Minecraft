@@ -376,6 +376,14 @@ public final class Config {
             .comment("Swell strength: how big the waves are (they are also bigger with wind and storms)")
             .defineInRange("shoreWaveStrength", 1.0, 0.25, 2.0);
 
+    public static final ModConfigSpec.BooleanValue SHORE_WAVE_BLOCKS = BUILDER
+            .comment("The coast waves come in as blocks of water, tall offshore and smaller until they vanish at the shore. Only visual: no water is placed")
+            .define("shoreWaveBlocks", true);
+
+    public static final ModConfigSpec.DoubleValue SHORE_WAVE_FOAM = BUILDER
+            .comment("Foam of the coast waves: the white blanket they leave on the water and the sand when they break (0 = none)")
+            .defineInRange("shoreWaveFoam", 1.0, 0.0, 1.5);
+
     public static final ModConfigSpec.BooleanValue SHALLOW_WATER = BUILDER
             .comment("Clear shallow water: lighter and more see-through where it is not deep")
             .define("shallowWater", true);

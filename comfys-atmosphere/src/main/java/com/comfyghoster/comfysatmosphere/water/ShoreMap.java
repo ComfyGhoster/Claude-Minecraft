@@ -31,6 +31,8 @@ final class ShoreMap {
     // Subceldas por bloque de la altura del suelo (4 = cada 4 píxeles) y celdas por bloque del mapa de arena mojada (8 = cada 2 píxeles)
     static final int SUB = 4;
     static final int WET = 8;
+    // Hasta dónde mar adentro llegan las olas (bloques desde la orilla)
+    static final float OFFSHORE = 13.0f;
 
     static final byte NONE = 0;
     static final byte SEA = 1;
@@ -60,9 +62,9 @@ final class ShoreMap {
     // La altura del suelo (lo alto de lo sólido) en la rejilla de SUB x SUB por bloque
     float[] ground = new float[0];
     // La arena mojada: cuánto le queda por secarse (0 = seca), y la lista de las celdas mojadas (para no recorrer el mapa entero)
-    byte[] wet = new byte[0];
-    int[] wetList = new int[256];
-    int wetCount;
+    final PixelLayer wet = new PixelLayer();
+    // La espuma que dejan las olas de choque, en el agua y en la arena (mismos cuadritos)
+    final PixelLayer foam = new PixelLayer();
     // Las columnas de mar cerca de la orilla, donde nacen y rompen las olas
     int[] emitters = new int[64];
     int emitterCount;
@@ -90,32 +92,25 @@ final class ShoreMap {
 
     // El agua moja la arena (2 x 2 píxeles) en un punto (local)
     void markWet(float x, float z) {
-        int m = n * WET;
-        int wx = (int) Math.floor(x * WET);
-        int wz = (int) Math.floor(z * WET);
-        if (wx < 0 || wz < 0 || wx >= m || wz >= m) {
-            return;
-        }
-        int i = wx + wz * m;
-        if (wet[i] == 0) {
-            if (wetCount == wetList.length) {
-                wetList = Arrays.copyOf(wetList, wetCount * 2);
-            }
-            wetList[wetCount++] = i;
-        }
-        wet[i] = (byte) 255;
+        wet.mark((int) Math.floor(x * WET), (int) Math.floor(z * WET), 255);
     }
 
     // Se seca poco a poco: unos 6 segundos desde que pasó el agua
     void dryTick() {
-        for (int k = wetCount - 1; k >= 0; k--) {
-            int i = wetList[k];
-            int v = (wet[i] & 255) - 2;
-            if (v <= 0) {
-                wet[i] = 0;
-                wetList[k] = wetList[--wetCount];
-            } else {
-                wet[i] = (byte) v;
+        wet.fade(2);
+        foam.fade(3);
+    }
+
+    // Espuma alrededor de un punto (local): más en el centro
+    void addFoam(float x, float z, int radius, int amount) {
+        int cx = (int) Math.floor(x * WET);
+        int cz = (int) Math.floor(z * WET);
+        for (int dz = -radius; dz <= radius; dz++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                int d = dx * dx + dz * dz;
+                if (d <= radius * radius + 1) {
+                    foam.mark(cx + dx, cz + dz, amount - d * 18);
+                }
             }
         }
     }
@@ -124,10 +119,8 @@ final class ShoreMap {
         valid = false;
         row = -1;
         emitterCount = 0;
-        if (wet.length > 0) {
-            Arrays.fill(wet, (byte) 0);
-        }
-        wetCount = 0;
+        wet.clear();
+        foam.clear();
     }
 
     private void allocate(int size) {
@@ -145,8 +138,8 @@ final class ShoreMap {
         blockLight = new float[c];
         color = new int[c];
         ground = new float[c * SUB * SUB];
-        wet = new byte[c * WET * WET];
-        wetCount = 0;
+        wet.allocate(size * WET);
+        foam.allocate(size * WET);
     }
 
     private static boolean coastal(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
@@ -195,18 +188,11 @@ final class ShoreMap {
     // Se queda con la arena mojada del mapa anterior (si cubre el mismo sitio) o empieza seca
     void takeWet(ShoreMap old) {
         if (old.valid && old.ox == ox && old.oz == oz && old.n == n) {
-            byte[] w = wet;
-            wet = old.wet;
-            old.wet = w;
-            int[] l = wetList;
-            wetList = old.wetList;
-            old.wetList = l;
-            wetCount = old.wetCount;
-            old.wetCount = 0;
-            Arrays.fill(old.wet, (byte) 0);
+            wet.take(old.wet);
+            foam.take(old.foam);
         } else {
-            Arrays.fill(wet, (byte) 0);
-            wetCount = 0;
+            wet.clear();
+            foam.clear();
         }
     }
 
@@ -483,7 +469,7 @@ final class ShoreMap {
     private void collectEmitters() {
         emitterCount = 0;
         for (int i = 0; i < n * n; i++) {
-            if (type[i] == SEA && dist[i] <= 8.5f && (nx[i] != 0.0f || nz[i] != 0.0f)) {
+            if (type[i] == SEA && dist[i] <= OFFSHORE && (nx[i] != 0.0f || nz[i] != 0.0f)) {
                 if (emitterCount == emitters.length) {
                     emitters = Arrays.copyOf(emitters, emitterCount * 2);
                 }

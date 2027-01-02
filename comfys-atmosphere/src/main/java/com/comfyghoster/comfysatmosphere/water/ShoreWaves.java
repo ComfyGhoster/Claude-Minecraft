@@ -252,6 +252,13 @@ public final class ShoreWaves {
             float expected;
             float ridge = 0.0f;
             if (breaking) {
+                // (el frente que rompe deja el agua blanca por donde pasa)
+                for (int s = 0; s < ShoreMap.WET; s++) {
+                    float lateral = (s + 0.5f) / ShoreMap.WET - 0.5f;
+                    if (RANDOM.nextFloat() < 0.75f) {
+                        map.addFoam(centerX + nxc * hi - nzc * lateral, centerZ + nzc * hi + nxc * lateral, 1, (int) (150 + 105 * Math.min(1.0f, amp / 0.45f)));
+                    }
+                }
                 expected = density * amp * (hi - lo) * weight * budget;
             } else {
                 // La loma crece al acercarse a la rompiente (el fondo la levanta)
@@ -276,7 +283,7 @@ public final class ShoreWaves {
                     float fwd = c0 * (0.75f + 1.05f * f * f) * (1.0f + 0.6f * energy);
                     float y = ws + size * 0.5f + 0.02f + f * amp * 0.25f;
                     P.spawn(x, y, z, nxc * fwd - nzc * jitter, up, nzc * fwd + nxc * jitter, SurfParticles.BREAKER,
-                            f > 0.7f ? 0.85f : 0.2f + 0.3f * energy, size, 4.5f);
+                            f > 0.5f ? 0.95f : 0.3f + 0.3f * energy, size, 4.5f);
                 } else {
                     // La loma: suben un poco y vuelven al agua mientras la cresta sigue (se ve pasar la ola)
                     float up = (float) Math.sqrt(2.0f * 9.8f * amp * ridge * (0.35f + 0.65f * f));
@@ -295,7 +302,7 @@ public final class ShoreWaves {
         quads = 0;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
-        if ((P.count == 0 && map.wetCount == 0) || level == null || !map.valid
+        if ((P.count == 0 && map.wet.count == 0 && map.foam.count == 0 && map.emitterCount == 0) || level == null || !map.valid
                 || com.comfyghoster.comfysatmosphere.IrisCompat.shaderPackInUse()) {
             return;
         }
@@ -317,11 +324,38 @@ public final class ShoreWaves {
         RenderSystem.disableCull();
 
         // La arena mojada: más oscura donde pasó el agua, secándose poco a poco (sin escribir profundidad: es una capa sobre la arena)
-        if (map.wetCount > 0) {
+        if (map.wet.count > 0) {
             RenderSystem.depthMask(false);
             BufferBuilder wet = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             drawWet(wet, bx, by, bz, c);
             MeshData mesh = wet.build();
+            if (mesh != null) {
+                BufferUploader.drawWithShader(mesh);
+            }
+        }
+        // Los bloques de agua de la ola (escriben profundidad: no se ven unos a través de otros)
+        boolean blocks = Config.SHORE_WAVE_BLOCKS.get() && raiseSwell(pt);
+        if (blocks) {
+            RenderSystem.depthMask(true);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+            BufferBuilder water = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            drawSwell(water, bx, by, bz, day);
+            MeshData mesh = water.build();
+            if (mesh != null) {
+                BufferUploader.drawWithShader(mesh);
+            }
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        }
+        // La espuma que queda en el agua y en la arena
+        if ((map.foam.count > 0 || blocks) && Config.SHORE_WAVE_FOAM.get() > 0.0) {
+            RenderSystem.depthMask(false);
+            BufferBuilder foam = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            drawFoam(foam, bx, by, bz, day, level.getGameTime() + pt);
+            if (blocks) {
+                drawCaps(foam, bx, by, bz, day, level.getGameTime() + pt);
+            }
+            MeshData mesh = foam.build();
             if (mesh != null) {
                 BufferUploader.drawWithShader(mesh);
             }
@@ -343,12 +377,219 @@ public final class ShoreWaves {
         RenderSystem.applyModelViewMatrix();
     }
 
+    // La espuma: un manto blanco recién rota la ola, que se abre en agujeros cada vez más grandes (encaje) hasta deshacerse. Los agujeros se mueven
+    // despacio, como si hirviera
+    private static void drawFoam(BufferBuilder buffer, float bx, float by, float bz, float day, double time) {
+        int m = map.n * ShoreMap.WET;
+        float cell = 1.0f / ShoreMap.WET;
+        float range = Config.SHORE_WAVES_DISTANCE.get();
+        float amount = Config.SHORE_WAVE_FOAM.get().floatValue();
+        double drift = Math.floor(time / 4.0) * 0.06;
+        for (int k = 0; k < map.foam.count; k++) {
+            int i = map.foam.list[k];
+            int cx = i % m;
+            int cz = i / m;
+            float x0 = cx * cell;
+            float z0 = cz * cell;
+            float x = x0 + bx;
+            float z = z0 + bz;
+            float fade = Mth.clamp((range - (float) Math.sqrt(x * x + z * z)) / 3.0f, 0.0f, 1.0f);
+            int col = map.column(x0 + cell * 0.5f, z0 + cell * 0.5f);
+            if (fade <= 0.0f || col < 0) {
+                continue;
+            }
+            float v = Math.min(1.0f, (map.foam.value[i] & 255) / 255.0f * amount);
+            // (fijo al mundo, no al mapa, que cambia de sitio contigo)
+            int wx = map.ox * ShoreMap.WET + cx;
+            int wz = map.oz * ShoreMap.WET + cz;
+            float holes = 0.62f * noise(wx / 3.2 + drift, wz / 3.2 - drift) + 0.38f * hash(wx, wz);
+            if (holes > v * 1.15f) {
+                continue;
+            }
+            float y;
+            if (map.type[col] == ShoreMap.LAND) {
+                float h = map.groundAt(x0 + cell * 0.5f, z0 + cell * 0.5f);
+                if (Float.isNaN(h)) {
+                    continue;
+                }
+                y = h + 0.006f + by;
+            } else if (map.type[col] == ShoreMap.NONE) {
+                continue;
+            } else {
+                y = map.waterY[col] + 0.02f + by;
+            }
+            float lit = Math.max(0.12f, Math.max(map.light[col] * (0.22f + 0.78f * day), map.blockLight[col]));
+            // (el borde de los agujeros, más fino y azulado)
+            float thick = Mth.clamp((v * 1.15f - holes) * 3.0f, 0.0f, 1.0f);
+            float r = Mth.lerp(thick, 0.78f, 0.97f) * lit;
+            float g = Mth.lerp(thick, 0.9f, 0.99f) * lit;
+            float b = Mth.lerp(thick, 0.95f, 1.0f) * lit;
+            float a = Mth.lerp(thick, 0.5f, 0.92f) * fade;
+            buffer.addVertex(x, y, z).setColor(r, g, b, a);
+            buffer.addVertex(x, y, z + cell).setColor(r, g, b, a);
+            buffer.addVertex(x + cell, y, z + cell).setColor(r, g, b, a);
+            buffer.addVertex(x + cell, y, z).setColor(r, g, b, a);
+            quads++;
+        }
+    }
+
+    // ---- Los BLOQUES DE AGUA de la ola: mar adentro viene alta y ancha, hecha de bloques con la textura del agua de Minecraft, y va menguando hasta
+    // desaparecer al llegar a la costa o a la roca, donde ya es todo píxeles y espuma. Solo se dibujan: no hay agua de más en el mundo
+
+    // La altura de la ola en cada columna (0 = nada) y dónde la hay
+    private static float[] swell = new float[0];
+
+    private static float smooth(float from, float to, float v) {
+        float t = Mth.clamp((v - from) / (to - from), 0.0f, 1.0f);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
+    private static boolean raiseSwell(float pt) {
+        int n = map.n;
+        if (swell.length != n * n) {
+            swell = new float[n * n];
+        } else {
+            java.util.Arrays.fill(swell, 0.0f);
+        }
+        double period = 9.0 - 3.0 * Math.max(0.0f, energy);
+        double now = Mth.lerp(pt, prevPhase, phase);
+        float top = (1.25f + 0.9f * Math.max(0.0f, energy)) * Config.SHORE_WAVE_STRENGTH.get().floatValue();
+        boolean any = false;
+        for (int k = 0; k < map.emitterCount; k++) {
+            int c = map.emitters[k];
+            float d = map.dist[c] - 0.5f;
+            // (abundante lejos, nada en la orilla; y nace poco a poco mar adentro)
+            float size = smooth(0.2f, 6.5f, d) * (1.0f - smooth(ShoreMap.OFFSHORE - 3.0f, ShoreMap.OFFSHORE - 0.5f, d));
+            if (size <= 0.02f) {
+                continue;
+            }
+            double wx = map.ox + c % n + 0.5;
+            double wz = map.oz + c / n + 0.5;
+            double theta = now + travel(d) / period + (wx * SWELL_X + wz * SWELL_Z) / 45.0 + 0.6 * noise(wx / 26.0, wz / 26.0);
+            long wave = Math.round(theta);
+            // Bloques desde la cresta: delante cae de golpe, detrás en rampa
+            float s = (float) ((theta - wave) * speed(d) * period);
+            float shape = s < 0.0f ? smooth(-2.0f, 0.0f, s) : 1.0f - smooth(0.0f, 4.5f, s);
+            float h = top * Math.max(0.75f, group(wave)) * size * shape * (0.7f + 0.6f * noise(wx / 3.5 + wave * 7.3, wz / 3.5));
+            // (en píxeles enteros, como todo)
+            h = Math.round(h * 16.0f) / 16.0f;
+            if (h > 0.0f) {
+                swell[c] = h;
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    private static void drawSwell(BufferBuilder buffer, float bx, float by, float bz, float day) {
+        int n = map.n;
+        float range = Config.SHORE_WAVES_DISTANCE.get();
+        var atlas = Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+        var sprite = atlas.apply(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still"));
+        float u0 = sprite.getU0();
+        float u1 = sprite.getU1();
+        float v0 = sprite.getV0();
+        float vSpan = sprite.getV1() - v0;
+        for (int k = 0; k < map.emitterCount; k++) {
+            int c = map.emitters[k];
+            float h = swell[c];
+            if (h <= 0.0f) {
+                continue;
+            }
+            int cx = c % n;
+            int cz = c / n;
+            float x = cx + bx;
+            float z = cz + bz;
+            float fade = Mth.clamp((range - (float) Math.sqrt((x + 0.5f) * (x + 0.5f) + (z + 0.5f) * (z + 0.5f))) / 3.0f, 0.0f, 1.0f);
+            if (fade <= 0.0f) {
+                continue;
+            }
+            float lit = Math.max(0.12f, Math.max(map.light[c] * (0.22f + 0.78f * day), map.blockLight[c]));
+            // (lo alto de la ola, más claro: le pasa la luz)
+            float clear = 1.15f + 0.45f * Math.min(1.0f, h);
+            int rgb = map.color[c];
+            float r = Math.min(1.0f, ((rgb >> 16 & 255) / 255.0f * 0.85f + 0.12f) * clear) * lit;
+            float g = Math.min(1.0f, ((rgb >> 8 & 255) / 255.0f * 0.85f + 0.12f) * clear) * lit;
+            float b = Math.min(1.0f, ((rgb & 255) / 255.0f * 0.85f + 0.12f) * clear) * lit;
+            float a = 0.86f * fade;
+            float base = map.waterY[c] + by;
+            float y = base + h;
+            buffer.addVertex(x, y, z).setUv(u0, v0).setColor(r, g, b, a);
+            buffer.addVertex(x, y, z + 1).setUv(u0, v0 + vSpan).setColor(r, g, b, a);
+            buffer.addVertex(x + 1, y, z + 1).setUv(u1, v0 + vSpan).setColor(r, g, b, a);
+            buffer.addVertex(x + 1, y, z).setUv(u1, v0).setColor(r, g, b, a);
+            quads++;
+            // Los lados que dan a una columna más baja
+            side(buffer, cx > 0 ? swell[c - 1] : h, h, x, z, x, z + 1, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
+            side(buffer, cx < n - 1 ? swell[c + 1] : h, h, x + 1, z + 1, x + 1, z, base, u0, u1, v0, vSpan, r * 0.62f, g * 0.62f, b * 0.62f, a);
+            side(buffer, cz > 0 ? swell[c - n] : h, h, x + 1, z, x, z, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
+            side(buffer, cz < n - 1 ? swell[c + n] : h, h, x, z + 1, x + 1, z + 1, base, u0, u1, v0, vSpan, r * 0.8f, g * 0.8f, b * 0.8f, a);
+        }
+    }
+
+    private static void side(BufferBuilder buffer, float from, float to, float xa, float za, float xb, float zb, float base, float u0, float u1, float v0, float vSpan,
+            float r, float g, float b, float a) {
+        // (una ola de más de un bloque repite la textura)
+        for (float low = from; low < to; low = (float) Math.floor(low + 1.0f)) {
+            float high = Math.min(to, (float) Math.floor(low + 1.0f));
+            float floor = (float) Math.floor(low);
+            float vLow = v0 + vSpan * (1.0f - (low - floor));
+            float vHigh = v0 + vSpan * (1.0f - (high - floor));
+            buffer.addVertex(xa, base + high, za).setUv(u0, vHigh).setColor(r, g, b, a);
+            buffer.addVertex(xa, base + low, za).setUv(u0, vLow).setColor(r, g, b, a);
+            buffer.addVertex(xb, base + low, zb).setUv(u1, vLow).setColor(r, g, b, a);
+            buffer.addVertex(xb, base + high, zb).setUv(u1, vHigh).setColor(r, g, b, a);
+            quads++;
+        }
+    }
+
+    // La cresta de los bloques, con espuma: más cuanto más cerca de romper
+    private static void drawCaps(BufferBuilder buffer, float bx, float by, float bz, float day, double time) {
+        int n = map.n;
+        float cell = 1.0f / ShoreMap.WET;
+        float amount = Config.SHORE_WAVE_FOAM.get().floatValue();
+        double drift = Math.floor(time / 4.0) * 0.06;
+        for (int k = 0; k < map.emitterCount; k++) {
+            int c = map.emitters[k];
+            float h = swell[c];
+            if (h < 0.2f) {
+                continue;
+            }
+            int cx = c % n;
+            int cz = c / n;
+            float x = cx + bx;
+            float z = cz + bz;
+            if (x * x + z * z > 400.0f) {
+                continue;
+            }
+            float white = (0.2f + 0.3f * (1.0f - smooth(1.0f, 7.0f, map.dist[c])) + 0.1f * Math.min(1.5f, h)) * amount;
+            float lit = Math.max(0.12f, Math.max(map.light[c] * (0.22f + 0.78f * day), map.blockLight[c]));
+            float y = map.waterY[c] + h + 0.006f + by;
+            for (int i = 0; i < ShoreMap.WET * ShoreMap.WET; i++) {
+                int px = i % ShoreMap.WET;
+                int pz = i / ShoreMap.WET;
+                int wx = (map.ox + cx) * ShoreMap.WET + px;
+                int wz = (map.oz + cz) * ShoreMap.WET + pz;
+                if (0.7f * noise(wx / 3.2 + drift, wz / 3.2 - drift) + 0.3f * hash(wx, wz) > white) {
+                    continue;
+                }
+                float x0 = x + px * cell;
+                float z0 = z + pz * cell;
+                buffer.addVertex(x0, y, z0).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                buffer.addVertex(x0, y, z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                buffer.addVertex(x0 + cell, y, z0 + cell).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                buffer.addVertex(x0 + cell, y, z0).setColor(0.95f * lit, 0.98f * lit, lit, 0.85f);
+                quads++;
+            }
+        }
+    }
+
     private static void drawWet(BufferBuilder buffer, float bx, float by, float bz, Vec3 c) {
         int m = map.n * ShoreMap.WET;
         float cell = 1.0f / ShoreMap.WET;
         double range = Config.SHORE_WAVES_DISTANCE.get() + 2.0;
-        for (int k = 0; k < map.wetCount; k++) {
-            int i = map.wetList[k];
+        for (int k = 0; k < map.wet.count; k++) {
+            int i = map.wet.list[k];
             int wx = i % m;
             int wz = i / m;
             float x0 = wx * cell;
@@ -362,7 +603,7 @@ public final class ShoreWaves {
             if (Float.isNaN(h)) {
                 continue;
             }
-            float wet = (map.wet[i] & 255) / 255.0f;
+            float wet = (map.wet.value[i] & 255) / 255.0f;
             float a = 0.24f * Math.min(1.0f, wet * 1.6f);
             float y = h + 0.0035f + by;
             buffer.addVertex(dxw, y, dzw).setColor(0.06f, 0.04f, 0.02f, a);
@@ -468,9 +709,9 @@ public final class ShoreWaves {
     // El estado en una línea: partículas, columnas de rompiente, tiempo de física por tick (medio y máximo) desde la última vez
     public static String stats() {
         String s = String.format(java.util.Locale.ROOT,
-                "particulas=%d emisores=%d energia=%.2f periodo=%.1fs fisica=%.3fms/tick (max %.3f) nacidas=%d reabsorbidas=%d paredes=%d caidas=%d mojadas=%d caras=%d",
+                "particulas=%d emisores=%d energia=%.2f periodo=%.1fs fisica=%.3fms/tick (max %.3f) nacidas=%d reabsorbidas=%d paredes=%d caidas=%d mojadas=%d espuma=%d caras=%d",
                 P.count, map.emitterCount, energy, 9.0 - 3.0 * Math.max(energy, 0.0f), physicsTicks > 0 ? physicsNanos / 1.0e6 / physicsTicks : 0.0,
-                physicsMax / 1.0e6, spawnedTotal, P.absorbed, P.wallHits, P.plunges, map.wetCount, quads);
+                physicsMax / 1.0e6, spawnedTotal, P.absorbed, P.wallHits, P.plunges, map.wet.count, map.foam.count, quads);
         physicsNanos = 0;
         physicsMax = 0;
         physicsTicks = 0;

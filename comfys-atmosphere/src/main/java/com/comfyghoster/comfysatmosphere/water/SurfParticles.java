@@ -377,7 +377,7 @@ final class SurfParticles {
 
     private void collide(ShoreMap map, int i, float dt) {
         life[i] -= dt;
-        foam[i] = Math.max(0.0f, foam[i] - dt * 0.6f);
+        foam[i] = Math.max(0.0f, foam[i] - dt * 0.45f);
         float r = size[i] * 0.5f;
         float h = map.groundAt(x[i], z[i]);
         if (Float.isNaN(h) || life[i] <= 0.0f) {
@@ -417,6 +417,8 @@ final class SurfParticles {
                             foam[i] = 1.0f;
                             kind[i] = FOAM;
                             wallHits++;
+                            // (contra la roca, un buen manto blanco al pie)
+                            map.addFoam(x[i], z[i], 2, (int) (190 + 60 * Math.min(1.0f, hit)));
                         }
                     }
                 }
@@ -466,6 +468,7 @@ final class SurfParticles {
                     foam[i] = 1.0f;
                     kind[i] = FOAM;
                     plunges++;
+                    map.addFoam(x[i], z[i], 2, 255);
                 } else if (vh < 0.45f || wetTime[i] > 1.6f || depth > 0.4f) {
                     // Despacio o ya mucho rato en el agua: se reabsorbe
                     dead[i] = true;
@@ -481,9 +484,14 @@ final class SurfParticles {
                     fl = FLOAT;
                     wetTime[i] += dt;
                     foam[i] = Math.max(foam[i], 0.45f);
+                    map.addFoam(x[i], z[i], 1, 215);
                 }
             }
         } else if (t == ShoreMap.LAND && (fl & GROUND) != 0) {
+            // (y al subir por la arena va dejando su línea de espuma)
+            if (foam[i] > 0.12f) {
+                map.addFoam(x[i], z[i], 0, (int) (120 + 130 * foam[i]));
+            }
             // (moja lo que pisa la lámina: algo más ancha que el píxel)
             float w = size[i] * 0.5f + 0.06f;
             map.markWet(x[i] - w, z[i] - w);
