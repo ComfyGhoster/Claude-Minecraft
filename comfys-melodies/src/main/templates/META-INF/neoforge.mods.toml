@@ -16,6 +16,10 @@ Works client-side only. It is optional on the server: with it, the host or an op
 menu of Comfy's Tales.
 '''
 
+# Un pequeño "parche" al motor de sonido de Minecraft (LateSongs)
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
