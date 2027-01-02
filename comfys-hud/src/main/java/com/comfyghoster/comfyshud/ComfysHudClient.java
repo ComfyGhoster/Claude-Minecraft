@@ -39,6 +39,7 @@ public class ComfysHudClient {
         modEventBus.addListener(com.comfyghoster.comfyshud.client.Crosshair::registerLayer);
         // La viñeta roja con poca vida
         modEventBus.addListener(com.comfyghoster.comfyshud.client.LowHealthVignette::registerLayer);
+        modEventBus.addListener(com.comfyghoster.comfyshud.client.LowAir::registerLayer);
         // Las pruebas de desarrollo (src/dev/java): solo existen al probar desde el proyecto, no van en el jar publicado. Se buscan por su nombre
         if (!net.neoforged.fml.loading.FMLEnvironment.production) {
             try {

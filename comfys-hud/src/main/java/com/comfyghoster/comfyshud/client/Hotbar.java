@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 // Nuestra barra de objetos, de MADERA VIVA como el título de Comfy's Tales (arte en textures/gui/hud, de herramientas/GenerarHud.java):
 // una viga con los 9 huecos tallados, una enredadera encima y raíces y hiedra colgando por debajo. Va arriba a la izquierda (el sitio lo
-// decide HudLayout y se cambia con el editor del HUD). Sustituye a la barra de Minecraft, al nombre del objeto en mano y a las burbujas de
+// decide HudLayout y se cambia con el editor del HUD). Sustituye a la barra de Minecraft y al nombre del objeto en mano de
 // aire. La experiencia y los orbes de frío y calor, que antes iban aquí, están con el retrato (ver StatusHud)
 @EventBusSubscriber(modid = ComfysHud.MODID, value = Dist.CLIENT)
 public final class Hotbar {
@@ -44,13 +44,6 @@ public final class Hotbar {
     private static final int SLOTS_Y = 10;
     // La barra de aire: largo y alto en píxeles, y a cuántos píxeles bajo el centro de la pantalla (la mira) va
     // (más fina que antes: 3 de canal dentro de un marco de 5; y más abajo, para no estorbar a la mira)
-    private static final int AIR_BAR_WIDTH = 120;
-    private static final int AIR_BAR_HEIGHT = 3;
-    private static final int AIR_FILL_WIDTH = 160;
-    private static final int AIR_BAR_OFFSET = 62;
-    private static final ResourceLocation AIR_FRAME = ResourceLocation.fromNamespaceAndPath(ComfysHud.MODID, "air_frame");
-    private static final ResourceLocation AIR_FILL = ResourceLocation.fromNamespaceAndPath(ComfysHud.MODID, "air_fill");
-    private static final ResourceLocation AIR_BUBBLE = ResourceLocation.fromNamespaceAndPath(ComfysHud.MODID, "air_bubble");
 
     // Mismas medidas que en el inventario: hueco de 18, separación de 2
     private static final int SIZE = 18;
@@ -83,8 +76,7 @@ public final class Hotbar {
             return;
         }
         ResourceLocation name = event.getName();
-        if (name.equals(VanillaGuiLayers.HOTBAR) || name.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)
-                || name.equals(VanillaGuiLayers.AIR_LEVEL)) {
+        if (name.equals(VanillaGuiLayers.HOTBAR) || name.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
             event.setCanceled(true);
         }
     }
@@ -141,7 +133,6 @@ public final class Hotbar {
 
         selectedName(g, font, player, box.y() < g.guiHeight() / 2.0f);
         HudLayout.end(g);
-        air(g, player);
     }
 
     // Un objeto con su numerito y su recarga, con el "salto" al recogerlo (animationsToGo) como en Minecraft
@@ -162,33 +153,6 @@ public final class Hotbar {
             g.pose().popPose();
         }
         g.renderItemDecorations(font, stack, x, y);
-    }
-
-    // El aire bajo el agua: una barra azul larga en el centro de la pantalla, justo bajo la mira (en vez de las burbujas de Minecraft).
-    // Solo se ve bajo el agua o recién salido, como las burbujas; parpadea cuando queda poco
-    private static void air(GuiGraphics g, LocalPlayer player) {
-        int max = player.getMaxAirSupply();
-        int air = Math.clamp(player.getAirSupply(), 0, max);
-        // Solo bajo el agua: en la superficie (con la cabeza fuera) se respira y la barra se esconde
-        if (!player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) {
-            return;
-        }
-        int x = (g.guiWidth() - AIR_BAR_WIDTH) / 2;
-        int y = g.guiHeight() / 2 + AIR_BAR_OFFSET;
-        float ratio = air / (float) max;
-        // Marco de hierro con tapas doradas (sprite air_frame: 5 de alto, el canal de dentro mide 3) y la burbuja a la izquierda
-        g.blitSprite(AIR_FRAME, x - 4, y - 1, AIR_BAR_WIDTH + 8, AIR_BAR_HEIGHT + 2);
-        g.blitSprite(AIR_BUBBLE, x - 15, y - 2, 7, 7);
-        int filled = Math.round(AIR_BAR_WIDTH * ratio);
-        if (filled > 0) {
-            boolean blink = ratio < 0.3f && (Util.getMillis() / 250L) % 2L == 0L;
-            if (blink) {
-                // Con poco aire, parpadea más claro
-                RenderSystem.setShaderColor(1.5f, 1.5f, 1.5f, 1.0f);
-            }
-            g.blitSprite(AIR_FILL, AIR_FILL_WIDTH, AIR_BAR_HEIGHT, 0, 0, x, y, Math.min(filled, AIR_FILL_WIDTH), AIR_BAR_HEIGHT);
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        }
     }
 
     // El nombre del objeto en mano, centrado en la barra (debajo de ella si está en la mitad de arriba de la pantalla), que se desvanece

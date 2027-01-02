@@ -1,4 +1,8 @@
 {
+  "comfyshud.configuration.lowAirEffects": "Feel the lack of air",
+  "comfyshud.configuration.lowAirEffects.tooltip": "Underwater there is no air meter: a black vignette closes in, the camera trembles and your heart races. Off: Minecraft bubbles",
+  "comfyshud.configuration.lowAirShake": "Camera tremble without air",
+  "comfyshud.configuration.lowAirShake.tooltip": "How much the camera trembles when you run out of air (0 = not at all)",
   "comfyshud.configuration.lowHealthVignette": "Red vignette on low health",
   "comfyshud.configuration.lowHealthVignette.tooltip": "Low health shows a dark red vignette around the screen, stronger (and beating like a heart) the lower your health",
   "comfyshud.configuration.lowHealthHeartbeat": "Heartbeat on low health",

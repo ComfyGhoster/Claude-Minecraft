@@ -33,5 +33,7 @@ public final class DevTests {
         // comer: el muslo que flota con lo que ha rellenado la comida
         DevFoodGainTest.init();
         DevDamageTest.init();
+        // aire: quedarse sin aire bajo el agua
+        DevAirTest.init();
     }
 }

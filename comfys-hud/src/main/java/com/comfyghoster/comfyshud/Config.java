@@ -114,6 +114,15 @@ public class Config {
             .comment("Low health plays a heartbeat, louder and faster the lower your health")
             .define("lowHealthHeartbeat", true);
 
+    // Quedarse sin aire bajo el agua se siente, sin indicador (client/LowAir)
+    public static final ModConfigSpec.BooleanValue LOW_AIR_EFFECTS = BUILDER
+            .comment("Running out of air underwater has no meter: a black vignette closes in, the camera trembles and your heart races (off = Minecraft bubbles)")
+            .define("lowAirEffects", true);
+
+    public static final ModConfigSpec.DoubleValue LOW_AIR_SHAKE = BUILDER
+            .comment("How much the camera trembles when you run out of air (0 = not at all)")
+            .defineInRange("lowAirShake", 1.0, 0.0, 2.0);
+
     public static final ModConfigSpec.BooleanValue MOUNT_HUD = BUILDER
             .comment("Riding a horse (or any living mount) shows its health in its own orb, next to your portrait")
             .define("mountHud", true);

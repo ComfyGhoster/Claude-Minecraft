@@ -71,7 +71,8 @@ public final class Heartbeat {
             phase = 0.0f;
             return;
         }
-        float target = LowHealthVignette.danger(player);
+        // (también al quedarse sin aire bajo el agua)
+        float target = Math.max(LowHealthVignette.danger(player), LowAir.danger());
         // Sube deprisa (al recibir daño se nota enseguida) y baja más despacio (al curarte se calma poco a poco)
         level += (target - level) * Math.min(1.0f, dt * (target > level ? 3.0f : 1.2f));
         if (level < 0.005f) {

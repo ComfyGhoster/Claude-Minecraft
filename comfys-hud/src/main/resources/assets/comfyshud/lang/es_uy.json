@@ -1,4 +1,8 @@
 {
+  "comfyshud.configuration.lowAirEffects": "Sentir la falta de aire",
+  "comfyshud.configuration.lowAirEffects.tooltip": "Bajo el agua no hay indicador de oxígeno: una viñeta negra se va cerrando, la cámara tiembla y el corazón se acelera. Apagado: las burbujas de Minecraft",
+  "comfyshud.configuration.lowAirShake": "Temblor de la cámara sin aire",
+  "comfyshud.configuration.lowAirShake.tooltip": "Cuánto tiembla la cámara al quedarte sin aire (0 = nada)",
   "comfyshud.configuration.lowHealthVignette": "Viñeta roja con poca vida",
   "comfyshud.configuration.lowHealthVignette.tooltip": "Con poca vida se ve un borde rojo oscuro alrededor de la pantalla, más intenso (y latiendo como un corazón) cuanta menos vida te queda",
   "comfyshud.configuration.lowHealthHeartbeat": "Latidos con poca vida",
