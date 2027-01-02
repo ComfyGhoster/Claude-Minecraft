@@ -212,6 +212,11 @@ public final class TurtleSwim {
             double dz = player.getZ() - player.zo;
             // (lo que lo lleva la corriente no es nadar)
             double horizontal = WaterBridge.ownMotion(player, dx, dz).length();
+            // (de ti se sabe seguro: pulsando para nadar se ven brazadas, aunque el agua casi no te deje avanzar)
+            boolean stroking = player instanceof net.minecraft.client.player.LocalPlayer me && !player.onGround() && (Math.abs(me.input.forwardImpulse) > 0.01f || Math.abs(me.input.leftImpulse) > 0.01f);
+            if (stroking) {
+                horizontal = Math.max(horizontal, 0.09);
+            }
             double speed = Math.sqrt(horizontal * horizontal + dy * dy);
             if (speed > 1.5) {
                 horizontal = 0.0;

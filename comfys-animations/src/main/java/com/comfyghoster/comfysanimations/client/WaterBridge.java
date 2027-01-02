@@ -39,7 +39,9 @@ final class WaterBridge {
                 return moved;
             }
             Vec3 to = water.scale(1.0 / speed);
-            return moved.subtract(to.scale(Math.max(0.0, Math.min(speed, moved.dot(to)))));
+            double along = moved.dot(to);
+            // (a contracorriente se esfuerza más de lo que avanza; muy poco a poco es que el agua lo lleva o está quieto)
+            return along < -0.01 ? moved.subtract(water) : moved.subtract(to.scale(Math.max(0.0, Math.min(speed, along))));
         } catch (ReflectiveOperationException | RuntimeException e) {
             current = null;
             return moved;
