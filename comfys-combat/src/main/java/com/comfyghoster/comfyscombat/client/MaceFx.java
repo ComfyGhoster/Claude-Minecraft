@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -43,11 +44,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -66,6 +66,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class MaceFx {
     private static final ResourceLocation LINE = FxRenderTypes.texture("hilo");
     private static final ResourceLocation FLASH = FxRenderTypes.texture("impacto");
+    private static final ResourceLocation GLOW = FxRenderTypes.texture("luz");
     private static final ResourceLocation SPARK = FxRenderTypes.texture("chispa");
 
     // ---- Rastro: lo que dura la estela, las motas del camino y la altura de la baliza
@@ -99,12 +100,14 @@ public final class MaceFx {
 
     // Al arrancar el cliente: el mazo lanzado propio lleva contorno (se ve a través de las paredes)
     public static void init() {
+        registerLight();
         ThrownMace.clientGlow = MaceFx::isOwn;
         StuckTrident.Glow.client = trident -> ((StuckTrident) trident).comfyscombat$isOf(Minecraft.getInstance().player);
     }
 
-    // Un arma lanzada que se señala: si es tuya, si espera quieta, dónde va su luz y de dónde sale la baliza, y hacia dónde (arriba o abajo)
-    private record Thrown(boolean own, boolean resting, Vec3 center, Vec3 base, double up, double down, int[] color) {
+    // Un arma lanzada que se señala: si es tuya, si espera quieta, si está clavada en un techo o una pared (entonces no lleva columna: un resplandor
+    // redondo), dónde va su luz y de dónde sale la columna
+    private record Thrown(boolean own, boolean resting, boolean hanging, Vec3 center, Vec3 base, int[] color) {
     }
 
     // (null = no es un arma lanzada por un jugador)
@@ -112,7 +115,7 @@ public final class MaceFx {
         Vec3 at = e.getPosition(partial);
         if (e instanceof ThrownMace mace) {
             boolean own = isOwn(mace);
-            return new Thrown(own, mace.isResting(), at.add(0.0, 0.25, 0.0), at, BEACON_HEIGHT, 0.0, own ? GOLD : PALE);
+            return new Thrown(own, mace.isResting(), false, at.add(0.0, 0.25, 0.0), at, own ? GOLD : PALE);
         }
         if (!(e instanceof ThrownTrident trident)) {
             return null;
@@ -124,17 +127,7 @@ public final class MaceFx {
         }
         Vec3 tail = StuckTrident.tail(trident).add(at.subtract(trident.position()));
         boolean resting = ((StuckTrident) trident).comfyscombat$stuck();
-        double up = BEACON_HEIGHT;
-        double down = 0.0;
-        // Clavado en un techo, la columna de luz baja hasta el suelo (hacia arriba quedaría dentro de la piedra); en una pared, sube y baja
-        if (resting && StuckTrident.hanging(trident)) {
-            Direction face = ((StuckTrident) trident).comfyscombat$face();
-            Vec3 end = tail.add(0.0, -40.0, 0.0);
-            HitResult ground = level.clip(new ClipContext(tail, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, trident));
-            down = Math.max(0.5, tail.y - ground.getLocation().y);
-            up = face == Direction.DOWN ? 0.0 : BEACON_HEIGHT;
-        }
-        return new Thrown(own, resting, at.lerp(tail, 0.5), tail, up, down, own ? SEA : PALE);
+        return new Thrown(own, resting, resting && StuckTrident.hanging(trident), at.lerp(tail, 0.5), tail, own ? SEA : PALE);
     }
 
     public static void onTrident(TridentPayload payload) {
@@ -407,7 +400,7 @@ public final class MaceFx {
                 // La baliza sobre el mazo que espera en el suelo
                 for (Entity e : level.entitiesForRendering()) {
                     Thrown thrown = thrown(level, e, partial);
-                    if (thrown == null || !thrown.resting()) {
+                    if (thrown == null || !thrown.resting() || thrown.hanging()) {
                         continue;
                     }
                     boolean own = thrown.own();
@@ -419,7 +412,7 @@ public final class MaceFx {
                     float alpha = passAlpha * intensity * near * pulse * (own ? 1.0f : 0.18f);
                     // (un núcleo y un halo ancho y suave alrededor; los dos se ensanchan con la distancia para que se vea de lejos)
                     float width = 0.22f + (float) Math.min(dist, 96.0) * 0.012f;
-                    beams(lines, matrix, base, thrown, 1.0, width, alpha);
+                    beam(lines, matrix, base, BEACON_HEIGHT, width, thrown.color(), alpha);
                 }
             }
             // La racha del bumerán
@@ -443,7 +436,7 @@ public final class MaceFx {
             VertexConsumer flashes = buffers.getBuffer(glow ? FxRenderTypes.glow(FLASH) : FxRenderTypes.soft(FLASH));
             for (Entity e : level.entitiesForRendering()) {
                 Thrown thrown = thrown(level, e, partial);
-                if (thrown == null) {
+                if (thrown == null || thrown.hanging()) {
                     continue;
                 }
                 boolean own = thrown.own();
@@ -457,11 +450,14 @@ public final class MaceFx {
                     double dist = base.length();
                     float near = (float) Mth.clamp((dist - 2.5) / 10.0, 0.3, 1.0);
                     float width = (0.22f + (float) Math.min(dist, 96.0) * 0.012f) * 3.2f;
-                    beams(flashes, matrix, base, thrown, 0.85, width,
+                    beam(flashes, matrix, base, BEACON_HEIGHT * 0.85, width, thrown.color(),
                             passAlpha * intensity * near * pulse * (own ? 0.75f : 0.12f));
                 }
             }
             buffers.endBatch(glow ? FxRenderTypes.glow(FLASH) : FxRenderTypes.soft(FLASH));
+            if (glow) {
+                renderHanging(buffers, matrix, level, camera, left, up, partial, now, intensity);
+            }
             // El camino de motas
             VertexConsumer sparks = buffers.getBuffer(glow ? FxRenderTypes.glow(SPARK) : FxRenderTypes.soft(SPARK));
             for (double[] m : MOTES) {
@@ -490,13 +486,69 @@ public final class MaceFx {
         FxRenderTypes.vertex(buffer, matrix, to.x - side.x, to.y - side.y, to.z - side.z, 1.0f, 0.0f, color, alpha);
     }
 
-    private static void beams(VertexConsumer buffer, Matrix4f matrix, Vec3 base, Thrown thrown, double tall, float width, float alpha) {
-        if (thrown.up() > 0.0) {
-            beam(buffer, matrix, base, thrown.up() * tall, width, thrown.color(), alpha);
+    // EL RESPLANDOR del tridente clavado en un techo o una pared: como una lámpara encendida ahí, un centro claro que se difumina en un halo ancho y respira
+    // despacio. Solo suma luz, y lo fuerte que es va en el color: con poca opacidad el juego descarta los bordes y se veían anillos. De lejos crecen algo, para que se sigan viendo. (La luz que cae en los bloques la pone Atmosphere: lightOf)
+    private static void renderHanging(MultiBufferSource.BufferSource buffers, Matrix4f matrix, ClientLevel level, Vec3 camera, Vector3f left, Vector3f up,
+            float partial, double now, float strength) {
+        VertexConsumer buffer = null;
+        for (Entity e : level.entitiesForRendering()) {
+            Thrown thrown = e instanceof ThrownTrident ? thrown(level, e, partial) : null;
+            if (thrown == null || !thrown.hanging()) {
+                continue;
+            }
+            if (buffer == null) {
+                buffer = buffers.getBuffer(FxRenderTypes.glow(GLOW));
+            }
+            Vec3 c = thrown.center().subtract(camera);
+            double dist = c.length();
+            // (un poco hacia la cámara: así la pared no corta el halo por la mitad)
+            c = c.scale(1.0 - Math.min(0.9, dist * 0.4) / Math.max(0.1, dist));
+            float breath = 1.0f + 0.07f * Mth.sin((float) now * 0.09f);
+            float size = (1.0f + (float) Math.min(dist, 120.0) * 0.022f) * breath;
+            float a = Math.min(1.0f, strength * (thrown.own() ? 1.0f : 0.25f));
+            int[] color = thrown.color();
+            int[] wide = { (int) (color[0] * a), (int) (color[1] * a), (int) (color[2] * a) };
+            int[] core = { (int) ((color[0] + 255) * 0.3f * a), (int) ((color[1] + 255) * 0.3f * a), (int) ((color[2] + 255) * 0.3f * a) };
+            // (el halo ancho, tendido sobre la pared o el techo: de cara a la cámara, la propia pared lo cortaba en línea recta)
+            Direction face = ((StuckTrident) e).comfyscombat$face();
+            if (face != null) {
+                Vec3 flat = e.getPosition(partial).add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.2)).subtract(camera);
+                boolean vertical = face.getAxis().isVertical();
+                Vector3f side = vertical ? new Vector3f(1.0f, 0.0f, 0.0f) : face.getClockWise().step();
+                billboard(buffer, matrix, flat, side, vertical ? new Vector3f(0.0f, 0.0f, 1.0f) : new Vector3f(0.0f, 1.0f, 0.0f), 7.0f * size, wide, 1.0f);
+            }
+            billboard(buffer, matrix, c, left, up, 2.2f * size, core, 1.0f);
         }
-        if (thrown.down() > 0.0) {
-            // (el doble de largo de lo que hay hasta el suelo: así llega a él todavía encendida)
-            beam(buffer, matrix, base, -Math.max(thrown.down() * 2.0, 4.0), width, thrown.color(), alpha);
+        if (buffer != null) {
+            buffers.endBatch(FxRenderTypes.glow(GLOW));
+        }
+    }
+
+    // La luz de verdad que da (para Comfy's Atmosphere, api.EntityLights): { nivel, rojo, verde, azul, x, y, z desde la entidad }
+    private static float[] lightOf(Entity e) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (!(e instanceof ThrownTrident) || level == null || !Config.MACE_TRAIL.get() || Config.MACE_TRAIL_INTENSITY.get() <= 0.0) {
+            return null;
+        }
+        Thrown thrown = thrown(level, e, 1.0f);
+        if (thrown == null || !thrown.hanging()) {
+            return null;
+        }
+        Vec3 from = thrown.center().subtract(e.position());
+        int[] c = thrown.color();
+        float bright = Math.max(c[0], Math.max(c[1], c[2]));
+        return new float[] { thrown.own() ? 12.0f : 5.0f, c[0] / bright, c[1] / bright, c[2] / bright, (float) from.x, (float) from.y, (float) from.z };
+    }
+
+    private static void registerLight() {
+        if (!ModList.get().isLoaded("comfysatmosphere")) {
+            return;
+        }
+        try {
+            Function<Entity, float[]> light = MaceFx::lightOf;
+            Class.forName("com.comfyghoster.comfysatmosphere.api.EntityLights").getMethod("register", Function.class).invoke(null, light);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            ComfysCombat.LOGGER.info("This Comfy's Atmosphere version cannot take lights from other mods: the stuck trident only glows");
         }
     }
 

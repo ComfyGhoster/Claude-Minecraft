@@ -99,7 +99,7 @@ public final class WeaponAnimations {
     // entera), el corte bajo (barrido girando agachado) y el tajo desde arriba cuando remata los combos largos de cuatro golpes (7 y 18),
     // que entra girando como un molinete. (Solo es animación: el daño, el alcance y los ticks de impacto no cambian)
     private static boolean spins(Strike strike, int combo) {
-        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
+        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || strike == Strike.AXE_WHIRL || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
     }
 
     private static KeyframeAnimation create(Strike strike, boolean leftHanded, int combo, int step) {

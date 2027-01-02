@@ -343,7 +343,8 @@ public final class FistAnimations {
             key(a.leftLeg.yaw, 4, -60, Ease.OUTCUBIC);
             key(a.leftLeg.yaw, 8, -60, Ease.LINEAR);
             key(a.leftLeg.yaw, end, 0, Ease.INOUTSINE);
-            key(a.rightLeg.pitch, 0, -40, Ease.LINEAR);
+            // (la otra, recogida atrás: la que barre le pasa por delante sin atravesarla)
+            key(a.rightLeg.pitch, 0, 0, Ease.LINEAR);
             key(a.rightLeg.pitch, 4, -30, Ease.OUTCUBIC);
             key(a.rightLeg.pitch, end, 0, Ease.INOUTSINE);
             key(a.rightArm.pitch, 0, -115, Ease.LINEAR);

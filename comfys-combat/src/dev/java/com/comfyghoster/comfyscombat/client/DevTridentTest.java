@@ -61,6 +61,14 @@ public final class DevTridentTest {
             return;
         }
         var server = mc.getSingleplayerServer();
+        try {
+            if (java.nio.file.Files.readString(new File(mc.gameDirectory, "comfyscombat-tridente.txt").toPath()).startsWith("luz")) {
+                glowShots(mc, s);
+                return;
+            }
+        } catch (java.io.IOException e) {
+            return;
+        }
         // (con "nunca" dentro del archivo: solo si desaparece con el tiempo y si vuelve del vacío)
         if (new File(mc.gameDirectory, "comfyscombat-tridente.txt").length() > 2) {
             forever(mc, s);
@@ -124,6 +132,38 @@ public final class DevTridentTest {
             });
             note(2, "techo cliente", mc.level.getEntity(roof));
             note(3, "pared cliente", mc.level.getEntity(wall));
+        }
+    }
+
+    // (con "luz" dentro del archivo: el resplandor en el techo y en la pared, de día y de noche, de cerca y de lejos)
+    private static void glowShots(Minecraft mc, int s) {
+        var server = mc.getSingleplayerServer();
+        if (s == 0) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+                var level = p.serverLevel();
+                BlockPos.betweenClosed(-5, -54, 1, 6, -54, 14).forEach(b -> level.setBlockAndUpdate(b, Blocks.STONE.defaultBlockState()));
+                BlockPos.betweenClosed(7, -60, 1, 7, -54, 14).forEach(b -> level.setBlockAndUpdate(b, Blocks.STONE_BRICKS.defaultBlockState()));
+                p.teleportTo(level, 0.5, -60.0, -2.5, 0.0f, 0.0f);
+            });
+        } else if (s == 20) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+                roof = throwAt(p, -30.0f, 5.0f);
+                wall = throwAt(p, -6.0f, -45.0f);
+            });
+            mc.player.setYRot(-18.0f);
+            mc.player.setXRot(-14.0f);
+        } else if (s == 50) {
+            shot(mc, "luz-dia");
+            server.execute(() -> server.overworld().setDayTime(18000L));
+        } else if (s == 75) {
+            shot(mc, "luz-noche");
+            server.execute(() -> server.getPlayerList().getPlayer(mc.player.getUUID()).teleportTo(server.overworld(), -6.5, -60.0, -26.5, -18.0f, -6.0f));
+        } else if (s == 100) {
+            shot(mc, "luz-lejos");
+            mc.stop();
         }
     }
 
