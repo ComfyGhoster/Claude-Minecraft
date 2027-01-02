@@ -9,22 +9,35 @@ import net.neoforged.fml.ModList;
 final class AtlasBridge {
     private static boolean tried;
     private static Method opening;
+    private static boolean ownHands;
 
     private AtlasBridge() {
     }
 
-    // { cuánto está abierto (0 a 1), cuánto ha llegado la otra mano a la tapa, cuánto ha salido del bolsillo }, o null sin Atlas (o con uno viejo)
-    static float[] opening(AbstractClientPlayer player, float tickDelta) {
+    private static void look() {
         if (!tried) {
             tried = true;
             if (ModList.get().isLoaded("comfysatlas")) {
                 try {
-                    opening = Class.forName("com.comfyghoster.comfysatlas.client.BookHold").getMethod("opening", AbstractClientPlayer.class, float.class);
+                    Class<?> hold = Class.forName("com.comfyghoster.comfysatlas.client.BookHold");
+                    opening = hold.getMethod("opening", AbstractClientPlayer.class, float.class);
+                    ownHands = (Boolean) hold.getMethod("ownHands").invoke(null);
                 } catch (ReflectiveOperationException | LinkageError e) {
                     opening = null;
                 }
             }
         }
+    }
+
+    // ¿Dibuja el Atlas el libro y los brazos por su cuenta, clavados en la vista? (los Atlas viejos no: el libro iba en las manos del cuerpo)
+    static boolean ownHands() {
+        look();
+        return ownHands;
+    }
+
+    // { cuánto está abierto (0 a 1), cuánto ha llegado la otra mano a la tapa, cuánto ha salido del bolsillo }, o null sin Atlas (o con uno viejo)
+    static float[] opening(AbstractClientPlayer player, float tickDelta) {
+        look();
         if (opening == null) {
             return null;
         }

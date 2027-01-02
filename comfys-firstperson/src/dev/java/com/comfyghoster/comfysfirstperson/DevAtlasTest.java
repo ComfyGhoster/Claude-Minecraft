@@ -25,7 +25,24 @@ final class DevAtlasTest {
     private static void openTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
         int view = t / 60;
         int in = t % 60;
-        if (view > 1) {
+        if (view == 2) {
+            // Corriendo, saltando y mirando arriba y abajo: el libro no se tiene que mover de la pantalla
+            if (in == 0) {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(10.0f);
+            }
+            mc.options.keyUp.setDown(in >= 8 && in < 40);
+            mc.options.keySprint.setDown(in >= 8 && in < 40);
+            mc.options.keyJump.setDown(in >= 28 && in < 34);
+            if (in >= 42) {
+                p.setXRot(in < 50 ? -35.0f : 55.0f);
+            }
+            if (in == 6 || in == 16 || in == 19 || in == 22 || in == 25 || in == 31 || in == 34 || in == 48 || in == 56) {
+                DevFirstPersonTest.shot(mc, "abrir-corre-" + in);
+            }
+            return;
+        }
+        if (view > 2) {
             mc.stop();
             return;
         }
