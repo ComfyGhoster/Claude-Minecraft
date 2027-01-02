@@ -28,11 +28,14 @@ public final class BookHold {
     // Abierto del todo
     public static final float OPEN = 23.0f;
     private static final float DONE = 30.0f;
+    // Al guardarlo, lo mismo hacia atrás, al doble de velocidad
+    private static final int STOW_SPEED = 2;
 
     private static final class State {
         boolean holding;
         int since;
         int age;
+        boolean stowing;
     }
 
     private static final Map<Player, State> STATES = new WeakHashMap<>();
@@ -55,12 +58,28 @@ public final class BookHold {
                 state.age = (int) DONE;
                 STATES.put(player, state);
             }
-            if (holding && !state.holding) {
+            state.stowing = holding && BookReading.leaving(player);
+            if (state.stowing) {
+                if (state.age > OPEN) {
+                    state.age = (int) OPEN;
+                    mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 0.6f, 1.0f, false);
+                }
+                state.age -= STOW_SPEED;
+                if (state.age <= 0) {
+                    state.age = 0;
+                    state.stowing = false;
+                    BookReading.stowed(player);
+                    holding = false;
+                }
+            } else if (holding && !state.holding) {
                 state.age = 0;
             } else if (state.age < DONE) {
                 state.age++;
             }
             state.holding = holding;
+            if (state.stowing) {
+                continue;
+            }
             if (holding && state.age == (int) POCKET) {
                 mc.level.playLocalSound(player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5f, 1.25f, false);
             } else if (holding && state.age == (int) GRAB + 2) {
@@ -69,10 +88,20 @@ public final class BookHold {
         }
     }
 
+    // Empieza a sacarlo ya, sin esperar al próximo tick
+    static void begin(Player player) {
+        State state = STATES.get(player);
+        if (state != null) {
+            state.holding = true;
+            state.stowing = false;
+            state.age = 0;
+        }
+    }
+
     // Cuántos ticks hace que lo empuñó (como mucho, DONE)
     public static float age(@Nullable Entity holder, float partialTick) {
         State state = holder instanceof Player player ? STATES.get(player) : null;
-        return state == null || state.age >= DONE ? DONE : state.age + partialTick;
+        return state == null || state.age >= DONE ? DONE : Math.max(0.0f, state.age + partialTick * (state.stowing ? -STOW_SPEED : 1.0f));
     }
 
     // ¿De quién es este libro? (el dibujante de objetos no lo dice: se busca quién lleva justo ese)

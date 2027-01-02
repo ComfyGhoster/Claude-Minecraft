@@ -118,7 +118,9 @@ public final class QuestHud {
     private static void layer(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.QUESTS_ON_HUD.get() || mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
-                || mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof AtlasScreen) {
+                || mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof AtlasScreen
+                // (sin el libro no hay dónde mirarlas: como el mapa)
+                || !ComfysAtlasClient.hasAtlas(mc.player)) {
             shownSince = -1L;
             return;
         }

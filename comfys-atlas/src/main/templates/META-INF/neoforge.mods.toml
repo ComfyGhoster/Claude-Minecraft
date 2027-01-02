@@ -14,6 +14,9 @@ The Atlas: a leather map book. Hold it with both hands to see a live, hand-drawn
 pages, or press M to open it in full. It also holds the Quest journal for the future NPCs (quests from datapacks or from other mods).
 '''
 
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

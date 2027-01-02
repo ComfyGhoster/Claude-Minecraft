@@ -76,7 +76,7 @@
   "comfysatlas.configuration.rotateMap.tooltip": "Where you look is always up on the pages. Off: north is up and the arrow turns",
   "comfysatlas.hud.quests": "QUESTS",
   "comfysatlas.configuration.questsOnHud": "Quests on the screen",
-  "comfysatlas.configuration.questsOnHud.tooltip": "Your active quests at the left of the screen: just text, dim until something advances",
+  "comfysatlas.configuration.questsOnHud.tooltip": "Your active quests at the left of the screen: just text, dim until something advances. You need to carry the Atlas",
   "comfysatlas.configuration.handMapZoom": "Zoom of the map in your hands",
   "comfysatlas.configuration.handMapZoom.tooltip": "Less = farther away, showing more terrain; more = closer",
   "comfysatlas.configuration.bookSize": "Book size (first person)",

@@ -192,6 +192,10 @@ public class AtlasScreen extends Screen {
         return !closing && openAge >= OPEN_TICKS;
     }
 
+    public boolean isClosing() {
+        return closing;
+    }
+
     public int currentTab() {
         return current;
     }

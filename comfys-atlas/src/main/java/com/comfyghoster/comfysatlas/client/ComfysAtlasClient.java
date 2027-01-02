@@ -48,7 +48,8 @@ public class ComfysAtlasClient {
     public ComfysAtlasClient(IEventBus modEventBus, ModContainer container) {
         // Botón de ajustes en la lista de mods (la pantalla de opciones de NeoForge, con los textos traducidos)
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        ComfysAtlas.openAtlasHook = () -> Minecraft.getInstance().setScreen(new AtlasScreen());
+        ComfysAtlas.openAtlasHook = () -> BookReading.open(Minecraft.getInstance());
+        AtlasNetwork.onReading = BookReading::onPayload;
         AtlasNetwork.onSync = ClientQuests::onSync;
         AtlasNetwork.onFeats = ClientFeats::onPayload;
         AtlasNetwork.onNotify = ClientQuests::onNotify;
@@ -87,6 +88,7 @@ public class ComfysAtlasClient {
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
         NeoForge.EVENT_BUS.addListener(RenderHandEvent.class, HandBook::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre.class, BookReading::onMouse);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, BookLife::onFrame);
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
             if (event.getLevel().isClientSide()) {
@@ -96,6 +98,7 @@ public class ComfysAtlasClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             MapStore.close();
             ClientQuests.clear();
+            BookReading.clear();
         });
 
         // Solo al probar desde el proyecto: las pruebas automáticas (src/dev/java, no van en el jar publicado)
@@ -121,6 +124,7 @@ public class ComfysAtlasClient {
         }
         MapScanner.tick(mc);
         BookHold.tick(mc);
+        BookReading.tickMine(mc, player);
         if (mc.screen == null) {
             AtlasScreen.prepare(mc);
         }
@@ -129,7 +133,7 @@ public class ComfysAtlasClient {
             if (mc.screen == null) {
                 // (al morir se cae el Atlas: quien puede viajar a su punto de muerte abre el mapa sin él)
                 if (!Config.REQUIRE_BOOK.get() || hasAtlas(player) || DeathPoints.canTeleport(player) && MapStore.lastDeath() != null) {
-                    mc.setScreen(new AtlasScreen());
+                    BookReading.open(mc);
                 } else {
                     player.displayClientMessage(Component.translatable("comfysatlas.need_book"), true);
                 }

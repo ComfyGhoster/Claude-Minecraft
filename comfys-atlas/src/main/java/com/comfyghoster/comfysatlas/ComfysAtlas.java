@@ -58,6 +58,14 @@ public class ComfysAtlas {
         container.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
         modEventBus.addListener(AtlasNetwork::register);
+        // Quién está leyendo su Atlas: se cuenta a quien empieza a verlo, y se olvida al salir
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) -> {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer watcher && event.getTarget() instanceof net.minecraft.server.level.ServerPlayer seen) {
+                com.comfyghoster.comfysatlas.network.ReadingPayload.onSeen(watcher, seen);
+            }
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) ->
+                com.comfyghoster.comfysatlas.network.ReadingPayload.forget(event.getEntity().getUUID()));
         // El Atlas en la pestaña creativa de herramientas
         modEventBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

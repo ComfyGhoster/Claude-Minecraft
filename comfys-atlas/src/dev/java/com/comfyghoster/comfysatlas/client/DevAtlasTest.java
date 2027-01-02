@@ -78,6 +78,36 @@ public final class DevAtlasTest {
 
     // Con run/comfysatlas-logros.txt: la sección de logros con algunos conseguidos (comfysatlas-logros-*.png)
     private static void featTest(Minecraft mc, MinecraftServer server, UUID id, int t) {
+        if (new File(mc.gameDirectory, "comfysatlas-otro.txt").exists()) {
+            // En supervivencia: las misiones con el Atlas en la mochila y sin él; y otro jugador que abre y guarda su libro
+            if (t == 0) {
+                onServer(server, id, p -> {
+                    p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    p.getInventory().clearContent();
+                    p.getInventory().setItem(20, new ItemStack(ComfysAtlas.ATLAS.get()));
+                });
+                mc.player.setXRot(5.0f);
+                mc.player.setYRot(0.0f);
+                other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-000000000021"), "Alex9"));
+                other.setId(987654);
+                other.setPos(mc.player.position().add(0.0, 0.0, 2.6));
+                other.setYRot(180.0f);
+                other.yBodyRot = other.yBodyRotO = other.yHeadRot = other.yHeadRotO = 180.0f;
+                other.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                mc.level.addEntity(other);
+            } else if (t == 20 || t == 50) {
+                BookReading.onPayload(new com.comfyghoster.comfysatlas.network.ReadingPayload(other.getUUID(), t == 20));
+            } else if (t == 70) {
+                onServer(server, id, p -> p.getInventory().clearContent());
+            } else if (t == 95) {
+                mc.stop();
+            }
+            if (t == 18 || t == 26 || t == 32 || t == 38 || t == 48 || t == 54 || t == 58 || t == 66 || t == 90) {
+                ComfysAtlas.LOGGER.info("[DevAtlasTest] {}: el otro lleva {}, tengo Atlas: {}", t, other.getMainHandItem(), ComfysAtlasClient.hasAtlas(mc.player));
+                shot(mc, "otro-" + t);
+            }
+            return;
+        }
         if (new File(mc.gameDirectory, "comfysatlas-zoom.txt").exists()) {
             // ¿Se recuerda el zoom de la rueda? Abre, gira la rueda 5 veces hacia fuera, cierra y vuelve a abrir
             if (t == 20 || t == 52) {
@@ -136,6 +166,7 @@ public final class DevAtlasTest {
         }
     }
 
+    private static net.minecraft.client.player.RemotePlayer other;
     private static long farSince;
 
     // Un mundo "explorado" enorme, de mentira: 22 x 14 regiones pintadas con ruido (en la carpeta del mundo de prueba)

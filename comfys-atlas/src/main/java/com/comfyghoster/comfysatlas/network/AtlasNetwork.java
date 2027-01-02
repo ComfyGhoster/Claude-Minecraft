@@ -18,6 +18,9 @@ public final class AtlasNetwork {
     public static Consumer<FeatsPayload> onFeats = payload -> {
     };
 
+    public static Consumer<ReadingPayload> onReading = payload -> {
+    };
+
     private AtlasNetwork() {
     }
 
@@ -29,6 +32,13 @@ public final class AtlasNetwork {
         registrar.playToClient(QuestNotifyPayload.TYPE, QuestNotifyPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> onNotify.accept(payload)));
         registrar.playToClient(FeatsPayload.TYPE, FeatsPayload.CODEC, (payload, context) -> context.enqueueWork(() -> onFeats.accept(payload)));
+        registrar.playBidirectional(ReadingPayload.TYPE, ReadingPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                ReadingPayload.onServer(player, payload.reading());
+            } else {
+                onReading.accept(payload);
+            }
+        }));
         registrar.playToServer(FeatsRequestPayload.TYPE, FeatsRequestPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 FeatsPayload.answer(player);

@@ -76,7 +76,7 @@
   "comfysatlas.configuration.rotateMap.tooltip": "Lo que miras queda siempre arriba en las páginas. Apagado: el norte arriba y la flecha gira",
   "comfysatlas.hud.quests": "MISIONES",
   "comfysatlas.configuration.questsOnHud": "Misiones en la pantalla",
-  "comfysatlas.configuration.questsOnHud.tooltip": "Tus misiones activas, a la izquierda de la pantalla: solo texto, apagado hasta que algo avanza",
+  "comfysatlas.configuration.questsOnHud.tooltip": "Tus misiones activas, a la izquierda de la pantalla: solo texto, apagado hasta que algo avanza. Hay que llevar el Atlas",
   "comfysatlas.configuration.handMapZoom": "Zoom del mapa en la mano",
   "comfysatlas.configuration.handMapZoom.tooltip": "Menos = más lejos y se ve más terreno; más = más cerca",
   "comfysatlas.configuration.bookSize": "Tamaño del libro (primera persona)",
