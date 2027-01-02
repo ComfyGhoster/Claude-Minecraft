@@ -263,6 +263,33 @@ final class MovementsCompat {
         }
     }
 
+    private static Method tridentJump;
+    private static boolean tridentJumpResolved;
+
+    // Saltando con el tridente: cómo queda girada el asta en la mano { x, y, z, w } y cuántos píxeles ha resbalado por ella; null si no está en ese salto
+    static float[] tridentJump(AbstractClientPlayer player, boolean firstPerson) {
+        if (!tridentJumpResolved) {
+            tridentJumpResolved = true;
+            if (ModList.get().isLoaded("comfysmovements")) {
+                try {
+                    tridentJump = Class.forName("com.comfyghoster.comfysmovements.client.MovementsClientApi").getMethod("tridentJump", AbstractClientPlayer.class, boolean.class);
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    // (versión de Movements sin ella: a una mano, como antes)
+                    tridentJump = null;
+                }
+            }
+        }
+        if (tridentJump == null) {
+            return null;
+        }
+        try {
+            return (float[]) tridentJump.invoke(null, player, firstPerson);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            tridentJump = null;
+            return null;
+        }
+    }
+
     private static Method fastSprintCheck;
     private static boolean fastSprintResolved;
 

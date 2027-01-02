@@ -212,6 +212,19 @@ final class TideAnimations {
         return CACHE.computeIfAbsent("carry" + left, k -> SpinAnimations.buildLoop("tide_carry", 20, a -> carryRig(left).bake(a)));
     }
 
+    // Andando y corriendo con la otra mano libre: A DOS MANOS, cruzado delante del pecho, las puntas arriba hacia el lado del arma
+    static KeyframeAnimation carryBoth(boolean left) {
+        return CACHE.computeIfAbsent("carryBoth" + left, k -> SpinAnimations.buildLoop("tide_carry_both", 20, a -> carryBothRig(left).bake(a)));
+    }
+
+    static TideRig carryBothRig(boolean left) {
+        double[] none = v(0, 0, 0, 0);
+        return rig(20, left).armsOnly()
+                .at(0, none, v(2.6, -7.6, 7.4), v(0.62, 0.66, 0.42), none)
+                .at(10, none, v(2.6, -7.1, 7.7), v(0.58, 0.7, 0.42), none)
+                .at(20, none, v(2.6, -7.6, 7.4), v(0.62, 0.66, 0.42), none);
+    }
+
     static TideRig carryRig(boolean left) {
         double[] none = v(0, 0, 0, 0);
         return rig(20, left).hands(TideRig.Hands.MAIN_ONLY).armsOnly()
@@ -232,10 +245,11 @@ final class TideAnimations {
         }
         return CACHE.computeIfAbsent("spin" + action + base.endTick + running + left + System.identityHashCode(base), k -> {
             AnimationBuilder b = base.mutableCopy();
-            b.rightArm.setEnabled(false);
-            b.leftArm.setEnabled(false);
-            b.rightItem.setEnabled(false);
-            b.leftItem.setEnabled(false);
+            // (borrados, no solo apagados: al escribir los del tridente se volverían a encender, y los brazos saltarían de unos a otros)
+            wipe(b.rightArm);
+            wipe(b.leftArm);
+            wipe(b.rightItem);
+            wipe(b.leftItem);
             double[] none = v(0, 0, 0, 0);
             TideRig rig = rig(base.endTick, left).armsOnly();
             if (action.isChargeStart()) {
@@ -253,6 +267,15 @@ final class TideAnimations {
             rig.bake(b);
             return b.build();
         });
+    }
+
+    private static void wipe(KeyframeAnimation.StateCollection part) {
+        for (var axis : new KeyframeAnimation.StateCollection.State[] { part.x, part.y, part.z, part.pitch, part.yaw, part.roll, part.bend, part.bendDirection }) {
+            if (axis != null) {
+                axis.getKeyFrames().clear();
+                axis.setEnabled(false);
+            }
+        }
     }
 
     // LA OLA MONTADA (soltar la carga en movimiento): de un salto se sube a la cresta, de perfil y con las rodillas dobladas, las puntas señalando el camino;

@@ -119,7 +119,8 @@ public final class SwordStance {
     private static final KeyframeAnimation TOOL_RIGHT = createTwoHands(false, TOOL_HANDLE_UP, 1.0, "tool");
     private static final KeyframeAnimation TOOL_LEFT = createTwoHands(true, TOOL_HANDLE_UP, 1.0, "tool");
     // El HACHA quieto, a una mano. Estados 16 y 18
-    // El TRIDENTE (TideAnimations). Estados: 20 tranquilo (de pie a su lado), 21 andando (a una mano), 24 en guardia (peleando); +2 si es zurdo
+    // El TRIDENTE (TideAnimations). Estados: 20 tranquilo (de pie a su lado), 21 andando a una mano (la otra, ocupada), 25 andando a dos manos,
+    // 24 en guardia (peleando); +2 si es zurdo
     // Cuánto dura la guardia desde el último golpe (ticks)
     private static final int TRIDENT_READY_TICKS = 100;
     private static final Map<AbstractClientPlayer, Integer> TRIDENT_FOUGHT = ByIdentity.map();
@@ -188,6 +189,7 @@ public final class SwordStance {
                     case 18 -> AXE_LEFT;
                     case 20, 22 -> TideAnimations.calm(state == 22);
                     case 21, 23 -> TideAnimations.carry(state == 23);
+                    case 25, 27 -> TideAnimations.carryBoth(state == 27);
                     case 24, 26 -> TideAnimations.ready(state == 26);
                     case 3 -> ONE_LEFT;
                     default -> bow(state - 8);
@@ -227,7 +229,8 @@ public final class SwordStance {
             }
             Integer fought = TRIDENT_FOUGHT.get(player);
             boolean fighting = fought != null && player.tickCount - fought >= 0 && player.tickCount - fought < TRIDENT_READY_TICKS;
-            return (!twoHanded(player, now) ? 21 : fighting ? 24 : 20) + (left ? 2 : 0);
+            boolean free = player.getOffhandItem().isEmpty() && !HungerHand.occupied(player);
+            return (!twoHanded(player, now) ? free ? 25 : 21 : fighting ? 24 : 20) + (left ? 2 : 0);
         }
         // El hacha, a una mano: quieto, su postura; andando (o con algo en la otra mano), como la espada
         if (Swords.isAxe(main)) {
@@ -284,10 +287,31 @@ public final class SwordStance {
                 && Math.hypot(player.getX() - player.xo, player.getZ() - player.zo) <= WALK_STOP;
     }
 
-    // ¿Está en guardia con el tridente, cogido con las dos manos?
+    // La capa de la postura, y si lleva ahora una del tridente (cualquiera) o una a una sola mano
+    static IAnimation stanceLayer(AbstractClientPlayer player) {
+        return layerOf(player);
+    }
+
+    static boolean tridentStance(AbstractClientPlayer player) {
+        Integer now = ACTIVE.get(player);
+        return now != null && now >= 20 && now <= 27;
+    }
+
+    static boolean tridentOneHand(AbstractClientPlayer player) {
+        Integer now = ACTIVE.get(player);
+        return now != null && now >= 20 && now <= 23;
+    }
+
+    // ¿Lo lleva cruzado delante, moviéndose?
+    static boolean tridentCarried(AbstractClientPlayer player) {
+        Integer now = ACTIVE.get(player);
+        return now != null && (now == 25 || now == 27);
+    }
+
+    // ¿Lleva el tridente cogido con las dos manos (en guardia o en movimiento)?
     static boolean tridentReady(AbstractClientPlayer player) {
         Integer now = ACTIVE.get(player);
-        return now != null && (now == 24 || now == 26);
+        return now != null && now >= 24 && now <= 27;
     }
 
     // ¿Lleva puesta la postura?

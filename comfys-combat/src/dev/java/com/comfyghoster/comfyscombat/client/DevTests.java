@@ -86,5 +86,7 @@ public final class DevTests {
         DevMaceRunTest.init();
         // apuntar (DevTridentAimTest): apuntar con el tridente quieto, andando, corriendo y lanzando
         DevTridentAimTest.init();
+        // manos (DevHandsTest): si tiemblan las manos con el tridente, fotograma a fotograma
+        DevHandsTest.init();
     }
 }

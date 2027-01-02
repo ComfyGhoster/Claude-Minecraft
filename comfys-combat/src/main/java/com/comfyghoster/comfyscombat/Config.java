@@ -135,7 +135,7 @@ public class Config {
             .defineInRange("swordFov", 0.06, 0.0, 0.3);
 
     public static final ModConfigSpec.BooleanValue SPIN_CAMERA = CLIENT
-            .comment("In first person, the camera turns all the way around with your spin attacks, at the same speed as the spin")
+            .comment("In first person, the camera turns all the way around with your spin attacks, at the same speed as the spin, and leans with your body")
             .define("spinCamera", true);
 
     public static final ModConfigSpec.BooleanValue CHARGE_AURA = CLIENT

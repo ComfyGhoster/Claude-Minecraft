@@ -259,7 +259,7 @@
   "comfyscombat.configuration.spinWind": "Efectos de viento en el ataque giratorio",
   "comfyscombat.configuration.spinWind.tooltip": "Ataque giratorio: ráfagas de viento que giran con el arma, anillos de aire en el suelo, neblina baja y diminutas chispas redondas que saltan del círculo del arma (blanco azulado en el giro, doradas en el gran giro)",
   "comfyscombat.configuration.swordFov.tooltip": "Cuánto se amplía tu campo de visión mientras llevas una espada (0,06 = un 6 % más amplio, 0 = desactivado). Entra y sale con suavidad como el campo de visión al esprintar y respeta el ajuste de accesibilidad 'FOV Effects' de Minecraft",
-  "comfyscombat.configuration.spinCamera.tooltip": "En primera persona, la cámara da la vuelta completa con tus ataques giratorios, a la misma velocidad que el giro",
+  "comfyscombat.configuration.spinCamera.tooltip": "En primera persona, la cámara da la vuelta completa con tus ataques giratorios, a la misma velocidad que el giro, y se inclina con tu cuerpo",
   "comfyscombat.configuration.chargeAura.tooltip": "Mientras cargas el ataque giratorio, un aura de estelas de viento gira alrededor del personaje: pálida mientras carga, azul cuando el giro está listo y dorada cuando el gran giro está listo",
   "comfyscombat.configuration.chargeSound.tooltip": "Un sonido de carga que va subiendo mientras cargas el ataque giratorio y mientras tensas un arco (el sonido de 'listo' es aparte)",
   "comfyscombat.configuration.blood": "Partículas de sangre pixeladas",

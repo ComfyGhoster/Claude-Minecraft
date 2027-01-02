@@ -254,7 +254,7 @@
   "comfyscombat.configuration.chargeSound": "Charge-up sound (spin and bow)",
   "comfyscombat.configuration.chargeSound.tooltip": "A rising charge-up sound while charging the spin attack and while drawing a bow (the 'ready' chime is separate)",
   "comfyscombat.configuration.spinCamera": "Camera turns with the spin (first person)",
-  "comfyscombat.configuration.spinCamera.tooltip": "In first person, the camera turns all the way around with your spin attacks, at the same speed as the spin",
+  "comfyscombat.configuration.spinCamera.tooltip": "In first person, the camera turns all the way around with your spin attacks, at the same speed as the spin, and leans with your body",
   "comfyscombat.configuration.blockPlaceSwing": "Block placing animation",
   "comfyscombat.configuration.blockPlaceSwing.tooltip": "Placing a block: the arm reaches out and presses it into place, and the body goes with it. Seen in third person, by other players and in first person",
   "comfyscombat.configuration.swordMiningSwing": "Mining animation with a sword or bare hands",

@@ -255,13 +255,18 @@ final class TideRig {
 
     // Dónde coge el asta la otra mano: a GAP de la del arma si llega y no cae dentro del pecho; si no, lo más cerca de eso
     static Vector3f otherGrip(Vector3f grip, Vector3f tips, Vector3f shoulder, double slide) {
+        return otherGrip(grip, tips, shoulder, slide, GAP_MIN, GAP);
+    }
+
+    // (con las manos más juntas: al saltar con él)
+    static Vector3f otherGrip(Vector3f grip, Vector3f tips, Vector3f shoulder, double slide, double closest, double wanted) {
         Vector3f best = null;
         double bestCost = Double.MAX_VALUE;
-        for (double gap = GAP_MIN; gap <= Math.min(GAP_MAX, BUTT - slide - 1.0) + 1.0E-6; gap += 0.5) {
+        for (double gap = closest; gap <= Math.max(closest, Math.min(GAP_MAX, BUTT - slide - 1.0)) + 1.0E-6; gap += 0.5) {
             Vector3f point = new Vector3f(tips).mul((float) -gap).add(grip);
             double far = Math.max(0.0, point.distance(shoulder) - ArmIk.REACH);
             double inside = Math.max(0.0, 1.5 - box(point.x, point.y, point.z, 4.0, 0.0, 12.0, 2.0));
-            double cost = Math.abs(gap - GAP) + 20.0 * far + 20.0 * inside;
+            double cost = Math.abs(gap - wanted) + 20.0 * far + 20.0 * inside;
             if (cost < bestCost) {
                 bestCost = cost;
                 best = point;

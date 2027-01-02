@@ -520,13 +520,30 @@ public final class SpinController {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.SPIN_CAMERA.get() || mc.player == null || !mc.options.getCameraType().isFirstPerson()
                 || event.getCamera().getEntity() != mc.player) {
+            leanDown = leanRight = 0.0f;
             return;
         }
         float offset = SpinAnimator.cameraYawOffset(mc.player, (float) event.getPartialTick());
         if (offset != 0.0f) {
             event.setYaw(event.getYaw() + offset);
         }
+        // Y se ladea con el cuerpo, que gira en diagonal (entra y sale con suavidad)
+        float[] lean = SpinAnimator.cameraLean(mc.player, offset, (float) event.getPartialTick());
+        long now = System.nanoTime();
+        float follow = mc.isPaused() ? 0.0f : 1.0f - (float) Math.exp(-LEAN_SPEED * Mth.clamp((now - leanNanos) / 1.0e9f, 0.0f, 0.1f));
+        leanNanos = now;
+        leanDown += (lean[0] - leanDown) * follow;
+        leanRight += (lean[1] - leanRight) * follow;
+        if (Math.abs(leanDown) > 0.02f || Math.abs(leanRight) > 0.02f) {
+            event.setPitch(Mth.clamp(event.getPitch() + leanDown, -90.0f, 90.0f));
+            event.setRoll(event.getRoll() + leanRight);
+        }
     }
+
+    private static final float LEAN_SPEED = 20.0f;
+    private static float leanDown;
+    private static float leanRight;
+    private static long leanNanos;
 
     // Al salir del mundo se olvida todo
     // Tu jugador es otro (reapareció o cambió de dimensión): la carga a medias se suelta sin golpe y los demás dejan de verla

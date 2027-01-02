@@ -104,7 +104,9 @@ public final class TwoHandGrip {
         }
         // El tridente: en la guardia, el parry, los giros, la ola y la postura de pelea (TideAnimations ya pone las dos manos; aquí se ajustan al asta)
         if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem()) && FistAnimator.strikeOf(player) == null) {
-            return !HungerHand.occupied(player) && (FistAnimator.isGuarding(player) || SpinAnimator.isAnimating(player) || SwordStance.tridentReady(player)) ? 1.0f : 0.0f;
+            return !HungerHand.occupied(player) && (FistAnimator.isGuarding(player) || SpinAnimator.isAnimating(player) || SwordStance.tridentReady(player)
+                    // (y saltando con él: la pértiga y el tajo del doble salto de Comfy's Movements)
+                    || MovementsCompat.tridentJump(player, false) != null) ? 1.0f : 0.0f;
         }
         Strike strike = FistAnimator.strikeOf(player);
         if (strike == Strike.TIDE_SLIDE) {
@@ -187,7 +189,12 @@ public final class TwoHandGrip {
 
         @Override
         public @NotNull dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration getFirstPersonConfiguration(float tickDelta) {
-            return below(stack -> stack.getFirstPersonConfiguration(tickDelta), new dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration());
+            var configuration = below(stack -> stack.getFirstPersonConfiguration(tickDelta), new dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration());
+            if (!computing && tide.isActive() && tide.bothHands()) {
+                // (las dos manos en el asta: se ven las dos, aunque lleve la otra vacía)
+                return new dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration(true, true, configuration.isShowRightItem(), configuration.isShowLeftItem());
+            }
+            return configuration;
         }
 
         private <T> T below(java.util.function.Function<AnimationStack, T> ask, T fallback) {
@@ -330,6 +337,11 @@ public final class TwoHandGrip {
             Vector3f handArm = elbowRot.transform(inHand.sub(0.0f, ArmIk.ELBOW, 0.0f)).add(0.0f, ArmIk.ELBOW, 0.0f);
             Quaternionf itemOrient = new Quaternionf(elbowRot).mul(fixed)
                     .mul(new Quaternionf().rotationZYX(itemRot.getZ(), itemRot.getY(), itemRot.getX()));
+            // (clavado en el suelo para saltar, el asta la orienta Comfy's Movements al dibujarla: hacia dónde y cuánto ha resbalado)
+            float[] planted = MovementsCompat.tridentJump(player, firstPerson);
+            if (planted != null) {
+                itemOrient.mul(new Quaternionf(planted[0], planted[1], planted[2], planted[3]));
+            }
             Vector3f handleArm = itemOrient.transform(new Vector3f(0.0f, 1.0f, 0.0f));
             Vector3f shoulder0 = new Vector3f(otherPos.getX(), otherPos.getY(), otherPos.getZ());
             float armS = Math.max(0.05f, armScale == null ? 1.0f : armScale.getY());
@@ -362,10 +374,20 @@ public final class TwoHandGrip {
             // (el asta del tridente es larga: las manos bien separadas, y nunca dentro del pecho)
             if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem())) {
                 // (la mano de verdad: lo que el asta haya resbalado por ella no cuenta)
-                float slide = (float) Math.sqrt(itemPos.getX() * itemPos.getX() + itemPos.getY() * itemPos.getY() + itemPos.getZ() * itemPos.getZ());
+                float slide = (float) Math.sqrt(itemPos.getX() * itemPos.getX() + itemPos.getY() * itemPos.getY() + itemPos.getZ() * itemPos.getZ())
+                        + (planted == null ? 0.0f : planted[4]);
                 Vector3f palm = elbowRot.transform(new Vector3f(handSide * ArmIk.HAND_X, ArmIk.HAND_Y - ArmIk.ELBOW, ArmIk.HAND_Z)).add(0.0f, ArmIk.ELBOW, 0.0f);
                 Vector3f grip = armRot.transform(palm.mul(armS)).add(pos.getX(), pos.getY(), pos.getZ());
-                target = TideRig.otherGrip(grip, armRot.transform(new Vector3f(handleArm)).normalize(), shoulder0, slide);
+                target = TideRig.otherGrip(grip, armRot.transform(new Vector3f(handleArm)).normalize(), shoulder0, slide,
+                        planted != null && planted[5] < 0.5f ? 2.5 : 4.0, planted != null && planted[5] < 0.5f ? 2.5 : TideRig.GAP);
+                if (planted != null && planted[5] < 0.5f && target != null) {
+                    // (la pértiga: el brazo recto del todo, aunque la mano pase un pelo del asta)
+                    Vector3f reachOut = new Vector3f(target).sub(shoulder0);
+                    float length = reachOut.length();
+                    if (length > 6.5f && length < ArmIk.REACH) {
+                        target = reachOut.mul(ArmIk.REACH / length).add(shoulder0);
+                    }
+                }
             }
             // ---- 2) IK del otro brazo: el doblez del codo para llegar, y el giro del brazo hacia el punto (si aun así no llega, el hombro se
             // adelanta hacia el mango)

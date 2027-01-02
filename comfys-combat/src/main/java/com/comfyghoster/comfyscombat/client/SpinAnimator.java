@@ -150,6 +150,31 @@ public final class SpinAnimator {
         return -360.0f * active.action.turns() * eased;
     }
 
+    // Cuánto de la inclinación del cuerpo se lleva la cámara (toda marearía)
+    private static final float CAMERA_LEAN = 0.65f;
+    private static final float MAX_LEAN = 24.0f;
+
+    // Hacia dónde se inclina la cámara con el cuerpo en los giros: { abajo, a la derecha } en grados, visto desde donde mira ella en este fotograma (ya girada
+    // "yawOffset"). El cuerpo no da la vuelta recto, sino ladeado: se lee de su propia animación, así que vale para cualquier giro y arma
+    static float[] cameraLean(AbstractClientPlayer player, float yawOffset, float partialTick) {
+        Active active = ACTIVE.get(player);
+        IAnimation layer = layerOf(player);
+        if (active == null || layer == null || yawOffset == 0.0f) {
+            return new float[] { 0.0f, 0.0f };
+        }
+        Vec3f body = layer.get3DTransform("body", TransformType.ROTATION, partialTick, Vec3f.ZERO);
+        // (en el modelo: x+ es su izquierda, y+ abajo, z- delante)
+        var up = new org.joml.Quaternionf().rotationZYX(body.getZ(), -body.getY(), -body.getX()).transform(new org.joml.Vector3f(0.0f, -1.0f, 0.0f));
+        float o = yawOffset * Mth.DEG_TO_RAD;
+        float ahead = -up.x * Mth.sin(o) - up.z * Mth.cos(o);
+        float right = -up.x * Mth.cos(o) + up.z * Mth.sin(o);
+        return new float[] { lean(ahead), lean(right) };
+    }
+
+    private static float lean(float amount) {
+        return Mth.clamp((float) Math.toDegrees(Math.asin(Mth.clamp(amount, -1.0f, 1.0f))) * CAMERA_LEAN, -MAX_LEAN, MAX_LEAN);
+    }
+
     // (corriendo, solo la espada tiene su propia pose; el hacha y la patada usan la de andar, que deja las piernas libres)
     private static KeyframeAnimation chargeMoveOf(SpinAction action, boolean running) {
         return running && action == SpinAction.CHARGE_START ? SpinAnimations.chargeRun() : action.isKick() ? SpinAnimations.kickChargeWalk() : action.isAxe() ? SpinAnimations.axeChargeWalk() : SpinAnimations.chargeWalk();
@@ -354,7 +379,8 @@ public final class SpinAnimator {
         HIDDEN.remove(player);
         Active active = ACTIVE.get(player);
         if (layer != null && active != null && active.action.isChargeStart()) {
-            KeyframeAnimation animation = active.walking ? chargeMoveOf(active.action, active.running) : SpinAnimations.get(active.action);
+            KeyframeAnimation animation = forWeapon(player, active.action, active.running,
+                    active.walking ? chargeMoveOf(active.action, active.running) : SpinAnimations.get(active.action));
             layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_IN_TICKS, Ease.OUTQUAD),
                     new KeyframeAnimationPlayer(animation));
         }
