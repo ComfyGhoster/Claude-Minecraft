@@ -322,6 +322,11 @@ public final class FirstPersonLayer {
         private final Motion motion = new Motion();
         // El giro y la inclinación del TORSO que traen las animaciones de debajo (radianes), leídos al pedir "body" en cada fotograma: en
         // primera persona el torso sigue a la cabeza, así que ese giro se pasa a los brazos de los ataques (ver foldBody)
+        // Lo último que se ha comido (1) o bebido (2), con qué mano y cuánto llevaba: sigue valiendo mientras el brazo baja
+        private int snack;
+        private boolean snackMain = true;
+        private float snackTime;
+
         private float animBodyYaw;
         private float animBodyPitch;
         private float animBodyRoll;
@@ -526,7 +531,11 @@ public final class FirstPersonLayer {
             bellyLeft = player.getOffhandItem().isEmpty() || !player.getMainHandItem().isEmpty();
             combat = approach(combat, (anyAttack(data) || active(data, CROSSBOW)) ? 1.0f : 0.0f, 0.45f);
             move = approach(move, any(data, Kind.MOVE) ? 1.0f : 0.0f, 0.4f);
-            env = approach(env, ((any(data, Kind.REACH) && !TouchHands.onlyTouching(player)) || any(data, Kind.BALANCE)) ? 1.0f : 0.0f, 0.3f);
+            // (comer y beber los mueve la misma capa que trepar, pero no es tocar el entorno: con esto mandaba la pose de fuera y desde los ojos la
+            // comida no llegaba nunca a la boca. Ver Poses.eatArm)
+            var using = player.isUsingItem() ? player.getUseItem().getUseAnimation() : net.minecraft.world.item.UseAnim.NONE;
+            boolean eats = using == net.minecraft.world.item.UseAnim.EAT || using == net.minecraft.world.item.UseAnim.DRINK || snack > 0 && use > 0.02f;
+            env = approach(env, ((any(data, Kind.REACH) && !eats && !TouchHands.onlyTouching(player)) || any(data, Kind.BALANCE)) ? 1.0f : 0.0f, 0.3f);
             bodyEnvO = bodyEnv;
             bodyEnv = approach(bodyEnv, any(data, Kind.BALANCE) && !any(data, Kind.REACH) ? 1.0f : 0.0f, 0.3f);
             use = approach(use, player.isUsingItem() ? 1.0f : 0.0f, 0.4f);
@@ -1011,6 +1020,16 @@ public final class FirstPersonLayer {
                         float loaded = Mth.clamp((player.getTicksUsingItem() + tickDelta) / Math.max(1.0f, time), 0.0f, 1.0f);
                         useP = Poses.loadArm(type, right, mainArm == (player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND), loaded, look);
                     }
+                    // Comiendo o bebiendo: la comida, a la boca (y el otro brazo, como estaba)
+                    if (player.isUsingItem()) {
+                        var eating = player.getUseItem().getUseAnimation();
+                        snack = eating == net.minecraft.world.item.UseAnim.EAT ? 1 : eating == net.minecraft.world.item.UseAnim.DRINK ? 2 : 0;
+                        snackMain = player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND;
+                        snackTime = player.getTicksUsingItem() + tickDelta;
+                    }
+                    if (snack > 0 && type != TransformType.SCALE) {
+                        useP = mainArm == snackMain ? Poses.eatArm(type, right, snack == 2, snackTime, look) : idle;
+                    }
                     // Cuerpo entero mirando abajo: los brazos cuelgan de los hombros, alineados con el pecho (no en acciones, usando algo,
                     // minando, gateando, nadando ni con reacciones del entorno).
                     // El EQUILIBRIO en un borde (EdgeBalance) también sale de los hombros de verdad: antes usaba el encuadre del entorno (los
@@ -1263,6 +1282,14 @@ public final class FirstPersonLayer {
                     }
                     if (type != TransformType.ROTATION) {
                         return value0;
+                    }
+                    if (snack > 0 && useNow > 0.0f && right == (snackMain == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT))) {
+                        // (la comida, de cara a los ojos, gire como gire la mano)
+                        Vec3f turn = right ? drawnRight : drawnLeft;
+                        org.joml.Quaternionf hand = new org.joml.Quaternionf().rotationZYX(turn.getZ(), turn.getY(), turn.getX()).rotateX((right ? bendRight : bendLeft).getY())
+                                .rotateX(-Mth.HALF_PI).rotateY(Mth.PI);
+                        org.joml.Matrix3f held = hand.conjugate().mul(Poses.eatItem(right, snack == 2, snackTime, look)).get(new org.joml.Matrix3f());
+                        return new Vec3f((float) Math.atan2(held.m12, held.m22), (float) Math.asin(Mth.clamp(-held.m02, -1.0f, 1.0f)), (float) Math.atan2(held.m01, held.m00));
                     }
                     Vec3f inAction = itemTurn(value0, right ? armTurnRight : armTurnLeft, right ? bendRight : bendLeft);
                     float rest = (1.0f - Mth.clamp(strikeNow, 0.0f, 1.0f)) * (1.0f - Mth.clamp(useNow, 0.0f, 1.0f))

@@ -172,7 +172,27 @@ final class Poses {
     //    de la vista y tira hacia abajo y atrás saliendo de la pantalla (la otra, a contratiempo)
     //  - BRAZA (buceando despacio): las dos manos juntas delante del pecho se estiran al frente y se abren a los lados a la vez, y vuelven
     // El ritmo va con lo que se avanza (y un vaivén lento parado: flotando)
+    // Los HOMBROS, en su sitio de verdad: detrás de los ojos y pegados al cuerpo (antes iban 7 píxeles por delante y se veían brazos sueltos, sin cuerpo).
+    // Como al tensar el arco
+    static float SWIM_BACK = 5.5f;
+    static float SWIM_UP = -1.0f;
+    static float SWIM_RAISE = 0.05f;
+    // (las del nado de tortuga, además, algo hacia dentro: con los hombros atrás se salían por los lados)
+    static float SWIM_IN = 0.36f;
+
+    private static Vec3f swimBody(TransformType type, Vec3f pose) {
+        return pose == null ? null : switch (type) {
+            case POSITION -> new Vec3f(pose.getX() * 1.12f, pose.getY() - SWIM_UP, pose.getZ() + SWIM_BACK);
+            case ROTATION -> new Vec3f(pose.getX() - SWIM_RAISE, pose.getY(), pose.getZ());
+            default -> pose;
+        };
+    }
+
     static Vec3f swimArm(AbstractClientPlayer player, boolean right, TransformType type, float tickDelta, float look, float time) {
+        return swimBody(type, swimStroke(player, right, type, tickDelta, look, time));
+    }
+
+    private static Vec3f swimStroke(AbstractClientPlayer player, boolean right, TransformType type, float tickDelta, float look, float time) {
         float speed = Math.min(1.0f, player.walkAnimation.speed(tickDelta) * 1.6f + (float) player.getDeltaMovement().length() * 3.0f);
         boolean crawlStroke = player.isSprinting() || !player.isUnderWater();
         float side = right ? -1.0f : 1.0f;
@@ -231,6 +251,11 @@ final class Poses {
             { 1.00f, -0.05f, 0.28f, 5.0f, 1.2f, -1.2f, -0.12f } };
 
     static Vec3f turtleArm(boolean right, TransformType type, float u, float tread, float move, float look) {
+        Vec3f pose = swimBody(type, turtleStroke(right, type, u, tread, move, look));
+        return type == TransformType.ROTATION && pose != null ? new Vec3f(pose.getX(), pose.getY() + (right ? -SWIM_IN : SWIM_IN), pose.getZ()) : pose;
+    }
+
+    private static Vec3f turtleStroke(boolean right, TransformType type, float u, float tread, float move, float look) {
         float side = right ? -1.0f : 1.0f;
         float out = -side;
         float[] k = TURTLE[0];
@@ -454,28 +479,63 @@ final class Poses {
         // (un vaivén muy leve, como si sujetara la mano en alto)
         float t = (Util.getMillis() % 100000L) / 1000.0f;
         float bob = Mth.sin(t * 1.4f) * 0.15f;
-        // La punta de la mano: casi en el centro, bien por encima de la línea de los ojos (~33°, pegada al borde de arriba: solo asoma su parte de abajo) y a 12 px
-        // delante (más cerca se vería enorme)
+        // La punta de la mano: casi en el centro, por encima de los ojos (~19°: se ve el antebrazo entero cruzando la parte de arriba, sin tapar lo
+        // que miras) y a 12 px delante (más cerca se vería enorme)
         float hz = -12.0f;
         float hx = 0.5f;
-        float hy = EYE_Y + hz * 0.64f + bob;
-        // El codo: a la derecha, casi a la misma altura (antebrazo horizontal) y un poco más cerca
-        float ex = hx - lower * 0.97f;
-        float ey = hy + lower * 0.05f;
-        float ez = hz + lower * 0.24f;
+        float hy = EYE_Y + hz * VISOR_HEIGHT + bob;
+        // El codo: a la derecha, algo más bajo y un poco más cerca
+        float ex = hx - lower * 0.95f;
+        float ey = hy + lower * 0.16f;
+        float ez = hz + lower * 0.26f;
         // El hombro: abajo, a la derecha y algo atrás del codo (el brazo sube hacia la frente desde el borde de la pantalla)
         double[] up = norm(-0.45, 0.75, 0.48);
-        float sx = ex + (float) up[0] * upper;
-        float sy = ey + (float) up[1] * upper;
-        float sz = ez + (float) up[2] * upper;
+        return framed(type, new double[] { ex + up[0] * upper, ey + up[1] * upper, ez + up[2] * upper }, new double[] { ex, ey, ez }, new double[] { hx, hy, hz }, look);
+    }
+
+    static float VISOR_HEIGHT = 0.34f;
+
+    // ---- COMIENDO Y BEBIENDO desde los ojos: el brazo sale de abajo, de su lado, y la mano trae la comida al centro, justo debajo de la vista (donde
+    // está la boca). Con cada mordisco se acerca; la botella se va empinando. time = ticks que lleva comiendo
+    static Vec3f eatArm(TransformType type, boolean right, boolean drink, float time, float look) {
+        float s = Config.HAND_SIZE.get().floatValue();
+        float side = right ? -1.0f : 1.0f;
+        float bite = drink ? 0.0f : Math.max(0.0f, Mth.sin(time / 8.0f * Mth.TWO_PI));
+        float tilt = drink ? Mth.clamp(time / 20.0f, 0.0f, 1.0f) : 0.0f;
+        // (la comida va tumbada hacia dentro: la mano, más a su lado, para que lo que quede en el centro sea ella)
+        double hx = side * ((drink ? EAT_X : FOOD_X) - 0.3f * bite);
+        double hy = EYE_Y + (drink ? EAT_Y : FOOD_Y) - 0.9f * bite - 0.8f * tilt;
+        double hz = EAT_Z + 1.4f * bite + 0.8f * tilt;
+        // El antebrazo sube hacia dentro y hacia delante; el brazo viene de detrás y de abajo
+        double[] l = norm(-side * 0.5, -0.5 - 0.2 * tilt, -0.7);
+        double[] e = { hx - l[0] * 6.0 * s, hy - l[1] * 6.0 * s, hz - l[2] * 6.0 * s };
+        double[] u = norm(-side * 0.25, 0.7, -0.65);
+        return framed(type, new double[] { e[0] - u[0] * 4.0 * s, e[1] - u[1] * 4.0 * s, e[2] - u[2] * 4.0 * s }, e, new double[] { hx, hy, hz }, look);
+    }
+
+    static float EAT_X = -1.2f;
+    static float EAT_Y = 5.8f;
+    static float FOOD_X = -1.4f;
+    static float FOOD_Y = 7.4f;
+    static float EAT_Z = -13.0f;
+
+    // Cómo va la comida vista desde los ojos: de cara, algo tumbada; la botella se empina hacia la boca. Es su giro en el espacio del modelo
+    static org.joml.Quaternionf eatItem(boolean right, boolean drink, float time, float look) {
+        float tilt = drink ? 0.15f + 0.4f * Mth.clamp(time / 20.0f, 0.0f, 1.0f) : -0.45f - 0.2f * Math.max(0.0f, Mth.sin(time / 8.0f * Mth.TWO_PI));
+        return new org.joml.Quaternionf().rotationX(look).rotateX(-tilt).rotateY(right ? -0.25f : 0.25f).rotateZ(Mth.PI + (right ? 0.2f : -0.2f));
+    }
+
+    // Un brazo dicho con tres puntos vistos desde los ojos (hombro, codo y punta de la mano): su giro y el doblez del codo, girados con la mirada (la
+    // posición la gira followView)
+    private static Vec3f framed(TransformType type, double[] shoulder, double[] elbow, double[] hand, float look) {
         switch (type) {
             case POSITION -> {
-                return new Vec3f(sx, sy, sz);
+                return new Vec3f((float) shoulder[0], (float) shoulder[1], (float) shoulder[2]);
             }
             case ROTATION, BEND -> {
                 // Ejes del brazo: Y = del hombro al codo; el codo se dobla hacia -Z local (doblez negativo = hacia delante)
-                double[] u = norm(ex - sx, ey - sy, ez - sz);
-                double[] l = norm(hx - ex, hy - ey, hz - ez);
+                double[] u = norm(elbow[0] - shoulder[0], elbow[1] - shoulder[1], elbow[2] - shoulder[2]);
+                double[] l = norm(hand[0] - elbow[0], hand[1] - elbow[1], hand[2] - elbow[2]);
                 double dot = u[0] * l[0] + u[1] * l[1] + u[2] * l[2];
                 float bend = -(float) Math.acos(Mth.clamp(dot, -1.0, 1.0));
                 if (type == TransformType.BEND) {
@@ -671,6 +731,10 @@ final class Poses {
     // ---- DASH EN EL AGUA: "p" = el tiempo desde el dash (0 a 1). Brazada potente: las dos manos tiran con fuerza hacia atrás y abajo
     // (0-0,25), vuelven y se quedan estiradas delante, juntas, deslizándose
     static Vec3f swimDashArm(boolean right, TransformType type, float p, float look) {
+        return swimBody(type, swimDash(right, type, p, look));
+    }
+
+    private static Vec3f swimDash(boolean right, TransformType type, float p, float look) {
         float s = right ? -1.0f : 1.0f;
         float pull = p < 0.25f ? smooth(p / 0.25f) : 1.0f - smooth((p - 0.25f) / 0.18f);
         float glide = smooth((p - 0.25f) / 0.18f);

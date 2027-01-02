@@ -128,6 +128,11 @@ public final class DevFirstPersonTest {
             return;
         }
         if (swim) {
+            // (con algo escrito dentro: la comida a la boca, la visera al sol y las brazadas)
+            if (new File(mc.gameDirectory, "comfysfirstperson-nadar.txt").length() > 2) {
+                DevFaceTest.tick(mc, t);
+                return;
+            }
             DevSwimTest.tick(mc, t);
             return;
         }
