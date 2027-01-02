@@ -241,6 +241,8 @@
   "comfyscombat.configuration.outlineAllCreatures.tooltip": "Outline every creature in reach, not only monsters, angry mobs, players you can hurt, your locked target and what you have just hit",
   "comfyscombat.configuration.hitStop": "Hit stop / impact frames (0 = off)",
   "comfyscombat.configuration.hitStop.tooltip": "Hit stop (impact frames): when a hit lands, your animation and trail freeze for an instant and the enemy is held in place before flying back, so hits feel heavy. 1 = normal, 2 = double, 0 = off. In multiplayer the server's value is used",
+  "comfyscombat.configuration.tumbleCamera": "The camera falls with you when knocked down",
+  "comfyscombat.configuration.tumbleCamera.tooltip": "Knocked down, the camera drops to the ground and looks up at the sky until you get up",
   "comfyscombat.configuration.cameraShake": "Camera shake when your hits land (0 = off)",
   "comfyscombat.configuration.cameraShake.tooltip": "How much the camera shakes when your hits land (0 = never)",
   "comfyscombat.configuration.impactFlash": "Flash of light where hits land",

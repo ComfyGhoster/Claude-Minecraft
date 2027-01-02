@@ -80,6 +80,8 @@ public final class DevTests {
         DevOutlineTest.init();
         // montar (DevMountTest): el caballo de un zombi, el salto atascado y lanzar el tridente con el clic izquierdo
         DevMountTest.init();
+        // tumbocam (DevTumbleCameraTest): la cámara al ser derribado, en primera y tercera persona
+        DevTumbleCameraTest.init();
         // apuntar (DevTridentAimTest): apuntar con el tridente quieto, andando, corriendo y lanzando
         DevTridentAimTest.init();
     }

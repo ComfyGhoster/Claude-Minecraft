@@ -105,6 +105,10 @@ public class Config {
             .comment("How much the camera shakes when your hits land (0 = never)")
             .defineInRange("cameraShake", 0.8, 0.0, 2.0);
 
+    public static final ModConfigSpec.BooleanValue TUMBLE_CAMERA = CLIENT
+            .comment("When you are knocked down the camera falls with you: it drops to the ground and looks up at the sky until you get up")
+            .define("tumbleCamera", true);
+
     public static final ModConfigSpec.BooleanValue IMPACT_FLASH = CLIENT
             .comment("A small flash of light where your hits land")
             .define("impactFlash", true);

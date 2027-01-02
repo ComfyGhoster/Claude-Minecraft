@@ -132,6 +132,12 @@ public final class TumbleClient {
         }
     }
 
+    // ¿Ha caído de bruces? (para la cámara: TumbleCamera)
+    static boolean fellOnFace(Player player) {
+        Fall fall = FALLS.get(player.getId());
+        return fall != null && fall.front;
+    }
+
     private static void play(AbstractClientPlayer player, KeyframeAnimation anim, int fade, float speed) {
         ModifierLayer<IAnimation> layer = layerOf(player);
         if (layer == null) {
@@ -241,5 +247,6 @@ public final class TumbleClient {
     static void reset() {
         PHASES.clear();
         FALLS.clear();
+        TumbleCamera.reset();
     }
 }

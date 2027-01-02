@@ -164,6 +164,8 @@
   "comfyscombat.configuration.reachOutline": "Contorno blanco en los enemigos a tu alcance",
   "comfyscombat.configuration.outlineAllCreatures": "Contorno en cualquier criatura a tu alcance (no solo enemigos)",
   "comfyscombat.configuration.hitStop": "Pausa de impacto al golpear (0 = desactivada)",
+  "comfyscombat.configuration.tumbleCamera": "La cámara cae contigo al ser derribado",
+  "comfyscombat.configuration.tumbleCamera.tooltip": "Al tumbarte, la cámara baja al suelo y mira al cielo hasta que te levantas",
   "comfyscombat.configuration.cameraShake": "Sacudida de cámara al acertar (0 = nunca)",
   "comfyscombat.configuration.impactFlash": "Destello de luz donde aciertan los golpes",
   "comfyscombat.configuration.swordFov": "Campo de visión más amplio con espada",
