@@ -37,9 +37,14 @@ public final class Swords {
         return !stack.isEmpty() && (stack.getItem() instanceof net.minecraft.world.item.MaceItem || stack.is(net.minecraft.world.item.Items.MACE));
     }
 
+    // El TRIDENTE de Minecraft (y los de otros mods de su clase)
+    public static boolean isTrident(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof net.minecraft.world.item.TridentItem;
+    }
+
     // (con un hacha también se carga, pero sale un hachazo hacia delante en vez del giro: ver ServerSpin.cleave)
     public static boolean canSpin(ItemStack stack) {
-        return isSword(stack) || chargesCleave(stack);
+        return isSword(stack) || chargesCleave(stack) || Weapons.isTridentWeapon(stack);
     }
 
     // ¿Esta hacha carga el hachazo? (con el combate de hacha encendido). El MAZO se carga igual (la misma pose sobre la cabeza), pero al

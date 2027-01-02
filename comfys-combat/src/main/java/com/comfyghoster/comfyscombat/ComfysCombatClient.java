@@ -121,6 +121,9 @@ public class ComfysCombatClient {
             // Tus cargas de parry: el emblema de madera con gemas bajo la mira
             event.registerAbove(VanillaGuiLayers.CROSSHAIR,
                     ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "parry_charges"), com.comfyghoster.comfyscombat.client.ParryChargesHud::render);
+            // La marea del tridente: cinco gotas bajo la mira
+            event.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                    ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "tide"), com.comfyghoster.comfyscombat.client.TideFx::render);
             // El impact frame de tu ataque giratorio (fogonazo y líneas de impacto en cada enemigo que golpea)
             event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
                     ResourceLocation.fromNamespaceAndPath(ComfysCombat.MODID, "spin_impact"), com.comfyghoster.comfyscombat.client.SpinImpactFrame::render);

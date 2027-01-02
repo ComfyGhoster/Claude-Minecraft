@@ -77,14 +77,14 @@ public final class WeaponAnimations {
     // ¿Este golpe es de ESGRIMA? (espada sola: ni hacha ni escudo). Los de esgrima usan la guardia de esgrima (el brazo libre alzado
     // atrás, abierto como contrapeso) y movimientos de todo el cuerpo; el hacha y el escudo siguen con su guardia de siempre
     private static boolean fencing(Strike strike, int combo) {
-        return !strike.isAxe() && !strike.isShield() && !strike.isTool() && !strike.isShieldHand() && !Strike.needsShield(combo);
+        return !strike.isAxe() && !strike.isShield() && !strike.isTool() && !strike.isShieldHand() && !strike.isTide() && !Strike.needsShield(combo);
     }
 
     // ¿Este golpe lleva una VUELTA COMPLETA del cuerpo (360°)? El doble tajo en cruz (el segundo tajo arrastra al cuerpo a una vuelta
     // entera), el corte bajo (barrido girando agachado) y el tajo desde arriba cuando remata los combos largos de cuatro golpes (7 y 18),
     // que entra girando como un molinete. (Solo es animación: el daño, el alcance y los ticks de impacto no cambian)
     private static boolean spins(Strike strike, int combo) {
-        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
+        return strike == Strike.X_SLASH || strike == Strike.LOW_CUT || strike == Strike.HOE_SPIN || strike == Strike.TIDE_TWIRL || (strike == Strike.OVERHEAD && (combo == Combo.ASCENDING.id || combo == Combo.FEINT.id));
     }
 
     private static KeyframeAnimation create(Strike strike, boolean leftHanded, int combo, int step) {
@@ -916,6 +916,9 @@ public final class WeaponAnimations {
                     } else if (MaceAnimations.handles(strike)) {
                         // ---- El MAZO (MaceAnimations)
                         MaceAnimations.animate(a, strike, main, other, mainLeg, otherLeg, m);
+                    } else if (strike.isTide()) {
+                        // ---- El TRIDENTE (TideAnimations)
+                        TideAnimations.animate(a, strike, main, other, mainLeg, otherLeg, m);
                     }
                 }
             }
@@ -1357,6 +1360,8 @@ public final class WeaponAnimations {
             default -> {
                 if (MaceAnimations.handles(strike)) {
                     MaceAnimations.blade(strike, item, m);
+                } else if (strike.isTide()) {
+                    TideAnimations.shaft(strike, item, m);
                 } else {
                     ToolAnimations.blade(strike, item, m);
                 }

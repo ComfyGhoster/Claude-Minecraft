@@ -62,6 +62,10 @@ public final class SwingTrails {
     static final int[] SWORD = { 240, 247, 255 };
     static final int[] FIST = { 255, 246, 234 };
     static final int[] LEG = { 232, 255, 222 };
+    // El tridente (Marea): azul de agua
+    static final int[] WATER = { 128, 208, 255 };
+    // El color de los barridos del golpe que se está pintando (espada o agua)
+    private static int[] blade = SWORD;
 
     // Trozos de cada estela (más = más suave) y ticks que dura la onda de la punta
     private static final int SAMPLES = 28;
@@ -205,6 +209,8 @@ public final class SwingTrails {
         int hint = player == Minecraft.getInstance().player ? ImpactPredictor.currentAim() : -1;
         double aim = StrikeShape.aimHeight(player, strike, hint);
         double shoulder = StrikeShape.SHOULDER;
+        blade = strike.isTide() ? WATER : SWORD;
+        double shaft = sword + strike.reachBonus;
         switch (strike) {
             // ---- Espada
             // Tajo de derecha a izquierda (bajando un poco) y revés, del torso hacia arriba (su franja de alturas)
@@ -371,6 +377,15 @@ public final class SwingTrails {
             case MACE_UPPER -> vertical(player, 6, 3, -50, 122, 1.25, -0.15 * m, -6 * m, 0.62, sword, Ease.OUT, SWORD, 1.0f, 3.7);
             case MACE_SLAM -> vertical(player, strike.impact - 3, 3, 118, -62, 1.65, -0.2 * m, 6 * m, 0.62, sword + 0.3, Ease.IN, SWORD,
                     1.0f, 3.9);
+            // ---- Tridente: barridos largos de agua
+            case TIDE_SWEEP_R -> swordSweep(player, 4, 4, -112 * m, 108 * m, -8 * m + FlickAim.tilt(player), sweepForward + 0.6, sweepSide + 0.6);
+            case TIDE_SWEEP_L -> swordSweep(player, 4, 4, 112 * m, -108 * m, 8 * m + FlickAim.tilt(player), sweepForward + 0.6, sweepSide + 0.6);
+            case TIDE_THRUST -> line(player, 3.5, 1.5, 0, shoulder - 0.15, aim, -0.2 * m, 0.5, shaft, 0.7, 2.0, WATER, 1.0f);
+            case TIDE_TWIRL -> spin(player, sweepSide + 0.6, 1, 11, false, player.yBodyRot, false, 4.0);
+            case TIDE_RISE -> vertical(player, 5, 3, -50, 120, 1.25, -0.15 * m, -10 * m, 0.6, shaft, Ease.OUT, WATER, 1.0f, 3.8);
+            case TIDE_CRASH -> vertical(player, 9, 3, 125, -60, 1.6, -0.15 * m, 6 * m, 0.6, shaft, Ease.IN, WATER, 1.0f, 4.2);
+            case TIDE_AIR -> swordSweep(player, 3, 3, 75 * m, -75 * m, 45 * m, shaft, shaft);
+            case TIDE_GROUND_STAB -> vertical(player, 5, 2, 95, -85, 1.5, -0.1 * m, 0, 0.5, sword, Ease.IN, WATER, 1.0f, 3.2);
             case MACE_AIR -> swordSweep(player, 3, 3, 62 * m, -62 * m, 45 * m, sword, sword);
             case MACE_GROUND_SMASH -> vertical(player, 6, 3, 122, -88, 1.6, -0.15 * m, 4 * m, 0.62, sword + 0.2, Ease.IN, SWORD, 1.0f, 3.9);
             case SHIELD_UPPERCUT -> vertical(player, 3, 2, -40, 110, 1.15, 0.0, 0, 0.35, sword - 0.6, Ease.OUT, FIST, 0.95f, 2.6);
@@ -625,7 +640,7 @@ public final class SwingTrails {
 
     private static void swordSweep(LivingEntity player, double delay, double duration, double from, double to, double tilt,
             double sweepForward, double sweepSide) {
-        Swing s = base(player, delay, SWORD, 1.0f);
+        Swing s = base(player, delay, blade, 1.0f);
         s.from = from;
         s.to = to;
         s.tilt = tilt;
@@ -643,7 +658,7 @@ public final class SwingTrails {
     // Como swordSweep pero a ras de suelo (la barrida de patada deslizándose)
     private static void lowSweep(LivingEntity player, double delay, double duration, double from, double to, double tilt,
             double sweepForward, double sweepSide) {
-        Swing s = base(player, delay, SWORD, 1.0f);
+        Swing s = base(player, delay, blade, 1.0f);
         s.from = from;
         s.to = to;
         s.tilt = tilt;

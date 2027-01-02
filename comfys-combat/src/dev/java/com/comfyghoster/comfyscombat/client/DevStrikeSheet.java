@@ -45,6 +45,9 @@ public final class DevStrikeSheet {
     private static int last;
     private static boolean flight;
     private static boolean firstPerson;
+    // Los golpes del tridente, con el tridente en la mano
+    private static boolean trident;
+    private static boolean mace;
     // Hacia dónde mira el cuerpo: -70 enseña su lado izquierdo; con "derecha", el derecho (la pierna que patea)
     private static float side = -70.0f;
 
@@ -68,6 +71,8 @@ public final class DevStrikeSheet {
             Strike.Kind k = Strike.kindOf(combo);
             if (k != kind) {
                 PLAYS.put(t, new int[] { k == Strike.Kind.SWORD ? -2 : -1, 0 });
+                trident = Combo.byId(combo).name().startsWith("TIDE_");
+                mace = Combo.byId(combo).name().startsWith("MACE_");
                 t += 8;
                 kind = k;
             }
@@ -164,7 +169,7 @@ public final class DevStrikeSheet {
             } else if (play[0] <= -4) {
                 FistAnimator.playClash(player, play[0] == -4 ? BladeAnimations.block() : BladeAnimations.deflect(), 1, 12);
             } else if (play[0] < 0) {
-                ItemStack item = play[0] == -2 ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY;
+                ItemStack item = play[0] == -2 ? new ItemStack(trident ? Items.TRIDENT : mace ? Items.MACE : Items.IRON_SWORD) : ItemStack.EMPTY;
                 player.setItemInHand(InteractionHand.MAIN_HAND, item);
                 UUID id = player.getUUID();
                 if (server != null) {

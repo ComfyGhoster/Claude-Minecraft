@@ -315,7 +315,30 @@ public enum Combo {
     // Abajo y arriba: jab, golpe al cuerpo y gancho
     BOX_BODY_HEAD(161, Pool.PICK, Who.ANY, JAB, BODY_SHOT, HOOK),
     // Uno-dos, al cuerpo y uppercut
-    BOX_LIVER(162, Pool.PICK, Who.ANY, JAB, CROSS, BODY_SHOT, UPPERCUT);
+    BOX_LIVER(162, Pool.PICK, Who.ANY, JAB, CROSS, BODY_SHOT, UPPERCUT),
+
+    // ==== TRIDENTE, MAREA (sorteo): los tres acaban en la rompiente, que suelta la ola (Tide)
+    // Flujo y reflujo: barrido, barrido de vuelta, estocada y rompiente
+    TIDE_FLOW(163, Pool.DRAW, Who.ANY, TIDE_SWEEP_R, TIDE_SWEEP_L, TIDE_THRUST, TIDE_CRASH),
+    // Corriente: estocada, barrido de vuelta, remolino y rompiente
+    TIDE_CURRENT(164, Pool.DRAW, Who.ANY, TIDE_THRUST, TIDE_SWEEP_L, TIDE_TWIRL, TIDE_CRASH),
+    // Resaca: barrido, remolino, estocada y rompiente
+    TIDE_SURGE(165, Pool.DRAW, Who.ANY, TIDE_SWEEP_R, TIDE_TWIRL, TIDE_THRUST, TIDE_CRASH),
+    // Los gestos (los de espada, con los golpes del tridente: ver forTrident)
+    TIDE_SKY(166, Pool.PICK, Who.ANY, TIDE_SWEEP_L, TIDE_RISE),
+    TIDE_GROUND(167, Pool.PICK, Who.ANY, TIDE_GROUND_STAB, GROUND_STOMP, GROUND_PUNT),
+    TIDE_IN_AIR(168, Pool.PICK, Who.ANY, TIDE_AIR),
+    TIDE_RUN(169, Pool.PICK, Who.ANY, TIDE_THRUST),
+    TIDE_FLICK_R(170, Pool.PICK, Who.ANY, TIDE_SWEEP_R),
+    TIDE_FLICK_L(171, Pool.PICK, Who.ANY, TIDE_SWEEP_L),
+    TIDE_WATER(172, Pool.PICK, Who.ANY, TIDE_THRUST, TIDE_SWEEP_R, TIDE_SWEEP_L),
+    TIDE_DIAG_UP(173, Pool.PICK, Who.ANY, TIDE_RISE),
+    TIDE_DOWN(174, Pool.PICK, Who.ANY, TIDE_CRASH),
+    TIDE_SKYFIGHT(175, Pool.PICK, Who.ANY, TIDE_SWEEP_R, TIDE_SWEEP_L, TIDE_THRUST, TIDE_TWIRL),
+    TIDE_SPIKE(176, Pool.PICK, Who.ANY, TIDE_AIR),
+    TIDE_UP(177, Pool.PICK, Who.ANY, TIDE_RISE),
+    // Cubierto: estocada y barrido, sin bajar la guardia
+    TIDE_GUARD(178, Pool.PICK, Who.ANY, TIDE_THRUST, TIDE_SWEEP_L);
 
     // ¿Sale al azar o lo elige el cliente por un gesto?
     public enum Pool {
@@ -353,19 +376,20 @@ public enum Combo {
             SHIELD_SKYFIGHT, SHIELD_SPIKE);
     private static final Set<Combo> MACE = EnumSet.of(MACE_CRUSHER, MACE_SKYFALL, MACE_QUAKE, MACE_UP, MACE_DOWN, MACE_IN_AIR, MACE_DASH,
             MACE_RUN, MACE_FLICK_R, MACE_FLICK_L, MACE_WATER, MACE_DIAG_UP, MACE_DIAG_DOWN, MACE_GROUND, MACE_SKYFIGHT, MACE_SPIKE, MACE_FINISH_UP);
+    private static final Set<Combo> TIDE = EnumSet.range(TIDE_FLOW, TIDE_GUARD);
     private static final Set<Combo> SKYFIGHT = EnumSet.of(SWORD_SKYFIGHT, FIST_SKYFIGHT, AGILE_SKYFIGHT, AXE_SKYFIGHT, PICK_SKYFIGHT, SHOVEL_SKYFIGHT,
-            HOE_SKYFIGHT, SHIELD_SKYFIGHT, MACE_SKYFIGHT);
+            HOE_SKYFIGHT, SHIELD_SKYFIGHT, MACE_SKYFIGHT, TIDE_SKYFIGHT);
     private static final Set<Combo> SPIKE = EnumSet.of(SWORD_SPIKE, FIST_SPIKE, AGILE_SPIKE, AXE_SPIKE, PICK_SPIKE, SHOVEL_SPIKE, HOE_SPIKE,
-            SHIELD_SPIKE, MACE_SPIKE);
+            SHIELD_SPIKE, MACE_SPIKE, TIDE_SPIKE);
     // Los golpes sueltos de mirar arriba
     private static final Set<Combo> UP_SINGLE = EnumSet.of(SWORD_UP, FIST_UP, AGILE_UP, AXE_UP, PICK_UP, SHOVEL_UP, HOE_UP, SHIELD_UP,
-            MACE_FINISH_UP);
+            MACE_FINISH_UP, TIDE_UP);
     // Los combos hacia arriba
     private static final Set<Combo> SKYWARD = EnumSet.of(SWORD_SKY, FIST_SKY, AGILE_SKY, AXE_SKY, PICK_SKY, SHOVEL_SKY, HOE_SKY, SHIELD_SKY,
-            MACE_UP, MACE_DIAG_UP);
+            MACE_UP, MACE_DIAG_UP, TIDE_SKY);
     // Los combos hacia abajo (a un derribado, remates con más daño)
     private static final Set<Combo> GROUND = EnumSet.of(FIST_GROUND, AGILE_GROUND, SWORD_GROUND, AXE_GROUND, PICK_GROUND, SHOVEL_GROUND,
-            HOE_GROUND, SHIELD_GROUND, MACE_GROUND);
+            HOE_GROUND, SHIELD_GROUND, MACE_GROUND, TIDE_GROUND);
 
     // Hacia dónde se mira en este combo: 1 arriba, -1 abajo, 0 los demás
     public int look() {
@@ -413,7 +437,7 @@ public enum Combo {
     private static final Set<Combo> BOXING = EnumSet.copyOf(BOXING_COMBOS);
     private static final Set<Combo> WATER = EnumSet.of(WATER_FIST, WATER_AGILE, WATER_SWORD);
     private static final Set<Combo> SWORD_GUARD = EnumSet.of(GUARD_BREAK, GUARD_POMMEL, GUARD_LOW_CUT, SWORD_RIPOSTE, AXE_GUARD,
-            AXE_RIPOSTE);
+            AXE_RIPOSTE, TIDE_GUARD);
     // Los que se dan desde la guardia (sin el contraataque): de ellos sale uno al azar al atacar cubierto con la espada
     public static final List<Combo> SWORD_GUARD_OPENERS = List.of(GUARD_BREAK, GUARD_POMMEL, GUARD_LOW_CUT);
     private static final Set<Combo> SHIELD = EnumSet.of(SHIELD_BASH_SLASH, SHIELD_SANDWICH, SHIELD_UPPER_CHAIN, SHIELD_RUSH, SHIELD_GUARD,
@@ -520,6 +544,9 @@ public enum Combo {
         if (MACE.contains(this)) {
             return Weapons.Weapon.MACE;
         }
+        if (TIDE.contains(this)) {
+            return Weapons.Weapon.TRIDENT;
+        }
         return Weapons.Weapon.SWORD;
     }
 
@@ -546,6 +573,9 @@ public enum Combo {
         }
         if (held == Weapons.Weapon.MACE) {
             return forMace();
+        }
+        if (held == Weapons.Weapon.TRIDENT) {
+            return forTrident();
         }
         // El remate al suelo y el lanzador de mirar arriba: los de cada herramienta y del escudo
         if (this == SWORD_GROUND) {
@@ -682,6 +712,26 @@ public enum Combo {
             case SWORD_DIAG_UP -> MACE_DIAG_UP;
             case SWORD_DIAG_DOWN -> MACE_DIAG_DOWN;
             default -> isMace() ? this : null;
+        };
+    }
+
+    // Con el TRIDENTE en la mano, el combo que toca en lugar de uno de espada (null = uno del sorteo del tridente)
+    public Combo forTrident() {
+        return switch (this) {
+            case SWORD_UP -> TIDE_UP;
+            case SWORD_SKY -> TIDE_SKY;
+            case SWORD_SKYFIGHT -> TIDE_SKYFIGHT;
+            case SWORD_SPIKE -> TIDE_SPIKE;
+            case SWORD_DOWN, SWORD_DIAG_DOWN -> TIDE_DOWN;
+            case SWORD_GROUND -> TIDE_GROUND;
+            case SWORD_AIR -> TIDE_IN_AIR;
+            case SWORD_DASH, FLICK_SLASH_L -> TIDE_FLICK_L;
+            case SWORD_RUN, SWORD_RUN_CUT, SHIELD_RUSH -> TIDE_RUN;
+            case FLICK_SLASH_R -> TIDE_FLICK_R;
+            case WATER_SWORD -> TIDE_WATER;
+            case SWORD_DIAG_UP -> TIDE_DIAG_UP;
+            case GUARD_BREAK, GUARD_POMMEL, GUARD_LOW_CUT, SHIELD_GUARD, SWORD_RIPOSTE, SHIELD_RIPOSTE -> TIDE_GUARD;
+            default -> TIDE.contains(this) ? this : null;
         };
     }
 

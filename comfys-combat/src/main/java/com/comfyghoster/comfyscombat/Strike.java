@@ -258,7 +258,25 @@ public enum Strike {
     FLOW_HEEL(13, 7, Power.FINISHER, 1.0f, 0.0f, true),
     FLOW_BUTTERFLY(15, 8, Power.FINISHER, 0.9f, 0.2f, true),
     // ---- BOXEO: el golpe al cuerpo, agachándose de lado (Combo.BOX_*; client.BoxingAnimations)
-    BODY_SHOT(8, 4, Power.NORMAL, 0.25f, 0.0f, false);
+    BODY_SHOT(8, 4, Power.NORMAL, 0.25f, 0.0f, false),
+
+    // ---- TRIDENTE, el estilo MAREA (Combo.TIDE_*; client.TideAnimations): golpes largos que fluyen uno en otro como el agua, con las dos manos en el
+    // asta. Cada acierto sube la marea y el remate la suelta en una ola (Tide). Llegan algo más lejos que la espada
+    // Barridos: el asta cruza por delante de lado a lado, como una ola que va y que vuelve
+    TIDE_SWEEP_R(13, 6, Power.SLASH, 0.45f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
+    TIDE_SWEEP_L(13, 6, Power.SLASH, 0.45f, 0.0f, true, new int[] { 6 }, new int[] { 0 }, 0.6),
+    // Estocada larga: la punta sale recta, con todo el cuerpo detrás
+    TIDE_THRUST(11, 5, Power.STAB, 0.5f, 0.0f, false, new int[] { 5 }, new int[] { 0 }, 1.4),
+    // Remolino: una vuelta entera con el tridente abierto; dos impactos
+    TIDE_TWIRL(19, 12, Power.SLASH, 0.5f, 0.0f, true, new int[] { 7, 12 }, new int[] { 0, 0 }, 0.6),
+    // Marejada: de abajo arriba, lanza por los aires
+    TIDE_RISE(14, 7, Power.HEAVY, 0.3f, 0.6f, true, new int[] { 7 }, new int[] { 0 }, 0.6),
+    // ROMPIENTE, el remate: sube el tridente y lo estrella contra el suelo; de ahí sale la ola
+    TIDE_CRASH(21, 11, Power.HEAVY, 0.7f, 0.1f, true, new int[] { 11 }, new int[] { 0 }, 0.4),
+    // Mirando abajo a un derribado: lo clava
+    TIDE_GROUND_STAB(15, 7, Power.HEAVY, 0.2f, 0.0f, false),
+    // En el aire: cae en diagonal
+    TIDE_AIR(12, 5, Power.SLASH, 0.5f, 0.0f, true, new int[] { 5 }, new int[] { 0 }, 0.5);
 
     public enum Power { NORMAL, FINISHER, KICK, AIR_SMASH, DROPKICK, SLASH, HEAVY, STAB, FLURRY, LEAP }
 
@@ -302,6 +320,11 @@ public enum Strike {
         return ordinal() >= MACE_SWING_R.ordinal() && ordinal() <= MACE_TOSS.ordinal();
     }
 
+    // ¿Es un golpe del TRIDENTE? (todos seguidos, de TIDE_SWEEP_R a TIDE_AIR)
+    public boolean isTide() {
+        return ordinal() >= TIDE_SWEEP_R.ordinal() && ordinal() <= TIDE_AIR.ordinal();
+    }
+
     // ¿Es un golpe de mazo que DERRIBA? (el vertical, el golpe al suelo y el remate al suelo)
     public boolean isMaceKnockdown() {
         return this == MACE_OVERHEAD || this == MACE_SLAM || this == MACE_GROUND_SMASH;
@@ -325,7 +348,8 @@ public enum Strike {
     // en las piernas y lo frenan (Knockdown.groundBonus / afterGroundHit)
     public boolean isGroundFinisher() {
         return isGroundKick() || this == GROUND_POUND || this == GROUND_STAB || this == AXE_GROUND_CHOP || this == PICK_GROUND_STRIKE
-                || this == SHOVEL_GROUND_SCOOP || this == HOE_GROUND_STRIKE || this == SHIELD_CRUSH || this == MACE_GROUND_SMASH;
+                || this == SHOVEL_GROUND_SCOOP || this == HOE_GROUND_STRIKE || this == SHIELD_CRUSH || this == MACE_GROUND_SMASH
+                || this == TIDE_GROUND_STAB;
     }
 
     // ¿Es una patada o un pisotón de los remates al suelo? Valen con cualquier cosa en la mano (el arma sigue sujeta mientras se patea)
@@ -337,7 +361,7 @@ public enum Strike {
     // de antiaéreo. Y a un derribado lo levanta del suelo (se acaba su derribo)
     public boolean isLauncher() {
         return this == SKY_SLASH || this == SKY_UPPERCUT || this == AXE_RISING || this == RISING_KICK || this == AIR_RISING
-                || this == PICK_UPPER || this == SHOVEL_UPPER || this == HOE_UPPER || this == SHIELD_UPPERCUT || this == MACE_UPPER;
+                || this == PICK_UPPER || this == SHOVEL_UPPER || this == HOE_UPPER || this == SHIELD_UPPERCUT || this == MACE_UPPER || this == TIDE_RISE;
     }
 
     public boolean isTool() {
@@ -353,7 +377,7 @@ public enum Strike {
     // (a dos solo al talar o picar: ToolSwing). La vuelta de la azada va con el brazo estirado y el otro libre; el escudo no tiene mango
     public boolean twoHanded() {
         // (el mazo, siempre a dos manos; menos al lanzarlo de bumerán, que sale de una mano)
-        return (isTool() && this != HOE_SPIN) || (isMace() && this != MACE_TOSS);
+        return (isTool() && this != HOE_SPIN) || (isMace() && this != MACE_TOSS) || isTide();
     }
 
     // ¿Es un golpe con el ESCUDO? (poco daño, mucho empuje)
@@ -364,7 +388,7 @@ public enum Strike {
     // ¿Rompe la guardia del golpeado? (el rompeguardias y los golpes de escudo)
     public boolean breaksGuard() {
         return this == GUARD_BREAKER || isShield() || isShieldHand() || this == HAFT_BASH || this == AXE_CHOP || this == AXE_SMASH
-                || this == AXE_LEAP || this == PICK_OVERHEAD || this == MACE_OVERHEAD || this == MACE_SLAM;
+                || this == AXE_LEAP || this == PICK_OVERHEAD || this == MACE_OVERHEAD || this == MACE_SLAM || this == TIDE_CRASH;
     }
 
     // ¿Es del estilo que fluye? ¿Y de sus patadas?
@@ -379,7 +403,7 @@ public enum Strike {
     // ¿Golpea hacia abajo? (hace más daño a los enemigos pequeños: arañas, slimes, lepismas, crías...)
     public boolean isDownward() {
         return this == GROUND_SLASH || this == HAMMER_FIST || this == LOW_SWEEP || this == PLUNGE || this == SHOVEL_SWEEP
-                || this == PICK_OVERHEAD || this == MACE_SLAM;
+                || this == PICK_OVERHEAD || this == MACE_SLAM || this == TIDE_CRASH;
     }
 
     // Ticks de pausa tras el último golpe de un combo antes de poder empezar otro
@@ -448,7 +472,7 @@ public enum Strike {
         return this == SLASH_R || this == SLASH_L || this == X_SLASH || this == DASH_SLASH || this == AXE_SWING_R || this == AXE_SWING_L
                 || this == AXE_WHIRL || this == TWO_HAND_SWEEP || this == QUICK_CUT_IN || this == QUICK_CUT_OUT || this == SHOVEL_SLAP
                 || this == SHOVEL_SWEEP || this == HOE_REAP || this == HOE_REAP_BACK || this == HOE_HOOK || this == HOE_SPIN
-                || this == MACE_SWING_R || this == MACE_SWING_L;
+                || this == MACE_SWING_R || this == MACE_SWING_L || this == TIDE_SWEEP_R || this == TIDE_SWEEP_L || this == TIDE_TWIRL;
     }
 
     public boolean isLegSweep() {

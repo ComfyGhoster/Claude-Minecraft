@@ -14,7 +14,7 @@ import net.minecraft.world.item.ShovelItem;
 public final class Weapons {
     public enum Weapon {
         // (el MAZO va al final: el orden de los de antes no cambia)
-        SWORD, AXE, PICKAXE, SHOVEL, HOE, SHIELD, MACE;
+        SWORD, AXE, PICKAXE, SHOVEL, HOE, SHIELD, MACE, TRIDENT;
 
         // ¿Es una herramienta (pico, pala, azada)?
         public boolean isTool() {
@@ -42,6 +42,10 @@ public final class Weapons {
         if (blades && Config.MACE_COMBAT.get() && Swords.isMace(stack)) {
             return Weapon.MACE;
         }
+        // El TRIDENTE: el estilo Marea (Combo.TIDE_*, Tide)
+        if (blades && Config.TRIDENT_COMBAT.get() && Swords.isTrident(stack)) {
+            return Weapon.TRIDENT;
+        }
         if (blades && Config.TOOL_COMBAT.get()) {
             if (isPickaxe(stack)) {
                 return Weapon.PICKAXE;
@@ -64,12 +68,17 @@ public final class Weapons {
     public static boolean isToolOrShield(ItemStack stack) {
         Weapon weapon = of(stack);
         // (el mazo tampoco: en el aire cayendo manda su golpe aplastante de Minecraft)
-        return weapon != null && (weapon.isTool() || weapon == Weapon.SHIELD || weapon == Weapon.MACE);
+        return weapon != null && (weapon.isTool() || weapon == Weapon.SHIELD || weapon == Weapon.MACE || weapon == Weapon.TRIDENT);
     }
 
     // ¿Pelea con el mazo? (el mazo en la mano y su combate encendido)
     public static boolean isMaceWeapon(ItemStack stack) {
         return of(stack) == Weapon.MACE;
+    }
+
+    // ¿Pelea con el tridente? (en la mano y con su combate encendido)
+    public static boolean isTridentWeapon(ItemStack stack) {
+        return of(stack) == Weapon.TRIDENT;
     }
 
     public static boolean isPickaxe(ItemStack stack) {

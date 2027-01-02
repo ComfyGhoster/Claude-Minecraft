@@ -202,6 +202,10 @@ public final class ServerSpin {
         player.causeFoodExhaustion(great ? 1.0f : 0.5f);
         ServerLevel level = player.serverLevel();
         player.resetAttackStrengthTicker();
+        // Con el tridente, el giro suelta la marea en círculo
+        if (!kick && Weapons.isTridentWeapon(weapon)) {
+            Tide.onSpin(player, great);
+        }
         // El grito del giro (Comfy's Voice, si está)
         VoiceCompat.spinAttack(player, great);
 

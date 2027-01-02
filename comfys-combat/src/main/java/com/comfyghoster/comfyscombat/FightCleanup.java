@@ -25,6 +25,7 @@ final class FightCleanup {
         ServerShield.forget(player);
         MaceThrow.forget(player);
         MaceToss.forget(player);
+        Tide.forget(player);
         UpFlurry.forget(player);
         RunSlash.forget(player);
         AirRising.forget(player);
@@ -52,6 +53,7 @@ final class FightCleanup {
         BladeLock.clear();
         Duel.clear();
         MaceSlam.clear();
+        Tide.clear();
         ServerRush.clear();
         Riders.clear();
     }

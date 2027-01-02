@@ -137,7 +137,8 @@ final class FistInput {
         // Con la espada o el mazo, que no sirven para picar, mirando abajo o arriba el clic es un golpe aunque la mira dé en un bloque. Agachado
         // se pica, y lo que la espada corta bien (telarañas, plantas, bambú) se corta como siempre
         com.comfyghoster.comfyscombat.Weapons.Weapon held = com.comfyghoster.comfyscombat.Weapons.of(player.getMainHandItem());
-        if ((held == com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD || held == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE)
+        if ((held == com.comfyghoster.comfyscombat.Weapons.Weapon.SWORD || held == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE
+                || held == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT)
                 && player.onGround() && !player.isShiftKeyDown() && lookDirection(player) != 0 && mc.level != null
                 && player.getMainHandItem().getDestroySpeed(mc.level.getBlockState(((BlockHitResult) hit).getBlockPos())) <= 1.0f) {
             return true;
@@ -165,6 +166,10 @@ final class FistInput {
             return false;
         }
         // Comida, pociones, perlas, arcos, escudos, armaduras...: el clic derecho es para usarlos
+        // (el tridente, con un enemigo delante, cubre: tridentGuards)
+        if (tridentGuards(player)) {
+            return true;
+        }
         if (hasRightClickUse(mainHand) || hasRightClickUse(offhand)) {
             return false;
         }
@@ -199,6 +204,17 @@ final class FistInput {
             return FistTargets.find(player, 75.0, Config.SWORD_REACH.get(), 0.0, true);
         }
         return FistTargets.find(player, true);
+    }
+
+    // El clic derecho del TRIDENTE: con un enemigo cerca delante, cubre (guardia y parry, como las demás armas); si no, se lanza como en Minecraft. Con
+    // Propulsión acuática y mojado, siempre la propulsión. Ya cargándolo para lanzar, se sigue cargando
+    static boolean tridentGuards(LocalPlayer player) {
+        ItemStack trident = player.getMainHandItem();
+        if (!com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(trident) || player.isUsingItem() || hasRightClickUse(player.getOffhandItem())) {
+            return false;
+        }
+        boolean riptide = net.minecraft.world.item.enchantment.EnchantmentHelper.getTridentSpinAttackStrength(trident, player) > 0.0f;
+        return !(riptide && player.isInWaterOrRain()) && enemyInFront(player);
     }
 
     static boolean enemyInFront(LocalPlayer player) {
@@ -254,6 +270,12 @@ final class FistInput {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
+            return;
+        }
+        // El tridente con un enemigo delante: el clic derecho es la guardia, no lanzarlo
+        if (event.isUseItem() && canFight(player) && tridentGuards(player)) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
             return;
         }
         // El mazo alzado para lanzarlo: el clic izquierdo lo lanza (y no se usa nada con el derecho mientras)

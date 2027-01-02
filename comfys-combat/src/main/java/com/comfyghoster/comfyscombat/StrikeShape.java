@@ -32,7 +32,7 @@ public final class StrikeShape {
     // ¿Es un golpe recto que apunta a un punto?
     public static boolean isAimed(Strike strike) {
         return switch (strike) {
-            case THRUST, LUNGE_STAB, FLURRY, JAB, CROSS, PALM, GUARD_THRUST, RIPOSTE, FLOW_PALM -> true;
+            case THRUST, LUNGE_STAB, FLURRY, JAB, CROSS, PALM, GUARD_THRUST, RIPOSTE, FLOW_PALM, TIDE_THRUST -> true;
             default -> false;
         };
     }
@@ -64,6 +64,12 @@ public final class StrikeShape {
             // Azada: las siegas y la vuelta, del muslo a la cabeza; el gancho, más bajo (engancha piernas y cintura)
             case HOE_REAP, HOE_REAP_BACK, HOE_SPIN -> new double[] { 0.3, 2.4 };
             case HOE_HOOK -> new double[] { 0.0, 1.9 };
+            // Tridente: los barridos y el remolino, de la cintura a la cabeza; los de arriba abajo, casi todo el alto
+            case TIDE_SWEEP_R, TIDE_SWEEP_L, TIDE_TWIRL -> new double[] { 0.3, 2.4 };
+            case TIDE_RISE -> new double[] { 0.1, 3.4 };
+            case TIDE_CRASH -> new double[] { -0.4, 2.8 };
+            case TIDE_AIR -> new double[] { -0.6, 2.4 };
+            case TIDE_GROUND_STAB -> new double[] { -0.6, 1.1 };
             // Escudo en la mano: los empujones, al cuerpo; la puerta, a la cabeza (y a lo que haya debajo)
             case SHIELD_EDGE, SHIELD_BACKHAND -> new double[] { 0.4, 2.2 };
             case SHIELD_DOOR -> new double[] { 0.2, 2.9 };

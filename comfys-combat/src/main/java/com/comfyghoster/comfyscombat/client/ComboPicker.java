@@ -189,7 +189,7 @@ final class ComboPicker {
         com.comfyghoster.comfyscombat.Weapons.Weapon weapon = self == null || kind != Strike.Kind.SWORD ? null
                 : com.comfyghoster.comfyscombat.Weapons.of(self.getMainHandItem());
         if (weapon != null && (weapon.isTool() || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.SHIELD
-                || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE)) {
+                || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.MACE || weapon == com.comfyghoster.comfyscombat.Weapons.Weapon.TRIDENT)) {
             return toolCombo(self, weapon).id;
         }
         if (kind == Strike.Kind.SWORD && !axe && self != null && Config.SHIELD_COMBOS.get() && hasShield(self)

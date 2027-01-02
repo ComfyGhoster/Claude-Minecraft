@@ -51,18 +51,28 @@ final class FxRenderTypes {
         return PIXEL.apply(texture);
     }
 
+    // Con las texturas de los bloques (el agua de la ola del tridente): translúcido, con sus píxeles a la vista y tapado por lo que tenga delante
+    static RenderType atlas(String name, ResourceLocation atlas) {
+        return create(name, atlas, RenderStateShard.TRANSLUCENT_TRANSPARENCY, false, true);
+    }
+
     private static RenderType create(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard transparency) {
         return create(name, texture, transparency, true);
     }
 
     private static RenderType create(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard transparency, boolean smooth) {
+        return create(name, texture, transparency, smooth, smooth);
+    }
+
+    private static RenderType create(String name, ResourceLocation texture, RenderStateShard.TransparencyStateShard transparency, boolean smooth,
+            boolean depth) {
         return RenderType.create(name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
                 RenderType.CompositeState.builder()
                         .setShaderState(SHADER)
                         .setTextureState(new RenderStateShard.TextureStateShard(texture, smooth, false))
                         .setTransparencyState(transparency)
                         .setCullState(RenderStateShard.NO_CULL)
-                        .setDepthTestState(smooth ? RenderStateShard.LEQUAL_DEPTH_TEST : RenderStateShard.NO_DEPTH_TEST)
+                        .setDepthTestState(depth ? RenderStateShard.LEQUAL_DEPTH_TEST : RenderStateShard.NO_DEPTH_TEST)
                         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                         .setOutputState(RenderStateShard.WEATHER_TARGET)
                         .createCompositeState(false));

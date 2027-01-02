@@ -116,6 +116,10 @@ final class Footwork {
             case PICK_UPPER, SHOVEL_UPPER, HOE_UPPER, SHIELD_UPPERCUT -> 0.3;
             // ---- Mazo: pasos pesados; el vertical y el golpe al suelo entran con todo el cuerpo; el lanzador, un paso corto al subir
             case MACE_SWING_R, MACE_SWING_L -> 0.55;
+            case TIDE_SWEEP_R, TIDE_SWEEP_L, TIDE_TWIRL -> 0.5;
+            case TIDE_THRUST -> 0.9;
+            case TIDE_RISE, TIDE_CRASH -> 0.45;
+            case TIDE_AIR, TIDE_GROUND_STAB -> 0.0;
             case MACE_OVERHEAD -> 0.9;
             case MACE_UPPER -> 0.35;
             case MACE_SLAM -> 0.8;

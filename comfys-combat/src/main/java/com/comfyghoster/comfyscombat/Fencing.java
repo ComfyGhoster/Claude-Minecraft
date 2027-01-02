@@ -74,7 +74,7 @@ public final class Fencing {
 
     // ¿Es una HOJA (espada o hacha, también de otros mods)?
     public static boolean isBlade(ItemStack stack) {
-        return Swords.isSword(stack) || Swords.isAxe(stack);
+        return Swords.isSword(stack) || Swords.isAxe(stack) || Weapons.isTridentWeapon(stack);
     }
 
     static int now(LivingEntity entity) {

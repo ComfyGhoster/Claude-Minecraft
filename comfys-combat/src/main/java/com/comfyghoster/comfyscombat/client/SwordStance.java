@@ -119,6 +119,10 @@ public final class SwordStance {
     private static final KeyframeAnimation TOOL_RIGHT = createTwoHands(false, TOOL_HANDLE_UP, 1.0, "tool");
     private static final KeyframeAnimation TOOL_LEFT = createTwoHands(true, TOOL_HANDLE_UP, 1.0, "tool");
     // El HACHA quieto, a una mano. Estados 16 y 18
+    // El TRIDENTE quieto: a dos manos, con las puntas al frente y algo arriba. Estados 20 y 22
+    private static final double TRIDENT_UP = 24;
+    private static final KeyframeAnimation TRIDENT_RIGHT = createTwoHands(false, TRIDENT_UP, 1.0, "trident");
+    private static final KeyframeAnimation TRIDENT_LEFT = createTwoHands(true, TRIDENT_UP, 1.0, "trident");
     private static final KeyframeAnimation AXE_RIGHT = createAxeHand(false);
     private static final KeyframeAnimation AXE_LEFT = createAxeHand(true);
     // El MAZO: a dos manos, más pesado (el mazo más tumbado hacia delante, con la cabeza baja, el cuerpo más agachado y las rodillas más
@@ -182,6 +186,8 @@ public final class SwordStance {
                     case 14 -> MACE_LEFT;
                     case 16 -> AXE_RIGHT;
                     case 18 -> AXE_LEFT;
+                    case 20 -> TRIDENT_RIGHT;
+                    case 22 -> TRIDENT_LEFT;
                     case 3 -> ONE_LEFT;
                     default -> bow(state - 8);
                 };
@@ -213,6 +219,9 @@ public final class SwordStance {
         // El mazo: su postura pesada a dos manos, solo quieto
         if (com.comfyghoster.comfyscombat.Weapons.isMaceWeapon(main)) {
             return twoHanded(player, now) ? 12 + (left ? 2 : 0) : null;
+        }
+        if (com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(main)) {
+            return twoHanded(player, now) ? 20 + (left ? 2 : 0) : null;
         }
         // El hacha, a una mano: quieto, su postura; andando (o con algo en la otra mano), como la espada
         if (Swords.isAxe(main)) {

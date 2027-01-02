@@ -97,6 +97,10 @@ final class ServerStrikes {
         if (strike.isMace()) {
             multiplier *= Config.MACE_DAMAGE_MULTIPLIER.get();
         }
+        // Tridente: su multiplicador y lo que sume la marea
+        if (strike.isTide()) {
+            multiplier *= Config.TRIDENT_DAMAGE_MULTIPLIER.get() * Tide.power(player);
+        }
         // Contraataque a tiempo (tras bloquear): más daño
         boolean riposte = strike == Strike.RIPOSTE && ripostesInTime(player, strike);
         if (riposte) {
@@ -207,6 +211,11 @@ final class ServerStrikes {
             ServerHitStop.impact(player, landed, pause, HitStopTimes.strength(strike, index), true,
                     StrikeShape.impactHeight(player, strike, index, hint));
             delay(player, pause);
+        }
+        if (strike.isTide()) {
+            Tide.afterStrike(player, strike, index, hits);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), hits > 0 ? SoundEvents.TRIDENT_HIT : SoundEvents.PLAYER_SWIM, SoundSource.PLAYERS,
+                    0.45f, 1.25f);
         }
         SoundEvent sound = hits > 0 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP;
         // (la palada lanza tierra aunque no dé a nadie)

@@ -1289,6 +1289,28 @@ public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .comment("Hunger (exhaustion) each rush costs (sprinting costs 0.1 per block; 4 = one hunger point)")
             .defineInRange("rushExhaustion", 1.2, 0.0, 10.0));
 
+    // ---- TRIDENTE, el estilo Marea (2027-01-01)
+    public static final ServerValue<Boolean> TRIDENT_COMBAT = server(SERVER
+            .comment("The trident fights with its own flowing style, TIDE: long sweeps, thrusts and spins. Every hit raises the tide (twice as fast when wet)",
+                    "and the finisher releases it in a wave. Off = vanilla trident")
+            .define("tridentCombat", true));
+
+    public static final ServerValue<Double> TRIDENT_DAMAGE_MULTIPLIER = server(SERVER
+            .comment("Damage of the trident combo hits, relative to its normal attack (the trident already hits harder than a sword)")
+            .defineInRange("tridentDamageMultiplier", 0.8, 0.1, 5.0));
+
+    public static final ServerValue<Double> TIDE_DAMAGE_PER_LEVEL = server(SERVER
+            .comment("Extra damage for each of the 5 levels of the tide (0.06 = 6 %)")
+            .defineInRange("tideDamagePerLevel", 0.06, 0.0, 1.0));
+
+    public static final ServerValue<Boolean> TIDE_WAVE = server(SERVER
+            .comment("The trident finisher and its charged spin release a wave that sweeps enemies away. Only visual water: no blocks change")
+            .define("tideWave", true));
+
+    public static final ServerValue<Double> TIDE_WAVE_DAMAGE = server(SERVER
+            .comment("Damage of the wave, relative to the trident's attack (it grows with the tide). 0 = it only pushes")
+            .defineInRange("tideWaveDamage", 0.6, 0.0, 5.0));
+
     // ---- MAZO (2026-12-26): combos propios a dos manos, azote al suelo cargado, remate bumerán y lanzamiento libre
     public static final ServerValue<Boolean> MACE_COMBAT = server(SERVER
             .comment("The Minecraft mace fights with its own heavy two-handed combos (strong hits knock enemies down, some launch them and finish "

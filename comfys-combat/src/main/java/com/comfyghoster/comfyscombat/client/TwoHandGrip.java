@@ -103,7 +103,8 @@ public final class TwoHandGrip {
     // ¿Puede agarrar con las dos manos? (herramienta de dos manos y la otra mano libre y sin usar)
     private static boolean canGrip(AbstractClientPlayer player) {
         ToolKind kind = ToolKind.of(player.getMainHandItem());
-        return Config.TWO_HAND_GRIP.get() && kind != null && kind.twoHanded && player.getOffhandItem().isEmpty() && !player.isUsingItem()
+        boolean shaft = kind != null && kind.twoHanded || com.comfyghoster.comfyscombat.Weapons.isTridentWeapon(player.getMainHandItem());
+        return Config.TWO_HAND_GRIP.get() && shaft && player.getOffhandItem().isEmpty() && !player.isUsingItem()
                 // (gateando, la otra mano está apoyada en el suelo)
                 && !player.isSleeping() && !player.isSwimming() && !player.isVisuallyCrawling();
     }

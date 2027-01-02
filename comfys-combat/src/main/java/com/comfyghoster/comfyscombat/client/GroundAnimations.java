@@ -27,7 +27,7 @@ final class GroundAnimations {
     // ¿Es uno de los golpes que anima esta clase?
     static boolean handles(Strike strike) {
         // (el remate al suelo del mazo va con los demás golpes de mazo: MaceAnimations)
-        return (strike.isGroundFinisher() && !strike.isMace()) || strike == Strike.PICK_UPPER || strike == Strike.SHOVEL_UPPER || strike == Strike.HOE_UPPER
+        return (strike.isGroundFinisher() && !strike.isMace() && !strike.isTide()) || strike == Strike.PICK_UPPER || strike == Strike.SHOVEL_UPPER || strike == Strike.HOE_UPPER
                 || strike == Strike.SHIELD_UPPERCUT;
     }
 

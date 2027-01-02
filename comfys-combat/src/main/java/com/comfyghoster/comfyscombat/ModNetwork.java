@@ -29,12 +29,16 @@ public final class ModNetwork {
         // Versión "26": el mazazo en picado que golpea el suelo (FistAction.MACE_DIVE_LAND, al final de la lista)
         // Versión "27": el mazo amortigua la caída (FistAction.MACE_DIVE_TURN y MACE_DIVE_CUSHION, al final de la lista)
         // Versión "28": el "¡Bloqueado!" al parar un filo con los puños (BlockedPayload)
-        PayloadRegistrar registrar = event.registrar("28");
+        // Versión "29": el TRIDENTE (golpes y combos con números nuevos, TidePayload)
+        PayloadRegistrar registrar = event.registrar("29");
         // El mazo: el azote al suelo y el remate bumerán (servidor -> quienes lo ven)
         registrar.playToClient(MaceFxPayload.TYPE, MaceFxPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onFx(payload)));
         registrar.playToClient(MaceTossPayload.TYPE, MaceTossPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.MaceFx.onToss(payload)));
+        // La marea del tridente: cuánta lleva y las olas que suelta (servidor -> quienes lo ven)
+        registrar.playToClient(TidePayload.TYPE, TidePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.comfyghoster.comfyscombat.client.TideFx.onPayload(payload)));
         // El lanzamiento libre del mazo: alzar / bajar / lanzar (en los dos sentidos)
         registrar.playBidirectional(MaceThrowPayload.TYPE, MaceThrowPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
