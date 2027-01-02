@@ -571,13 +571,9 @@ public class RecipeBookScreen extends Screen {
             }
         }
         if (maxScroll() > 0) {
-            int trackX = lx + LEFT_W - 3;
+            int trackX = lx + LEFT_W - ScrollBar.WIDTH;
             int trackH = rows * ROW_HEIGHT;
-            g.fill(trackX, LIST_TOP, trackX + 3, LIST_TOP + trackH, 0xFFC9AE74);
-            int thumbH = Math.max(12, trackH * rows / visible.size());
-            int thumbY = LIST_TOP + (trackH - thumbH) * scroll / maxScroll();
-            g.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, 0xFF5B3A1E);
-            g.fill(trackX, thumbY, trackX + 1, thumbY + thumbH, 0xFF8A5A30);
+            ScrollBar.draw(g, trackX, ScrollBar.WIDTH, LIST_TOP, LIST_TOP + trackH, rows / (double) visible.size(), scroll / (double) maxScroll(), 0xFFC9AE74, 0xFF6F4826);
         }
     }
 
@@ -712,7 +708,7 @@ public class RecipeBookScreen extends Screen {
     // Pone la lista según la altura del ratón sobre la barra (en coordenadas del libro)
     private void scrollToMouse(double vmy) {
         int trackH = visibleRows() * ROW_HEIGHT;
-        int thumbH = Math.max(12, trackH * visibleRows() / Math.max(1, visible.size()));
+        int thumbH = ScrollBar.knob(trackH, visibleRows() / (double) Math.max(1, visible.size()));
         double k = (vmy - LIST_TOP - thumbH / 2.0) / Math.max(1, trackH - thumbH);
         scroll = Mth.clamp((int) Math.round(k * maxScroll()), 0, maxScroll());
     }
