@@ -180,10 +180,9 @@ final class FistInput {
             return true;
         }
         if (hit.getType() == HitResult.Type.ENTITY) {
-            // A monstruos, jugadores y Asha (agachado no: así se abre su inventario) sí; a aldeanos, animales, caballos... el clic
-            // derecho es para ellos
+            // A monstruos y jugadores, sí; a Asha, aldeanos, animales, caballos... el clic derecho es para ellos
             Entity entity = ((EntityHitResult) hit).getEntity();
-            return entity instanceof Enemy || entity instanceof Player || (isCompanion(entity) && !player.isShiftKeyDown());
+            return entity instanceof Enemy || entity instanceof Player;
         }
         // Apuntando a un bloque con algo en las manos, eso se colocaría o se usaría sobre el bloque
         if (!mainHand.isEmpty() || !offhand.isEmpty() || mc.level == null) {
@@ -273,14 +272,20 @@ final class FistInput {
             }
             return;
         }
-        // Con los puños o la espada, el clic derecho sobre Asha (Comfy's Companions) es la guardia: no abre su inventario (agachado sí, y
-        // siempre con la tecla de su menú). Si no, en plena pelea con ella al lado se abría su inventario en vez de cubrirse
+        // El clic derecho mirando a Asha (Comfy's Companions) abre su inventario, lleves lo que lleves. Solo con un enemigo delante es la guardia:
+        // si no, en plena pelea con ella al lado se abriría su inventario en vez de cubrirse
         if (event.isUseItem() && !player.isShiftKeyDown() && currentKind(player) != null && !hasRightClickUse(player.getMainHandItem())
                 && !hasRightClickUse(player.getOffhandItem()) && mc.hitResult instanceof EntityHitResult entityHit
-                && isCompanion(entityHit.getEntity())) {
+                && isCompanion(entityHit.getEntity()) && enemyInFront(player)) {
             event.setCanceled(true);
             event.setSwingHand(false);
             return;
+        }
+        // HECHO UNA BOLA (saltar en pleno esquive, Comfy's Movements): el clic la corta, conservando el impulso, y sale el golpe que toque
+        if (event.isAttack() && attackReleased && canFight(player) && MovementsCompat.isBall(player) && MovementsCompat.endBall()) {
+            evadedAt = Long.MIN_VALUE / 2;
+            evading = false;
+            recoveryUntil = 0;
         }
         // Cayendo en picado o girando en el aire, los clics no hacen nada hasta llegar abajo; en la pirueta del rebote, hasta que acabe.
         // Tras un remate en el aire, tampoco: hasta tocar el suelo (el personaje parpadea)

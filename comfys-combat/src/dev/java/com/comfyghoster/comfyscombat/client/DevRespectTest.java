@@ -88,6 +88,14 @@ public final class DevRespectTest {
             player.setYRot(0.0f);
             player.setXRot(25.0f);
         }
+        // INTENTAR SEPARARSE: esquivar y dash de verdad a mitad del duelo, andar hacia atrás y un empujón del servidor a cada uno
+        for (String name : new String[] { "dodge", "dash" }) {
+            net.minecraft.client.KeyMapping key = java.util.Arrays.stream(mc.options.keyMappings).filter(m -> m.getName().equals("key.comfysmovements." + name)).findFirst().orElse(null);
+            if (key != null && (k == 30 && name.equals("dodge") || k == 38 && name.equals("dash"))) {
+                net.minecraft.client.KeyMapping.click(key.getKey());
+            }
+        }
+        mc.options.keyDown.setDown(k >= 26 && k < 46);
         onServer(server, id, p -> step(p, which, k));
         if (k == 36 || k == 44 || which != 1 && k == 60) {
             shot(mc, names[which] + "-" + (k - 20));
@@ -95,6 +103,7 @@ public final class DevRespectTest {
         if (k == 190) {
             onServer(server, id, p -> ComfysCombat.LOGGER.info("[DevRespectTest] {}", String.format(java.util.Locale.ROOT, "%s: %s | duró %d ticks, golpes de otros durante el duelo=%d, distancias al empezar:%s | al acabar:%s | el más cercano pasado 1 s=%.1f | daño de otros después=%d", names[which],
                     lasted > 0 && during == 0 && after > 0 && closest > 2.4 ? "BIEN" : "MAL", lasted, during, startAt, endAt, closest, after)));
+            onServer(server, id, p -> ComfysCombat.LOGGER.info(String.format(java.util.Locale.ROOT, "[DevRespectTest] %s: lo mas lejos del rival durante el duelo %.2f bloques, avisos de parry %d", names[which], farthest, cues)));
             kind++;
             s = 0;
         }
@@ -109,6 +118,8 @@ public final class DevRespectTest {
     private static int during;
     private static int after;
     private static double closest;
+    private static double farthest;
+    private static int cues;
     private static String startAt = "";
     private static String endAt = "";
 
@@ -124,6 +135,8 @@ public final class DevRespectTest {
         CROWD.clear();
         lasted = during = after = 0;
         closest = 99.0;
+        farthest = 0.0;
+        cues = 0;
         rival = (Zombie) spawn(p, EntityType.HUSK, 0.0, 1.5);
         rival.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         CROWD.clear();
@@ -181,6 +194,11 @@ public final class DevRespectTest {
                 during++;
             }
             endAt = distances(p);
+            farthest = Math.max(farthest, k > 21 ? Math.hypot(rival.getX() - p.getX(), rival.getZ() - p.getZ()) : 0.0);
+            cues += com.comfyghoster.comfyscombat.Parry.announce(rival, p, 2) > 0 ? 1 : 0;
+            if (k == 34) {
+                rival.teleportTo(rival.getX() + 2.5, rival.getY(), rival.getZ() + 1.0);
+            }
             if (k > 40) {
                 CROWD.forEach(m -> closest = Math.min(closest, m.distanceTo(p)));
             }

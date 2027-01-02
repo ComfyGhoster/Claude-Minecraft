@@ -247,7 +247,8 @@ public final class ServerGuard {
     // por el retraso de la red: así la ventana es la misma con y sin lag) y no se estaba pulsando sin parar. Los primeros
     // perfectParryTicks son el PERFECTO; el resto de la ventana (con el margen de la red), el BUENO
     static ParryLevel parryNow(ServerPlayer player) {
-        if (!canParry(player)) {
+        // (en un duelo no se hace parry)
+        if (!canParry(player) || com.comfyghoster.comfyscombat.duel.TangleCrowd.inDuel(player)) {
             return ParryLevel.NONE;
         }
         FightState.Guard guard = FightState.of(player).guard;

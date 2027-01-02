@@ -773,6 +773,24 @@ public static final ServerValue<Boolean> MOB_VARIETY = server(SERVER
         .comment("Zombies are different from each other: some RUN (about the speed of the player sprinting, arms forward), some attack faster and others slower and heavier (slower wind-up and slower animation, more damage)")
         .define("mobVariety", true));
 
+    // Los zombis heridos quieren vivir (duel/ZombieFeedGoal)
+    public static final ServerValue<Boolean> MOB_SURVIVAL = server(SERVER
+            .comment("Badly wounded zombies want to live: they dodge and guard more, eat the food they carry (backing off or running away) and may leave the",
+                    "fight to hunt an animal and eat its meat. Then they come back")
+            .define("mobSurvival", true));
+
+    public static final ServerValue<Double> MOB_WOUNDED_HEALTH = server(SERVER
+            .comment("A zombie counts as badly wounded below this part of its health (0.4 = 40 %)")
+            .defineInRange("mobWoundedHealth", 0.45, 0.05, 1.0));
+
+    public static final ServerValue<Double> MOB_FOOD_CHANCE = server(SERVER
+            .comment("Chance that a zombie spawns carrying food (1 or 2 pieces). It drops what is left when it dies")
+            .defineInRange("mobFoodChance", 0.3, 0.0, 1.0));
+
+    public static final ServerValue<Double> MOB_HUNT_CHANCE = server(SERVER
+            .comment("Chance, about every 2 seconds, that a badly wounded zombie without food leaves the fight to hunt a nearby animal. Never pets, leashed or named ones")
+            .defineInRange("mobHuntChance", 0.3, 0.0, 1.0));
+
 public static final ServerValue<Double> MOB_SWORD_CHANCE = server(SERVER
             .comment("Chance that a zombie spawns with a sword (mostly stone, sometimes wood or iron) when it has nothing in hand")
             .defineInRange("mobSwordChance", 0.22, 0.0, 1.0));

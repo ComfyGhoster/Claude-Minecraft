@@ -392,7 +392,65 @@ final class MovementsCompat {
         return move.startsWith("JUMP_") || move.equals("DOUBLE_JUMP") || move.equals("WALL_JUMP");
     }
 
-    // ¿Va hecho una bola o cayendo de culo? Esos movimientos ya golpean por su cuenta: mientras duran no se ataca encima
+    // ¿Va hecho una bola? El clic la corta y sale el golpe (endBall)
+    static boolean isBall(AbstractClientPlayer player) {
+        return moveName(player).equals("DODGE_BALL");
+    }
+
+    private static Method holdStill;
+    private static boolean holdResolved;
+
+    // En un duelo: ni esquivar, ni dash, ni ningún otro movimiento (hay que llamarlo cada tick). Con una versión de Movements sin ello, al menos se
+    // tragan las teclas
+    static void holdStill() {
+        if (!holdResolved) {
+            holdResolved = true;
+            try {
+                holdStill = Class.forName("com.comfyghoster.comfysmovements.client.MovementController").getMethod("holdForDuel");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                holdStill = null;
+            }
+        }
+        if (holdStill != null) {
+            try {
+                holdStill.invoke(null);
+                return;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                holdStill = null;
+            }
+        }
+        consumeDodgeClick();
+        while (dashKey != null && dashKey.consumeClick()) {
+            // (se tira)
+        }
+    }
+
+    private static Method ballEnd;
+    private static boolean ballResolved;
+
+    // Corta la bola conservando el impulso. false = no se puede (versión de Movements sin ello)
+    static boolean endBall() {
+        if (!ballResolved) {
+            ballResolved = true;
+            try {
+                ballEnd = Class.forName("com.comfyghoster.comfysmovements.client.MovementController").getMethod("endBallForAttack");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                ballEnd = null;
+            }
+        }
+        if (ballEnd == null) {
+            return false;
+        }
+        try {
+            ballEnd.invoke(null);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ballEnd = null;
+            return false;
+        }
+    }
+
+    // ¿Va hecho una bola o cayendo con el trasero al suelo? Esos movimientos ya golpean por su cuenta: mientras duran no se ataca encima
     static boolean isBodySlamming(AbstractClientPlayer player) {
         String move = moveName(player);
         return move.equals("GROUND_POUND") || move.equals("DODGE_BALL");
@@ -412,7 +470,7 @@ final class MovementsCompat {
         }
     }
 
-    // ¿Está en pleno dash, esquive, bola o culazo? (MovementsClientApi.isDashing: los saltos normales no cuentan)
+    // ¿Está en pleno dash, esquive, bola o trasero al suelo? (MovementsClientApi.isDashing: los saltos normales no cuentan)
     static boolean isDashing(AbstractClientPlayer player) {
         resolve();
         if (dashing == null) {

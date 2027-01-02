@@ -19,6 +19,7 @@ import com.comfyghoster.comfyscombat.MaceFxPayload;
 import com.comfyghoster.comfyscombat.MaceTossPayload;
 import com.comfyghoster.comfyscombat.Swords;
 import com.comfyghoster.comfyscombat.ThrownMace;
+import com.comfyghoster.comfyscore.api.client.GroundWave;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -37,8 +38,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -62,10 +61,6 @@ public final class MaceFx {
     private static final ResourceLocation FLASH = FxRenderTypes.texture("impacto");
     private static final ResourceLocation SPARK = FxRenderTypes.texture("chispa");
 
-    // ---- Azote: velocidad de la onda (bloques por tick), lo que dura el salto de cada bloque y cuántos bloques como mucho
-    private static final double WAVE_SPEED = 1.1;
-    private static final double JUMP_TICKS = 9.0;
-    private static final int MAX_BLOCKS = 520;
     // ---- Rastro: lo que dura la estela, las motas del camino y la altura de la baliza
     private static final double TRAIL_TICKS = 60.0;
     private static final double MOTE_TICKS = 400.0;
@@ -73,9 +68,6 @@ public final class MaceFx {
     private static final int[] GOLD = { 255, 205, 110 };
     private static final int[] PALE = { 210, 215, 255 };
     private static final int[] WHITE = { 255, 255, 255 };
-
-    private record JumpingBlock(BlockPos pos, BlockState state, double start, double height, float tiltX, float tiltZ) {
-    }
 
     private record Toss(int playerId, int targetId, Vec3 aim, double start, int out, int back, ItemStack stack, Vec3[] hitAt,
             ArrayDeque<Vec3> streak) {
@@ -87,7 +79,6 @@ public final class MaceFx {
         long lastSeen;
     }
 
-    private static final List<JumpingBlock> BLOCKS = new ArrayList<>();
     private static final Map<Integer, Toss> TOSSES = new HashMap<>();
     private static final Map<Integer, Trail> TRAILS = new HashMap<>();
     // x, y, z, tiempo, dueño (1) u otro (0)
@@ -119,35 +110,11 @@ public final class MaceFx {
         Vec3 center = new Vec3(payload.x(), payload.y(), payload.z());
         boolean slam = payload.kind() == MaceFxPayload.SLAM;
         double radius = payload.radius();
-        double now = FxClock.now();
         double peak = slam ? (payload.great() ? 1.0 : 0.7) : 0.35;
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        int r = (int) Math.ceil(radius);
-        int baseY = Mth.floor(center.y);
-        List<JumpingBlock> added = new ArrayList<>();
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                double dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist > radius || dist < (slam ? 0.9 : 0.6)) {
-                    continue;
-                }
-                BlockPos top = surface(level, Mth.floor(center.x) + dx, baseY, Mth.floor(center.z) + dz);
-                if (top == null) {
-                    continue;
-                }
-                double near = 1.0 - dist / radius;
-                double height = peak * (0.45 + 0.55 * near) + random.nextDouble() * 0.15 * peak;
-                added.add(new JumpingBlock(top, level.getBlockState(top), now + dist / WAVE_SPEED, height,
-                        (float) ((random.nextDouble() - 0.5) * 26.0 * peak), (float) ((random.nextDouble() - 0.5) * 26.0 * peak)));
-            }
-        }
-        // (con un radio enorme, solo una parte: los más cercanos al centro siempre)
-        if (added.size() > MAX_BLOCKS) {
-            added.sort((a, b) -> Double.compare(a.start(), b.start()));
-            added = new ArrayList<>(added.subList(0, MAX_BLOCKS));
-        }
+        // (la onda de bloques es de Comfy's Core: también la usa el "trasero al suelo" de Comfy's Movements)
         if (Config.MACE_SLAM_BLOCKS.get()) {
-            BLOCKS.addAll(added);
+            GroundWave.add(level, center, radius, slam ? 0.9 : 0.6, peak);
         }
         ImpactFx.flashAt(center.add(0.0, 0.3, 0.0), (float) (slam ? radius * 0.55 : 1.4), true);
         SweepMarks.add(level, center, radius);
@@ -168,24 +135,6 @@ public final class MaceFx {
                         center.z + Math.sin(angle) * dist, Math.cos(angle) * 0.03, 0.02 + random.nextDouble() * 0.03, Math.sin(angle) * 0.03);
             }
         }
-    }
-
-    // El bloque de arriba de esa columna, cerca de la altura del golpe (con aire encima), o null
-    private static BlockPos surface(ClientLevel level, int x, int y, int z) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int dy = 1; dy >= -3; dy--) {
-            pos.set(x, y + dy - 1, z);
-            BlockState state = level.getBlockState(pos);
-            if (state.isAir() || state.getRenderShape() != RenderShape.MODEL || !state.getFluidState().isEmpty()) {
-                continue;
-            }
-            BlockState above = level.getBlockState(pos.above());
-            if (above.isAir() || !above.isSolidRender(level, pos.above())) {
-                return pos.immutable();
-            }
-            return null;
-        }
-        return null;
     }
 
     // ================================================================================================================
@@ -273,7 +222,6 @@ public final class MaceFx {
             return;
         }
         double now = FxClock.now();
-        BLOCKS.removeIf(b -> now - b.start() > JUMP_TICKS);
         TOSSES.values().removeIf(t -> now - t.start() > t.out() + t.back() + 1);
         boolean on = Config.MACE_TRAIL.get() && Config.MACE_TRAIL_INTENSITY.get() > 0.0;
         double intensity = Config.MACE_TRAIL_INTENSITY.get();
@@ -331,9 +279,9 @@ public final class MaceFx {
         }
     }
 
-    // Los bloques que saltan y las copias del mazo bumerán
+    // Las copias del mazo bumerán
     private static void renderSolid(RenderLevelStageEvent event, Minecraft mc, ClientLevel level) {
-        if (BLOCKS.isEmpty() && TOSSES.isEmpty()) {
+        if (TOSSES.isEmpty()) {
             return;
         }
         double now = FxClock.now();
@@ -341,25 +289,6 @@ public final class MaceFx {
         Vec3 camera = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack() != null ? event.getPoseStack() : new PoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        for (JumpingBlock block : BLOCKS) {
-            double t = (now - block.start()) / JUMP_TICKS;
-            if (t <= 0.0 || t >= 1.0) {
-                continue;
-            }
-            // (sube rápido y cae algo más despacio, con un pequeño rebote al llegar)
-            double lift = Math.sin(Math.PI * Math.pow(t, 0.8)) * block.height();
-            float tilt = (float) Math.sin(Math.PI * t);
-            BlockPos pos = block.pos();
-            pose.pushPose();
-            pose.translate(pos.getX() + 0.5 - camera.x, pos.getY() + 0.015 + lift - camera.y, pos.getZ() + 0.5 - camera.z);
-            pose.mulPose(Axis.XP.rotationDegrees(block.tiltX() * tilt));
-            pose.mulPose(Axis.ZP.rotationDegrees(block.tiltZ() * tilt));
-            pose.scale(1.01f, 1.01f, 1.01f);
-            pose.translate(-0.5, 0.0, -0.5);
-            int light = LevelRenderer.getLightColor(level, pos.above());
-            mc.getBlockRenderer().renderSingleBlock(block.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
-            pose.popPose();
-        }
         for (Toss toss : TOSSES.values()) {
             Vec3 at = tossPosition(level, toss, now, partial);
             if (at == null) {
@@ -548,7 +477,7 @@ public final class MaceFx {
 
     // (también al reaparecer o cambiar de dimensión: ClientReset)
     static void reset() {
-        BLOCKS.clear();
+        GroundWave.clear();
         TOSSES.clear();
         TRAILS.clear();
         MOTES.clear();
@@ -556,7 +485,7 @@ public final class MaceFx {
 
     // Pruebas (DevMaceTest): cuántos bloques están saltando ahora, si hay un bumerán en vuelo y cuántas motas del rastro hay
     public static int devJumpingBlocks() {
-        return BLOCKS.size();
+        return GroundWave.count();
     }
 
     public static int devTosses() {

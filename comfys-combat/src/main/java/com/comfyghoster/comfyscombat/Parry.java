@@ -57,7 +57,8 @@ public final class Parry {
     // Un golpe que, si empezara ya, haría daño dentro de "impactTicks": lo avisa y devuelve cuántos ticks tiene que ESPERAR para empezar, para
     // que dé tiempo a reaccionar (0 = ninguno). La usa también Comfy's Scary Monsters por reflexión: NO renombrar
     public static int announce(Entity attacker, LivingEntity target, int impactTicks) {
-        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer)) {
+        // (en un duelo no hay golpes que parar)
+        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer) || com.comfyghoster.comfyscombat.duel.TangleCrowd.inDuel(target)) {
             return 0;
         }
         int ticks = Math.max(impactTicks, cueLead());
@@ -68,7 +69,8 @@ public final class Parry {
     // Avisa a "target" (si es un jugador) de que "attacker" le golpeará dentro de "ticks" ticks: su pantalla saca el destello y el "clink" justo a tiempo para el
     // parry perfecto (ClashFx.cue).
     public static void cue(Entity attacker, LivingEntity target, int ticks) {
-        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer player) || attacker == null || ticks < MIN_CUE_TICKS) {
+        if (!Config.PARRY_CUE.get() || !(target instanceof ServerPlayer player) || attacker == null || ticks < MIN_CUE_TICKS
+                || com.comfyghoster.comfyscombat.duel.TangleCrowd.inDuel(player)) {
             return;
         }
         // Solo si el parry es posible con lo que lleva en la mano (los proyectiles, solo con una hoja o a puño) y a un golpe que la guardia

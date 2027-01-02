@@ -163,6 +163,9 @@ public final class Duel {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Zombie zombie && !(zombie instanceof ZombifiedPiglin)
                 && !(zombie instanceof ZombieVillager)) {
             zombie.goalSelector.addGoal(1, new ZombieDuelGoal(zombie));
+            if (ZombieFeedGoal.eats(zombie)) {
+                zombie.goalSelector.addGoal(0, new ZombieFeedGoal(zombie));
+            }
             // Los corredores van a la velocidad del jugador corriendo (con los brazos al frente, como siempre)
             if (isRunner(zombie)) {
                 net.minecraft.world.entity.ai.attributes.AttributeInstance speed = zombie.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -464,6 +467,8 @@ static float timeScale(Attack attack) {
         }
     }
 
+    // A cuánto están el uno del otro (bloques)
+    private static final double GAP = 1.3;
     private static final Map<ServerPlayer, Tangle> TANGLES = new WeakHashMap<>();
     // El daño del final de la secuencia sí le llega al jugador
     private static boolean ending;
@@ -527,6 +532,10 @@ static float timeScale(Attack attack) {
         if (!TANGLE_ENABLED || !TangleCrowd.canStartDuel(player) || !TangleCrowd.canStartDuel(zombie)) {
             return;
         }
+        // Cara a cara, pegados (si no caben juntos, no hay duelo)
+        if (!DuelGap.keep(player, zombie, GAP)) {
+            return;
+        }
         st.mode = IDLE;
         st.staggerUntil = now;
         STATS[6]++;
@@ -538,11 +547,6 @@ static float timeScale(Attack attack) {
         }
         TANGLES.put(player, tangle);
         zombie.getNavigation().stop();
-        // Cara a cara, pegados
-        Vec3 look = player.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0.0, look.z);
-        flat = flat.lengthSqr() > 1.0E-4 ? flat.normalize() : new Vec3(0.0, 0.0, 1.0);
-        com.comfyghoster.comfyscombat.BladeLock.moveIfFree(zombie, player.getX() + flat.x * 1.3, player.getZ() + flat.z * 1.3);
         zombie.setDeltaMovement(Vec3.ZERO);
         PacketDistributor.sendToPlayer(player, new TanglePayload(tangle.grabbed ? 2 : 1, zombie.getId(), tangle.bar));
         ServerLevel level = (ServerLevel) zombie.level();
@@ -596,7 +600,7 @@ static float timeScale(Attack attack) {
         int now = now(player);
         // (si uno cambia de arma a mitad, la secuencia se acaba)
         if (!zombie.isAlive() || !player.isAlive() || player.distanceToSqr(zombie) > 100.0 || zombie.level() != player.level()
-                || hasSword(zombie) != hasSword(player)) {
+                || hasSword(zombie) != hasSword(player) || !DuelGap.keep(player, zombie, GAP)) {
             endTangle(tangle, 0.5f, false);
             return;
         }

@@ -67,7 +67,7 @@ public final class AirBowController {
         if (!drawing || hangLeft <= 0 || !Config.AIR_BOW.get()) {
             return;
         }
-        // SUBIENDO no se toca nada: se salta igual de alto y de lejos que sin el arco. Tampoco en un dash, un esquive, la bola o el culazo de
+        // SUBIENDO no se toca nada: se salta igual de alto y de lejos que sin el arco. Tampoco en un dash, un esquive, la bola o el trasero al suelo de
         // Movements: mandan ellos
         Vec3 motion = player.getDeltaMovement();
         if (motion.y > 0.0 || MovementsCompat.isDashing(player)) {

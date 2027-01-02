@@ -39,6 +39,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // no más de 14 por segundo; en la traba normal, no más de 8 por segundo
 @EventBusSubscriber(modid = ComfysCombat.MODID)
 public final class BladeLock {
+    // A cuánto están el uno del otro (bloques)
+    private static final double GAP = 1.45;
     static final int LOCK_TICKS = 30;
     static final int COOLDOWN_TICKS = 80;
     // Lo que mueve la barra cada pulsación válida (forcejeo / traba normal) y lo que empuja un mob de fuerza 1 cada tick
@@ -72,15 +74,11 @@ public final class BladeLock {
         boolean event;
         int eventStart;
         float bar = 0.5f;
-        final Vec3 posA;
-        final Vec3 posB;
 
         Lock(LivingEntity a, LivingEntity b, int start) {
             this.a = new Side(a);
             this.b = new Side(b);
             this.start = start;
-            this.posA = a.position();
-            this.posB = b.position();
         }
 
         Side sideOf(LivingEntity entity) {
@@ -196,16 +194,12 @@ public final class BladeLock {
             chance *= boss ? 2.0 : pvp ? 1.5 : 1.0;
             rollEvent = Config.BLADE_LOCK_EVENT.get() && a.getRandom().nextDouble() < chance;
         }
-        // Cara a cara, a un paso: si hay un mob, es él quien se coloca (al jugador no se le mueve)
+        // Cara a cara, a un paso (DuelGap)
         LivingEntity anchor = a instanceof ServerPlayer ? a : b;
         LivingEntity other = anchor == a ? b : a;
-        Vec3 axis = new Vec3(other.getX() - anchor.getX(), 0.0, other.getZ() - anchor.getZ());
-        if (axis.lengthSqr() < 1.0E-4) {
-            axis = anchor.getLookAngle().multiply(1.0, 0.0, 1.0);
-        }
-        axis = axis.normalize();
-        if (other instanceof Mob) {
-            moveIfFree(other, anchor.getX() + axis.x * 1.45, anchor.getZ() + axis.z * 1.45);
+        // (pegados; si no caben juntos, no hay duelo)
+        if (!com.comfyghoster.comfyscombat.duel.DuelGap.keep((ServerPlayer) anchor, other, GAP)) {
+            return false;
         }
         for (LivingEntity side : new LivingEntity[] { a, b }) {
             side.setDeltaMovement(Vec3.ZERO);
@@ -302,9 +296,15 @@ public final class BladeLock {
         ServerLevel level = (ServerLevel) a.level();
         int now = now(a);
         int age = now - lock.start;
-        // Quietos, cara a cara (los mobs en su sitio; a los jugadores los sujeta su ordenador)
-        hold(lock.a.entity, lock.posA, b);
-        hold(lock.b.entity, lock.posB, a);
+        // Quietos y pegados, cara a cara (a los jugadores los sujeta también su ordenador: DuelHold)
+        hold(a, b);
+        hold(b, a);
+        boolean together = a instanceof ServerPlayer player ? com.comfyghoster.comfyscombat.duel.DuelGap.keep(player, b, GAP)
+                : com.comfyghoster.comfyscombat.duel.DuelGap.keep((ServerPlayer) b, a, GAP);
+        if (!together) {
+            finish(lock, null, false);
+            return;
+        }
         // Los demás enemigos respetan el duelo: esperan alrededor, igual que en el 1 vs 1
         if (a instanceof ServerPlayer player) {
             com.comfyghoster.comfyscombat.duel.TangleCrowd.tick(player, b, now, com.comfyghoster.comfyscombat.duel.TangleCrowd.BLADE_RING);
@@ -375,12 +375,9 @@ public final class BladeLock {
         log("FORCEJEO 1 contra 1");
     }
 
-    private static void hold(LivingEntity entity, Vec3 at, LivingEntity rival) {
+    private static void hold(LivingEntity entity, LivingEntity rival) {
         if (entity instanceof Mob mob) {
             mob.getNavigation().stop();
-            if (mob.position().distanceToSqr(at) > 0.04) {
-                mob.teleportTo(at.x, mob.getY(), at.z);
-            }
             mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
             mob.getLookControl().setLookAt(rival, 90.0f, 90.0f);
             float yaw = (float) Math.toDegrees(Math.atan2(-(rival.getX() - mob.getX()), rival.getZ() - mob.getZ()));

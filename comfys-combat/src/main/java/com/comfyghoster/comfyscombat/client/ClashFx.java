@@ -89,6 +89,9 @@ public final class ClashFx {
 
     // El aviso del parry (FencingClient)
     static void cue(int entityId, int ticks) {
+        if (DuelHold.active()) {
+            return;
+        }
         CUES.removeIf(c -> c.entityId == entityId);
         CUES.add(new Cue(entityId, FxClock.now() + Math.max(0, ticks - com.comfyghoster.comfyscombat.Parry.cueLead())));
     }
@@ -343,6 +346,10 @@ public final class ClashFx {
         // 4b) El aviso del parry perfecto: la estrella pixelada, junto al que ataca y por delante de todo. De lejos se hace más
         // grande para que se siga viendo
         CUES.removeIf(c -> now > c.at + CLINK.length * CUE_FRAME_TICKS || now < c.at - 100.0);
+        // (al empezar un duelo, los avisos que venían de camino se callan)
+        if (DuelHold.active()) {
+            CUES.clear();
+        }
         for (Cue c : CUES) {
             Entity entity = mc.level.getEntity(c.entityId);
             if (now < c.at || entity == null || !entity.isAlive()) {

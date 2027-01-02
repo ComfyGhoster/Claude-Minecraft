@@ -166,13 +166,21 @@ public class ZombieDuelGoal extends Goal {
             // a la vez: si otro acaba de esquivar, es mucho menos probable que este también lo haga)
             if (gap < 3.2 && now >= st.reactUntil && in >= 2 && in <= 8) {
                 st.reactUntil = now + 10;
-                if (mob.getRandom().nextFloat() < 0.5f + 0.5f * Tactics.hesitant(mob)) {
+                // (malherido se lo piensa todo mucho más: casi siempre intenta esquivar o cubrirse)
+                boolean wounded = ZombieFeedGoal.wounded(mob);
+                if (mob.getRandom().nextFloat() < (wounded ? 0.95f : 0.5f + 0.5f * Tactics.hesitant(mob))) {
                     float roll = mob.getRandom().nextFloat();
                     float dodgeChance = 0.08f + 0.4f * Tactics.dodgy(mob);
+                    if (wounded) {
+                        dodgeChance = Math.min(0.5f, dodgeChance * 1.8f);
+                    }
                     if (Tactics.dodgedRecently(target, now)) {
                         dodgeChance *= 0.3f;
                     }
                     float guardChance = (0.10f + 0.35f * (1.0f - Tactics.dodgy(mob))) * Config.MOB_GUARD_SCALE.get().floatValue();
+                    if (wounded) {
+                        guardChance = Math.min(0.5f, guardChance * 1.8f);
+                    }
                     if (roll < dodgeChance && st.dodgeCooldown <= 0) {
                         Tactics.noteDodge(target, now);
                         dodge(target, st, now);
