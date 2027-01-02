@@ -377,6 +377,10 @@ public final class FirstPersonLayer {
         private float toolStrikeO;
         // Los combos con pico, pala o azada: la animación de tercera persona tal cual (Poses.realArm)
         private float toolReal;
+        // Quitándose al zombi de encima (SHAKE_, de Combat) se dobla tanto hacia delante que los brazos caían por debajo de la vista: de esa
+        // inclinación solo les llega una parte (los ojos también se inclinarían con el cuerpo)
+        private static final float SHAKE_LEAN = 0.15f;
+        private boolean shaking;
         private float toolRealO;
         // Pegado a una pared en el aire (deslizarse, engancharse, colgarse): las manos arriba, apoyadas, sin meterse en el muro
         private float wall;
@@ -594,7 +598,12 @@ public final class FirstPersonLayer {
                     // (el tajazo a la carrera, con espada: también tal cual, que la hoja cruce toda la pantalla)
                     || "RUN_SLASH".equals(strike)
                     // (el tridente: los dos brazos y el asta van calculados juntos, y cubriéndose se ve el mango delante)
-                    || strike.startsWith("TIDE_"));
+                    || strike.startsWith("TIDE_")
+                    // (quitarse al zombi de encima: SHAKE_)
+                    || strike.startsWith("SHAKE_"));
+            if (strike != null) {
+                shaking = strike.startsWith("SHAKE_");
+            }
             toolRealO = toolReal;
             toolReal = approach(toolReal, tool ? 1.0f : 0.0f, 0.5f);
             boolean heavy = strike != null && (strike.startsWith("SHIELD_") || strike.startsWith("MACE_"));
@@ -1169,7 +1178,7 @@ public final class FirstPersonLayer {
                         // (en las vueltas enteras de los combos el giro se apaga al quedar de espaldas, como en foldBody)
                         float turn = Mth.wrapDegrees(animBodyYaw * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
                         turn *= Mth.clamp((Mth.PI - Math.abs(turn)) / (Mth.PI / 3.0f), 0.0f, 1.0f);
-                        Vec3f real = Poses.realArm(type, value0, new Vec3f(animBodyPitch, turn, animBodyRoll), look,
+                        Vec3f real = Poses.realArm(type, value0, new Vec3f(shaking ? animBodyPitch * SHAKE_LEAN : animBodyPitch, turn, animBodyRoll), look,
                                 look * strikeReal / Math.max(1.0e-4f, mineReal + strikeReal));
                         if (type == TransformType.POSITION) {
                             real = Poses.lowerTool(real, player.getMainHandItem(), look, mineReal / Math.max(1.0e-4f, mineReal + strikeReal));
