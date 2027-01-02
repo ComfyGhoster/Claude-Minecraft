@@ -5,6 +5,7 @@ import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 import com.comfyghoster.comfysatmosphere.Config;
+import com.comfyghoster.comfysatmosphere.Culling;
 import com.comfyghoster.comfysatmosphere.GpuCost;
 import com.comfyghoster.comfysatmosphere.IrisCompat;
 import com.mojang.blaze3d.shaders.Uniform;
@@ -34,6 +35,10 @@ public final class ShadowMap {
     private static final double MOVE = 8.0;
     // Si solo cambiaron mallas (se está cargando el mundo), como mucho una vez cada tantos fotogramas
     private static final int MESH_FRAMES = 4;
+    // ... y con el recorte, como mucho 8 veces por segundo: son sombras de trozos lejanos que aparecen un suspiro después. Lo que pone o quita el
+    // jugador no espera
+    private static final long MESH_NANOS = 125_000_000L;
+    private static long drawnAt;
 
     // El shader que dibuja el mapa (lo pone ComfysAtmosphere al cargar los recursos)
     public static ShaderInstance casterShader;
@@ -118,7 +123,8 @@ public final class ShadowMap {
         boolean draw = !ready || wantRadius != drawnRadius || wantResolution != drawnResolution || Sun.moon != drawnMoon
                 || 1.0f - drawnDir.dot(Sun.dir) > TURN * TURN * 0.5f
                 || Math.abs(cam.x - originX) > MOVE || Math.abs(cam.z - originZ) > MOVE || Math.abs(cam.y - originY) > MOVE * 2.0
-                || (ShadowCasters.version != drawnVersion && framesSinceDraw >= MESH_FRAMES);
+                || (ShadowCasters.version != drawnVersion && framesSinceDraw >= MESH_FRAMES
+                        && (ShadowCasters.urgent || !Culling.on() || System.nanoTime() - drawnAt >= MESH_NANOS));
         if (draw) {
             draw(cam, wantRadius, wantResolution);
         }
@@ -143,6 +149,8 @@ public final class ShadowMap {
         drawnResolution = wantResolution;
         drawnVersion = ShadowCasters.version;
         framesSinceDraw = 0;
+        drawnAt = start;
+        ShadowCasters.urgent = false;
 
         // La vista desde la luz: mirando hacia el centro desde DEPTH bloques en dirección al sol
         Vector3f d = drawnDir;

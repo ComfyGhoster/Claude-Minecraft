@@ -186,6 +186,7 @@ public final class Water {
         if (waves < 0 && info < 0) {
             return;
         }
+        WaterWaves.sampler(program);
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || IrisCompat.shaderPackInUse()) {
             GL20.glUniform4f(waves, 0.0f, 0.0f, 1.0f, 0.0f);
@@ -196,12 +197,14 @@ public final class Water {
         Vec3 dir = Wind.direction(mc.level, partial);
         float wind = Wind.baseStrength(mc.level, partial);
         float strength = !under && wavesOn() ? Config.SURFACE_WAVES_STRENGTH.get().floatValue() : 0.0f;
-        GL20.glUniform4f(waves, strength, wind, (float) dir.x, (float) dir.z);
+        // (lo que han avanzado, hacia dónde van y qué agua es cada una)
+        WaterWaves.upload(program, mc, dir, wind, strength, mc.gameRenderer.getMainCamera().getPosition());
         // El estilo del agua (1 = pixel: todo en la rejilla de 16 pixeles por bloque)
         float pixel = Config.WATER_STYLE.get() == com.comfyghoster.comfysatmosphere.Config.WaterStyle.PIXEL ? 1.0f : 0.0f;
-        // La marejada: unos 4 centésimos de bloque con calma, hasta ~9 con tormenta (el agua quieta llega a 0,89 del bloque: así nunca
-        // sobresale por encima de la orilla)
-        float swell = Config.WATER_SWELL.get() ? 0.035f + 0.04f * Math.min(wind, 1.4f) : 0.0f;
+        // La marejada: con calma el agua está lisa; con tormenta sube hasta ~9 centésimos de bloque (el agua quieta llega a 0,89 del bloque: así
+        // nunca sobresale por encima de la orilla)
+        float rough = Mth.clamp((wind - 0.25f) / 1.0f, 0.0f, 1.0f);
+        float swell = Config.WATER_SWELL.get() ? 0.004f + 0.086f * rough : 0.0f;
         GL20.glUniform4f(info, rain(mc, partial), swell, depthReady && !under ? 1.0f : 0.0f, time());
 
         // Los reflejos
@@ -210,7 +213,7 @@ public final class Water {
         GL20.glUniform1i(GlHelp.location(program, "ca_SceneColor"), COLOR_UNIT);
         boolean reflect = colorReady && depthReady && !under && reflectionsOn();
         GL20.glUniform4f(refl, reflect ? Config.WATER_REFLECTIONS_STRENGTH.get().floatValue() : 0.0f,
-                Config.WATER_REFLECTION_STEPS.get(), pixel, 0.0f);
+                Config.WATER_REFLECTION_STEPS.get(), pixel, com.comfyghoster.comfysatmosphere.Culling.on() ? 1.0f : 0.0f);
         if (reflect) {
             int active = GlStateManager._getActiveTexture();
             GlStateManager._activeTexture(GL13.GL_TEXTURE0 + COLOR_UNIT);

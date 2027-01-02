@@ -15,6 +15,7 @@ import org.lwjgl.opengl.GL13;
 
 import com.comfyghoster.comfysatmosphere.ComfysAtmosphere;
 import com.comfyghoster.comfysatmosphere.Config;
+import com.comfyghoster.comfysatmosphere.Culling;
 import com.comfyghoster.comfysatmosphere.GpuCost;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -189,7 +190,7 @@ public final class EntityShadows {
             }
             double dx = entity.getX() - cam.x;
             double dz = entity.getZ() - cam.z;
-            if (dx * dx + dz * dz < reach && Math.abs(entity.getY() - cam.y) < RANGE * 0.5) {
+            if (dx * dx + dz * dz < reach && Math.abs(entity.getY() - cam.y) < RANGE * 0.5 && (!Culling.on() || canShade(level, entity))) {
                 near.add(entity);
             }
         }
@@ -214,6 +215,20 @@ public final class EntityShadows {
         NEAR_ENTITIES.clear();
     }
 
+    // ¿Puede verse su sombra? No, si ni su cuerpo ni el camino de la sombra pasan por la pantalla, o si está donde no llega la luz del cielo (una
+    // cueva): ahí no hay sol que tape
+    private static boolean canShade(ClientLevel level, Entity entity) {
+        // (con margen: brazos, armas y capas sobresalen de la caja)
+        net.minecraft.world.phys.AABB box = entity.getBoundingBoxForCulling().inflate(1.0);
+        if (!Culling.shadowInView(box, ShadowMap.drawnDir)) {
+            return false;
+        }
+        int x = Mth.floor(entity.getX());
+        int z = Mth.floor(entity.getZ());
+        return level.getBrightness(net.minecraft.world.level.LightLayer.SKY, BlockPos.containing(x, box.maxY, z)) > 0
+                || level.getBrightness(net.minecraft.world.level.LightLayer.SKY, entity.blockPosition()) > 0;
+    }
+
     private static void drawBlockEntities(Minecraft mc, ClientLevel level, Vec3 cam, float partialTick, MultiBufferSource source) {
         BlockEntityRenderDispatcher dispatcher = mc.getBlockEntityRenderDispatcher();
         List<BlockEntity> near = NEAR_BLOCK_ENTITIES;
@@ -235,7 +250,8 @@ public final class EntityShadows {
                     if (!FAILED.isEmpty() && FAILED.contains(entity.getType())) {
                         continue;
                     }
-                    if (dx * dx + dz * dz < reach && Math.abs(pos.getY() - cam.y) < RANGE * 0.5 && dispatcher.getRenderer(entity) != null) {
+                    if (dx * dx + dz * dz < reach && Math.abs(pos.getY() - cam.y) < RANGE * 0.5 && dispatcher.getRenderer(entity) != null
+                            && (!Culling.on() || Culling.shadowInView(new net.minecraft.world.phys.AABB(pos).inflate(2.0), ShadowMap.drawnDir))) {
                         near.add(entity);
                     }
                 }

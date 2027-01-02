@@ -105,6 +105,9 @@ public final class Wind {
 
     // La fuerza de fondo (sin ráfagas ni altura): brisa suave casi siempre, más con lluvia y tormenta, y según el evento
     public static float baseStrength(Level level, float partial) {
+        if (!Float.isNaN(forcedStrength)) {
+            return forcedStrength;
+        }
         double t = seconds(level, partial);
         int s = seed(level);
         double calm = 0.18 + 0.3 * noise(t / 420.0, s + 7) + 0.08 * noise(t / 37.0, s + 9);
@@ -147,6 +150,7 @@ public final class Wind {
     public static Event forced;
     public static Vec3 forcedWhirl;
     public static double forcedAngle = Double.NaN;
+    public static float forcedStrength = Float.NaN;
 
     public static Event event(Level level) {
         if (forced != null) {

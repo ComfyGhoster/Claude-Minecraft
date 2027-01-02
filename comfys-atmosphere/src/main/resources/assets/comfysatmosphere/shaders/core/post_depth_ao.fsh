@@ -84,25 +84,34 @@ int shadePixel() {
         vec3 tangent = cross(n, helper);
         tangent /= max(length(tangent), 1.0e-6);
         vec3 bitangent = cross(n, tangent);
+        // (Fx.w = 1: recorte. De lejos, donde la oclusion ya casi no se nota, con la mitad de muestras)
+        int samples = 12;
+        if (Fx.w > 0.5 && near < 0.45) {
+            samples = 6;
+        }
+        float total = float(samples);
         for (int i = 0; i < 12; i++) {
+            if (i >= samples) {
+                break;
+            }
             float fi = float(i) + 0.5;
             float a = rot + fi * 2.39996;
-            float r = sqrt(fi / 12.0);
+            float r = sqrt(fi / total);
             vec3 dir = tangent * cos(a) * r + bitangent * sin(a) * r + n * sqrt(max(0.0, 1.0 - r * r)) * 0.9;
-            vec3 sp = p0 + dir * radius * (0.3 + 0.7 * fi / 12.0);
+            vec3 sp = p0 + dir * radius * (0.3 + 0.7 * fi / total);
             vec2 suv = (sp.xy / (-sp.z * Proj.xy)) * 0.5 + 0.5;
             float sd = depthAt(suv);
             float diff = -sp.z - sd;
             float range = smoothstep(0.0, 1.0, radius / max(abs(d0 - sd), 0.001));
             float hitAo = step(bias, diff) * range;
             occlusion += hitAo;
-            // (el color de lo de alrededor solo hace falta si hay rebote)
-            if (Fx.z > 0.0) {
+            // (el color de lo de alrededor solo hace falta si hay rebote y algo que rebote)
+            if (Fx.z > 0.0 && hitAo > 0.0) {
                 bounce += texture(Sampler0, suv).rgb * hitAo;
             }
             taken += hitAo;
         }
-        occlusion = occlusion / 12.0;
+        occlusion = occlusion / total;
         mult *= 1.0 - clamp(occlusion * Fx.x * 1.15, 0.0, 0.85) * near;
         if (taken > 0.5) {
             vec3 avg = bounce / taken;
@@ -111,7 +120,9 @@ int shadePixel() {
     }
 
     // ---- Sombras de contacto: un rayo hacia el sol (solo con sol)
-    if (Fx.y > 0.0 && SunView.w > 0.01) {
+    // (una cara de espaldas al sol no recibe su luz: seguir el rayo no cambiaria nada)
+    float lit = max(dot(n, SunView.xyz), 0.0);
+    if (Fx.y > 0.0 && SunView.w > 0.01 && (lit > 0.004 || Fx.w < 0.5)) {
         float hit = 0.0;
         float step0 = 0.09 + 0.012 * d0;
         for (int i = 1; i <= 14; i++) {
@@ -126,8 +137,11 @@ int shadePixel() {
             }
             float diff = -sp.z - depthAt(suv);
             hit = max(hit, step(0.03, diff) * (1.0 - smoothstep(0.1, 0.55, diff)));
+            // (ya esta tapado del todo: no puede estarlo mas)
+            if (hit > 0.999) {
+                break;
+            }
         }
-        float lit = max(dot(n, SunView.xyz), 0.0);
         mult *= 1.0 - hit * lit * SunView.w * Fx.y * 0.55 * near;
     }
 

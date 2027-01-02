@@ -28,6 +28,7 @@ final class AtmosphereEvents {
         // Justo después de dibujar el cielo y antes del terreno: se pone al día el mapa de sombras (si hace falta)
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.class, event -> {
             if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+                Culling.beginFrame(event.getModelViewMatrix(), event.getProjectionMatrix(), event.getCamera().getPosition());
                 ShadowMap.setInLevel(true);
                 Water.beginFrame();
                 com.comfyghoster.comfysatmosphere.post.OpaqueDepth.beginFrame();
@@ -38,6 +39,7 @@ final class AtmosphereEvents {
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
                 // Ya están todos los bloques (y aún no las entidades ni el agua): encima, las marcas de quemado y las brasas
                 BurnMarks.render(event.getModelViewMatrix(), event.getCamera());
+                Culling.askSky();
             } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
                 // Las olas que suben a la orilla (encima de la arena, antes que el humo y las estelas)
                 com.comfyghoster.comfysatmosphere.water.ShoreWaves.render(event.getModelViewMatrix(), event.getCamera(),
@@ -128,6 +130,7 @@ final class AtmosphereEvents {
         NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, event -> {
             if (event.getLevel().isClientSide()) {
                 ShadowCasters.clear();
+                Culling.reset();
                 com.comfyghoster.comfysatmosphere.clouds.Clouds.clear();
                 MotionBlur.reset();
                 com.comfyghoster.comfysatmosphere.post.DepthEffects.reset();

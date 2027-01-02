@@ -1,0 +1,203 @@
+package com.comfyghoster.comfysatmosphere.water;
+
+import java.nio.ByteBuffer;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.system.MemoryUtil;
+
+import com.comfyghoster.comfysatmosphere.GameClock;
+import com.comfyghoster.comfysatmosphere.GlHelp;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.Vec3;
+
+// LAS OLAS DE AGUA (las de toda la superficie; las de la costa son las "olas de choque", ver ShoreWaves): cómo avanzan y qué agua es cada una.
+//
+// 1) EL RECORRIDO. Lo que han avanzado las olas se va SUMANDO fotograma a fotograma, a la velocidad del viento de ese momento (con calma, despacio;
+//    con vendaval, deprisa). Multiplicar el tiempo total por el viento no vale: al cambiar el viento, todo lo ya recorrido saltaría de golpe.
+// 2) LA DIRECCIÓN va a escalones (16 rumbos) y cambia con un fundido. Antes seguía al viento exacto, que gira despacio, y las olas giraban alrededor del
+//    punto 0,0 del mundo: a 500 bloques de él, ese giro tan lento las arrastraba a casi 8 bloques por segundo (por eso iban siempre deprisa).
+// 3) EL MAPA DEL AGUA: una imagen pequeña de los alrededores (un píxel cada 4 bloques) que dice cuánto le llega el viento a cada sitio (mar abierto,
+//    río, lago, pantano) y hacia dónde va la corriente de los ríos. La lee el shader (water.glsl)
+public final class WaterWaves {
+    private static final int UNIT = 12;
+    private static final int SIZE = 64;
+    private static final int PAD = 3;
+    private static final int SECTORS = 16;
+    private static final double TURN_SECONDS = 6.0;
+
+    private static long lastMillis = -1L;
+    private static double run;
+    private static double driftX;
+    private static double driftZ;
+    private static int from = -1;
+    private static int to = -1;
+    private static double turned;
+
+    private static int texture;
+    private static ByteBuffer pixels;
+    private static ClientLevel builtFor;
+    private static int originX;
+    private static int originZ;
+    private static long builtAt;
+
+    private WaterWaves() {
+    }
+
+    // Una vez por fotograma (si se llama más veces, el reloj no ha avanzado y no hace nada). El reloj se para con la pausa
+    private static void advance(Minecraft mc, Vec3 dir, float wind) {
+        long now = GameClock.millis();
+        double dt = lastMillis < 0L ? 0.0 : Mth.clamp((now - lastMillis) / 1000.0, 0.0, 0.25);
+        lastMillis = now;
+        double angle = Math.atan2(dir.z, dir.x) / (Math.PI * 2.0) * SECTORS;
+        if (to < 0) {
+            from = to = Math.floorMod(Math.round((float) angle), SECTORS);
+            turned = 1.0;
+        }
+        if (dt <= 0.0) {
+            return;
+        }
+        double speed = speed(wind);
+        run = (run + dt * speed) % 65536.0;
+        // (las ráfagas que pasan rizando el agua van más deprisa que las olas)
+        driftX = (driftX + dir.x * dt * speed * 4.0) % 65536.0;
+        driftZ = (driftZ + dir.z * dt * speed * 4.0) % 65536.0;
+        turned = Math.min(1.0, turned + dt / TURN_SECONDS);
+        if (turned >= 1.0) {
+            from = to;
+            // (tiene que pasarse un poco del límite entre dos rumbos: si no, con el viento justo en medio estaría cambiando todo el rato)
+            double away = angle - to;
+            away -= Math.round(away / SECTORS) * (double) SECTORS;
+            if (Math.abs(away) > 0.65) {
+                to = Math.floorMod(Math.round((float) angle), SECTORS);
+                turned = 0.0;
+            }
+        }
+    }
+
+    // Lo que avanzan las olas, según el viento: con calma (0.2) apenas se mueven; con vendaval (1.25), unas cinco veces más
+    static double speed(float wind) {
+        return 0.05 + 0.46 * Math.pow(Math.max(0.0f, wind), 1.3);
+    }
+
+    static double travelled() {
+        return run;
+    }
+
+    static void upload(int program, Minecraft mc, Vec3 dir, float wind, float strength, Vec3 camera) {
+        advance(mc, dir, wind);
+        double a = from * Math.PI * 2.0 / SECTORS;
+        double b = to * Math.PI * 2.0 / SECTORS;
+        GL20.glUniform4f(GlHelp.location(program, "ca_Waves"), strength, wind, (float) Math.cos(a), (float) Math.sin(a));
+        GL20.glUniform4f(GlHelp.location(program, "ca_WavesTurn"), (float) Math.cos(b), (float) Math.sin(b), from == to ? 0.0f : (float) turned, 0.0f);
+        GL20.glUniform4f(GlHelp.location(program, "ca_WavesRun"), (float) run, (float) driftX, (float) driftZ, 0.0f);
+        ensureMap(mc.level, camera);
+        GlHelp.bind2D(UNIT, texture);
+        GL20.glUniform4f(GlHelp.location(program, "ca_WaterMapAt"), (float) (camera.x - originX), (float) (camera.z - originZ), 1.0f / (SIZE * 4.0f), 0.0f);
+    }
+
+    // (el sampler, siempre en su unidad aunque no haya olas: ver ShadowUniforms)
+    static void sampler(int program) {
+        GL20.glUniform1i(GlHelp.location(program, "ca_WaterMap"), UNIT);
+    }
+
+    // ---- El mapa del agua ----
+
+    private static void ensureMap(ClientLevel level, Vec3 camera) {
+        int half = SIZE * 2;
+        // (se mueve de 16 en 16 bloques, y se rehace cada 3 segundos por los chunks que van llegando)
+        int x = Mth.floor(camera.x / 16.0) * 16 - half;
+        int z = Mth.floor(camera.z / 16.0) * 16 - half;
+        long now = GameClock.millis();
+        if (texture != 0 && level == builtFor && x == originX && z == originZ && now - builtAt < 3000L) {
+            return;
+        }
+        builtFor = level;
+        originX = x;
+        originZ = z;
+        builtAt = now;
+        int wide = SIZE + PAD * 2;
+        float[] open = new float[wide * wide];
+        float[] river = new float[wide * wide];
+        int qy = Mth.floor(level.getSeaLevel()) >> 2;
+        for (int j = 0; j < wide; j++) {
+            for (int i = 0; i < wide; i++) {
+                Holder<Biome> biome = level.getNoiseBiome((x >> 2) + i - PAD, qy, (z >> 2) + j - PAD);
+                boolean flows = biome.is(BiomeTags.IS_RIVER);
+                river[j * wide + i] = flows ? 1.0f : 0.0f;
+                open[j * wide + i] = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH) ? 1.0f : flows ? 0.62f
+                        : biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP) ? 0.35f : 0.5f;
+            }
+        }
+        if (pixels == null) {
+            pixels = MemoryUtil.memAlloc(SIZE * SIZE * 4);
+        }
+        pixels.clear();
+        for (int j = PAD; j < SIZE + PAD; j++) {
+            for (int i = PAD; i < SIZE + PAD; i++) {
+                // Por dónde va el río: se mira hacia qué lado cambia "hay río / no hay río" alrededor (sus orillas) y la corriente va a lo largo de ellas
+                double xx = 0.0;
+                double xz = 0.0;
+                double zz = 0.0;
+                float air = 0.0f;
+                float wet = 0.0f;
+                for (int dj = -2; dj <= 2; dj++) {
+                    for (int di = -2; di <= 2; di++) {
+                        int k = (j + dj) * wide + i + di;
+                        double gx = river[k + 1] - river[k - 1];
+                        double gz = river[k + wide] - river[k - wide];
+                        xx += gx * gx;
+                        xz += gx * gz;
+                        zz += gz * gz;
+                        if (Math.abs(di) <= 1 && Math.abs(dj) <= 1) {
+                            air += open[k] / 9.0f;
+                            wet += river[k] / 9.0f;
+                        }
+                    }
+                }
+                double cx = 0.0;
+                double cz = 0.0;
+                double across = 0.5 * Math.atan2(2.0 * xz, xx - zz);
+                double sure = xx + zz < 1.0e-6 ? 0.0 : Math.sqrt((xx - zz) * (xx - zz) + 4.0 * xz * xz) / (xx + zz);
+                if (sure > 0.0) {
+                    double tx = -Math.sin(across);
+                    double tz = Math.cos(across);
+                    // (de los dos sentidos posibles, el que va hacia el sureste; donde el río va justo de través, el agua casi no corre: así nunca
+                    // chocan dos corrientes contrarias)
+                    double along = Mth.clamp((tx * 0.8 + tz * 0.6) * 2.5, -1.0, 1.0) * sure * wet;
+                    cx = tx * along;
+                    cz = tz * along;
+                }
+                pixels.put(unit(cx * 0.5 + 0.5)).put(unit(cz * 0.5 + 0.5)).put(unit(air)).put((byte) -1);
+            }
+        }
+        pixels.flip();
+        boolean first = texture == 0;
+        if (first) {
+            texture = GL11.glGenTextures();
+        }
+        GlHelp.bind2D(UNIT, texture);
+        int active = com.mojang.blaze3d.platform.GlStateManager._getActiveTexture();
+        com.mojang.blaze3d.platform.GlStateManager._activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0 + UNIT);
+        GlHelp.cleanUpload(() -> GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, SIZE, SIZE, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels));
+        if (first) {
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        }
+        com.mojang.blaze3d.platform.GlStateManager._activeTexture(active);
+    }
+
+    private static byte unit(double v) {
+        return (byte) Math.round(Mth.clamp(v, 0.0, 1.0) * 255.0);
+    }
+}

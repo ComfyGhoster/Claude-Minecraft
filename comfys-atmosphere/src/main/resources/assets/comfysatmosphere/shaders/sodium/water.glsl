@@ -9,6 +9,10 @@ uniform vec4 ca_WaterFlow;         // ... y la del agua que corre
 uniform vec4 ca_Water;             // x: espuma (0 = apagada), y: tiempo en segundos, z: agua clara en la orilla, w: causticas
 uniform vec4 ca_WaterCam;          // xyz: la camara en el mundo (x y z dan la vuelta cada 1024 bloques), w: 1 = la camara esta bajo el agua
 uniform vec4 ca_Waves;             // x: fuerza de las olas (0 = apagadas), y: viento (0 a 1.5), zw: hacia donde sopla (x, z)
+uniform vec4 ca_WavesTurn;         // xy: el rumbo al que estan cambiando las olas, z: cuanto han cambiado ya (0 a 1)
+uniform vec4 ca_WavesRun;          // x: lo que han avanzado las olas (se suma segun el viento), yz: lo que ha avanzado el aire
+uniform sampler2D ca_WaterMap;     // rg: la corriente de los rios (0.5 = quieta), b: cuanto le llega el viento (mar 1, rio, lago, pantano)
+uniform vec4 ca_WaterMapAt;        // xy: la camara respecto a la esquina del mapa (bloques), z: 1 / lo que mide
 uniform vec4 ca_WavesInfo;         // x: lluvia aqui (0 a 1), y: altura de la marejada, z: 1 = hay profundidad copiada, w: tiempo (s)
 uniform sampler2D ca_SceneColor;   // el color de lo que hay detras del agua (copiado a la vez que la profundidad): para los reflejos
 uniform vec4 ca_Refl;              // x: fuerza de los reflejos (0 = apagados), y: cuantos pasos da el rayo
@@ -112,22 +116,98 @@ float ca_shoreNear(vec3 p, float r, int dirs) {
     return 0.0;
 }
 
-// ---- LAS OLAS de la superficie: pixeladas (un valor por cada pixel de textura, 1/16 de bloque) ----
+// ---- LAS OLAS DE AGUA (las de la superficie): pixeladas (un valor por cada pixel de textura, 1/16 de bloque) ----
+// Dependen del AGUA que sea (las olas de choque, las de la costa, son otra cosa: ver ShoreWaves.java):
+//  - el viento: en calma no se ven; con brisa asoman algunas crestas por donde pasa la rafaga; con vendaval, olas largas con espuma. En un rio, un
+//    lago o un pantano se nota menos que en el mar, y bajo tierra, nada
+//  - la corriente: en los rios y en el agua que corre, ondas que bajan con ella aunque no haya viento
+//  - las cascadas: chorros que caen (ca_fall)
 
-// La altura de las olas en p (x, z en bloques): de 0 (valle) a ~1 (cresta). Tres trenes de ondas que avanzan con el viento (largas,
-// medianas y cortas, cada una en una direccion un poco distinta) y un oleaje revuelto de ruido que crece con el viento. Las ondas se
-// elevan al cuadrado: crestas estrechas y valles anchos, como el agua de verdad
-float ca_waveHeight(vec2 p, float t, float wind) {
-    // Velocidad de las olas: al 45 % (el usuario las veia demasiado rapidas)
-    t = t * 0.45;
-    vec2 d1 = ca_Waves.zw;
+// Lo que se sabe del agua de este pixel (lo rellena ca_waterKind)
+float ca_wWind = 0.0;              // el viento que nota
+float ca_wAmp = 0.0;               // lo altas que son sus olas de viento (0 a 1)
+float ca_wFlow = 0.0;              // ... y las de la corriente
+vec2 ca_wCurrent = vec2(0.0);      // hacia donde va la corriente, en bloques por segundo
+
+// Lo avanzado, en estilo pixel, a saltos de un pixel (1/16 de bloque). Asi la ola no "hierve": se queda quieta y de pronto avanza un pixel
+float ca_toPixel(float x) {
+    return mix(x, floor(x * 16.0) / 16.0, ca_pixelStyle());
+}
+
+vec2 ca_toPixel2(vec2 x) {
+    return mix(x, floor(x * 16.0) / 16.0, ca_pixelStyle());
+}
+
+// falling: hacia donde corre el agua que corre (la direccion en que avanza su textura)
+void ca_waterKind(vec2 world, float flowing, vec2 falling) {
+    vec4 map = texture(ca_WaterMap, (ca_RelPos.xz + ca_WaterMapAt.xy) * ca_WaterMapAt.z);
+    // Las rafagas: manchas de agua rizada que avanzan con el aire
+    float gust = ca_noise((world - ca_WavesRun.yz) / 11.0);
+    ca_wWind = ca_Waves.y * map.b * (0.65 + 0.7 * gust) * smoothstep(0.35, 0.9, ca_LightUv.y);
+    ca_wAmp = smoothstep(0.24, 1.05, ca_wWind) * (1.0 - 0.6 * flowing);
+    vec2 current = (map.rg * 255.0 / 127.5 - 1.0) * 0.7;
+    current *= step(0.04, length(current));
+    ca_wCurrent = mix(current, falling * 1.7, flowing);
+    ca_wFlow = mix(0.55 * smoothstep(0.05, 0.5, length(current)), 0.9, flowing);
+}
+
+// Tres trenes de olas que avanzan hacia d1 (largas, medianas y cortas, cada una en una direccion un poco distinta): de 0 (valle) a ~0.9 (cresta).
+// Elevadas al cuadrado: crestas estrechas y valles anchos, como el agua de verdad. Con viento flojo mandan las cortas; con fuerte, las largas
+float ca_trains(vec2 p, vec2 d1) {
     vec2 d2 = vec2(d1.x * 0.80 - d1.y * 0.60, d1.x * 0.60 + d1.y * 0.80);
     vec2 d3 = vec2(d1.x * 0.71 + d1.y * 0.70, d1.y * 0.71 - d1.x * 0.70);
-    float a = 0.5 + 0.5 * sin(dot(p, d1) * 0.95 - t * 1.7);
-    float b = 0.5 + 0.5 * sin(dot(p, d2) * 1.65 - t * 2.2 + 1.3);
-    float c = 0.5 + 0.5 * sin(dot(p, d3) * 2.45 - t * 2.7 + 4.1);
-    float n = ca_noise(p * 1.1 + d1 * t * 0.55) + ca_noise(p * 2.3 - d2 * t * 0.8) * 0.5;
-    return a * a * 0.42 + b * b * 0.28 + c * c * 0.18 + (n - 0.75) * (0.18 + 0.2 * wind);
+    float t = ca_WavesRun.x;
+    float a = 0.5 + 0.5 * sin((dot(p, d1) - ca_toPixel(t * 1.79)) * 0.95);
+    float b = 0.5 + 0.5 * sin((dot(p, d2) - ca_toPixel(t * 1.33)) * 1.65 + 1.3);
+    float c = 0.5 + 0.5 * sin((dot(p, d3) - ca_toPixel(t * 1.10)) * 2.45 + 4.1);
+    vec3 share = mix(vec3(0.22, 0.30, 0.36), vec3(0.50, 0.26, 0.12), clamp(ca_Waves.y, 0.0, 1.0));
+    return dot(vec3(a * a, b * b, c * c), share);
+}
+
+// Las ondas de la corriente: manchas que se dejan llevar por ella. Cada 3 segundos vuelven a salir de su sitio (si no, donde la corriente cambia de
+// direccion se estirarian sin fin); para que no se note hay dos a destiempo, y cada una se ve cuando la otra vuelve
+float ca_currentWaves(vec2 p) {
+    float s = ca_WavesInfo.w / 3.0;
+    float f1 = fract(s);
+    float f2 = fract(s + 0.5);
+    vec2 a = p - ca_toPixel2(ca_wCurrent * f1 * 3.0);
+    vec2 b = p - ca_toPixel2(ca_wCurrent * f2 * 3.0) + 37.0;
+    float na = ca_noise(a * 1.7) * 0.65 + ca_noise(a * 4.1) * 0.35;
+    float nb = ca_noise(b * 1.7) * 0.65 + ca_noise(b * 4.1) * 0.35;
+    return mix(na, nb, abs(f1 * 2.0 - 1.0));
+}
+
+// La altura del agua en p (x, z en bloques). 0.45 es el agua lisa: las olas suben y bajan desde ahi, tanto como sean de altas
+float ca_waterHeight(vec2 p) {
+    float h = 0.45;
+    if (ca_wAmp > 0.0) {
+        float w = ca_trains(p, ca_Waves.zw);
+        if (ca_WavesTurn.z > 0.0) {
+            w = mix(w, ca_trains(p, ca_WavesTurn.xy), ca_WavesTurn.z);
+        }
+        float n = ca_noise((p - ca_toPixel2(ca_WavesRun.yz * 0.2)) * 1.1) + ca_noise((p + ca_toPixel2(ca_WavesRun.zy * 0.15)) * 2.3) * 0.5;
+        h += (w + (n - 0.75) * (0.18 + 0.2 * ca_wWind) - 0.4) * ca_wAmp;
+    }
+    if (ca_wFlow > 0.0) {
+        h += (ca_currentWaves(p) - 0.5) * 1.3 * ca_wFlow;
+    }
+    return h;
+}
+
+// LAS CASCADAS (las caras de los lados del agua que corre): chorros que caen, con vetas claras y espuma. side: la posicion a lo ancho de la cara
+vec4 ca_fall(vec4 color, float side, float y, float dist, float light) {
+    float k = min(ca_Waves.x, 1.0) * (1.0 - smoothstep(36.0, 90.0, dist));
+    float x = (floor(side * 16.0) + 0.5) / 16.0;
+    // (cada chorro, a su velocidad: entre 4 y 6 bloques por segundo)
+    float lane = ca_noise(vec2(x * 2.3, 5.0));
+    float down = floor((y + ca_WavesInfo.w * (4.0 + 2.0 * floor(lane * 3.0) / 2.0)) * 16.0) / 16.0;
+    float n = ca_noise(vec2(x * 4.5, down * 0.55)) * 0.65 + ca_noise(vec2(x * 9.0 + 31.0, down * 1.1)) * 0.35;
+    float clear = step(0.56, n);
+    float foam = step(0.69, n);
+    color.rgb *= 1.0 + (clear * 0.2 - step(n, 0.33) * 0.12) * k;
+    color.rgb = mix(color.rgb, vec3(0.92, 0.97, 1.0) * light, foam * 0.6 * k);
+    color.a = mix(color.a, 0.95, foam * 0.6 * k);
+    return color;
 }
 
 // Los anillos de las gotas de lluvia: cada celda (de 2/3 de bloque) tiene una gota que cae a su ritmo y abre un anillo fino de 1 pixel
@@ -146,19 +226,19 @@ float ca_rainRing(vec2 px, float t, float offset) {
 vec4 ca_waves(vec4 color, vec3 dir, float dist, vec3 world, float light, float calm, float flowing) {
     // De lejos los pixeles de las olas son mas pequenos que los de la pantalla y parpadearian: se van apagando
     float fade = 1.0 - smoothstep(36.0, 90.0, dist);
-    float k = ca_Waves.x * fade * calm * (1.0 - 0.55 * flowing);
+    float k = ca_Waves.x * fade * calm;
     if (k <= 0.0) {
         return color;
     }
     float t = ca_WavesInfo.w;
-    float wind = ca_Waves.y;
+    float wind = ca_wWind;
     float e = 1.0 / 16.0;
     vec2 px = (floor(world.xz * 16.0) + 0.5) * e;
     // Las ondas se tuercen un poco (si no, saldrian rayas demasiado rectas)
     vec2 p = px + (vec2(ca_noise(px * 0.3 + t * 0.05), ca_noise(px * 0.3 + 17.0 - t * 0.04)) - 0.5) * 1.8;
-    float h = ca_waveHeight(p, t, wind);
-    float hx = ca_waveHeight(p + vec2(e, 0.0), t, wind);
-    float hz = ca_waveHeight(p + vec2(0.0, e), t, wind);
+    float h = ca_waterHeight(p);
+    float hx = ca_waterHeight(p + vec2(e, 0.0));
+    float hz = ca_waterHeight(p + vec2(0.0, e));
     // La inclinacion de cada pixel de la ola (su "normal"), a partir de lo que cambia la altura con el pixel de al lado
     float slope = 0.5 + 0.3 * wind;
     vec3 n = normalize(vec3(-(hx - h) / e * slope, 1.0, -(hz - h) / e * slope));
@@ -183,7 +263,7 @@ vec4 ca_waves(vec4 color, vec3 dir, float dist, vec3 world, float light, float c
     vec3 r = reflect(dir, n);
     float sp = max(dot(r, L), 0.0);
     float glint = step(0.992 - 0.012 * wind, sp) + step(0.95, sp) * 0.3;
-    glint *= step(0.4, ca_hash(floor(px * 16.0) + floor(t * 7.0) * 1.37));
+    glint *= step(0.4, ca_hash(floor(px * 16.0) + floor(ca_WavesRun.x * 12.0) * 1.37));
     glint *= smoothstep(0.0, 0.15, L.y);
     // (solo donde llega la luz del cielo: en una cueva o bajo techo no hay sol que reflejar; antes salian destellos blancos bajo tierra)
     glint *= smoothstep(0.5, 0.95, ca_LightUv.y);
@@ -208,44 +288,23 @@ vec4 ca_waves(vec4 color, vec3 dir, float dist, vec3 world, float light, float c
 }
 
 // ---- LAS OLAS EN ESTILO PIXEL ----
-// La misma ola que ca_waveHeight, pero cada tren de ondas avanza A SALTOS DE UN PIXEL (1/16 de bloque): lo que ha recorrido se redondea
-// al pixel. Asi la ola no "hierve": se queda quieta y de pronto avanza un pixel, como una animacion de pixel art
-float ca_waveHeightPix(vec2 p, float t, float wind) {
-    // Velocidad de las olas: al 45 % (el usuario las veia demasiado rapidas)
-    t = t * 0.45;
-    vec2 d1 = ca_Waves.zw;
-    vec2 d2 = vec2(d1.x * 0.80 - d1.y * 0.60, d1.x * 0.60 + d1.y * 0.80);
-    vec2 d3 = vec2(d1.x * 0.71 + d1.y * 0.70, d1.y * 0.71 - d1.x * 0.70);
-    // Lo que ha avanzado cada tren (en bloques), redondeado al pixel
-    float sa = floor(t * 1.7 / 0.95 * 16.0) / 16.0;
-    float sb = floor(t * 2.2 / 1.65 * 16.0) / 16.0;
-    float sc = floor(t * 2.7 / 2.45 * 16.0) / 16.0;
-    float sn1 = floor(t * 0.5 * 16.0) / 16.0;
-    float sn2 = floor(t * 0.348 * 16.0) / 16.0;
-    float a = 0.5 + 0.5 * sin((dot(p, d1) - sa) * 0.95);
-    float b = 0.5 + 0.5 * sin((dot(p, d2) - sb) * 1.65 + 1.3);
-    float c = 0.5 + 0.5 * sin((dot(p, d3) - sc) * 2.45 + 4.1);
-    float n = ca_noise((p + d1 * sn1) * 1.1) + ca_noise((p - d2 * sn2) * 2.3) * 0.5;
-    return a * a * 0.42 + b * b * 0.28 + c * c * 0.18 + (n - 0.75) * (0.18 + 0.2 * wind);
-}
-
 // Las olas en estilo pixel: la altura en 4 escalones, la luz en 3 tonos (cara al sol / plana / de espaldas), el brillo del cielo en
 // pocos escalones y los destellos del sol en cuadraditos de 2x2 pixeles que se encienden a saltos por el camino del sol
 vec4 ca_wavesPixel(vec4 color, vec3 dir, float dist, vec3 world, float light, float calm, float flowing) {
     float fade = 1.0 - smoothstep(36.0, 90.0, dist);
-    float k = ca_Waves.x * fade * calm * (1.0 - 0.55 * flowing);
+    float k = ca_Waves.x * fade * calm;
     if (k <= 0.0) {
         return color;
     }
     float t = ca_WavesInfo.w;
-    float wind = ca_Waves.y;
+    float wind = ca_wWind;
     float e = 1.0 / 16.0;
     vec2 px = (floor(world.xz * 16.0) + 0.5) * e;
     // Las ondas se tuercen un poco, pero QUIETAS (sin el tiempo): asi solo cambia un pixel cuando la ola avanza de verdad
     vec2 p = px + (vec2(ca_noise(px * 0.3), ca_noise(px * 0.3 + 17.0)) - 0.5) * 1.8;
-    float h = ca_waveHeightPix(p, t, wind);
-    float hx = ca_waveHeightPix(p + vec2(e, 0.0), t, wind);
-    float hz = ca_waveHeightPix(p + vec2(0.0, e), t, wind);
+    float h = ca_waterHeight(p);
+    float hx = ca_waterHeight(p + vec2(e, 0.0));
+    float hz = ca_waterHeight(p + vec2(0.0, e));
     float slope = 0.5 + 0.3 * wind;
     vec3 n = normalize(vec3(-(hx - h) / e * slope, 1.0, -(hz - h) / e * slope));
     // (la inclinacion, en escalones y mas suave que la de verdad: el reflejo queda casi como un espejo, que solo se desplaza un poco
@@ -273,9 +332,10 @@ vec4 ca_wavesPixel(vec4 color, vec3 dir, float dist, vec3 world, float light, fl
     color.a = mix(color.a, min(color.a + 0.2, 1.0), fres * k);
 
     // 3) Los destellos del sol: cuadraditos de 2x2 pixeles en las crestas, por donde se refleja el sol, que se encienden y se apagan a
-    //    saltos (unas 4 veces por segundo). Dos tonos: los mas cerca del camino del sol, enteros; los de alrededor, a medias
+    //    saltos (mas a menudo cuanto mas viento). Dos tonos: los mas cerca del camino del sol, enteros; los de alrededor, a medias
     vec2 square = floor(world.xz * 8.0);
-    float ts = floor(t * 4.0);
+    // (al ritmo de las olas: con calma, alguno de vez en cuando; con viento, sin parar)
+    float ts = floor(ca_WavesRun.x * 7.0);
     // (la direccion de la mirada hacia el CENTRO del cuadradito: asi el cuadradito entero se enciende o no, sin cortes)
     vec2 squareCenter = (square + 0.5) / 8.0;
     vec3 squareDir = normalize(vec3(squareCenter.x - ca_WaterCam.x, ca_RelPos.y, squareCenter.y - ca_WaterCam.z));
@@ -283,7 +343,7 @@ vec4 ca_wavesPixel(vec4 color, vec3 dir, float dist, vec3 world, float light, fl
     float path = max(dot(rFlat, L), 0.0);
     float near = step(0.985 - 0.02 * wind, path);
     float around = step(0.93 - 0.04 * wind, path);
-    float lucky = step(0.5, ca_hash(square + ts * 1.37)) * step(0.3, crest);
+    float lucky = step(0.85 - 0.35 * max(ca_wAmp, ca_wFlow), ca_hash(square + ts * 1.37)) * step(0.3, crest);
     float glint = lucky * (near + (around - near) * 0.5);
     glint *= smoothstep(0.0, 0.15, L.y);
     // (solo donde llega la luz del cielo: en una cueva o bajo techo no hay sol que reflejar)
@@ -405,6 +465,18 @@ float ca_shoreDistance(vec3 p) {
     return 9.0;
 }
 
+// LA TEXTURA DEL AGUA de Minecraft es una animacion que va siempre al mismo ritmo, haga viento o no: con el agua en calma parecia que hubiera olas.
+// Aqui se aclara o se oscurece cada pixel hacia el tono medio de la textura, mas cuanto mas quieta esta el agua (k: de 0 a 1)
+vec3 ca_calmTexture(vec3 color, float k) {
+    vec3 mean = vec3(0.0);
+    for (int i = 0; i < 9; i++) {
+        vec2 at = (vec2(mod(float(i), 3.0), floor(float(i) / 3.0)) + 0.5) / 3.0;
+        mean += textureLod(u_BlockTex, mix(ca_WaterStill.xy, ca_WaterStill.zw, at), 2.0).rgb;
+    }
+    vec3 here = max(texture(u_BlockTex, v_TexCoord).rgb, vec3(0.02));
+    return color * mix(vec3(1.0), clamp(mean / 9.0 / here, 0.4, 2.5), k);
+}
+
 // La superficie del agua vista desde fuera
 vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
     float dist = length(ca_RelPos);
@@ -432,7 +504,20 @@ vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
     }
     // Las olas, solo en la cara de arriba (las de los lados de una cascada no). Junto a la orilla, donde cubre poco, el agua esta mas
     // tranquila
+    // (la direccion en que corre el agua: la de su textura, que siempre avanza hacia abajo, hacia las v mayores. Calculada fuera de los "if")
+    vec2 px1 = dFdx(world.xz);
+    vec2 px2 = dFdy(world.xz);
+    vec2 tv = vec2(dFdx(v_TexCoord.y), dFdy(v_TexCoord.y));
+    vec2 falling = vec2(tv.x * px2.y - tv.y * px1.y, tv.y * px1.x - tv.x * px2.x) * sign(px1.x * px2.y - px1.y * px2.x);
+    falling /= max(length(falling), 1.0e-12);
+    if (ca_Waves.x > 0.0 && flowing > 0.5 && normal.y < 0.5) {
+        color = ca_fall(color, mix(world.x, world.z, step(0.5, abs(normal.x))), world.y, dist, light);
+    }
     if (ca_Waves.x > 0.0 && normal.y > 0.5) {
+        ca_waterKind((floor(world.xz * 16.0) + 0.5) / 16.0, flowing, falling);
+        if (flowing < 0.5) {
+            color.rgb = ca_calmTexture(color.rgb, 0.85 * (1.0 - 0.75 * ca_wAmp) * min(ca_Waves.x, 1.0));
+        }
         float calm = 0.3 + 0.7 * smoothstep(0.3, 3.0, depth);
         if (ca_pixelStyle() > 0.5) {
             color = ca_wavesPixel(color, dir, dist, world, light, calm, flowing);
@@ -459,7 +544,14 @@ vec4 ca_shore(vec4 color, vec4 lit, vec3 normal, float flowing) {
         // (estilo pixel: la fuerza del reflejo se mide con el agua plana: cambia por franjas, no pixel a pixel)
         grazing = mix(grazing, 1.0 - clamp(-rdir.y, 0.0, 1.0), ca_pixelStyle());
         float fres = 0.06 + 0.94 * pow(grazing, 4.0);
-        vec3 refl = ca_reflection(start + vec3(0.0, 0.02, 0.0), r);
+        // SEGUIR EL RAYO ES LO MAS CARO DEL AGUA. Si el reflejo no va a llegar a notarse (mirando hacia abajo, su fuerza se redondea a cero en el
+        // estilo pixel), no se sigue: la imagen es la misma
+        float most = fres * ca_Refl.x;
+        float least = mix(0.01, 0.125, ca_pixelStyle());
+        vec3 refl = vec3(0.0);
+        if (most >= least || ca_Refl.w < 0.5) {
+            refl = ca_reflection(start + vec3(0.0, 0.02, 0.0), r);
+        }
         // (de noche y a la sombra el cielo reflejado tambien se oscurece; lo que se refleja de la escena ya viene con su luz)
         refl = mix(refl * max(light, 0.15), refl, ca_reflFound);
         // Donde no llega la luz del cielo (cuevas, bajo techo), si el rayo no choca con nada no hay "cielo" que reflejar: sin reflejo se ve el

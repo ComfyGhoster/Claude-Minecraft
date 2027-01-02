@@ -480,6 +480,10 @@ public final class WindParticles {
             float px = (float) (Mth.lerp(partialTick, m.ox, m.x) - c.x);
             float py = (float) (Mth.lerp(partialTick, m.oy, m.y) - c.y);
             float pz = (float) (Mth.lerp(partialTick, m.oz, m.z) - c.z);
+            // (las que quedan detrás de la cámara, fuera)
+            if (px * look.x() + py * look.y() + pz * look.z() < -1.0f) {
+                continue;
+            }
             float half = m.size * (1.0f + 0.4f * against);
             float ax = left.x() * half;
             float ay = left.y() * half;

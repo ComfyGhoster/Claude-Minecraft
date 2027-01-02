@@ -88,7 +88,7 @@ public final class NightSky {
         ensureMeshes();
         // Minecraft ya ha puesto en el "color del shader" cuánto se ven las estrellas (0 de día, 0,5 de noche, menos con lluvia)
         float visible = Math.min(1.0f, RenderSystem.getShaderColor()[3] * 2.0f);
-        if (visible <= 0.001f) {
+        if (visible <= 0.001f || !com.comfyghoster.comfysatmosphere.Culling.skyVisible()) {
             return true;
         }
         // Hacia dónde queda "arriba" en las coordenadas del cielo (que giran con la hora): para apagarlo por debajo del horizonte

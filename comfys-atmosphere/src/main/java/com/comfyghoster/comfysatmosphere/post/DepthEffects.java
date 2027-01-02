@@ -90,7 +90,7 @@ public final class DepthEffects {
         RenderSystem.setShaderTexture(1, main.getDepthTextureId());
         depthAo.safeGetUniform("TexelSize").set(1.0f / main.width, 1.0f / main.height);
         setProj(depthAo, projection);
-        depthAo.safeGetUniform("Fx").set(ao, contact, bounce, 0.0f);
+        depthAo.safeGetUniform("Fx").set(ao, contact, bounce, com.comfyghoster.comfysatmosphere.Culling.on() ? 1.0f : 0.0f);
         depthAo.safeGetUniform("SunView").set(SUN.x, SUN.y, SUN.z, sunlight);
         com.comfyghoster.comfysatmosphere.fog.FogOnScreen.send(depthAo, projection);
         Post.draw(depthAo, aoHalf);

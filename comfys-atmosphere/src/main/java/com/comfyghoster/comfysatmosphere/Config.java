@@ -358,7 +358,7 @@ public final class Config {
             .comment("How white and thick the shore foam is")
             .defineInRange("shoreFoamStrength", 0.8, 0.0, 1.0);
 
-    // Las olas de la costa (ver water/ShoreWaves.java): una simulación de agua en píxeles, solo visual
+    // OLAS DE CHOQUE: las de la costa (ver water/ShoreWaves.java): una simulación de agua en píxeles, solo visual
     public static final ModConfigSpec.BooleanValue SHORE_WAVES = BUILDER
             .comment("Waves on the coast: a simulation of water made of pixels (tiny cubes) with physics. Waves come from the open sea, rise,",
                     "break and run up the beach, crash against rocks and flow back. Only on sea coasts and beaches (not rivers or lakes). Only visual: no water is placed")
@@ -394,7 +394,13 @@ public final class Config {
                     "textures: waves that move in pixel steps, glints and reflections in square patches with few tones, blocky foam)")
             .defineEnum("waterStyle", WaterStyle.PIXEL);
 
-    // Olas en la superficie (water.glsl: ca_waves) y la marejada que sube y baja el agua (water_vertex.glsl)
+    // No gastar en lo que no se ve (Culling.java)
+    public static final ModConfigSpec.BooleanValue SMART_CULLING = BUILDER
+            .comment("Skip the work for what cannot be seen: shadows that fall outside the screen, the sky when it is covered (caves, houses) and water",
+                    "reflections too faint to notice. The image stays the same, with more FPS")
+            .define("smartCulling", true);
+
+    // OLAS DE AGUA: las de toda la superficie (water.glsl: ca_waves; water/WaterWaves.java) y la marejada que sube y baja el agua (water_vertex.glsl)
     public static final ModConfigSpec.BooleanValue SURFACE_WAVES = BUILDER
             .comment("Waves on the water surface: pixel-art ripples with light and shade, sun glints, whitecaps in strong wind and raindrop rings")
             .define("surfaceWaves", true);

@@ -5,7 +5,7 @@ in vec2 ca_LightUv;
 uniform sampler2D u_LightTex;     // el mapa de luz de Minecraft (16 x 16: luz de bloques x luz del cielo)
 
 // Luz de colores: las fuentes de luz cercanas (posicion respecto a la camara y alcance) y su color
-uniform vec4 ca_CLight;           // x: fuerza (0 = apagado), y: cuantas fuentes hay
+uniform vec4 ca_CLight;           // x: fuerza (0 = apagado), y: cuantas fuentes hay, z: 1 = saltarse lo que no cambia nada
 uniform vec4 ca_CLPos[32];
 uniform vec4 ca_CLCol[32];
 
@@ -83,7 +83,11 @@ vec3 ca_dynamicLight(vec3 rel, vec3 normal, vec3 full, out float level) {
 }
 
 vec4 ca_light(vec4 vanilla) {
-    vanilla.rgb *= ca_blockLightTint(ca_RelPos);
+    // LO QUE NO CAMBIA NADA NO SE CALCULA (la imagen es la misma): sin luz de antorchas en este pixel no hay nada que tenir (eran hasta 32 fuentes
+    // por pixel); el nivel 0 del mapa de luz esta en 0.5 / 16
+    if (ca_LightUv.x > 0.0325 || ca_CLight.z < 0.5) {
+        vanilla.rgb *= ca_blockLightTint(ca_RelPos);
+    }
     // La direccion de la cara, sacada de como cambia la posicion de un pixel al de al lado (mirando hacia la camara)
     // (dividida por su largo y no con normalize: en una cara vista de canto el largo es 0 y normalize daria un color invalido)
     vec3 faceNormal = cross(dFdx(ca_RelPos), dFdy(ca_RelPos));
@@ -97,7 +101,17 @@ vec4 ca_light(vec4 vanilla) {
     if (dynLevel > 0.0) {
         vanilla.rgb *= (lmFull + dynAdded) / max(lmFull, vec3(0.02));
     }
-    ca_cloudFactor = ca_cloudSun(ca_RelPos);
+    // Donde no llega nada de luz del cielo (bajo tierra) no hay sol que tapar: ni sombras, ni nubes, ni su color
+    if (ca_LightUv.y < 0.0325 && ca_CloudShadowInfo.w < 0.5 && ca_CLight.z > 0.5) {
+        return vanilla;
+    }
+    // Una cara de espaldas al sol ya esta a la sombra: la nube no la cambia (lejos, donde las sombras se apagan, si)
+    vec3 side = abs(faceNormal);
+    bool away = ca_CLight.z > 0.5 && ca_Shadow.x > 0.0 && max(side.x, max(side.y, side.z)) >= 0.95 && dot(faceNormal, ca_LightDir) * 3.0 + 0.3 <= 0.0
+            && length(ca_RelPos.xz + ca_ShadowOffset.xz) < ca_Shadow.y * 0.75;
+    if (!away || ca_CloudShadowInfo.w > 0.5) {
+        ca_cloudFactor = ca_cloudSun(ca_RelPos);
+    }
     if (ca_CloudShadowInfo.w > 0.5) {
         return vec4((1.0 - ca_cloudFactor) / max(ca_CloudShadowInfo.x, 0.01), ca_CloudShadowInfo.x, 0.2, 1.0);
     }

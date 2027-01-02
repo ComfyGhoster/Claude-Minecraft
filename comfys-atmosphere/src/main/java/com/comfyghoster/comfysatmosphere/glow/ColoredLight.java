@@ -43,7 +43,9 @@ public final class ColoredLight {
         color(0.6f, 0.2f, 1.0f, "crying_obsidian", "respawn_anchor", "nether_portal", "amethyst_cluster", "large_amethyst_bud");
         color(0.35f, 0.9f, 0.85f, "sculk_sensor", "calibrated_sculk_sensor", "sculk_catalyst", "glow_lichen");
         color(1.0f, 0.75f, 0.35f, "cave_vines", "cave_vines_plant");
-        color(0.75f, 1.0f, 0.4f, "ender_chest");
+        color(0.35f, 0.95f, 0.7f, "ender_chest");
+        color(1.0f, 0.55f, 0.15f, "trial_spawner", "vault");
+        color(0.25f, 0.55f, 0.75f, "end_portal", "end_gateway");
     }
 
     private static void color(float r, float g, float b, String... ids) {
@@ -71,6 +73,13 @@ public final class ColoredLight {
             return known;
         }
         String path = id.substring(id.indexOf(':') + 1);
+        // LAS TEÑIDAS (velas de colores, y los faroles, lámparas y antorchas de color de otros mods: red_candle, blue_lantern...): su tinte
+        if (path.contains("candle") || path.contains("lantern") || path.contains("lamp") || path.contains("torch") || path.contains("light")) {
+            float[] dyed = dyeOf(path);
+            if (dyed != null) {
+                return dyed;
+            }
+        }
         if (path.contains("soul")) {
             return COLORS.get("minecraft:soul_torch");
         }
@@ -87,6 +96,32 @@ public final class ColoredLight {
         float max = Math.max(0.05f, Math.max(r, Math.max(g, b)));
         // (la mitad de su color y la mitad de la luz cálida normal: así un bloque raro no tiñe de golpe)
         return new float[] { 0.5f * r / max + 0.5f, 0.5f * g / max + 0.25f, 0.5f * b / max + 0.03f };
+    }
+
+    // Los 16 tintes, ya como luz: su color bien vivo con algo de la luz cálida de la llama. Se recuerdan (se pregunta a menudo)
+    private static final Map<String, float[]> DYED = new HashMap<>();
+
+    private static float[] dyeOf(String path) {
+        if (DYED.containsKey(path)) {
+            return DYED.get(path);
+        }
+        float[] found = null;
+        int longest = 0;
+        for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) {
+            String name = dye.getName();
+            // (la más larga: "light_blue" antes que "blue")
+            if (name.length() > longest && (path.startsWith(name + "_") || path.contains("_" + name + "_") || path.endsWith("_" + name))) {
+                int rgb = dye.getTextureDiffuseColor();
+                float r = (rgb >> 16 & 255) / 255.0f;
+                float g = (rgb >> 8 & 255) / 255.0f;
+                float b = (rgb & 255) / 255.0f;
+                float max = Math.max(0.05f, Math.max(r, Math.max(g, b)));
+                found = new float[] { 0.85f * r / max + 0.15f, 0.85f * g / max + 0.08f, 0.85f * b / max + 0.02f };
+                longest = name.length();
+            }
+        }
+        DYED.put(path, found);
+        return found;
     }
 
     private static void rebuild(Vec3 cam) {
@@ -131,7 +166,7 @@ public final class ColoredLight {
         }
         Minecraft mc = Minecraft.getInstance();
         if (!Config.COLORED_LIGHT.get() || IrisCompat.shaderPackInUse() || mc.level == null) {
-            GL20.glUniform4f(info, 0.0f, 0.0f, 0.0f, 0.0f);
+            GL20.glUniform4f(info, 0.0f, 0.0f, skip(), 0.0f);
             return;
         }
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
@@ -164,6 +199,11 @@ public final class ColoredLight {
         if (col >= 0) {
             GL20.glUniform4fv(col, c);
         }
-        GL20.glUniform4f(info, Config.COLORED_LIGHT_STRENGTH.get().floatValue(), NEAR.size(), 0.0f, 0.0f);
+        GL20.glUniform4f(info, Config.COLORED_LIGHT_STRENGTH.get().floatValue(), NEAR.size(), skip(), 0.0f);
+    }
+
+    // (z: 1 = el terreno se salta lo que no cambia nada, ver Culling)
+    private static float skip() {
+        return com.comfyghoster.comfysatmosphere.Culling.on() ? 1.0f : 0.0f;
     }
 }

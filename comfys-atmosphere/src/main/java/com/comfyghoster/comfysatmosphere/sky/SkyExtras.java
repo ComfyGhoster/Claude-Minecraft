@@ -182,6 +182,10 @@ public final class SkyExtras {
         // El giro de la luna y los planetas: una fase que se acumula (al cambiar la velocidad en los ajustes, no salta)
         spin += dt * Config.CELESTIAL_SPIN_SPEED.get().floatValue();
 
+        // (sin cielo a la vista, nada que pintar)
+        if (!com.comfyghoster.comfysatmosphere.Culling.skyVisible()) {
+            return;
+        }
         float night = LunarEvents.nightAmount(level, partial);
         float rain = level.getRainLevel(partial);
         float clear = (1.0f - rain) * (1.0f - 0.5f * level.getThunderLevel(partial));

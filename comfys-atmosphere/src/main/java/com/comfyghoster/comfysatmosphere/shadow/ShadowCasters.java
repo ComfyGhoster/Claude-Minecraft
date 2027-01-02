@@ -54,6 +54,8 @@ public final class ShadowCasters {
     private static int rescan;
     // Sube cada vez que cambia alguna malla: el mapa de sombras sabe así que tiene que volver a dibujarse
     static long version;
+    // ¿Hay entre los cambios alguno del jugador? (esos se ven enseguida)
+    static boolean urgent;
     // Para las pruebas: cuántas caras hay en total
     static int quads;
     // Para las pruebas: lo que más ha tardado update en un fotograma (ns) y en cuántos fotogramas pasó de 10 ms, desde la última vez que
@@ -104,6 +106,7 @@ public final class ShadowCasters {
                 pending.remove();
                 if (MESHES.containsKey(key)) {
                     build(level, key);
+                    urgent = true;
                     done++;
                 }
             }

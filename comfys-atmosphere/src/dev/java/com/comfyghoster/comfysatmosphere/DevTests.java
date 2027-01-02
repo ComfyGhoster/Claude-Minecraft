@@ -85,6 +85,10 @@ public final class DevTests {
 
     private static final java.util.List<Test> TESTS = java.util.List.of(
             // el color de las nubes del horizonte con el estilo turquesa (foto del usuario, 2027-01-01)
+            // el recorte de lo que no se ve (2027-01-01)
+            new Test("recorte", 132000, DevCullTest::run),
+            // las olas de agua segun el viento y el tipo de agua (2027-01-01)
+            new Test("aguas", 128000, DevWaterKindsTest::run),
             new Test("neblinanubes", 124000, DevCloudHazeTest::run),
             // la resolucion 3D (2026-12-30): escalas, con y sin interfaces, menus, cambio de ventana y FPS
             new Test("resol", 120000, DevResolutionTest::run),
