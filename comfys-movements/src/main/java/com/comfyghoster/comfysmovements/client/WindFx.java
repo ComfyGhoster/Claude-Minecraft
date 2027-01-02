@@ -128,6 +128,25 @@ public final class WindFx {
         GUSTS.add(new Gust(player.getId(), player.position(), mc.level.getGameTime(), streaks, rings));
     }
 
+    // El tajo al suelo del doble salto con el tridente (TridentJump): un abanico de rachas que baja por delante, del lado del arma al otro, y las ondas del
+    // empujón contra el suelo ("down" bloques por debajo de los pies)
+    public static void groundSlash(AbstractClientPlayer player, double down, double side) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        double front = Math.toRadians(player.yBodyRot) + Math.PI / 2.0;
+        List<Streak> streaks = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            double u = i / 6.0;
+            streaks.add(new Streak(i % 2 == 0 ? trail() : WISP, front + side * (1.5 - u * 0.25), -side * (2.9 + u * 0.3), 0.9 + u * 0.4, 1.4 + u * 0.6, 0.35 - u * 0.25,
+                    -0.1 - u * 0.5, i % 2 == 0 ? 0.42 : 0.12, 1.0 + u, 4.0, 3.0, 0.85f - (float) u * 0.3f, RANDOM.nextDouble() * 6.0));
+        }
+        List<Ring> rings = List.of(new Ring(-down + 0.06, 0.4, 2.1, 2.5, 9.0, 0.75f, RANDOM.nextDouble() * Math.PI * 2.0),
+                new Ring(0.05, 0.3, 1.2, 2.0, 7.0, 0.4f, RANDOM.nextDouble() * Math.PI * 2.0));
+        GUSTS.add(new Gust(player.getId(), player.position(), mc.level.getGameTime(), streaks, rings));
+    }
+
     // El golpe a una puerta (lo llama MoveAnimator al poner la animación: el tuyo y el de los demás). Sale delante del
     // jugador, a la altura del hombro, donde el hombro y el brazo dan con la puerta
     public static void doorBash(AbstractClientPlayer player) {

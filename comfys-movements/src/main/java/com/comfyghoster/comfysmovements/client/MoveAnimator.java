@@ -144,7 +144,12 @@ public final class MoveAnimator {
             // El viento del dash (y el del trasero al suelo y la bola): ondas, rachas, niebla y fantasmas (el tuyo y el de los demás)
             DashWindFx.start(player, move);
         }
-        if (move == Move.DOUBLE_JUMP || move == Move.WALL_BACKFLIP) {
+        if (move.isJump() && TridentJump.holds(player)) {
+            TridentJump.plant(player);
+        }
+        if (move == Move.DOUBLE_JUMP && TridentJump.holds(player)) {
+            TridentJump.slash(player);
+        } else if (move == Move.DOUBLE_JUMP || move == Move.WALL_BACKFLIP) {
             // Las rachas de viento del empujón (en vez de las nubecillas de Minecraft)
             WindFx.doubleJump(player);
         } else if (move == Move.DOOR_BASH) {
@@ -200,6 +205,9 @@ public final class MoveAnimator {
     private static Move lookOf(AbstractClientPlayer player, Move move) {
         if (move == Move.DODGE_BACK) {
             return player.onGround() && com.comfyghoster.comfysmovements.Config.BACK_HANDSPRING.get() ? Move.BACK_HANDSPRING : Move.DASH_BACK;
+        }
+        if (TridentJump.holds(player) && (move == Move.DOUBLE_JUMP || move.isJump() && TridentJump.isPlanted(player))) {
+            return TridentJump.look(player, move);
         }
         return move;
     }

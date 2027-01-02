@@ -253,7 +253,10 @@ final class JumpController {
     private static void startJump(LocalPlayer player, Vec3 motion) {
         double speedSqr = motion.x * motion.x + motion.z * motion.z;
         Move move;
-        if (!lastWasFlip && ThreadLocalRandom.current().nextDouble() < Config.JUMP_FLIP_CHANCE.get() && !player.isUsingItem()) {
+        if (TridentJump.holds(player) && TridentJump.findPlant(player) != null) {
+            // (con el tridente, siempre su salto: el aspecto lo pone MoveAnimator.lookOf)
+            move = Move.JUMP_STAND;
+        } else if (!lastWasFlip && ThreadLocalRandom.current().nextDouble() < Config.JUMP_FLIP_CHANCE.get() && !player.isUsingItem()) {
             move = Move.JUMP_FLIP;
         } else {
             // Al azar entre el salto Naruto (el doble de probable) y los otros (Mario, estrella, celebración), sin repetir el último.

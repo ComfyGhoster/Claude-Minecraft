@@ -169,7 +169,14 @@ public enum Move {
     FLY_DODGE_BACK(false, false),
     FLY_DODGE_FORWARD(false, false),
     FLY_ROLL_LEFT(false, false),
-    FLY_ROLL_RIGHT(false, false);
+    FLY_ROLL_RIGHT(false, false),
+
+    // CON UN TRIDENTE EN LA MANO (client/TridentJump): solo son ASPECTOS del salto y del doble salto de siempre (MoveAnimator.lookOf los elige en cada
+    // ordenador según lo que lleva el jugador; no viajan por la red). Las LEFT, para los zurdos
+    TRIDENT_JUMP(false, false),
+    TRIDENT_JUMP_LEFT(false, false),
+    TRIDENT_DOUBLE_JUMP(false, false),
+    TRIDENT_DOUBLE_JUMP_LEFT(false, false);
 
     // ¿Gasta el cooldown del dash?
     private final boolean dash;

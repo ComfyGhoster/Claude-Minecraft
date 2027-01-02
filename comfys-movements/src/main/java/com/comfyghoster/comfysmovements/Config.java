@@ -577,6 +577,14 @@ public class Config {
             .comment("Normal jumps have their own animation: standing, walking and running jumps (and sometimes a front flip)")
             .define("jumpAnimations", true);
 
+    public static final ModConfigSpec.BooleanValue TRIDENT_JUMPS = CLIENT_BUILDER
+            .comment("With a trident in the hand, jumping plants it in the ground and pushes off it, and the double jump is a slash at the ground below")
+            .define("tridentJumps", true);
+
+    public static final ModConfigSpec.BooleanValue TRIDENT_JUMP_CAMERA = CLIENT_BUILDER
+            .comment("In first person, the view looks down at the ground during the double jump with a trident (the body lies face down)")
+            .define("tridentJumpCamera", true);
+
     public static final ModConfigSpec.DoubleValue JUMP_FLIP_CHANCE = CLIENT_BUILDER
             .comment("Chance that a normal jump is a front flip (never two in a row). 0 = never")
             .defineInRange("jumpFlipChance", 0.2, 0.0, 1.0);

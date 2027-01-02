@@ -76,6 +76,9 @@ final class DoubleJumpMove {
         JumpHang.onDoubleJump();
         doubleJumpAt = MovementController.now();
         MovementController.perform(player, Move.DOUBLE_JUMP);
+        if (TridentJump.holds(player)) {
+            MoveCamera.lookDown();
+        }
     }
 
     // Al terminar de correr por la pared se recupera el doble salto

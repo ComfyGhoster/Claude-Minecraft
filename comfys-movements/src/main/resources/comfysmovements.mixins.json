@@ -17,7 +17,8 @@
     "LocalPlayerSlowWalkMixin",
     "LocalPlayerHungrySprintMixin",
     "LocalPlayerDrawSprintMixin",
-    "PlayerFlySpeedMixin"
+    "PlayerFlySpeedMixin",
+    "TridentPlantMixin"
   ],
   "injectors": {
     "defaultRequire": 1

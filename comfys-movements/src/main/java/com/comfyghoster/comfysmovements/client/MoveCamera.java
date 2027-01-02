@@ -52,6 +52,35 @@ final class MoveCamera {
         rollCameraSign = sign;
     }
 
+    // EL DOBLE SALTO CON EL TRIDENTE: el cuerpo se tumba mirando al suelo y la vista baja con él, y vuelve (solo la imagen: la puntería no se mueve)
+    private static final double DOWN_TICKS = 15.0;
+    private static final double DOWN_IN = 4.0;
+    private static final double DOWN_HOLD = 8.0;
+    private static final float DOWN_PITCH = 78.0f;
+    private static long downStartedAt = Long.MIN_VALUE / 2;
+
+    static void lookDown() {
+        downStartedAt = MovementController.now();
+    }
+
+    // Cuántos grados baja ahora la vista por el doble salto con el tridente (lo usa también Comfy's First Person, para que los brazos bajen con ella)
+    static float viewDrop(float partialTick) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || !Config.TRIDENT_JUMP_CAMERA.get()) {
+            return 0.0f;
+        }
+        double down = downShape(MovementController.now() + partialTick - downStartedAt);
+        return (float) (Math.max(0.0f, DOWN_PITCH - player.getViewXRot(partialTick)) * down);
+    }
+
+    private static double downShape(double age) {
+        if (age <= 0.0 || age >= DOWN_TICKS) {
+            return 0.0;
+        }
+        double t = age < DOWN_IN ? age / DOWN_IN : age < DOWN_HOLD ? 1.0 : 1.0 - (age - DOWN_HOLD) / (DOWN_TICKS - DOWN_HOLD);
+        return t * t * (3.0 - 2.0 * t);
+    }
+
     static void cancelSpin() {
         rollCameraStartedAt = Long.MIN_VALUE / 2;
     }
@@ -94,6 +123,10 @@ final class MoveCamera {
         shake(event, now - GroundPound.landedAt(), Config.GROUND_POUND_CAMERA_SHAKE.get());
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             return;
+        }
+        float drop = viewDrop((float) event.getPartialTick());
+        if (drop > 0.0f) {
+            event.setPitch(event.getPitch() + drop);
         }
         double rollAge = now - rollCameraStartedAt;
         if (Config.DIVE_ROLL_CAMERA.get() && rollAge >= 0.0 && rollAge < rollCameraTicks) {

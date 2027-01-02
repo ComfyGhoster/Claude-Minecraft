@@ -110,4 +110,9 @@ public final class MovementsClientApi {
     public static boolean dodgeReady() {
         return MovementController.dodgeCooldown().isReady(MovementController.now());
     }
+
+    // Cuántos grados baja la vista en primera persona ahora mismo por un movimiento (el doble salto con el tridente); 0 = nada
+    public static float viewDrop(float partialTick) {
+        return MoveCamera.viewDrop(partialTick);
+    }
 }

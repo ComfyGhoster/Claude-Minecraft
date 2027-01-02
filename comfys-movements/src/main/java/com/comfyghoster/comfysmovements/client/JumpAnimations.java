@@ -20,6 +20,7 @@ final class JumpAnimations {
 
     // Lo llama MoveAnimations al cargarse (una vez)
     static void register() {
+        TridentJump.register();
         // Saltos normales al estilo Naruto: el cuerpo se inclina hacia delante y los DOS brazos van estirados hacia atrás (subiendo suave,
         // sin golpe), con un pie delante y el otro detrás. En cada salto se alterna el pie de delante (JumpController elige la versión en
         // espejo). Parado: poco inclinado y piernas poco abiertas; andando, más; corriendo, inclinado del todo y zancada larga
