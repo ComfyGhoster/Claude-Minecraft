@@ -70,8 +70,46 @@ final class DevAtlasTest {
     private static void readTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
         int view = t / 80;
         int in = t % 80;
-        if (view > 2) {
+        if (view == 5) {
+            // Con el Atlas ya abierto en la mano, la M: no se repite la apertura
+            if (in == 0) {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setXRot(20.0f);
+                p.getInventory().selected = 1;
+            } else if (in == 46) {
+                net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_M, 0));
+            } else if (in == 62 && mc.screen != null) {
+                mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+            }
+            if (in >= 46 && in <= 72) {
+                DevFirstPersonTest.shot(mc, "leer-mano-" + in);
+            }
+            return;
+        }
+        if (view > 5) {
             mc.stop();
+            return;
+        }
+        if (view > 2) {
+            // Con el Atlas en la mano, pasa a la espada
+            if (in == 0) {
+                mc.options.setCameraType(view == 4 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
+                p.setXRot(view == 4 ? 5.0f : 20.0f);
+                var server = mc.getSingleplayerServer();
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    sp.getInventory().clearContent();
+                    sp.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                    sp.getInventory().setItem(1, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+                });
+                p.getInventory().selected = 1;
+            } else if (in == 46) {
+                p.getInventory().selected = 0;
+            }
+            if (in >= 44 && in <= 64) {
+                ComfysFirstPerson.LOGGER.info("[DevAtlasTest] {} {}: se ve {}, inventario {}", view, in, p.getMainHandItem(), p.getInventory().getSelected());
+                DevFirstPersonTest.shot(mc, "leer-cambio-" + (view == 4 ? "frente-" : "ojos-") + in);
+            }
             return;
         }
         if (in == 0) {
@@ -99,7 +137,7 @@ final class DevAtlasTest {
             ComfysFirstPerson.LOGGER.info("[DevAtlasTest] {} {}: se ve {} + {}, inventario {}, servidor {} + {}, pantalla {}", view, in, p.getMainHandItem(), p.getOffhandItem(),
                     p.getInventory().getSelected(), sp.getMainHandItem(), sp.getOffhandItem(), mc.screen == null ? "no" : mc.screen.getClass().getSimpleName());
         }
-        if (view < 2 && in >= 15 && in <= 75 && (in < 32 || in > 46) && in % 2 == 1) {
+        if (view < 2 && in >= 15 && in <= 75 && (in < 32 || in > 46 && in % 2 == 1)) {
             DevFirstPersonTest.shot(mc, "leer-" + (view == 0 ? "ojos-" : "frente-") + in);
         }
     }
