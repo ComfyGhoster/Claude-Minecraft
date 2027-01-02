@@ -36,6 +36,11 @@ foreach ($carpeta in $carpetas) {
         $lineas = @($lineas | Where-Object { $_ -notmatch "^${clave}:" }) + "${clave}:$($ventana[$clave])"
     }
     Set-Content $opciones $lineas
+    # (sin la ventana de carga de NeoForge: con el ordenador ocupado, al pasarle la ventana al juego fallaba el arranque)
+    $fml = "$run\config\fml.toml"
+    if (Test-Path $fml) {
+        (Get-Content $fml) -replace '^earlyWindowControl\s*=\s*true', 'earlyWindowControl = false' | Set-Content $fml
+    }
     $puestos++
 }
 "Listas las pruebas de $puestos mods: ventana de $($ventana.overrideWidth)x$($ventana.overrideHeight), sin F11 y $(if ($jugando) { 'SIN VOLUMEN (el usuario esta jugando)' } else { 'con musica' })"
