@@ -59,6 +59,11 @@ public final class DevDamageTest {
                 p.level().addFreshEntity(zombie);
             });
         }
+        // (con "luz" dentro del archivo: el daño y la comida al sol, bajo un techo, de noche y de noche junto a una antorcha)
+        if (new File(mc.gameDirectory, "comfyshud-dano.txt").length() > 2) {
+            light(mc, s);
+            return;
+        }
         if (s >= 20 && s < 120 && (s - 20) % 20 == 0) {
             hit(mc, HITS[(s - 20) / 20]);
         }
@@ -71,6 +76,39 @@ public final class DevDamageTest {
         }
         if (s > 165) {
             mc.stop();
+        }
+    }
+
+    private static final String[] PLACES = { "sol", "techo", "noche", "antorcha" };
+
+    private static void light(Minecraft mc, int s) {
+        if (s < 20) {
+            return;
+        }
+        int place = (s - 20) / 30;
+        int in = (s - 20) % 30;
+        if (place >= PLACES.length) {
+            mc.stop();
+            return;
+        }
+        if (in == 0) {
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                var level = server.overworld();
+                var at = zombie.blockPosition();
+                net.minecraft.core.BlockPos.betweenClosed(at.offset(-6, 5, -8), at.offset(6, 5, 6)).forEach(b -> level.setBlockAndUpdate(b,
+                        (place == 1 ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState()));
+                level.setDayTime(place >= 2 ? 18000L : 6000L);
+                if (place == 3) {
+                    level.setBlockAndUpdate(at.offset(1, 0, -2), net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState());
+                }
+            });
+        } else if (in == 18) {
+            hit(mc, 8.0f);
+            FoodGain.devShow(mc.player);
+        } else if (in == 25) {
+            Screenshot.grab(mc.gameDirectory, "dano-luz-" + PLACES[place] + ".png", mc.getMainRenderTarget(), message -> {
+            });
         }
     }
 

@@ -58,6 +58,11 @@ final class FoodGain {
         }
     }
 
+    // Para las pruebas
+    static void devShow(LocalPlayer player) {
+        Floating.show(player, 3);
+    }
+
     // (aparte: esta clase usa Core, y solo se carga si está)
     private static final class Floating {
         static void show(LocalPlayer player, int gain) {
