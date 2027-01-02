@@ -460,7 +460,7 @@ public final class FirstPersonLayer {
         @Override
         public boolean isActive() {
             // (con el Atlas a dos manos tampoco: lo dibuja él, clavado en la vista para poder leer el mapa)
-            boolean on = enabledFor(player) && !stepsAside(player) && (!holdsMap(player) || acting()) && !(holdsBook(player) && AtlasBridge.ownHands());
+            boolean on = enabledFor(player) && !stepsAside(player) && (!holdsMap(player) || acting()) && !(holdsBook(player) && AtlasBridge.ownHands() && !AtlasBridge.striking(player));
             if (player == Minecraft.getInstance().player) {
                 active = on;
             }

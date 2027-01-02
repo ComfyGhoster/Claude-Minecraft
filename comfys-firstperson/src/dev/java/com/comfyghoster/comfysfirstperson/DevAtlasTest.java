@@ -66,6 +66,46 @@ final class DevAtlasTest {
         }
     }
 
+    // Con run/atlas-agachado.txt: agacharse con el libro abierto en las manos, desde los ojos, de frente y de lado (fp-agachado-<vista>-<tick>.png)
+    private static void crouchTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
+        int view = t / 90, in = t % 90;
+        if (view > 3) {
+            mc.stop();
+            return;
+        }
+        if (view >= 2) {
+            // La M con el libro ya en la mano: a la cara y fundido; y Escape
+            if (in == 0) {
+                mc.options.setCameraType(view == 2 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+                p.setXRot(view == 2 ? 12.0f : 0.0f);
+            } else if (in == 30) {
+                net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(org.lwjgl.glfw.GLFW.GLFW_KEY_M, 0));
+            } else if (in == 58 && mc.screen != null) {
+                mc.screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+            }
+            if (in >= 30 && in <= 43 || in >= 58 && in <= 70) {
+                DevFirstPersonTest.shot(mc, "cara-" + (view == 2 ? "ojos-" : "fuera-") + in);
+            }
+            return;
+        }
+        if (in == 0) {
+            mc.options.setCameraType(view == 0 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_FRONT);
+            p.setXRot(view == 0 ? 12.0f : 0.0f);
+            p.getInventory().selected = 1;
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("comfysatlas", "atlas"))));
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }
+        mc.options.keyShift.setDown(in >= 44 && in < 70);
+        if (view == 1) {
+            // (a partir de ahí, medio de lado)
+            float turn = in >= 58 ? 60.0f : 0.0f;
+            p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = p.getYRot() + turn;
+        }
+        if (in == 42 || in == 47 || in == 50 || in == 56 || in == 66 || in == 73 || in == 84) {
+            DevFirstPersonTest.shot(mc, "agachado-" + (view == 0 ? "ojos-" : "fuera-") + in);
+        }
+    }
+
     // Con run/atlas-leer.txt: la tecla M con espada y escudo, desde los ojos y por delante (fp-leer-<vista>-<tick>.png); en la tercera vuelta, un clic mientras lo saca
     private static void readTest(Minecraft mc, net.minecraft.client.player.LocalPlayer p, int t) {
         int view = t / 80;
@@ -144,6 +184,13 @@ final class DevAtlasTest {
 
     static void tick(Minecraft mc, int t) {
         mc.options.pauseOnLostFocus = false;
+        if (new File(mc.gameDirectory, "atlas-agachado.txt").exists() && t >= 60) {
+            if (mc.screen != null && !mc.screen.getClass().getSimpleName().equals("AtlasScreen")) {
+                mc.setScreen(null);
+            }
+            crouchTest(mc, mc.player, t - 60);
+            return;
+        }
         if (new File(mc.gameDirectory, "atlas-leer.txt").exists() && t >= 60) {
             readTest(mc, mc.player, t - 60);
             return;

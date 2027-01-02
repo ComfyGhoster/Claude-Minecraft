@@ -35,6 +35,12 @@ final class AtlasBridge {
         return ownHands;
     }
 
+    // ¿Está pegando con el libro cerrado? Entonces los brazos son los del cuerpo, los del golpe
+    static boolean striking(AbstractClientPlayer player) {
+        float[] o = opening(player, 1.0f);
+        return o != null && o.length > 5 && o[5] > 0.3f;
+    }
+
     // { cuánto está abierto (0 a 1), cuánto ha llegado la otra mano a la tapa, cuánto ha salido del bolsillo }, o null sin Atlas (o con uno viejo)
     static float[] opening(AbstractClientPlayer player, float tickDelta) {
         look();
