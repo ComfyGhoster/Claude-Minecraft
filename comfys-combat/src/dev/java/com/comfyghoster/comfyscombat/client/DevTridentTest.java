@@ -61,6 +61,11 @@ public final class DevTridentTest {
             return;
         }
         var server = mc.getSingleplayerServer();
+        // (con "nunca" dentro del archivo: solo si desaparece con el tiempo y si vuelve del vacío)
+        if (new File(mc.gameDirectory, "comfyscombat-tridente.txt").length() > 2) {
+            forever(mc, s);
+            return;
+        }
         if (s == 0) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             server.execute(() -> {
@@ -119,6 +124,42 @@ public final class DevTridentTest {
             });
             note(2, "techo cliente", mc.level.getEntity(roof));
             note(3, "pared cliente", mc.level.getEntity(wall));
+        }
+    }
+
+    private static int copy;
+    private static int abyss;
+
+    private static void forever(Minecraft mc, int s) {
+        var server = mc.getSingleplayerServer();
+        if (s == 0 || s == 30 || s == 80) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(mc.player.getUUID());
+                var level = p.serverLevel();
+                try {
+                    if (s == 0) {
+                        roof = throwAt(p, 30.0f, 0.0f);
+                        copy = throwAt(p, 30.0f, 90.0f);
+                        ((ThrownTrident) level.getEntity(copy)).pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
+                        abyss = throwAt(p, 30.0f, 180.0f);
+                        level.getEntity(abyss).setPos(p.getX(), -140.0, p.getZ());
+                    } else if (s == 30) {
+                        // (como si llevaran casi un minuto)
+                        var life = net.minecraft.world.entity.projectile.AbstractArrow.class.getDeclaredField("life");
+                        life.setAccessible(true);
+                        life.setInt(level.getEntity(roof), 1190);
+                        life.setInt(level.getEntity(copy), 1190);
+                    } else {
+                        ComfysCombat.LOGGER.info("[DevTridentTest] tras un minuto: el del jugador {} | la copia {} | el del vacio {} y en el inventario {}",
+                                level.getEntity(roof) != null ? "SIGUE" : "BORRADO", level.getEntity(copy) != null ? "sigue" : "borrada",
+                                level.getEntity(abyss) != null ? "sigue" : "recogido", p.getInventory().countItem(Items.TRIDENT));
+                    }
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    ComfysCombat.LOGGER.error("[DevTridentTest] fallo", e);
+                }
+            });
+        } else if (s > 100) {
+            mc.stop();
         }
     }
 

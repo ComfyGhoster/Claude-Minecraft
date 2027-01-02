@@ -13,13 +13,16 @@ import com.comfyghoster.comfyscombat.TridentPayload;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -75,6 +78,33 @@ public abstract class ThrownTridentMixin extends AbstractArrow implements StuckT
             level.playSound(null, blockPosition(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 0.7f, 0.8f);
             comfyscombat$release(Vec3.ZERO);
         }
+    }
+
+    // El tridente de un jugador no desaparece nunca con el tiempo (Minecraft lo borra al minuto). Los de los ahogados y las copias del creativo, sí
+    @Inject(method = "tickDespawn", at = @At("HEAD"), cancellable = true)
+    private void comfyscombat$keep(CallbackInfo ci) {
+        if (pickup == AbstractArrow.Pickup.ALLOWED) {
+            ci.cancel();
+        }
+    }
+
+    // Si cae al vacío, vuelve a su dueño (o a sus pies, si no le cabe)
+    @Override
+    protected void onBelowWorld() {
+        if (!level().isClientSide && !isRemoved() && pickup == AbstractArrow.Pickup.ALLOWED && getOwner() instanceof ServerPlayer owner && owner.isAlive()) {
+            ItemStack stack = getPickupItem();
+            discard();
+            if (!owner.getInventory().add(stack)) {
+                ItemEntity drop = owner.drop(stack, false);
+                if (drop != null) {
+                    drop.setNoPickUpDelay();
+                    drop.setTarget(owner.getUUID());
+                    drop.setUnlimitedLifetime();
+                }
+            }
+            return;
+        }
+        super.onBelowWorld();
     }
 
     @Override
