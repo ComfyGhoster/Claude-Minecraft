@@ -23,6 +23,8 @@ $escala = $real / [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
 $ventana = [ordered]@{ fullscreen = 'false'; overrideWidth = [int]($hueco.Width * $escala); overrideHeight = [int](($hueco.Height - 32) * $escala) }
 # (por el programa, no por la orden: Sodium cambia el texto de la orden de su proceso y ahi no sale Modrinth)
 $jugando = @(Get-CimInstance Win32_Process -Filter "Name like 'java%'" | Where-Object { $_.ExecutablePath -match 'ModrinthApp' }).Count -gt 0
+# (la escala de interfaz con la que juega el usuario, para ver los menus como el)
+$ventana.guiScale = '3'
 $ventana.soundCategory_master = if ($jugando) { '0.0' } else { '1.0' }
 $carpetas = if ($Mod) { Get-Item $(if (Test-Path $Mod) { $Mod } else { "$raiz\$Mod" }) } else { Get-ChildItem $raiz -Directory -Filter 'comfys-*' }
 $puestos = 0
